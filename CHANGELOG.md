@@ -153,7 +153,7 @@
 - [Add] WebGL Spatialization, a per instance toggle: with it on, the position is sent to the csd as the channels azimuth, elevation and rolloff once a frame, which is how a source is placed where Csound plays through the browser rather than through Unity. Off for a csd that does not read them, or that uses those names for something else
 - [Add] CsoundUnity.IsWaitingForUserGesture: true while a browser withholds audio until the page is clicked, false on every other platform, so a "click to start" notice needs no platform check
 - [Add] WebGL docs: the user gesture Csound needs before it starts
-- [Add] Cabbage parser: encoder widget (channel, increment, value, text/popupPrefix) and form widget (size → canvas dimensions)
+- [Add] Cabbage parser: encoder widget (channel, increment, value, text/popupPrefix, and a warning when reading the initial value and step from `range()`) and form widget (size → canvas dimensions)
 - [Add] Two-value Cabbage widgets — xypad, hrange and vrange — in the parser, the inspector, the preset editor, and in preset morphing and blending
 - [Add] SampleInputSystemFixer: patches imported sample scenes for Unity's new Input System
 - [Add] CSD refresh button and CREATE from template button in the inspector

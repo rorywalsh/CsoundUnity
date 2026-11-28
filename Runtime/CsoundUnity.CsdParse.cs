@@ -584,8 +584,9 @@ namespace Csound.Unity
                 else if (control == "encoder")
                 {
                     // Cabbage encoder: endless rotary controller with no fixed min/max.
-                    // Syntax: encoder bounds(x,y,w,h) channel("name")
+                    // Syntax: encoder bounds(x,y,w,h) channel("name") value(initial)
                     //                 increment(step) repeatInterval(ms) popupPrefix("text")
+                    // An encoder range() supplies the initial value and step only.
                     var controller = new CsoundChannelController();
                     controller.type = control;
 
@@ -594,6 +595,24 @@ namespace Csound.Unity
                     // channel("name")
                     if (TryGetAttribute(trimmd, "channel(", out var encoderChannel))
                         controller.channel = SplitAttributeValues(encoderChannel)[0];
+
+                    // range(min, max, value[, skew[, increment]]) — Cabbage leaves it out of the
+                    // encoder's own identifiers, and on a control with no limits only the initial
+                    // value and the step carry over. An explicit value() or increment() below wins.
+                    if (TryGetAttribute(trimmd, "range(", out var encoderRange))
+                    {
+                        Debug.LogWarning($"[CsoundUnity] Encoder '{controller.channel}': Cabbage documents value() and increment() for encoders. " +
+                                         "CsoundUnity reads the initial value and step from range() and ignores min, max and skew.");
+                        var rangeTokens = SplitAttributeValues(encoderRange);
+                        if (rangeTokens.Length > 2 &&
+                            float.TryParse(rangeTokens[2], NumberStyles.Float,
+                                           CultureInfo.InvariantCulture, out float encRangeValue))
+                            controller.value = encRangeValue;
+                        if (rangeTokens.Length > 4 &&
+                            float.TryParse(rangeTokens[4], NumberStyles.Float,
+                                           CultureInfo.InvariantCulture, out float encRangeInc))
+                            controller.increment = encRangeInc;
+                    }
 
                     // increment(step) — step size per encoder tick
                     int incIdx = trimmd.IndexOf("increment(", StringComparison.OrdinalIgnoreCase);

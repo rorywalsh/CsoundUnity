@@ -16,6 +16,7 @@ THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
 using NUnit.Framework;
+using UnityEngine.TestTools;
 
 namespace Csound.Unity.Tests
 {
@@ -30,6 +31,10 @@ namespace Csound.Unity.Tests
     /// </summary>
     public class CsdParserTest
     {
+        private const string EncoderRangeWarning =
+            "[CsoundUnity] Encoder 'noise': Cabbage documents value() and increment() for encoders. " +
+            "CsoundUnity reads the initial value and step from range() and ignores min, max and skew.";
+
         #region Cabbage widgets
 
         /// <summary>
@@ -176,6 +181,47 @@ hslider bounds(10, 40, 80, 20), channel(""real""), range(0, 1, 0.5)
 
             Assert.AreEqual(1, channels.Count);
             Assert.AreEqual("real", channels[0].channel);
+        }
+
+
+        /// <summary>
+        /// An encoder takes its initial value and its step from <c>range()</c>. Without them the
+        /// channel starts at zero and the UI widget falls back to a step of one.
+        /// </summary>
+        [Test]
+        public void Encoder_reads_value_and_increment_from_range()
+        {
+            const string csd = @"<Cabbage>
+encoder bounds(10, 10, 80, 80), channel(""noise""), range(0, 1, 0.35, 1, 0.01), text(""Noise"")
+</Cabbage>";
+
+            LogAssert.Expect(UnityEngine.LogType.Warning, EncoderRangeWarning);
+            var channels = CsoundUnity.ParseCsdString(csd);
+
+            Assert.AreEqual(1, channels.Count);
+            Assert.AreEqual("encoder", channels[0].type);
+            Assert.AreEqual("noise", channels[0].channel);
+            Assert.AreEqual(0.35f, channels[0].value, 1e-6f);
+            Assert.AreEqual(0.01f, channels[0].increment, 1e-6f);
+        }
+
+        /// <summary>
+        /// On an encoder declared both ways, <c>value()</c> and <c>increment()</c> are the ones that
+        /// count.
+        /// </summary>
+        [Test]
+        public void Encoder_value_and_increment_win_over_range()
+        {
+            const string csd = @"<Cabbage>
+encoder bounds(10, 10, 80, 80), channel(""noise""), range(0, 1, 0.35, 1, 0.01), value(0.5), increment(0.25)
+</Cabbage>";
+
+            LogAssert.Expect(UnityEngine.LogType.Warning, EncoderRangeWarning);
+            var channels = CsoundUnity.ParseCsdString(csd);
+
+            Assert.AreEqual(1, channels.Count);
+            Assert.AreEqual(0.5f, channels[0].value, 1e-6f);
+            Assert.AreEqual(0.25f, channels[0].increment, 1e-6f);
         }
 
         #endregion Cabbage widgets
