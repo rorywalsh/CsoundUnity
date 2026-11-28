@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- [Fix] iOS device and simulator builds use the official Csound libraries, CoreMIDI and corrected XCFramework manifests
+
 ## [4.0.0-alpha.3] - 2026-11-28
 
 - [Fix] Timeline object lookups and sample serialization support Unity 6.6
