@@ -952,14 +952,15 @@ namespace Csound.Unity
                 obj, typeof(DefaultAsset), false);
             var assetFieldChanged = EditorGUI.EndChangeCheck();
 
-            EditorGUI.BeginDisabledGroup(obj == null);
-            if (GUILayout.Button(new GUIContent("↺", "Reload the CSD from disk and rescan its channels."),
+            EditorGUI.BeginDisabledGroup(obj == null || EditorApplication.isPlayingOrWillChangePlaymode);
+            if (GUILayout.Button(new GUIContent("↺",
+                    "Reload the CSD from disk and restore its control defaults in Edit Mode."),
                     GUILayout.Width(24)) && obj != null)
             {
                 if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(obj, out string refreshGuid, out long _))
                 {
                     Undo.RecordObject(target, "Refresh Csd");
-                    SetCsd(refreshGuid);
+                    SetCsd(refreshGuid, refresh: true);
                 }
             }
             EditorGUI.EndDisabledGroup();
@@ -2263,10 +2264,21 @@ namespace Csound.Unity
         private static readonly EditorToggle ScanOnExternalSave =
             new EditorToggle("CsoundUnity.ScanOnExternalSave", fallback: true);
 
-        private void SetCsd(string guid)
+        private void SetCsd(string guid, bool refresh = false)
         {
+            serializedObject.ApplyModifiedProperties();
             csoundUnity.SetCsd(guid);
-            EditorUtility.SetDirty(csoundUnity.gameObject);
+            serializedObject.Update();
+
+            if (refresh)
+            {
+                m_currentPreset.objectReferenceValue = null;
+                m_currentPresetName.stringValue = "";
+                serializedObject.ApplyModifiedProperties();
+            }
+
+            PrefabUtility.RecordPrefabInstancePropertyModifications(csoundUnity);
+            EditorUtility.SetDirty(csoundUnity);
 
             // The user asked for this csd, so the scan runs whatever the preference says.
             PostSetCsdEditorUpdate(userAsked: true);
@@ -2400,9 +2412,7 @@ namespace Csound.Unity
                       $"({audioChannels.Count} from the Csound scan, {merged.Count - audioChannels.Count} " +
                       $"more declared with chnset in the csd)");
 
-            // Cross-check: compare channels parsed from the Cabbage block with the real
-            // channel list returned by Csound.  Any mismatch is a sign that the static
-            // Cabbage parser is out of sync with the orchestra (renamed channel, typo, etc.).
+            // The scan only sees channels allocated during the first control block.
             if (allChannels == null) return;
             var parsedChannels = csoundUnity.channels;
             if (parsedChannels == null || parsedChannels.Count == 0) return;
@@ -2420,6 +2430,8 @@ namespace Csound.Unity
                 if (!string.IsNullOrWhiteSpace(ch.channelY))
                     cabbageNames.Add(ch.channelY);
 
+                if (ch.type == "label") continue;
+
                 if (!allChannels.ContainsKey(ch.channel))
                     missingInCsound.Add(ch.channel);
                 if (!string.IsNullOrWhiteSpace(ch.channelY) && !allChannels.ContainsKey(ch.channelY))
@@ -2434,8 +2446,8 @@ namespace Csound.Unity
             }
 
             if (missingInCsound.Count > 0)
-                Debug.LogWarning($"[CsoundUnityEditor] Channel cross-check — in Cabbage but NOT allocated by Csound " +
-                                 $"(possible typo or dead widget): [{string.Join(", ", missingInCsound)}]");
+                Debug.Log($"[CsoundUnityEditor] Channel cross-check — Cabbage channels not seen in the first " +
+                          $"control block (they may be allocated by later notes): [{string.Join(", ", missingInCsound)}]");
 
             if (missingInCabbage.Count > 0)
                 Debug.Log($"[CsoundUnityEditor] Channel cross-check — allocated by Csound but NOT in Cabbage " +
