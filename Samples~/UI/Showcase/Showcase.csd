@@ -20,8 +20,8 @@ combobox bounds( 140, 244, 160,  30) channel("wave") text("Saw","Square","Triang
 vrange   bounds( 480, 170,  20, 160) channel("spreadLo", "spreadHi") range(-24, 24, -7:7, 1, 1) text("Spread")
 
 rslider  bounds( 660,  30, 100, 100) channel("cutoff") range(80, 6000, 900, 0.5, 1) text("Cutoff")
-encoder  bounds( 810,  30, 100, 100) channel("noise")  range(0, 1, 0.35, 1, 0.01) text("Noise")
-xypad    bounds( 640, 160, 180, 180) channel("reso", "drive") rangex(0, 1, 0.5) rangey(0, 1, 0.2) text("Q / Drive")
+encoder  bounds( 810,  30, 100, 100) channel("noise")  value(0.35) increment(0.01) text("Noise")
+xypad    bounds( 640, 160, 180, 180) channel("reso", "drive") rangeX(0, 1, 0.5) rangeY(0, 1, 0.2) text("Q / Drive")
 
 vslider  bounds( 860, 160,  30, 180) channel("level") range(0, 1, 0.7, 1, 0.001) text("Level")
 vmeter   bounds( 950, 160,  10, 180) channel("out")   range(0, 1, 0, 1, 0.001) text("Out") value(0) outlineColour(0, 0, 0), overlayColour(0, 0, 0) meterColour:0(255, 0, 0) meterColour:1(255, 255, 0) meterColour:2(0, 255, 0) outlineThickness(1) 

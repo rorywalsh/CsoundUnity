@@ -1435,9 +1435,9 @@ MonoBehaviour:
     480, 170,  20, 160) channel(\"spreadLo\", \"spreadHi\") range(-24, 24, -7:7,
     1, 1) text(\"Spread\")\n\nrslider  bounds( 660,  30, 100, 100)
     channel(\"cutoff\") range(80, 6000, 900, 0.5, 1) text(\"Cutoff\")\nencoder  bounds(
-    810,  30, 100, 100) channel(\"noise\")  range(0, 1, 0.35, 1, 0.01)
+    810,  30, 100, 100) channel(\"noise\")  value(0.35) increment(0.01)
     text(\"Noise\")\nxypad    bounds( 640, 160, 180, 180) channel(\"reso\",
-    \"drive\") rangex(0, 1, 0.5) rangey(0, 1, 0.2) text(\"Q /
+    \"drive\") rangeX(0, 1, 0.5) rangeY(0, 1, 0.2) text(\"Q /
     Drive\")\n\nvslider  bounds( 860, 160,  30, 180) channel(\"level\") range(0,
     1, 0.7, 1, 0.001) text(\"Level\")\nvmeter   bounds( 950, 160,  10, 180)
     channel(\"out\")   range(0, 1, 0, 1, 0.001) text(\"Out\") value(0)
@@ -1659,9 +1659,9 @@ MonoBehaviour:
     caption: 
     min: 0
     max: 0
-    value: 0
+    value: 0.35
     skew: 0
-    increment: 0
+    increment: 0.01
     options: []
     channelY: 
     minY: 0
