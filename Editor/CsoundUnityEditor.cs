@@ -130,6 +130,7 @@ namespace Csound.Unity
         // UI Layout section
         private bool _drawUILayout = false;
         private CsoundUnityUISettings _uiSettings;
+        private const string UISettingsSessionKey = "CsoundUnityEditor.UISettingsPath";
         private const string UISettingsDefaultPath = "Assets/CsoundUnityUISettings.asset";
         /// <summary>Name of the GameObject Create UI builds the widgets into.</summary>
         private const string GeneratedPanelName = "CabbageUI";
@@ -208,7 +209,7 @@ namespace Csound.Unity
             // Restore UI settings reference across domain reloads / inspector rebuilds.
             if (_uiSettings == null)
             {
-                var savedPath = SessionState.GetString("CsoundUnityEditor.UISettingsPath", "");
+                var savedPath = SessionState.GetString(UISettingsSessionKey, "");
                 if (!string.IsNullOrEmpty(savedPath))
                     _uiSettings = AssetDatabase.LoadAssetAtPath<CsoundUnityUISettings>(savedPath);
             }
@@ -2782,17 +2783,22 @@ namespace Csound.Unity
                     "Which prefab is used for each Cabbage widget type, and the font scale. " +
                     "Shared by every instance that points at it."),
                 _uiSettings, typeof(CsoundUnityUISettings), false);
-            if (EditorGUI.EndChangeCheck() && _uiSettings != null)
-                SessionState.SetString("CsoundUnityEditor.UISettingsPath",
-                    AssetDatabase.GetAssetPath(_uiSettings));
+            if (EditorGUI.EndChangeCheck())
+            {
+                if (_uiSettings != null)
+                    SessionState.SetString(UISettingsSessionKey, AssetDatabase.GetAssetPath(_uiSettings));
+                else
+                    SessionState.EraseString(UISettingsSessionKey);
+            }
 
             if (!_uiSettings && GUILayout.Button("Create", GUILayout.Width(60)))
             {
                 _uiSettings = CreateInstance<CsoundUnityUISettings>();
                 AutoPopulateSettings(_uiSettings);
-                AssetDatabase.CreateAsset(_uiSettings, UISettingsDefaultPath);
+                var assetPath = AssetDatabase.GenerateUniqueAssetPath(UISettingsDefaultPath);
+                AssetDatabase.CreateAsset(_uiSettings, assetPath);
                 AssetDatabase.SaveAssets();
-                SessionState.SetString("CsoundUnityEditor.UISettingsPath", UISettingsDefaultPath);
+                SessionState.SetString(UISettingsSessionKey, assetPath);
             }
             EditorGUILayout.EndHorizontal();
 
