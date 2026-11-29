@@ -1,6 +1,10 @@
 ## [Unreleased]
 
-- [Fix] iOS device and simulator builds use the official Csound libraries, CoreMIDI and corrected XCFramework manifests
+- [Fix] A visionOS build links: the visionOS folder holds libraries built for visionOS, where it held the iOS ones
+- [Add] The low latency audio input plugin for visionOS, device and simulator
+- [Add] An Apple build takes the libraries of the SDK selected in Player Settings, device or simulator
+- [Change] The iOS libraries ship as a device archive and a simulator archive, in place of the XCFrameworks
+- [Change] An iOS build requires iOS 15, a visionOS build visionOS 1.0
 
 ## [4.0.0-alpha.3] - 2026-11-28
 

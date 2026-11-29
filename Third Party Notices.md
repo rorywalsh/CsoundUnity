@@ -23,8 +23,8 @@ are listed here for that reason.
 | Windows | `Runtime/Win64/csound64.dll` | dynamic |
 | macOS | `Runtime/macOS/CsoundLib64.bundle` | dynamic |
 | Android | `Runtime/Android/{arch}/libcsoundandroid.so` | dynamic |
-| iOS | `Runtime/iOS/CsoundiOS.xcframework` | **static** |
-| visionOS | `Runtime/visionOS/libcsound.a` | **static** |
+| iOS | `Runtime/iOS/libCsoundLib-device.a`, `Runtime/iOS/libCsoundLib.a` | **static** |
+| visionOS | `Runtime/visionOS/libcsound.a`, `Runtime/visionOS/libcsound-simulator.a` | **static** |
 | WebGL | Csound WASM, fetched at runtime from `@csound/browser` | — |
 
 ## Libraries linked inside the binaries
@@ -81,15 +81,16 @@ Csound only *references* libsndfile, which ships as its own file.
 ## libsndfile, shipped separately as well
 
 - **Licence:** LGPL 2.1
-- `Runtime/iOS/libSndfileiOS.xcframework` (**static**), `Runtime/visionOS/libsndfile.a` (**static**)
+- `Runtime/iOS/libsndfile-device.a`, `Runtime/iOS/libsndfile.a`, `Runtime/visionOS/libsndfile.a`, and `Runtime/visionOS/libsndfile-simulator.a` (**static**)
 
-iOS and visionOS ship the same file, so the LGPL obligation on both rests on it rather than on
-the Csound binary.
+iOS and visionOS each distribute libsndfile separately from Csound, with a device archive and
+a simulator archive built for that platform.
 
 ## CsoundUnity native plugins
 
 `CsoundNativeInput` (`Win64/CsoundNativeInput.dll`, `macOS/CsoundNativeInput.bundle`,
-`Android/{arch}/libcsnativeinput.so`, `iOS/libCsoundNativeInput.a`) and
+`Android/{arch}/libcsnativeinput.so`, `iOS/libCsoundNativeInput.a`,
+`visionOS/libCsoundNativeInput.a` and the Apple `-simulator.a` variants) and
 `Plugins/Android/CsoundUnityMidi.aar` are part of CsoundUnity, MIT licensed like the rest.
 
 - **Source:** https://github.com/giovannibedetti/CsoundUnityNativeTools
