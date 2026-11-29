@@ -421,8 +421,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: com.csound.unity::Csound.Unity.CsoundUnityMidiInput
   csoundUnity: {fileID: 1125433556}
-  _includeOnlySourcesContaining:
-  - Port 1
+  _includeOnlySourcesContaining: []
   _excludeSourcesContaining:
   - IAC
   - Port 2
