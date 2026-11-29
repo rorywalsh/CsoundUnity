@@ -48,9 +48,9 @@ namespace Csound.Unity.MIDI.Internal
     /// </summary>
     internal class CoreMidiReceiver : IMidiReceiver
     {
-        // On iOS/visionOS CoreMIDI is a system framework linked into the binary.
-        // On macOS we load it by full path.
-#if UNITY_IOS || UNITY_VISIONOS
+        // In an iOS or visionOS player CoreMIDI is linked into the binary. The editor and macOS
+        // load the framework by path, including while the build target is an Apple device one.
+#if (UNITY_IOS || UNITY_VISIONOS) && !UNITY_EDITOR
         private const string CM = "__Internal";
         private const string CF = "__Internal";
 #else
