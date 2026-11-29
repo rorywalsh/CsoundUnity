@@ -183,7 +183,11 @@ namespace Csound.Unity.Utilities.MonoBehaviours
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[{nameof(CsoundUnityNativeAudioInputMonitor)}] Update() threw: {ex}");
+                // The same calls run on every tick, so one failure would fill the log with copies.
+                enabled = false;
+                Debug.LogError($"[{nameof(CsoundUnityNativeAudioInputMonitor)}] {name}: the monitor " +
+                               "stopped, it could not read the state of the input. Solve the error " +
+                               $"below, then enable the component again.\n{ex}");
             }
         }
 

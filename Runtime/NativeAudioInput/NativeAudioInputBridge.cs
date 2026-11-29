@@ -27,10 +27,14 @@ namespace Csound.Unity.NativeAudioInput
     /// </summary>
     internal static class NativeAudioInputBridge
     {
-#if UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX || UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN || UNITY_IOS || UNITY_VISIONOS
+#if UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX || UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
         private const string LibName = "CsoundNativeInput";
 #elif UNITY_ANDROID
         private const string LibName = "csnativeinput";
+#elif UNITY_IOS || UNITY_VISIONOS
+        // The iOS and visionOS plugins are static archives linked into the player: their symbols
+        // are part of the executable, and there is no library for the loader to open by name.
+        private const string LibName = "__Internal";
 #else
         private const string LibName = "__Unsupported__";
 #endif
