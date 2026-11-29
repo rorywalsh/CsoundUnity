@@ -108,7 +108,8 @@ namespace Csound.Unity.MIDI.Internal
         /// Notification callback for MIDIClientCreate (device added/removed, setup changed).
         /// Must be non-null: passing NULL causes CoreMIDI to attempt run-loop source
         /// registration even for a null proc, which can fail with paramErr (-50).
-        /// We use a no-op static; actual hotplug handling is not yet implemented.
+        /// CoreMIDI delivers it on the run loop of the thread that created the client, which is
+        /// Unity's main thread, so the handler may touch managed state and log from it.
         /// </summary>
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void MIDINotifyProc(IntPtr message, IntPtr refCon);
@@ -131,6 +132,16 @@ namespace Csound.Unity.MIDI.Internal
         /// and the other got none, so one CsoundUnity heard each note twice and the other never.
         /// </summary>
         private GCHandle _self;
+
+        /// <summary>kMIDIMsgSetupChanged: an endpoint appeared, went away or was renamed.</summary>
+        private const int SetupChanged = 1;
+
+        /// <summary>
+        /// The sources this port is connected to, and the ones a filter turned down. A setup
+        /// change then only acts on what changed, and says nothing about the rest.
+        /// </summary>
+        private readonly HashSet<IntPtr> _connected = new HashSet<IntPtr>();
+        private readonly HashSet<IntPtr> _declined  = new HashSet<IntPtr>();
 
         private readonly Action<byte[]> _onMessage;
         private readonly string[]       _includeOnly;
@@ -179,7 +190,7 @@ namespace Csound.Unity.MIDI.Internal
             Debug.Log($"[CoreMIDI] Pre-warm source count: {prewarm}");
 
             var clientName = CFStringCreateWithCString(IntPtr.Zero, "CsoundUnity", 0x08000100);
-            var err = MIDIClientCreate(clientName, _notifyProc, IntPtr.Zero, out _midiClient);
+            var err = MIDIClientCreate(clientName, _notifyProc, GCHandle.ToIntPtr(_self), out _midiClient);
             CFRelease(clientName);
 
             if (err != 0)
@@ -198,12 +209,28 @@ namespace Csound.Unity.MIDI.Internal
                 return;
             }
 
+            Debug.Log($"[CoreMIDI] {MIDIGetNumberOfSources()} MIDI source(s) found");
+            ConnectMatchingSources();
+        }
+
+        /// <summary>
+        /// Connects every source that passes the filters and is not connected already, and forgets
+        /// the ones that are gone. Runs when the port opens and on every CoreMIDI setup change, so
+        /// a keyboard plugged in while the scene plays is reached too.
+        /// </summary>
+        private void ConnectMatchingSources()
+        {
+            if (_inputPort == IntPtr.Zero) return;
+
             var numSources = MIDIGetNumberOfSources();
-            Debug.Log($"[CoreMIDI] {numSources} MIDI source(s) found");
+            var present = new HashSet<IntPtr>();
 
             for (var i = 0; i < numSources; i++)
             {
-                var source     = MIDIGetSource(i);
+                var source = MIDIGetSource(i);
+                present.Add(source);
+                if (_connected.Contains(source) || _declined.Contains(source)) continue;
+
                 var sourceName = GetSourceName(source);
 
                 // Include is the whole decision while it holds anything: a source that matches it
@@ -212,31 +239,41 @@ namespace Csound.Unity.MIDI.Internal
                 {
                     if (!ShouldInclude(sourceName))
                     {
+                        _declined.Add(source);
                         Debug.Log($"[CoreMIDI] Skipping source {i}: \"{sourceName}\" (not in include filter)");
                         continue;
                     }
                 }
                 else if (ShouldExclude(sourceName))
                 {
+                    _declined.Add(source);
                     Debug.Log($"[CoreMIDI] Skipping source {i}: \"{sourceName}\" (matches exclude filter)");
                     continue;
                 }
 
-                err = MIDIPortConnectSource(_inputPort, source, IntPtr.Zero);
+                var err = MIDIPortConnectSource(_inputPort, source, IntPtr.Zero);
                 if (err == 0)
+                {
+                    _connected.Add(source);
                     Debug.Log($"[CoreMIDI] Connected to source {i}: \"{sourceName}\"");
+                }
                 else
+                {
                     Debug.LogWarning($"[CoreMIDI] Could not connect to source {i} \"{sourceName}\": {err}");
+                }
             }
+
+            _connected.RemoveWhere(source => !present.Contains(source));
+            _declined.RemoveWhere(source => !present.Contains(source));
         }
 
         public void Stop()
         {
             if (_inputPort != IntPtr.Zero)
             {
-                var n = MIDIGetNumberOfSources();
-                for (var i = 0; i < n; i++)
-                    MIDIPortDisconnectSource(_inputPort, MIDIGetSource(i));
+                foreach (var source in _connected) MIDIPortDisconnectSource(_inputPort, source);
+                _connected.Clear();
+                _declined.Clear();
 
                 MIDIPortDispose(_inputPort);
                 _inputPort = IntPtr.Zero;
@@ -311,9 +348,27 @@ namespace Csound.Unity.MIDI.Internal
                 receiver.ParsePacketList(pktList);
         }
 
-        /// <summary>No-op notification callback — see MIDINotifyProc doc above.</summary>
+        /// <summary>
+        /// Reconnects on a setup change. MIDINotification is a messageID and a size, so the id is
+        /// the first four bytes of the message.
+        /// </summary>
         [AOT.MonoPInvokeCallback(typeof(MIDINotifyProc))]
-        private static void OnMidiNotifyStatic(IntPtr message, IntPtr refCon) { }
+        private static void OnMidiNotifyStatic(IntPtr message, IntPtr refCon)
+        {
+            if (message == IntPtr.Zero || refCon == IntPtr.Zero) return;
+
+            try
+            {
+                if (Marshal.ReadInt32(message) != SetupChanged) return;
+                if (GCHandle.FromIntPtr(refCon).Target is CoreMidiReceiver receiver)
+                    receiver.ConnectMatchingSources();
+            }
+            catch (Exception ex)
+            {
+                // The stack unwinds into CoreMIDI from here, so nothing may leave this method.
+                Debug.LogError($"[CoreMIDI] The setup change was not handled: {ex}");
+            }
+        }
 
         #endregion
         #region Packet parsing
