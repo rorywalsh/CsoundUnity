@@ -1,6 +1,6 @@
-MIT License
+CsoundUnity copyright © 2015 Rory Walsh and the CsoundUnity contributors
 
-Copyright (c) 2015 Rory Walsh and the CsoundUnity contributors
+MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
