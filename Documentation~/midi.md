@@ -60,6 +60,19 @@ them at runtime applies at the next call to `RestartMidiInput()`.
 
 Android and WebGL connect every available device; these two fields do not apply there.
 
+### A device connected after the scene starts ###
+
+| Platform | Picked up |
+|---|---|
+| macOS, iOS, visionOS | yes: CoreMIDI reports the change and the sources are scanned again |
+| WebGL | yes: through the Web MIDI `statechange` event |
+| Windows | no: the devices are the ones WinMM listed when the port opened |
+| Android | no: the devices are the ones MidiManager listed when the plugin opened |
+
+`RestartMidiInput()` builds the receiver again and so enumerates again, on every platform. A scene
+that has to pick up a keyboard on Windows or Android can call it, from a button or when the player
+asks for it.
+
 ### Using MIDI in Csound ###
 
 Once `CsoundUnityMidiInput` is attached, MIDI data is available to Csound instruments using standard MIDI opcodes:
