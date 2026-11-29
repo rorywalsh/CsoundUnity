@@ -7,21 +7,22 @@ CsoundUnity v4.0.0 ships **Csound 7.0.0** on every supported platform: native li
 | **macOS** | Csound 7 | CoreAudio / AUHAL | CoreMIDI |
 | **Windows** | Csound 7 | WASAPI | WinMM |
 | **iOS** | Csound 7 | AudioUnit RemoteIO | CoreMIDI |
-| **visionOS** | Csound 7 | — (not shipped yet) | CoreMIDI |
+| **visionOS** | Csound 7 | AudioUnit RemoteIO | CoreMIDI |
 | **Android** | Csound 7 | AAudio (API ≥ 26) / Microphone fallback | android.media.midi |
 | **WebGL** | Csound 7 | `getUserMedia` (stereo max, HTTPS) | Web MIDI API (Chrome/Edge, HTTPS) |
 | **Linux** | Not available | Not available | Not available |
 
-> **iOS has never been run on a device.** It compiles, links Csound 7 and builds a player, and
-> nothing suggests it is broken: nobody has simply run it. The low-latency input plugin is built
-> for it and MIDI goes through CoreMIDI, like macOS. If you have an iPhone and a developer account,
-> try it and open an issue either way: we would rather ship it tested than claim it.
+> **iOS and visionOS have only ever run in a simulator.** Both build, link Csound 7 and play, in
+> the iOS Simulator and in the visionOS one, and the low latency input plugin captures in both of
+> them. Neither has run on a device: there is no iPhone and no headset here. MIDI
+> goes through CoreMIDI, as on macOS, but a simulator exposes none of the Mac's MIDI sources, so
+> that path waits for a device as well. If you have a device and a developer account, try it and
+> open an issue either way: we would rather ship it tested than claim it.
 
-> **visionOS is untested.** Its Csound 7 is the iOS build, copied into the visionOS folder: the
-> objects are compiled against the iOS SDK, not the visionOS one. MIDI goes through CoreMIDI, the
-> low-latency input plugin has never been compiled for visionOS, and nothing here has been run on a
-> device or in the simulator. If you have an Apple developer account and a headset and would like to
-> try it, open an issue: we would rather ship it tested than claim it.
+Select **Device SDK** or **Simulator SDK** in the platform's Player Settings before exporting.
+CsoundUnity picks the matching Csound, libsndfile and native input libraries on its own. An Xcode
+build for a device compiles without signing; installing it on a device needs signing and a
+provisioning profile.
 
 ---
 
@@ -31,7 +32,8 @@ CsoundUnity v4.0.0 ships **Csound 7.0.0** on every supported platform: native li
 |---|---|
 | Unity | 2022.3 LTS (Unity 6 required for IAudioGenerator and RootOutput) |
 | macOS | 10.14 Mojave |
-| iOS / visionOS | iOS 13 |
+| iOS | iOS 15, ARM64 |
+| visionOS | visionOS 1.0, ARM64 |
 | Android | API 21 (AAudio low-latency path requires API 26) |
 | Windows | Windows 10 |
 

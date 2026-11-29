@@ -11,8 +11,8 @@ NativeAudioInput provides low-latency, multi-channel audio input by calling dire
 | Platform | Backend | Notes |
 |---|---|---|
 | **macOS** | CoreAudio / AUHAL | Multi-channel, device selection, hardware buffer control |
-| **iOS** | AudioUnit RemoteIO | Multi-channel, AVAudioSession |
-| **visionOS** | — | **not shipped yet**: Csound runs there, but the native input plugin is not built for it |
+| **iOS** | AudioUnit RemoteIO | Multi-channel, AVAudioSession. Captures in the simulator, never run on a device |
+| **visionOS** | AudioUnit RemoteIO | Multi-channel, AVAudioSession. Captures in the simulator, never run on a headset |
 | **Android (API ≥ 26)** | AAudio exclusive mode | ≈4 ms of **input** latency @ 48 kHz on supported hardware |
 | **Android (API < 26)** | Unity Microphone (fallback) | ≈50 ms of **input** latency; mono only |
 | **Windows** | WASAPI | Exclusive mode (lowest latency) or shared mode |
