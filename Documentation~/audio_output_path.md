@@ -58,7 +58,7 @@ latency — rather than for speed: on an empty mixer it lands on the same sample
 
 The **Audio Output Path** [sample](samples.md) has all three in one scene, the same csd on each,
 with a level meter per path and both mute switches on every row, which is where the difference
-between them is audible. On Unity 2022.3 the two Unity 6 rows fall back to `OnAudioFilterRead`.
+between them is audible. Before Unity 6 the two Unity 6 rows fall back to `OnAudioFilterRead`.
 
 ---
 

@@ -69,10 +69,14 @@ Download the source code (zip or tar.gz) of the [release you chose](https://gith
 
 ## Upgrading from v3.x to v4.0.0 ##
 
-v4.0.0 requires **Unity 2022.3 LTS or later**, which is also the floor the Asset Store accepts.
-Unity 6 is required for the IAudioGenerator and RootOutput audio paths: on 2022.3 only
-`OnAudioFilterRead` is available, and that is the default on every version, so upgrading does not
-move an existing project onto another path.
+v4.0.0 requires **Unity 2022.3 LTS or later**, which is also the floor the Asset Store accepts, and
+is tested up to **Unity 6.6**. Unity 6 is required for the IAudioGenerator and RootOutput audio paths:
+before Unity 6 only `OnAudioFilterRead` is available, and that is the default on every version, so
+upgrading does not move an existing project onto another path.
+
+The Timelines features need Unity's **Timeline** package (`com.unity.timeline`), which CsoundUnity
+does not declare as a dependency: importing a Timelines sample offers to install it, and the
+integration enables itself once the package is there. See [Timelines](timelines.md).
 
 The [migration guide](migration_3_to_4.md) lists every breaking change. The three that account for
 most of the work in an upgrade:

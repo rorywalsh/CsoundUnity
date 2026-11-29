@@ -30,7 +30,7 @@ provisioning profile.
 
 | Platform | Minimum |
 |---|---|
-| Unity | 2022.3 LTS (Unity 6 required for IAudioGenerator and RootOutput) |
+| Unity | 2022.3 LTS or later, tested up to 6.6 (Unity 6 required for IAudioGenerator and RootOutput) |
 | macOS | 10.14 Mojave |
 | iOS | iOS 15, ARM64 |
 | visionOS | visionOS 1.0, ARM64 |
