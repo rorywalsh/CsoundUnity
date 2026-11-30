@@ -76,6 +76,20 @@ sr = 48000
 </CsInstruments>
 </CsoundSynthesizer>";
 
+        /// <summary>
+        /// The widget array on its own, with no document around it. Cabbage ships examples written
+        /// this way, and <c>JsonUtility</c> cannot deserialise an array at the top level.
+        /// </summary>
+        private const string Csd3Array = @"<Cabbage>[
+    { ""type"": ""form"", ""caption"": ""Array form"", ""size"": { ""width"": 400, ""height"": 200 } },
+    {
+      ""type"": ""rotarySlider"",
+      ""channels"": [ { ""id"": ""cutoff"", ""range"": { ""min"": 20, ""max"": 20000, ""defaultValue"": 1000 } } ]
+    }
+]
+</Cabbage>
+<CsoundSynthesizer></CsoundSynthesizer>";
+
         // A Cabbage 2 section, tags and all, which must go back to the line parser.
         private const string Csd2 = @"<Cabbage>
 form caption(""Two"") size(400, 350)
@@ -119,6 +133,25 @@ sr = 48000
             Assert.IsFalse(Cabbage3Parser.IsCabbage3(Csd2),
                            "a Cabbage 2 section wraps its widget lines in the same tags");
             Assert.IsNull(Cabbage3Parser.Read(Csd2));
+        }
+
+        [Test]
+        public void A_section_that_is_only_the_widget_array_is_claimed_and_read()
+        {
+            Assert.IsTrue(Cabbage3Parser.IsCabbage3(Csd3Array),
+                          "a section may be the widget array on its own, with no document around it");
+
+            var reading = Cabbage3Parser.Read(Csd3Array);
+            Assert.IsNotNull(reading, "the array form has to reach the JSON reader, not the line parser");
+
+            Assert.IsNull(reading.Error, "the section should have been read: {0}", reading.Error);
+            // The form becomes a controller of its own, as it does in the object form.
+            Assert.AreEqual(2, reading.Controllers.Count, "got: {0}", Shape(reading));
+
+            var cutoff = Channel(reading, "cutoff");
+            Assert.AreEqual(20f, cutoff.min);
+            Assert.AreEqual(20000f, cutoff.max);
+            Assert.AreEqual(1000f, cutoff.value);
         }
 
         [Test]

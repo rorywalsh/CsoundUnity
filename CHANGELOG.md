@@ -6,6 +6,7 @@
 - [Change] The iOS libraries ship as a device archive and a simulator archive, in place of the XCFrameworks
 - [Change] An iOS build requires iOS 15, a visionOS build visionOS 1.0
 - [Add] A MIDI source connected after the scene starts is picked up, on macOS, iOS and visionOS
+- [Fix] A Cabbage 3 csd whose widget section is a JSON array, rather than an object, is read as Cabbage 3
 
 ## [4.0.0-alpha.3] - 2026-11-28
 

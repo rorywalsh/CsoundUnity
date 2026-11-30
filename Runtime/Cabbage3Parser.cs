@@ -98,7 +98,31 @@ namespace Csound.Unity
         internal static bool IsCabbage3(string csdContent)
         {
             string json;
-            return TryGetCabbageBlock(csdContent, out json) && json[0] == '{';
+            return TryGetCabbageBlock(csdContent, out json) && LooksLikeJson(json);
+        }
+
+        /// <summary>
+        /// Whether a section is the JSON of Cabbage 3 rather than the widget lines of Cabbage 2.
+        /// </summary>
+        /// <remarks>
+        /// A section may be the whole document, <c>{ "widgets": [ ... ] }</c>, or the widget array
+        /// on its own, <c>[ ... ]</c>. Cabbage ships examples of both.
+        /// </remarks>
+        private static bool LooksLikeJson(string json)
+        {
+            return !string.IsNullOrEmpty(json) && (json[0] == '{' || json[0] == '[');
+        }
+
+        /// <summary>
+        /// A bare widget array becomes the document that <see cref="Cabbage3Document"/> expects.
+        /// </summary>
+        /// <remarks>
+        /// <c>JsonUtility</c> cannot deserialise an array at the top level at all, so the wrapper
+        /// has to be added here rather than handled further down.
+        /// </remarks>
+        private static string AsDocument(string json)
+        {
+            return json[0] == '[' ? "{\"widgets\":" + json + "}" : json;
         }
 
         #endregion
@@ -169,9 +193,9 @@ namespace Csound.Unity
             if (!TryGetCabbageBlock(csdContent, out json)) return null;
             // A Cabbage 2 section lives between the same tags, and must go back to the line parser
             // rather than through a JSON reader that would find nothing in it and say nothing.
-            if (json[0] != '{') return null;
+            if (!LooksLikeJson(json)) return null;
 
-            return Convert(json);
+            return Convert(AsDocument(json));
         }
 
         private static Cabbage3Reading Convert(string json)
