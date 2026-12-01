@@ -13,6 +13,8 @@ namespace Csound.Unity.Samples.GranularSynthesis.Partikkel
         private CharacterController _controller;
         private float _startY;
         private Vector2 _rotation = Vector2.zero;
+        private Rigidbody _grabbedCube;
+        private Vector3 _grabOffset;
 #if !ENABLE_LEGACY_INPUT_MANAGER && ENABLE_INPUT_SYSTEM
         private static bool _inputWarningShown = false;
 #endif
@@ -23,11 +25,27 @@ namespace Csound.Unity.Samples.GranularSynthesis.Partikkel
         {
             _controller = GetComponent<CharacterController>();
             _startY = transform.position.y;
+#if ENABLE_LEGACY_INPUT_MANAGER || !ENABLE_INPUT_SYSTEM
+            if (Application.isFocused) Cursor.lockState = CursorLockMode.Locked;
+#endif
         }
 
         void Update()
         {
 #if ENABLE_LEGACY_INPUT_MANAGER || !ENABLE_INPUT_SYSTEM
+            if (!Application.isFocused || Input.GetKeyDown(KeyCode.Escape))
+            {
+                ReleaseCursor();
+                return;
+            }
+
+            if (Cursor.lockState != CursorLockMode.Locked)
+            {
+                _grabbedCube = null;
+                if (Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLockMode.Locked;
+                return;
+            }
+
             _rotation.y += Input.GetAxis("Mouse X");
             _rotation.x += -Input.GetAxis("Mouse Y");
 
@@ -40,6 +58,13 @@ namespace Csound.Unity.Samples.GranularSynthesis.Partikkel
             _controller.Move(move * _speed * Time.deltaTime);
             // clamp the movement on the y axis
             transform.position = new Vector3(transform.position.x, _startY, transform.position.z);
+
+            if (!Input.GetMouseButton(0)) _grabbedCube = null;
+            if (Input.GetMouseButtonDown(0))
+            {
+                _grabbedCube = FindCubeToGrab();
+                if (_grabbedCube) _grabOffset = transform.InverseTransformPoint(_grabbedCube.position);
+            }
 #else
             if (!_inputWarningShown)
             {
@@ -49,11 +74,35 @@ namespace Csound.Unity.Samples.GranularSynthesis.Partikkel
 #endif
         }
 
+        void FixedUpdate()
+        {
+            if (!_grabbedCube || Cursor.lockState != CursorLockMode.Locked) return;
+
+            var offset = transform.TransformPoint(_grabOffset) - _grabbedCube.position;
+            offset.y = 0f;
+            var targetVelocity = Vector3.ClampMagnitude(offset * 8f, 15f);
+            var velocity = _grabbedCube.GetPointVelocity(_grabbedCube.worldCenterOfMass);
+            _grabbedCube.AddForce(targetVelocity - velocity, ForceMode.VelocityChange);
+        }
+
+        void OnGUI()
+        {
+            if (Cursor.lockState == CursorLockMode.Locked && Event.current.type == EventType.Repaint)
+                GUI.DrawTexture(new Rect(Screen.width / 2f - 2f, Screen.height / 2f - 2f, 4f, 4f), Texture2D.whiteTexture);
+        }
+
+        void OnDisable()
+        {
+#if ENABLE_LEGACY_INPUT_MANAGER || !ENABLE_INPUT_SYSTEM
+            ReleaseCursor();
+#endif
+        }
+
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
             var body = hit.collider.attachedRigidbody;
             // do nothing if there's no rigidbody
-            if (body == null || body.isKinematic) return;
+            if (body == null || body.isKinematic || body == _grabbedCube) return;
             // this could be superfluous, discards the cases where the player pushes the objects downwards
             if (hit.moveDirection.y < -0.1f) return;
 
@@ -66,5 +115,30 @@ namespace Csound.Unity.Samples.GranularSynthesis.Partikkel
             body.AddForceAtPosition(pushDir * _speed * _pushPower, new Vector3(0, 0.5f, 0));
         }
         #endregion
+
+        private Rigidbody FindCubeToGrab()
+        {
+            var ray = new Ray(transform.position, transform.forward);
+            var reach = 12f;
+            if (Physics.Raycast(ray, out var hit, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.rigidbody && hit.rigidbody.TryGetComponent<ParameterSetter>(out _))
+                    return hit.rigidbody;
+
+                reach = hit.distance;
+            }
+
+            if (Physics.SphereCast(ray, 0.3f, out hit, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                hit.rigidbody && hit.rigidbody.TryGetComponent<ParameterSetter>(out _))
+                return hit.rigidbody;
+
+            return null;
+        }
+
+        private void ReleaseCursor()
+        {
+            _grabbedCube = null;
+            Cursor.lockState = CursorLockMode.None;
+        }
     }
 }

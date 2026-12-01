@@ -192,8 +192,8 @@ MonoBehaviour:
   m_Text: 'The output is routed to 8 different AudioSources (using CsoundUnityChild),
     constantly rotating between them.
 
-    Move the cubes around (using WASD keys
-    and looking with the mouse) to change the Csound parameters'
+    WASD to move, mouse to look.
+    Aim at a cube and hold left mouse to drag. Esc releases the cursor.'
 --- !u!222 &44941942
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1156,8 +1156,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _mouseSpeed: 3
-  _speed: 50
-  _pushPower: 2
+  _speed: 20
+  _pushPower: 5
 --- !u!1 &964008221
 GameObject:
   m_ObjectHideFlags: 0
