@@ -65,6 +65,13 @@ Saving and recalling CsoundUnity presets at runtime.
 **Samplers**  
 Audio clip playback, processing, and external audio file handling through Csound.
 See [Loading external files](loading_external_files.md) for the loading mechanisms these samples illustrate.
+- **Signal Scanner** uses a tunable receiver and a directional antenna to recover a voice from
+  radio interference. Unity sends normalised `tuning` and `alignment` values to Csound, which
+  filters the AudioClip and synthesises the interference and search tone. The sample uses
+  **Process Audio Clip** on the default audio path in native builds. It reuses `fox.wav` from
+  **Process Audio Clip**. Replace the AudioSource clip to try your own transmission.
+  The scanner's code and scene are MIT. The recording is LGPL-2.1-or-later, with both licences
+  included in the imported Samplers category.
 
 **Sequencers**  
 Step sequencers built with CsoundUnity channels.
