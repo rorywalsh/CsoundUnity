@@ -22,7 +22,8 @@ SOFTWARE.
 
 ## Scope
 
-The MIT licence above applies to the Signal Scanner C# script, Csound orchestra, and Unity scene.
+The MIT licence above applies to the Signal Scanner C# script, Csound orchestra, Unity scene and
+presets.
 
 The scene uses the Csound test recording `fox.wav` from the neighbouring **Process Audio Clip**
 sample under the LGPL-2.1-or-later licence. The licence text is in that sample's

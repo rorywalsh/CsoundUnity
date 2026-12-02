@@ -17,6 +17,7 @@ namespace Csound.Unity.Samples.SignalScanner
 
         [SerializeField, Range(MinFrequency, MaxFrequency)] private float _stationFrequency = 97.4f;
         [SerializeField, Range(0f, 360f)] private float _stationBearing = 55f;
+        [SerializeField] private CsoundUnityPreset[] _radioPresets = System.Array.Empty<CsoundUnityPreset>();
 
         private CsoundUnity _csound;
         private AudioSource _transmission;
@@ -62,14 +63,18 @@ namespace Csound.Unity.Samples.SignalScanner
             }
 
             var previousMatrix = GUI.matrix;
-            var scale = Mathf.Min(Screen.width / 760f, Screen.height / 480f);
+            const float height = 485f;
+            var scale = Mathf.Min(Screen.width / 760f, Screen.height / 525f);
             GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width - 720 * scale) / 2f,
-                (Screen.height - 440 * scale) / 2f), Quaternion.identity, Vector3.one * scale);
+                (Screen.height - height * scale) / 2f), Quaternion.identity, Vector3.one * scale);
 
-            Fill(new Rect(0, 0, 720, 440), Panel);
-            GUI.Label(new Rect(28, 22, 400, 44), "Signal Scanner", _title);
+            Fill(new Rect(0, 0, 720, height), Panel);
+            GUI.Label(new Rect(28, 22, 660, 44), "Signal Scanner", _title);
             if (_canPlay)
+            {
                 DrawReceiver();
+                if (_radioPresets.Length > 0) DrawPresets();
+            }
             else
                 GUI.Label(new Rect(28, 80, 650, 32),
                     "The receiver needs an AudioClip and Process Audio Clip on a native build.", _label);
@@ -115,6 +120,27 @@ namespace Csound.Unity.Samples.SignalScanner
             GUI.Label(new Rect(north.x - 8, north.y - 12, 24, 28), "N", _label);
             DrawLine(centre, centre + Direction(_bearing) * 93f, 5f, Signal);
             Fill(new Rect(centre.x - 4, centre.y - 4, 8, 8), Signal);
+        }
+
+        private void DrawPresets()
+        {
+            var previousEnabled = GUI.enabled;
+            var previousColor = GUI.backgroundColor;
+            GUI.enabled = previousEnabled && _csound.IsInitialized;
+            var selected = _csound.CurrentPreset;
+            var width = (684f - 10f * (_radioPresets.Length - 1)) / _radioPresets.Length;
+            for (var index = 0; index < _radioPresets.Length; index++)
+            {
+                var preset = _radioPresets[index];
+                if (!preset) continue;
+
+                GUI.backgroundColor = preset == selected || (selected == null && index == 0) ? Signal : previousColor;
+                var bounds = new Rect(18f + index * (width + 10f), 411f, width, 35f);
+                if (GUI.Button(bounds, preset.presetName))
+                    _csound.SetPreset(preset);
+            }
+            GUI.backgroundColor = previousColor;
+            GUI.enabled = previousEnabled;
         }
 
         private static Vector2 Direction(float degrees)

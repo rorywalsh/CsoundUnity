@@ -65,13 +65,16 @@ Saving and recalling CsoundUnity presets at runtime.
 **Samplers**  
 Audio clip playback, processing, and external audio file handling through Csound.
 See [Loading external files](loading_external_files.md) for the loading mechanisms these samples illustrate.
-- **Signal Scanner** uses a tunable receiver and a directional antenna to recover a voice from
-  radio interference. Unity sends normalised `tuning` and `alignment` values to Csound, which
-  filters the AudioClip and synthesises the interference and search tone. The sample uses
-  **Process Audio Clip** on the default audio path in native builds. It reuses `fox.wav` from
-  **Process Audio Clip**. Replace the AudioSource clip to try your own transmission.
-  The scanner's code and scene are MIT. The recording is LGPL-2.1-or-later, with both licences
-  included in the imported Samplers category.
+- **Signal Scanner** uses a tunable receiver and directional antenna to recover a voice from
+  radio interference. Unity sends `tuning` and `alignment` to Csound. Under weak reception,
+  Csound can repeat grains of recently received speech, flutter, mute, or simulate a squelch
+  with a noise burst when it reopens. Switch between **Digital Stream**, **Early AM** and
+  **Walkie-talkie** in Game View. The Cabbage controls in the CsoundUnity Inspector expose
+  noise colour, dropout chance and length, grain length, filtering, drive and crackle.
+  The sample uses **Process Audio Clip** on the default audio path in native builds and
+  *fox.wav* from **Process Audio Clip**. Replace the AudioSource clip to try your own
+  transmission. The scanner is MIT and the recording is LGPL-2.1-or-later. Both licence
+  texts are included in the imported Samplers category.
 
 **Sequencers**  
 Step sequencers built with CsoundUnity channels.

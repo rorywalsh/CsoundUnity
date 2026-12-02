@@ -259,10 +259,264 @@ MonoBehaviour:
   csoundScore:
   environmentSettings: []
   _csoundFileGUID: fe7c7f17739c496183f44d7cf597a68a
-  _csoundString: "<CsoundSynthesizer>\n<CsOptions>\n-n -d\n</CsOptions>\n<CsInstruments>\n; SPDX-License-Identifier: MIT\n\nksmps = 32\nnchnls = 2\nnchnls_i = 2\n0dbfs = 1\n\ninstr 1\n    kTuning limit chnget:k(\"tuning\"), 0, 1\n    kAlignment limit chnget:k(\"alignment\"), 0, 1\n    kTuning portk kTuning, 0.035\n    kAlignment portk kAlignment, 0.04\n    kReception = kTuning * kAlignment\n\n    aVoice inch 1\n    aVoice butterhp aVoice, 650 - 420 * kReception\n    aVoice butterlp aVoice, 800 + 3100 * kReception\n    kVoice portk kReception ^ 2.2, 0.02\n    aVoiceGain interp kVoice\n\n    aNoise rand 1\n    aStatic butterhp aNoise, 550\n    aStatic butterlp aStatic, 6000\n    aStaticGain interp 0.016 + 0.10 * (1 - kReception)\n\n    ; The pilot gets stronger as the antenna points toward the transmitter.\n    ; A mistuned receiver also makes the pilot higher and rougher.\n    aPulse phasor 1.8\n    aEnvelope = 34 * aPulse * (1 - aPulse) ^ 12\n    aPilot oscili 1, 520 + 920 * (1 - kTuning)\n    kPilotFade limit (0.75 - kReception) / 0.75, 0, 1\n    aPilotGain interp (0.008 + 0.085 * kAlignment) * kPilotFade\n    aInterference oscili 1, 34 + 70 * (1 - kTuning)\n    aPilot = aPilot * aEnvelope * aPilotGain * (1 + 0.7 * aInterference * (1 - kTuning))\n\n    aRadio = 0.8 * aVoice * aVoiceGain + aStatic * aStaticGain + aPilot\n    aOut = 0.9 * tanh(aRadio)\n    out aOut, aOut\nendin\n</CsInstruments>\n<CsScore>\nf 0 z\ni 1 0 z\n</CsScore>\n</CsoundSynthesizer>\n"
+  _csoundString: "<Cabbage>\nform caption(\"Signal Scanner\") size(456, 408) pluginId(\"RaSc\")\ncombobox bounds(12, 12, 210, 26) channel(\"noiseColor\") caption(\"Noise colour\") items(\"White\", \"Pink\", \"Brown\") value(2)\ncombobox bounds(234, 12, 210, 26) channel(\"dropoutStyle\") caption(\"Dropout\") items(\"Packet Repeat\", \"Flutter\", \"Squelch\", \"Mute\") value(1)\nhslider bounds(12, 46, 432, 30) channel(\"noiseLevel\") text(\"Noise\") range(0, 0.4, 0.12, 1, 0.001)\nhslider bounds(12, 78, 432, 30) channel(\"dropoutAmount\") text(\"Dropout chance\") range(0, 1, 0.9, 1, 0.01)\nhslider bounds(12, 110, 432, 30) channel(\"dropoutMs\") text(\"Dropout length (ms)\") range(50, 450, 300, 1, 1)\nhslider bounds(12, 142, 432, 30) channel(\"grainMs\") text(\"Grain length (ms)\") range(25, 130, 68, 1, 1)\nhslider bounds(12, 174, 432, 30) channel(\"lowCut\") text(\"Low cut (Hz)\") range(60, 1100, 100, 1, 1)\nhslider bounds(12, 206, 432, 30) channel(\"highCut\") text(\"High cut (Hz)\") range(1100, 9000, 7400, 1, 1)\nhslider bounds(12, 238, 432, 30) channel(\"drive\") text(\"Drive\") range(0, 1, 0.05, 1, 0.01)\nhslider bounds(12, 270, 432, 30) channel(\"crackle\") text(\"Crackle\") range(0, 1, 0, 1, 0.01)\nhslider bounds(12, 318, 432, 30) channel(\"tuning\") text(\"Tuning\") range(0, 1, 0, 1, 0.001)\nhslider bounds(12, 350, 432, 30) channel(\"alignment\") text(\"Alignment\") range(0, 1, 0, 1, 0.001)\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n -d\n</CsOptions>\n<CsInstruments>\n; SPDX-License-Identifier: MIT\n\nksmps = 32\nnchnls = 2\nnchnls_i = 2\n0dbfs = 1\n\ninstr 1\n    kTuning portk limit(chnget:k(\"tuning\"), 0, 1), 0.035\n    kAlignment portk limit(chnget:k(\"alignment\"), 0, 1), 0.04\n    kReception = kTuning * kAlignment\n    kLoss = limit((0.9 - kReception) / 0.9, 0, 1)\n\n    kChance limit chnget:k(\"dropoutAmount\"), 0, 1\n    kLength = limit(chnget:k(\"dropoutMs\"), 50, 450) * 0.001\n    kNow timeinsts\n    kStart init 0\n    kEnd init 0\n    kTick metro 1.6 + 3.8 * kLoss\n    kDraw random 0, 1\n    kLengthVariance random 0.6, 1\n    if kTick == 1 && kNow >= kEnd + 0.065 && kDraw < kChance * sqrt(kLoss) then\n        kStart = kNow\n        kEnd = kNow + kLength * kLengthVariance\n    endif\n    kDrop = (kNow < kEnd ? 1 : 0)\n    kDropBlend portk kDrop, 0.007\n\n    ; During a dropout, the increasing delay holds the read position in the captured speech.\n    ; Half-grain offsets and complementary Hann windows hide each head wrapping.\n    kGrain portk limit(chnget:k(\"grainMs\"), 25, 130) * 0.001, 0.045, 0.068\n    aPhase phasor 1 / kGrain\n    aPhaseB wrap aPhase + 0.5, 0, 1\n    aWindow = 0.5 - 0.5 * cos(aPhase * 2 * $M_PI)\n    aAge interp limit(kNow - kStart, 0, 0.56)\n    aOffset = 0.165 + aAge\n    aInput inch 1\n    aBuffer delayr 0.8\n    aLive deltap3 0.026\n    aGrainA deltap3 aOffset - aPhase * kGrain\n    aGrainB deltap3 aOffset - aPhaseB * kGrain\n    delayw aInput\n    aRepeat = aGrainA * aWindow + aGrainB * (1 - aWindow)\n\n    kStyle limit chnget:k(\"dropoutStyle\"), 1, 4\n    kPacket portk (kStyle == 1 ? 1 : 0), 0.015\n    kFlutter portk (kStyle == 2 ? 1 : 0), 0.015\n    kSquelch portk (kStyle == 3 ? 1 : 0), 0.015\n    kFlutterOsc oscili 1, 5 + 6 * kLoss\n    kMute = kDropBlend * (1 - kFlutter * (0.62 + 0.20 * kFlutterOsc))\n    kSquelchBurst portk kSquelch * (kNow >= kEnd && kNow < kEnd + 0.055 && kEnd > 0 ? 1 : 0), 0.004\n    aLiveGain interp 1 - kMute\n    aRepeatGain interp kDropBlend * kPacket\n    aVoice = aLive * aLiveGain + aRepeat * aRepeatGain\n\n    kLow portk limit(chnget:k(\"lowCut\"), 60, 1100) + 360 * kLoss, 0.04\n    kHigh portk limit(chnget:k(\"highCut\"), 1100, sr * 0.43), 0.04\n    aVoice butterhp aVoice, kLow\n    aVoice butterlp aVoice, max(kLow + 100, kHigh * (1 - 0.70 * kLoss))\n    kDrive portk limit(chnget:k(\"drive\"), 0, 1), 0.025\n    aVoice = tanh(aVoice * (1 + 6 * kDrive)) / (1 + 2.7 * kDrive)\n    aVoiceGain interp 0.87 * kReception ^ 1.35\n\n    aWhite rand 1\n    aPink pinkish aWhite, 1\n    aBrown tone aWhite, 115\n    aBrown butterhp aBrown, 45\n    kNoiseColor limit chnget:k(\"noiseColor\"), 1, 3\n    kPinkMix portk (kNoiseColor == 2 ? 1 : 0), 0.023\n    kBrownMix portk (kNoiseColor == 3 ? 1 : 0), 0.023\n    aNoise = aWhite * (1 - kPinkMix - kBrownMix) + aPink * kPinkMix + aBrown * kBrownMix * 3.2\n    aNoise butterlp aNoise, min(sr * 0.42, 2200 + kHigh * 0.65)\n    kNoiseLevel portk limit(chnget:k(\"noiseLevel\"), 0, 0.4), 0.03\n    aNoiseGain interp kNoiseLevel * (0.105 + 0.66 * kLoss + 0.21 * kSquelch * kDropBlend)\n    kCrackle portk limit(chnget:k(\"crackle\"), 0, 1), 0.026\n    aCrackle dust2 0.6 * kCrackle, 2 + 95 * kCrackle\n    aCrackle butterbp aCrackle, 1800, 2200\n    aBurst butterbp aWhite, 2400, 2500\n    aRadio = aVoice * aVoiceGain + aNoise * aNoiseGain + 0.8 * aCrackle + 0.22 * aBurst * kSquelchBurst\n    aOut = 0.9 * tanh(aRadio)\n    out aOut, aOut\nendin\n</CsInstruments>\n<CsScore>\nf 0 z\ni 1 0 z\n</CsScore>\n</CsoundSynthesizer>\n"
   _csoundFileName: SignalScanner.csd
   _csoundAsset: {fileID: 102900000, guid: fe7c7f17739c496183f44d7cf597a68a, type: 3}
-  _channels: []
+  _channels:
+  - type: form
+    channel: ''
+    text: ''
+    caption: Signal Scanner
+    min: 0
+    max: 0
+    value: 0
+    skew: 0
+    increment: 0
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 0
+    y: 0
+    width: 456
+    height: 408
+  - type: combobox
+    channel: noiseColor
+    text: ''
+    caption: Noise colour
+    min: 1
+    max: 3
+    value: 1
+    skew: 1
+    increment: 0.001
+    options:
+    - White
+    - Pink
+    - Brown
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 12
+    width: 210
+    height: 26
+  - type: combobox
+    channel: dropoutStyle
+    text: ''
+    caption: Dropout
+    min: 1
+    max: 4
+    value: 0
+    skew: 1
+    increment: 0.001
+    options:
+    - Packet Repeat
+    - Flutter
+    - Squelch
+    - Mute
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 234
+    y: 12
+    width: 210
+    height: 26
+  - type: hslider
+    channel: noiseLevel
+    text: Noise
+    caption: ''
+    min: 0
+    max: 0.4
+    value: 0.12
+    skew: 1
+    increment: 0.001
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 46
+    width: 432
+    height: 30
+  - type: hslider
+    channel: dropoutAmount
+    text: Dropout chance
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.9
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 78
+    width: 432
+    height: 30
+  - type: hslider
+    channel: dropoutMs
+    text: Dropout length (ms)
+    caption: ''
+    min: 50
+    max: 450
+    value: 300
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 110
+    width: 432
+    height: 30
+  - type: hslider
+    channel: grainMs
+    text: Grain length (ms)
+    caption: ''
+    min: 25
+    max: 130
+    value: 68
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 142
+    width: 432
+    height: 30
+  - type: hslider
+    channel: lowCut
+    text: Low cut (Hz)
+    caption: ''
+    min: 60
+    max: 1100
+    value: 100
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 174
+    width: 432
+    height: 30
+  - type: hslider
+    channel: highCut
+    text: High cut (Hz)
+    caption: ''
+    min: 1100
+    max: 9000
+    value: 7400
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 206
+    width: 432
+    height: 30
+  - type: hslider
+    channel: drive
+    text: Drive
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.05
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 238
+    width: 432
+    height: 30
+  - type: hslider
+    channel: crackle
+    text: Crackle
+    caption: ''
+    min: 0
+    max: 1
+    value: 0
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 270
+    width: 432
+    height: 30
+  - type: hslider
+    channel: tuning
+    text: Tuning
+    caption: ''
+    min: 0
+    max: 1
+    value: 0
+    skew: 1
+    increment: 0.001
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 318
+    width: 432
+    height: 30
+  - type: hslider
+    channel: alignment
+    text: Alignment
+    caption: ''
+    min: 0
+    max: 1
+    value: 0
+    skew: 1
+    increment: 0.001
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 350
+    width: 432
+    height: 30
   _availableAudioChannels: []
   _nchnls: 2
   _audioChannelsToAdd: []
@@ -271,14 +525,14 @@ MonoBehaviour:
   _drawTestScore: 0
   _drawSettings: 1
   _drawAudioInputRoutes: 1
-  _drawChannels: 0
+  _drawChannels: 1
   _drawAudioChannels: 0
   _drawPresets: 0
   _drawPresetsLoad: 0
   _drawPresetsSave: 0
   _drawPresetsImport: 0
   _showRuntimeEnvironmentPath: 0
-  _currentPreset:
+  _currentPreset: {fileID: 11400000, guid: 1935a01f270e4b8f89387a526f7c6deb, type: 2}
   _currentPresetSaveFolder:
   _currentPresetLoadFolder:
   _audioRoutingBufferSize: 512
@@ -411,6 +665,10 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   _stationFrequency: 97.4
   _stationBearing: 55
+  _radioPresets:
+  - {fileID: 11400000, guid: 1935a01f270e4b8f89387a526f7c6deb, type: 2}
+  - {fileID: 11400000, guid: 4061d328038947ba8bb1c0696cd7fe1c, type: 2}
+  - {fileID: 11400000, guid: 8db4f693ef0b4e1db356f897533a7350, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
