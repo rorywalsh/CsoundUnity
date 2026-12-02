@@ -54,6 +54,11 @@
       "path": "Samples~/GranularSynthesis"
     },
     {
+      "displayName": "Physical Modelling",
+      "description": "Sounds shaped by physical behaviour, such as a bow that creaks under tension and snaps on release.",
+      "path": "Samples~/PhysicalModelling"
+    },
+    {
       "displayName": "Sequencers",
       "description": "A collection of sequencers",
       "path": "Samples~/Sequencers"

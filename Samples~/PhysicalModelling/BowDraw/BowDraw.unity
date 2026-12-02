@@ -1,0 +1,740 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!29 &1
+OcclusionCullingSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_OcclusionBakeSettings:
+    smallestOccluder: 5
+    smallestHole: 0.25
+    backfaceThreshold: 100
+  m_SceneGUID: 00000000000000000000000000000000
+  m_OcclusionCullingData: {fileID: 0}
+--- !u!104 &2
+RenderSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 10
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_FogMode: 3
+  m_FogDensity: 0.01
+  m_LinearFogStart: 0
+  m_LinearFogEnd: 300
+  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientIntensity: 1
+  m_AmbientMode: 0
+  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_HaloStrength: 0.5
+  m_FlareStrength: 1
+  m_FlareFadeSpeed: 3
+  m_HaloTexture: {fileID: 0}
+  m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
+  m_DefaultReflectionMode: 0
+  m_DefaultReflectionResolution: 128
+  m_ReflectionBounces: 1
+  m_ReflectionIntensity: 1
+  m_CustomReflection: {fileID: 0}
+  m_Sun: {fileID: 0}
+  m_UseRadianceAmbientProbe: 0
+--- !u!157 &3
+LightmapSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
+  m_GISettings:
+    serializedVersion: 2
+    m_BounceScale: 1
+    m_IndirectOutputScale: 1
+    m_AlbedoBoost: 1
+    m_EnvironmentLightingMode: 0
+    m_EnableBakedLightmaps: 1
+    m_EnableRealtimeLightmaps: 0
+  m_LightmapEditorSettings:
+    serializedVersion: 12
+    m_Resolution: 2
+    m_BakeResolution: 40
+    m_AtlasSize: 1024
+    m_AO: 0
+    m_AOMaxDistance: 1
+    m_CompAOExponent: 1
+    m_CompAOExponentDirect: 0
+    m_ExtractAmbientOcclusion: 0
+    m_Padding: 2
+    m_LightmapParameters: {fileID: 0}
+    m_LightmapsBakeMode: 1
+    m_TextureCompression: 1
+    m_ReflectionCompression: 2
+    m_MixedBakeMode: 2
+    m_BakeBackend: 1
+    m_PVRSampling: 1
+    m_PVRDirectSampleCount: 32
+    m_PVRSampleCount: 512
+    m_PVRBounces: 2
+    m_PVREnvironmentSampleCount: 256
+    m_PVREnvironmentReferencePointCount: 2048
+    m_PVRFilteringMode: 1
+    m_PVRDenoiserTypeDirect: 1
+    m_PVRDenoiserTypeIndirect: 1
+    m_PVRDenoiserTypeAO: 1
+    m_PVRFilterTypeDirect: 0
+    m_PVRFilterTypeIndirect: 0
+    m_PVRFilterTypeAO: 0
+    m_PVREnvironmentMIS: 1
+    m_PVRCulling: 1
+    m_PVRFilteringGaussRadiusDirect: 1
+    m_PVRFilteringGaussRadiusIndirect: 5
+    m_PVRFilteringGaussRadiusAO: 2
+    m_PVRFilteringAtrousPositionSigmaDirect: 0.5
+    m_PVRFilteringAtrousPositionSigmaIndirect: 2
+    m_PVRFilteringAtrousPositionSigmaAO: 1
+    m_ExportTrainingData: 0
+    m_TrainingDataDestination: TrainingData
+    m_LightProbeSampleCountMultiplier: 4
+  m_LightingDataAsset: {fileID: 0}
+  m_LightingSettings: {fileID: 0}
+--- !u!196 &4
+NavMeshSettings:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_BuildSettings:
+    serializedVersion: 3
+    agentTypeID: 0
+    agentRadius: 0.5
+    agentHeight: 2
+    agentSlope: 45
+    agentClimb: 0.4
+    ledgeDropHeight: 0
+    maxJumpAcrossDistance: 0
+    minRegionArea: 2
+    manualCellSize: 0
+    cellSize: 0.16666667
+    manualTileSize: 0
+    tileSize: 256
+    buildHeightMesh: 0
+    maxJobWorkers: 0
+    preserveTilesOutsideBounds: 0
+    debug:
+      m_Flags: 0
+  m_NavMeshData: {fileID: 0}
+--- !u!1 &1036966230
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1036966233}
+  - component: {fileID: 1036966232}
+  - component: {fileID: 1036966231}
+  m_Layer: 0
+  m_Name: Main Camera
+  m_TagString: MainCamera
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!81 &1036966231
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  m_Enabled: 1
+--- !u!20 &1036966232
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.039, g: 0.035, b: 0.049, a: 1}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.3
+  far clip plane: 1000
+  field of view: 60
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: -1
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
+--- !u!4 &1036966233
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1218611534
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1218611537}
+  - component: {fileID: 1218611536}
+  - component: {fileID: 1218611535}
+  - component: {fileID: 1218611538}
+  m_Layer: 0
+  m_Name: Bow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1218611535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d20258c641c94f0ea3dc32cfe3de904, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  logCsoundOutput: 0
+  initializeOnAwake: 1
+  mute: 0
+  processClipAudio: 0
+  loudVolumeWarning: 1
+  loudWarningThreshold: 10
+  overrideSamplingRate: 0
+  audioRate: 48000
+  controlRate: 1500
+  ksmps: 32
+  updateOutputBuffer: 0
+  audioInputRoutes: []
+  muteAudioInputRoutes: 0
+  _measureDspLoad: 0
+  csoundScore:
+  environmentSettings: []
+  _csoundFileGUID: 37e1cbb5f5184a9483ac3078a826582c
+  _csoundString: "<Cabbage>\nform caption(\"Bow Draw & Release\") size(456, 532) pluginId(\"BwDr\")\nhslider bounds(12, 12, 432, 30) channel(\"drawCreakLevel\") text(\"Draw creak level\") range(0, 1.4, 1.11, 1, 0.01)\nhslider bounds(12, 44, 432, 30) channel(\"drawToneLevel\") text(\"Draw tone level\") range(0, 0.24, 0.134, 1, 0.001)\nhslider bounds(12, 76, 432, 30) channel(\"drawBasePitch\") text(\"Draw start pitch (Hz)\") range(70, 280, 95, 1, 1)\nhslider bounds(12, 108, 432, 30) channel(\"drawPitchRise\") text(\"Draw pitch rise (Hz)\") range(0, 500, 203, 1, 1)\nhslider bounds(12, 140, 432, 30) channel(\"drawBrightness\") text(\"Draw tone brightness\") range(0.25, 2, 1.84, 1, 0.01)\nhslider bounds(12, 182, 432, 30) channel(\"releaseLevel\") text(\"Release level\") range(0, 0.9, 0.7, 1, 0.01)\nhslider bounds(12, 214, 432, 30) channel(\"releasePitch\") text(\"Release string pitch (Hz)\") range(100, 350, 182, 1, 1)\nhslider bounds(12, 246, 432, 30) channel(\"releaseDecayMs\") text(\"Release ring decay (ms)\") range(25, 260, 125, 1, 1)\nhslider bounds(12, 278, 432, 30) channel(\"releaseClick\") text(\"Release click level\") range(0, 0.8, 0.52, 1, 0.01)\nhslider bounds(12, 320, 432, 26) channel(\"flightLevel\") text(\"Arrow flight level\") range(0, 1.8, 1.13, 1, 0.01)\nhslider bounds(12, 348, 432, 26) channel(\"flightCutoff\") text(\"Arrow low-pass (Hz)\") range(140, 1800, 1037, 0.6, 1)\nhslider bounds(12, 376, 432, 26) channel(\"flightDuration\") text(\"Arrow duration (x)\") range(0.25, 2, 0.7, 1, 0.05)\nhslider bounds(12, 404, 432, 26) channel(\"flightFade\") text(\"Arrow fade strength\") range(1.4, 8, 3.4, 1, 0.1)\nhslider bounds(12, 432, 432, 26) channel(\"flightDoppler\") text(\"Arrow Doppler drop (semitones)\") range(0, 16, 12, 1, 1)\nhslider bounds(12, 460, 432, 26) channel(\"flightDopplerStart\") text(\"Arrow Doppler start (%)\") range(1, 30, 4.5, 1, 0.5)\nhslider bounds(12, 488, 432, 26) channel(\"flightDopplerSweep\") text(\"Arrow Doppler sweep (%)\") range(5, 65, 46, 1, 1)\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n -d\n</CsOptions>\n<CsInstruments>\n; SPDX-License-Identifier: MIT\n\nksmps = 32\nnchnls = 2\n0dbfs = 1\n\nmaxalloc 2, 4\n\ninstr 1\n    kPull portk limit(chnget:k(\"tension\"), 0, 1), 0.035\n    kMotion portk limit(chnget:k(\"movement\"), 0, 1), 0.045\n    kCreakLevel portk limit(chnget:k(\"drawCreakLevel\"), 0, 1.4), 0.03, 1.11\n    kToneLevel portk limit(chnget:k(\"drawToneLevel\"), 0, 0.24), 0.03, 0.134\n    kBasePitch portk limit(chnget:k(\"drawBasePitch\"), 70, 280), 0.03, 95\n    kPitchRise portk limit(chnget:k(\"drawPitchRise\"), 0, 500), 0.03, 203\n    kBrightness portk limit(chnget:k(\"drawBrightness\"), 0.25, 2), 0.03, 1.84\n\n    kIrregular randomi 0.64, 1.36, 12\n    aPhase phasor (8 + 16 * kPull) * kIrregular\n    aPulse = 19 * aPhase * (1 - aPhase) ^ 7\n    aNoise rand 1\n    aGrain = aNoise * aPulse\n    aLimb mode aGrain, 142, 4.8\n    aGrip mode aGrain, 368, 6.2\n    aRub butterbp aGrain, 790 + 460 * kPull, 730\n    aCreakGain interp kCreakLevel * kMotion * (0.038 + 0.17 * kPull ^ 1.65)\n    aCreak = (0.37 * aLimb + 0.57 * aGrip + 0.21 * aRub) * aCreakGain\n\n    kWaver rspline 0.975, 1.025, 5, 11\n    kStringPitch = (kBasePitch + kPitchRise * kPull ^ 1.35) * kWaver\n    aFundamental poscil 1, kStringPitch\n    aOvertone poscil 0.34, 2 * kStringPitch\n    aTension butterlp aFundamental + aOvertone, kBrightness * (315 + 1080 * kPull ^ 2)\n    aTensionGain interp kToneLevel * kMotion * kPull ^ 1.2\n    aDraw = aCreak + aTension * aTensionGain * (0.7 + 0.3 * aPulse)\n    out aDraw, aDraw\nendin\n\ninstr 2\n    iPull limit p4, 0, 1\n    iReleaseLevel limit chnget:i(\"releaseLevel\"), 0, 0.9\n    iReleasePitch limit chnget:i(\"releasePitch\"), 100, 350\n    iReleaseDecay = limit(chnget:i(\"releaseDecayMs\"), 25, 260) * 0.001\n    iReflection = 0.87 ^ (0.115 / iReleaseDecay)\n    iReleaseClick limit chnget:i(\"releaseClick\"), 0, 0.8\n    iFlightLevel limit chnget:i(\"flightLevel\"), 0, 1.8\n    iFlightCutoff limit chnget:i(\"flightCutoff\"), 140, 1800\n    iFlightDuration = p3 * limit(chnget:i(\"flightDuration\"), 0.25, 2)\n    iFlightFade limit chnget:i(\"flightFade\"), 1.4, 8\n    iDopplerDrop limit chnget:i(\"flightDoppler\"), 0, 16\n    iDopplerStart = iFlightDuration * limit(chnget:i(\"flightDopplerStart\"), 1, 30) * 0.01\n    iDopplerSweep = iFlightDuration * limit(chnget:i(\"flightDopplerSweep\"), 5, 65) * 0.01\n    p3 = max(p3, iFlightDuration)\n    aNoise rand 1\n    aContact linseg 0, 0.0007, 1, 0.0032, 0.19, 0.0045, 0\n    aStrike = aNoise * aContact\n    aClick butterbp aStrike, 3200 + 520 * iPull, 3900\n    aString repluck 0, 0.62, iReleasePitch, 0.21, iReflection, aStrike * 0.55\n    aString butterhp aString, 110\n    aLimb mode aStrike, 136, 4\n    aFrame mode aStrike, 388, 6.4\n    aRing linseg 1, 0.028, 1, iReleaseDecay, 0.015, 0.048, 0\n    iStrength = sqrt(iPull)\n    aRelease = iReleaseLevel * iStrength * (0.36 * aString * aRing + 0.30 * aLimb + 0.17 * aFrame + iReleaseClick * aClick)\n\n    aFlightPhase line 0, iFlightDuration, 1\n    aFlightAttack limit aFlightPhase / 0.065, 0, 1\n    aFlightDistance limit 1 - aFlightPhase, 0, 1\n    aFlightGain = aFlightAttack * aFlightDistance ^ iFlightFade\n    kDistanceCutoff expseg iFlightCutoff, iFlightDuration, iFlightCutoff * (145 / 420)\n    iDopplerRatio = 2 ^ (-iDopplerDrop / 12)\n    kDoppler expseg 1, iDopplerStart, 1, iDopplerSweep, iDopplerRatio\n    kFlightCutoff = kDistanceCutoff * kDoppler\n    aFlight butterhp aNoise, 60\n    aFlight butterlp aFlight, kFlightCutoff\n    aFlight butterlp aFlight, kFlightCutoff\n    kFlightCenter = 0.63 * kFlightCutoff\n    aFlightFocus butterbp aFlight, kFlightCenter, 0.7 * kFlightCenter\n    aFlight += aFlightFocus * (iDopplerDrop / 12)\n    kFlightPan linseg 0.55, iFlightDuration, 0.93\n    aFlightL, aFlightR pan2 aFlight * aFlightGain * iFlightLevel * (0.30 + 0.50 * iPull) * iStrength, kFlightPan\n    out aRelease + aFlightL, aRelease + aFlightR\nendin\n</CsInstruments>\n<CsScore>\nf 0 z\ni 1 0 z\n</CsScore>\n</CsoundSynthesizer>\n"
+  _csoundFileName: BowDraw.csd
+  _csoundAsset: {fileID: 102900000, guid: 37e1cbb5f5184a9483ac3078a826582c, type: 3}
+  _channels:
+  - type: form
+    channel: ''
+    text: ''
+    caption: Bow Draw & Release
+    min: 0
+    max: 0
+    value: 0
+    skew: 0
+    increment: 0
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 0
+    y: 0
+    width: 456
+    height: 532
+  - type: hslider
+    channel: drawCreakLevel
+    text: Draw creak level
+    caption: ''
+    min: 0
+    max: 1.4
+    value: 1.11
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 12
+    width: 432
+    height: 30
+  - type: hslider
+    channel: drawToneLevel
+    text: Draw tone level
+    caption: ''
+    min: 0
+    max: 0.24
+    value: 0.134
+    skew: 1
+    increment: 0.001
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 44
+    width: 432
+    height: 30
+  - type: hslider
+    channel: drawBasePitch
+    text: Draw start pitch (Hz)
+    caption: ''
+    min: 70
+    max: 280
+    value: 95
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 76
+    width: 432
+    height: 30
+  - type: hslider
+    channel: drawPitchRise
+    text: Draw pitch rise (Hz)
+    caption: ''
+    min: 0
+    max: 500
+    value: 203
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 108
+    width: 432
+    height: 30
+  - type: hslider
+    channel: drawBrightness
+    text: Draw tone brightness
+    caption: ''
+    min: 0.25
+    max: 2
+    value: 1.84
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 140
+    width: 432
+    height: 30
+  - type: hslider
+    channel: releaseLevel
+    text: Release level
+    caption: ''
+    min: 0
+    max: 0.9
+    value: 0.7
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 182
+    width: 432
+    height: 30
+  - type: hslider
+    channel: releasePitch
+    text: Release string pitch (Hz)
+    caption: ''
+    min: 100
+    max: 350
+    value: 182
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 214
+    width: 432
+    height: 30
+  - type: hslider
+    channel: releaseDecayMs
+    text: Release ring decay (ms)
+    caption: ''
+    min: 25
+    max: 260
+    value: 125
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 246
+    width: 432
+    height: 30
+  - type: hslider
+    channel: releaseClick
+    text: Release click level
+    caption: ''
+    min: 0
+    max: 0.8
+    value: 0.52
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 278
+    width: 432
+    height: 30
+  - type: hslider
+    channel: flightLevel
+    text: Arrow flight level
+    caption: ''
+    min: 0
+    max: 1.8
+    value: 1.13
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 320
+    width: 432
+    height: 26
+  - type: hslider
+    channel: flightCutoff
+    text: Arrow low-pass (Hz)
+    caption: ''
+    min: 140
+    max: 1800
+    value: 1037
+    skew: 0.6
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 348
+    width: 432
+    height: 26
+  - type: hslider
+    channel: flightDuration
+    text: Arrow duration (x)
+    caption: ''
+    min: 0.25
+    max: 2
+    value: 0.7
+    skew: 1
+    increment: 0.05
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 376
+    width: 432
+    height: 26
+  - type: hslider
+    channel: flightFade
+    text: Arrow fade strength
+    caption: ''
+    min: 1.4
+    max: 8
+    value: 3.4
+    skew: 1
+    increment: 0.1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 404
+    width: 432
+    height: 26
+  - type: hslider
+    channel: flightDoppler
+    text: Arrow Doppler drop (semitones)
+    caption: ''
+    min: 0
+    max: 16
+    value: 12
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 432
+    width: 432
+    height: 26
+  - type: hslider
+    channel: flightDopplerStart
+    text: Arrow Doppler start (%)
+    caption: ''
+    min: 1
+    max: 30
+    value: 4.5
+    skew: 1
+    increment: 0.5
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 460
+    width: 432
+    height: 26
+  - type: hslider
+    channel: flightDopplerSweep
+    text: Arrow Doppler sweep (%)
+    caption: ''
+    min: 5
+    max: 65
+    value: 46
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 488
+    width: 432
+    height: 26
+  _availableAudioChannels: []
+  _nchnls: 2
+  _audioChannelsToAdd: []
+  _audioChannelsToRemove: []
+  _drawCsoundString: 0
+  _drawTestScore: 0
+  _drawSettings: 1
+  _drawAudioInputRoutes: 1
+  _drawChannels: 1
+  _drawAudioChannels: 0
+  _drawPresets: 0
+  _drawPresetsLoad: 0
+  _drawPresetsSave: 0
+  _drawPresetsImport: 0
+  _showRuntimeEnvironmentPath: 0
+  _currentPreset:
+  _currentPresetSaveFolder:
+  _currentPresetLoadFolder:
+  _audioRoutingBufferSize: 512
+  webGLAssetsList: []
+  _audioPath: 0
+  _generatorStartupDelay: 0
+--- !u!82 &1218611536
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &1218611537
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -6.23}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1218611538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fe7b57982ce4963b006feaef9c9ccce, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 1036966233}
+  - {fileID: 1218611537}

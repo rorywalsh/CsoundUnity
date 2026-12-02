@@ -56,6 +56,14 @@ FM synthesis examples.
 **Granular Synthesis**  
 Granular synthesis in interactive 3D scenes.
 
+**Physical Modelling**
+
+- **Bow Draw & Release** lets you draw and shoot a bow. Unity sends continuous `tension` and
+  `movement` channels for the creak and the rising tone of the string. The release event carries
+  the final draw amount and the arrow's time on screen. Csound synthesises the damped snap and
+  pans and fades the arrow's rush. Use the Bow object's **Control Channels** in Play Mode to
+  tune the draw, the release and the arrow's duration, low-pass filter and Doppler sweep.
+
 **Miscellaneous**  
 Assorted demos covering a variety of CsoundUnity features.
 
