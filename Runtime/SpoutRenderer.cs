@@ -122,9 +122,11 @@ namespace Csound.Unity
                 var invSpread = 1f / AudioPathShared.SpreadDivisor(
                     nchnls, buffer.channelCount, pannedByUnity ? bridge.SpatialBlend : 0f);
 
-                for (var f = 0; f < totalFrames; f++, _ksmpsIndex++)
+                for (var f = 0; f < totalFrames;)
                 {
-                    if (_ksmpsIndex >= ksmps)
+                    int result = 0;
+                    bool newPeriod = _ksmpsIndex >= ksmps;
+                    if (newPeriod)
                     {
                         // Spin-fill immediately before PerformKsmps, at the real ksmps boundary frame.
                         // Keep firing this even while paused: it is what refreshes Muted and Paused
@@ -137,42 +139,37 @@ namespace Csound.Unity
                         // those samples replay at full level. Audible as one buffer repeating.
                         outputGain = bridge.OutputGain;
 
-                        var result = 0;
                         if (!bridge.Paused) result = bridge.PerformKsmps();
                         _ksmpsIndex = 0;
-
-                        // Lets CsoundUnity do its per-ksmps work: named audio channels for
-                        // CsoundUnityChild and the waveform analysers.
-                        CsoundBridgeRegistry.InvokeKsmpsCallback(instanceId, f);
-
-                        // > 0, not != 0: a freed bridge answers DestroyedSentinel, and reading that as
-                        // a score end latches _performanceFinished. See the <returns> on
-                        // CsoundUnityBridge.PerformKsmps.
-                        if (result > 0)
-                        {
-                            // The score ended by itself. The main thread is told so it can fire
-                            // OnCsoundPerformanceFinished and call Stop().
-                            _performanceFinished = true;
-                            CsoundBridgeRegistry.InvokePerformanceFinishedCallback(instanceId);
-
-                            for (var ff = f; ff < totalFrames; ff++)
-                                for (var ch = 0; ch < buffer.channelCount; ch++)
-                                    buffer[ch, ff] = 0f;
-                            return;
-                        }
                     }
 
-                    var fade = AudioPathShared.NextFade(startupFadeFrames, ref _startupFadeIndex);
-
-                    for (var ch = 0; ch < buffer.channelCount; ch++)
+                    int count = System.Math.Min(ksmps - _ksmpsIndex, totalFrames - f);
+                    CsoundBridgeRegistry.GetOutputCallback(instanceId)?.Invoke(f, _ksmpsIndex, count, totalFrames, newPeriod);
+                    if (result > 0)
                     {
-                        var csoundCh = AudioPathShared.BedChannel(ch, nchnls);
-                        buffer[ch, f] = csoundCh < 0
-                            ? 0f
-                            : AudioPathShared.GuardSample(
-                                (float)bridge.GetSpoutSample(_ksmpsIndex, csoundCh)
-                                    * inv0dbfs * fade * outputGain * invSpread,
-                                loudLimit, ref loudPeak);
+                        _performanceFinished = true;
+                        CsoundBridgeRegistry.InvokePerformanceFinishedCallback(instanceId);
+                        for (var ff = f; ff < totalFrames; ff++)
+                            for (var ch = 0; ch < buffer.channelCount; ch++)
+                                buffer[ch, ff] = 0f;
+                        return;
+                    }
+
+                    int end = f + count;
+                    for (; f < end; f++, _ksmpsIndex++)
+                    {
+                        var fade = AudioPathShared.NextFade(startupFadeFrames, ref _startupFadeIndex);
+
+                        for (var ch = 0; ch < buffer.channelCount; ch++)
+                        {
+                            var csoundCh = AudioPathShared.BedChannel(ch, nchnls);
+                            buffer[ch, f] = csoundCh < 0
+                                ? 0f
+                                : AudioPathShared.GuardSample(
+                                    (float)bridge.GetSpoutSample(_ksmpsIndex, csoundCh)
+                                        * inv0dbfs * fade * outputGain * invSpread,
+                                    loudLimit, ref loudPeak);
+                        }
                     }
                 }
             }

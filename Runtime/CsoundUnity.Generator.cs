@@ -268,7 +268,7 @@ namespace Csound.Unity
 
             // Register the per-ksmps callback so we keep namedAudioChannelDataDict populated.
             // This lets CsoundUnityChild and waveform analysers work even in IAudioGenerator mode.
-            CsoundBridgeRegistry.RegisterKsmpsCallback(_generatorInstanceId, OnKsmpsCallback);
+            CsoundBridgeRegistry.RegisterOutputCallback(_generatorInstanceId, CaptureOutputSegment);
 
             // Register the performance-finished callback so that when CsoundRealtime.Process
             // detects a natural score end it can set performanceFinished = true on this instance,
@@ -336,7 +336,7 @@ namespace Csound.Unity
             _generatorInstanceId = CsoundBridgeRegistry.Register(csound);
 
             CsoundBridgeRegistry.RegisterSpinFillCallback(_generatorInstanceId, OnSpinFillCallback);
-            CsoundBridgeRegistry.RegisterKsmpsCallback(_generatorInstanceId, OnKsmpsCallback);
+            CsoundBridgeRegistry.RegisterOutputCallback(_generatorInstanceId, CaptureOutputSegment);
             CsoundBridgeRegistry.RegisterPerformanceFinishedCallback(_generatorInstanceId,
                 () => performanceFinished = true);
 
@@ -429,132 +429,78 @@ namespace Csound.Unity
             _dspSw.Restart();
         }
 
-        /// <summary>
-        /// Copies this ksmps block of Csound output into <c>_csoundOutBuffer</c>, the interleaved
-        /// all-channel buffer that <see cref="UpdateOutputBuffer"/> publishes as
-        /// <see cref="OutputBuffer"/>.
-        /// <para>
-        /// Mirrors what <c>ProcessBlock</c> does per sample, and exists for the RootOutput path,
-        /// which never reaches either of the other two places that fill this buffer.
-        /// </para>
-        /// </summary>
-        private void FillOutputBufferFromSpout(int bufferFrameOffset, int ksmpsLen)
-        {
-            var nchnls = (int)GetNchnls();
-            if (nchnls <= 0 || ksmpsLen <= 0) return;
-
-            var needed = bufferSize * nchnls;
-            if (_csoundOutBuffer == null || _csoundOutBuffer.Length != needed)
-                _csoundOutBuffer = new float[needed];
-
-            var inv0dbfs = AudioPathShared.Inv0dbfs(zerdbfs);
-            for (var k = 0; k < ksmpsLen; k++)
-            {
-                var frame = bufferFrameOffset + k;
-                if (frame >= bufferSize) break;
-                for (var ch = 0; ch < nchnls; ch++)
-                    _csoundOutBuffer[frame * nchnls + ch] = (float)GetOutputSample(k, ch) * inv0dbfs;
-            }
-        }
-
-        /// <summary>
-        /// Called on the audio thread by <see cref="CsoundRealtime.Process"/> (via
-        /// <see cref="CsoundBridgeRegistry"/>) after every <c>PerformKsmps</c>.
-        /// Mirrors exactly what <c>ProcessBlock</c> does on a per-ksmps basis, so that
-        /// <c>namedAudioChannelDataDict</c> is filled and published, and the waveform and
-        /// spectrum analysers keep working — even when audio is delivered via IAudioGenerator.
-        /// </summary>
-        /// <param name="bufferFrameOffset">
-        /// Index of the first frame (within the current DSP buffer) produced by this ksmps block.
-        /// </param>
-        private void OnKsmpsCallback(int bufferFrameOffset)
+        /// <summary>Copies the part of the current k-period consumed by this Unity callback.
+        /// A leading segment can belong to a period performed during the previous callback.</summary>
+        private void CaptureOutputSegment(int frameOffset, int periodOffset, int count, int blockFrames,
+            bool newPeriod)
         {
             // PerformKsmps just ran — stop timing and accumulate.
             // Do NOT restart here: the stopwatch stays idle until the next OnSpinFillCallback,
             // so Unity's scheduling overhead between cycles is never counted.
-            if (_measureDspLoad)
+            if (newPeriod && _measureDspLoad)
             {
                 _dspSw.Stop();
                 _dspAccumTicks += _dspSw.ElapsedTicks;
 
                 var ksmps = (int)GetKsmps();
-                if (ksmps > 0 && bufferFrameOffset + ksmps >= bufferSize)
+                if (ksmps > 0 && frameOffset + count == blockFrames)
                 {
                     var elapsedSec = _dspAccumTicks / (double)System.Diagnostics.Stopwatch.Frequency;
-                    var budgetSec  = audioRate > 0 ? bufferSize / (double)audioRate : 0;
+                    var budgetSec  = audioRate > 0 ? blockFrames / (double)audioRate : 0;
                     UpdateDspLoad(elapsedSec, budgetSec);
                 }
             }
-            // Keep channel lists in sync (adds/removes queued by AddAudioChannel / RemoveAudioChannel).
-            UpdateAvailableAudioChannels();
+            if (newPeriod) UpdateAvailableAudioChannels();
 
-            var ksmpsLen = (int)GetKsmps();
+            bool silent = IsSilenced;
+            bool captureMonitor = _audioPath == AudioPath.RootOutput && updateOutputBuffer;
+            int channels = _spoutChannelNames.Length;
+            if (captureMonitor && (_csoundOutBuffer == null || _csoundOutBuffer.Length != blockFrames * channels))
+                _csoundOutBuffer = new float[blockFrames * channels];
 
-            // Gated exactly as the equivalent blocks in ProcessBlock are. While paused there is
-            // nothing new to read out of Csound anyway, and while muted these live arrays must
-            // stay untouched: they are public, and CsoundUnityChild reads them directly, so
-            // filling them would let a muted instance keep sounding through its children.
-            // Publishing still happens below either way, as silence.
-            if (!IsSilenced)
+            if (!silent)
             {
-                foreach (var chanName in availableAudioChannels)
+                foreach (var name in availableAudioChannels)
                 {
-                    if (!namedAudioChannelTempBufferDict.ContainsKey(chanName)) continue;
-
-                    // Use the zero-allocation overload: writes directly into the pre-allocated
-                    // buffer, avoiding the managed MYFLT[] allocation that causes GC pauses.
-                    GetAudioChannel(chanName, namedAudioChannelTempBufferDict[chanName]);
-
-                    if (!namedAudioChannelDataDict.ContainsKey(chanName)) continue;
-
-                    // Write the ksmps samples into the correct frame range of the DSP buffer.
-                    var tempBuf = namedAudioChannelTempBufferDict[chanName];
-                    var dataArr = namedAudioChannelDataDict[chanName];
-                    for (var j = 0; j < ksmpsLen && j < tempBuf.Length && (bufferFrameOffset + j) < dataArr.Length; j++)
-                        dataArr[bufferFrameOffset + j] = tempBuf[j];
+                    if (!namedAudioChannelTempBufferDict.TryGetValue(name, out var temp)) continue;
+                    if (newPeriod) GetAudioChannel(name, temp);
+                    if (!namedAudioChannelDataDict.TryGetValue(name, out var dest)) continue;
+                    int length = System.Math.Min(count, System.Math.Min(temp.Length - periodOffset, dest.Length - frameOffset));
+                    if (length > 0) System.Array.Copy(temp, periodOffset, dest, frameOffset, length);
                 }
 
-                // Auto-populate spout named channels (main_out_0, main_out_1, ...) for routing.
-                if (_spoutChannelNames.Length > 0)
+                var inv0dbfs = AudioPathShared.Inv0dbfs(zerdbfs);
+                for (int ch = 0; ch < channels; ch++)
                 {
-                    var inv0dbfs = AudioPathShared.Inv0dbfs(zerdbfs);
-                    for (var ch = 0; ch < _spoutChannelNames.Length; ch++)
+                    namedAudioChannelDataDict.TryGetValue(_spoutChannelNames[ch], out var dest);
+                    int liveCount = dest == null ? 0 : System.Math.Min(count, dest.Length - frameOffset);
+                    if (!captureMonitor)
                     {
-                        if (!namedAudioChannelDataDict.TryGetValue(_spoutChannelNames[ch], out var spoutBuf)) continue;
-                        for (var k = 0; k < ksmpsLen; k++)
-                        {
-                            var frame = bufferFrameOffset + k;
-                            if (frame >= spoutBuf.Length) break;
-                            spoutBuf[frame] = GetOutputSample(k, ch) * inv0dbfs;
-                        }
+                        for (int i = 0; i < liveCount; i++)
+                            dest[frameOffset + i] = GetOutputSample(periodOffset + i, ch) * inv0dbfs;
+                        continue;
+                    }
+
+                    for (int i = 0; i < count; i++)
+                    {
+                        var sample = GetOutputSample(periodOffset + i, ch);
+                        if (i < liveCount) dest[frameOffset + i] = sample * inv0dbfs;
+                        _csoundOutBuffer[(frameOffset + i) * channels + ch] = (float)sample * inv0dbfs;
                     }
                 }
-
-                // Fill the full-channel buffer behind OutputBuffer. Only RootOutput needs it done
-                // here: the IAudioGenerator path gets it from OnAudioFilterRead, which Unity still
-                // calls with the generator's output, while RootOutput bypasses that callback
-                // entirely and so had nothing feeding the inspector monitors at all.
-                if (_audioPath == AudioPath.RootOutput && updateOutputBuffer)
-                    FillOutputBufferFromSpout(bufferFrameOffset, ksmpsLen);
             }
-
-            // On the last ksmps block of the DSP buffer the live arrays above are complete, so
-            // publish them for routed destinations and monitors. ProcessBlock does the same at
-            // the end of its own loop; this path never runs ProcessBlock, so without this an
-            // instance on the IAudioGenerator/RootOutput path would publish nothing and could
-            // not be used as a route source.
-            if (ksmpsLen > 0 && bufferFrameOffset + ksmpsLen >= bufferSize)
+            else if (captureMonitor)
             {
-                PublishAudioChannels(bufferSize, silent: IsSilenced);
-
-                if (_audioPath == AudioPath.RootOutput && updateOutputBuffer && _csoundOutBuffer != null)
-                    UpdateOutputBuffer(_csoundOutBuffer, (int)GetNchnls());
+                System.Array.Clear(_csoundOutBuffer, frameOffset * channels, count * channels);
             }
 
-            // Fire the same event that ProcessBlock fires so existing listeners keep working,
-            // and gate it the same way: while paused no PerformKsmps ran, so there is nothing
-            // to report and the two paths would otherwise disagree.
-            if (ShouldPerform) OnCsoundPerformKsmps?.Invoke();
+            if (frameOffset + count == blockFrames)
+            {
+                PublishAudioChannels(blockFrames, silent);
+                if (captureMonitor) UpdateOutputBuffer(_csoundOutBuffer, channels);
+            }
+
+            if (newPeriod && ShouldPerform) OnCsoundPerformKsmps?.Invoke();
         }
 
         #endregion
