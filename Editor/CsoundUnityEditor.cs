@@ -48,7 +48,7 @@ namespace Csound.Unity
 
         CsoundUnity csoundUnity;
         private static readonly GUIContent UnityAudioMetersLabel = new GUIContent("Show Unity Audio Meters",
-            "Display Unity's VU and DSP time meters in Play Mode. Enabling them continuously repaints the Inspector.");
+            "Show Unity's VU and DSP time meters in Play Mode. While enabled, the meters continuously repaint the Inspector, which can cause audio dropouts.");
         private static readonly EditorToggle ShowUnityAudioMeters = new EditorToggle("CsoundUnity.ShowUnityAudioMeters");
         private double _nextLiveRepaint;
         private static readonly ProfilerMarker RepaintMarker = new ProfilerMarker("CsoundUnity.Inspector.Repaint");
