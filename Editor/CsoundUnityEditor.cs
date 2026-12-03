@@ -24,6 +24,7 @@ using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Csound.Unity.Utilities;
+using Unity.Profiling;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
@@ -46,6 +47,12 @@ namespace Csound.Unity
         #region Fields
 
         CsoundUnity csoundUnity;
+        private static readonly GUIContent UnityAudioMetersLabel = new GUIContent("Unity Audio Meters",
+            "Show Unity's VU and DSP time meters. While open, Unity continuously repaints this Inspector.");
+        private bool _showUnityAudioMeters;
+        private double _nextLiveRepaint;
+        private static readonly ProfilerMarker RepaintMarker = new ProfilerMarker("CsoundUnity.Inspector.Repaint");
+        private static readonly ProfilerMarker GuiEventMarker = new ProfilerMarker("CsoundUnity.Inspector.OtherEvents");
 
         public static CsoundUnityEditor window;
 
@@ -323,24 +330,16 @@ namespace Csound.Unity
 
         public override void OnInspectorGUI()
         {
-            // DrawDefaultInspector renders the AudioFilterGUI bars (VU + DSP time) that
-            // Unity draws for any MonoBehaviour with OnAudioFilterRead — we want those.
-            // All public fields are [HideInInspector] so only the audio bars appear here.
-            //
-            // The try-catch is intentionally silent. AudioFilterGUI.DrawAudioFilterGUI ends with
-            // GUIView.current.Repaint(), the one dereference in that method that can be null, and
-            // it is null in more situations than the play→edit transition this comment used to
-            // blame: any IMGUI callback running outside a view hits it. On 6000.3 that is the
-            // layout measure pass (IMGUIContainer.DoMeasure, reached from EditorElementUpdater as
-            // the inspector rebuilds its elements), so it fires in bursts rather than once.
-            //
-            // Catching is safe because that call is the last statement in the method: the bars and
-            // the ms box have already been drawn, every layout group is balanced, and
-            // DoDrawDefaultInspector applied its serialized changes and disposes its
-            // LocalizationGroup in a finally as the exception unwinds. Only the meter's request to
-            // repaint itself is lost, and only on a pass that paints nothing.
-            try { base.DrawDefaultInspector(); }
-            catch { /* AudioFilterGUI: GUIView.current null — see above, safe to ignore */ }
+            using var sample = (Event.current.type == EventType.Repaint ? RepaintMarker : GuiEventMarker).Auto();
+            // Unity's built-in AudioFilterGUI requests another repaint while drawing its meters.
+            // Keep the full default inspector available without running that loop in normal playback.
+            if (Application.isPlaying)
+                _showUnityAudioMeters = EditorGUILayout.Foldout(_showUnityAudioMeters, UnityAudioMetersLabel, true);
+            if (!Application.isPlaying || _showUnityAudioMeters)
+            {
+                try { base.DrawDefaultInspector(); }
+                catch (NullReferenceException) { /* AudioFilterGUI can run without a current GUIView during layout. */ }
+            }
 
             this.serializedObject.Update();
 
@@ -705,19 +704,15 @@ namespace Csound.Unity
             var infoText = "";
             if (m_channelControllers != null)
             {
-                var captionFound = false;
-                for (int i = 0; i < m_channelControllers.arraySize && !captionFound; i++)
+                infoText = "No title";
+                var channels = csoundUnity != null ? csoundUnity.channels : null;
+                for (int i = 0; channels != null && i < channels.Count; i++)
                 {
-                    var cc = m_channelControllers.GetArrayElementAtIndex(i);
-                    var prop = cc.FindPropertyRelative("type");
-                    if (prop.stringValue.Contains("form"))
-                    {
-                        var cap = cc.FindPropertyRelative("caption");
-                        infoText = cap.stringValue;
-                        captionFound = true;
-                    }
+                    var controller = channels[i];
+                    if (controller?.type == null || !controller.type.Contains("form")) continue;
+                    infoText = controller.caption;
+                    break;
                 }
-                if (!captionFound) infoText = "No title";
             }
 
             EditorGUILayout.HelpBox(infoText, MessageType.None);
@@ -1131,30 +1126,27 @@ namespace Csound.Unity
 
                 EditorGUILayout.HelpBox("Control Channels", MessageType.None);
                 DrawOutOfRangeWarning();
+                var definitions = csoundUnity != null ? csoundUnity.channels : null;
                 if (m_channelControllers != null)
                     for (int i = 0; i < m_channelControllers.arraySize; i++)
                     {
                         var cc = m_channelControllers.GetArrayElementAtIndex(i);
                         var chanValue = cc.FindPropertyRelative("value");
-                        var text = cc.FindPropertyRelative("text").stringValue;
-                        var channel = cc.FindPropertyRelative("channel").stringValue;
+                        var definition = definitions != null && i < definitions.Count ? definitions[i] : null;
+                        var text = definition?.text ?? cc.FindPropertyRelative("text").stringValue;
+                        var channel = definition?.channel ?? cc.FindPropertyRelative("channel").stringValue;
                         string label = text.Length > 3 ? text : channel;
-                        var type = cc.FindPropertyRelative("type").stringValue;
+                        var type = definition?.type ?? cc.FindPropertyRelative("type").stringValue;
 
-                        // The box above names the channel; this is what says which row it is.
-                        // Restored at the end of the iteration, whichever branch drew it.
-                        var definition = csoundUnity != null && i < csoundUnity.channels.Count
-                                       ? csoundUnity.channels[i]
-                                       : null;
                         var outOfRange = definition != null && definition.IsOutOfRange(chanValue.floatValue);
                         var colorBefore = GUI.color;
                         if (outOfRange) GUI.color = new Color(1f, 0.82f, 0.35f);
 
                         if (type == "nslider")
                         {
-                            var min = cc.FindPropertyRelative("min").floatValue;
-                            var max = cc.FindPropertyRelative("max").floatValue;
-                            var increment = cc.FindPropertyRelative("increment").floatValue;
+                            var min = definition?.min ?? cc.FindPropertyRelative("min").floatValue;
+                            var max = definition?.max ?? cc.FindPropertyRelative("max").floatValue;
+                            var increment = definition?.increment ?? cc.FindPropertyRelative("increment").floatValue;
 
                             // FloatField (not Delayed) so that dragging the label gives real-time
                             // feedback, matching the UI component behaviour.
@@ -1172,7 +1164,7 @@ namespace Csound.Unity
                         }
                         else if (type == "encoder")
                         {
-                            var increment = cc.FindPropertyRelative("increment").floatValue;
+                            var increment = definition?.increment ?? cc.FindPropertyRelative("increment").floatValue;
 
                             // Encoder: unbounded FloatField — no min/max clamp.
                             // Dragging the label increments/decrements by the encoder's step size.
@@ -1190,11 +1182,11 @@ namespace Csound.Unity
                         else if (type == "hrange" || type == "vrange")
                         {
                             var minChan   = channel;
-                            var maxChan   = cc.FindPropertyRelative("channelY").stringValue;
-                            var absMin    = cc.FindPropertyRelative("min").floatValue;
-                            var absMax    = cc.FindPropertyRelative("max").floatValue;
+                            var maxChan   = definition?.channelY ?? cc.FindPropertyRelative("channelY").stringValue;
+                            var absMin    = definition?.min ?? cc.FindPropertyRelative("min").floatValue;
+                            var absMax    = definition?.max ?? cc.FindPropertyRelative("max").floatValue;
                             var value2    = cc.FindPropertyRelative("value2");
-                            var increment = cc.FindPropertyRelative("increment").floatValue;
+                            var increment = definition?.increment ?? cc.FindPropertyRelative("increment").floatValue;
 
                             EditorGUILayout.LabelField(
                                 label.Length > 3 ? label : $"{minChan} / {maxChan}",
@@ -1265,10 +1257,10 @@ namespace Csound.Unity
                         }
                         else if (type.Contains("slider"))
                         {
-                            var min = cc.FindPropertyRelative("min").floatValue;
-                            var max = cc.FindPropertyRelative("max").floatValue;
-                            var skew = cc.FindPropertyRelative("skew").floatValue;
-                            var increment = cc.FindPropertyRelative("increment").floatValue;
+                            var min = definition?.min ?? cc.FindPropertyRelative("min").floatValue;
+                            var max = definition?.max ?? cc.FindPropertyRelative("max").floatValue;
+                            var skew = definition?.skew ?? cc.FindPropertyRelative("skew").floatValue;
+                            var increment = definition?.increment ?? cc.FindPropertyRelative("increment").floatValue;
                             var labelContent = new GUIContent(label, channel);
 
                             EditorGUI.BeginChangeCheck();
@@ -1344,11 +1336,11 @@ namespace Csound.Unity
                         else if (type == "xypad")
                         {
                             var xchan    = channel;
-                            var ychan    = cc.FindPropertyRelative("channelY").stringValue;
-                            var xMin     = cc.FindPropertyRelative("min").floatValue;
-                            var xMax     = cc.FindPropertyRelative("max").floatValue;
-                            var yMin     = cc.FindPropertyRelative("minY").floatValue;
-                            var yMax     = cc.FindPropertyRelative("maxY").floatValue;
+                            var ychan    = definition?.channelY ?? cc.FindPropertyRelative("channelY").stringValue;
+                            var xMin     = definition?.min ?? cc.FindPropertyRelative("min").floatValue;
+                            var xMax     = definition?.max ?? cc.FindPropertyRelative("max").floatValue;
+                            var yMin     = definition?.minY ?? cc.FindPropertyRelative("minY").floatValue;
+                            var yMax     = definition?.maxY ?? cc.FindPropertyRelative("maxY").floatValue;
                             // value2 on the serialized controller, not an editor-side copy. The copy
                             // was seeded once and never re-read, so anything that wrote value2 —
                             // applying a preset, most visibly — moved the data and left the dot behind.
@@ -1434,8 +1426,8 @@ namespace Csound.Unity
                             // Read only: the orchestra writes this channel with chnset, nothing here does. The live
                             // value stays in a local and is never copied into the serialized one, which would dirty
                             // the component for a number that means nothing outside play mode.
-                            var min = cc.FindPropertyRelative("min").floatValue;
-                            var max = cc.FindPropertyRelative("max").floatValue;
+                            var min = definition?.min ?? cc.FindPropertyRelative("min").floatValue;
+                            var max = definition?.max ?? cc.FindPropertyRelative("max").floatValue;
 
                             var live = Application.isPlaying && csoundUnity != null && csoundUnity.IsInitialized
                                 ? (float)csoundUnity.GetChannel(channel)
@@ -2590,8 +2582,7 @@ namespace Csound.Unity
         /// top of the inspector on purpose: the distortion of a clamp sounds like a loud mix, so
         /// without this the only notice is a console line that may be cleared or filtered away.
         /// <para>
-        /// Needs no repaint of its own. Unity redraws this inspector continuously in play mode to
-        /// animate the audio bars <c>DrawDefaultInspector</c> puts at the top.
+        /// The regular play-mode refresh also animates this notice.
         /// </para>
         /// </summary>
         private void DrawLoudClampNotice()
@@ -2662,8 +2653,6 @@ namespace Csound.Unity
             EditorGUI.LabelField(barRect,
                 $"  DSP {load * 100f:F1}%",
                 new GUIStyle(EditorStyles.miniLabel) { normal = { textColor = Color.white } });
-
-            Repaint();
         }
 
         /// <summary>
@@ -2713,15 +2702,15 @@ namespace Csound.Unity
             _audioMonitor.Draw(buffer, Mathf.Max(1, csoundUnity.OutputChannels));
         }
 
-        /// <summary>
-        /// Repaint every frame while playing, not only when a monitor is drawing.
-        /// <para>
-        /// Gating this on the monitors meant that with all of them off nothing repainted, so
-        /// every live value in the inspector — channel values included — sat frozen on screen
-        /// while changing underneath, and <c>SetChannel</c> looked like it did nothing.
-        /// </para>
-        /// </summary>
-        public override bool RequiresConstantRepaint() => target != null && Application.isPlaying;
+        public override bool RequiresConstantRepaint()
+        {
+            if (target == null || !Application.isPlaying) return false;
+            if (csoundUnity != null && csoundUnity.updateOutputBuffer && _audioMonitor.RequiresConstantRepaint) return true;
+            var now = EditorApplication.timeSinceStartup;
+            if (now < _nextLiveRepaint) return false;
+            _nextLiveRepaint = now + 0.1;
+            return true;
+        }
 
         #endregion
 
