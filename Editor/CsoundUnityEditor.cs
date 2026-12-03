@@ -47,9 +47,9 @@ namespace Csound.Unity
         #region Fields
 
         CsoundUnity csoundUnity;
-        private static readonly GUIContent UnityAudioMetersLabel = new GUIContent("Unity Audio Meters",
-            "Show Unity's VU and DSP time meters. While open, Unity continuously repaints this Inspector.");
-        private bool _showUnityAudioMeters;
+        private static readonly GUIContent UnityAudioMetersLabel = new GUIContent("Show Unity Audio Meters",
+            "Display Unity's VU and DSP time meters in Play Mode. Enabling them continuously repaints the Inspector.");
+        private static readonly EditorToggle ShowUnityAudioMeters = new EditorToggle("CsoundUnity.ShowUnityAudioMeters");
         private double _nextLiveRepaint;
         private static readonly ProfilerMarker RepaintMarker = new ProfilerMarker("CsoundUnity.Inspector.Repaint");
         private static readonly ProfilerMarker GuiEventMarker = new ProfilerMarker("CsoundUnity.Inspector.OtherEvents");
@@ -333,9 +333,7 @@ namespace Csound.Unity
             using var sample = (Event.current.type == EventType.Repaint ? RepaintMarker : GuiEventMarker).Auto();
             // Unity's built-in AudioFilterGUI requests another repaint while drawing its meters.
             // Keep the full default inspector available without running that loop in normal playback.
-            if (Application.isPlaying)
-                _showUnityAudioMeters = EditorGUILayout.Foldout(_showUnityAudioMeters, UnityAudioMetersLabel, true);
-            if (!Application.isPlaying || _showUnityAudioMeters)
+            if (!Application.isPlaying || ShowUnityAudioMeters.Value)
             {
                 try { base.DrawDefaultInspector(); }
                 catch (NullReferenceException) { /* AudioFilterGUI can run without a current GUIView during layout. */ }
@@ -572,6 +570,7 @@ namespace Csound.Unity
                     ScanOnExternalSave.Value);
 
                 EditorGUILayout.Space();
+                ShowUnityAudioMeters.Value = EditorGUILayout.Toggle(UnityAudioMetersLabel, ShowUnityAudioMeters.Value);
                 DrawDspLoad();
 
                 EditorGUILayout.Space();
