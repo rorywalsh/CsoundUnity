@@ -154,6 +154,7 @@ namespace Csound.Unity
             EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
             _meters.Clear();
             _instances = System.Array.Empty<CsoundUnity>();
+            _outgoing.Clear();
             _instancesDirty = true;
         }
 
@@ -163,9 +164,15 @@ namespace Csound.Unity
             Repaint();
         }
 
+        private readonly Dictionary<CsoundUnity, List<(CsoundUnity dest, int routeIndex)>> _outgoing =
+            new Dictionary<CsoundUnity, List<(CsoundUnity dest, int routeIndex)>>();
+
         private void RefreshInstances()
         {
             _instances = SceneObjectUtils.FindAll<CsoundUnity>();
+            _outgoing.Clear();
+            foreach (var instance in _instances)
+                _outgoing.Add(instance, new List<(CsoundUnity, int)>());
             _instancesDirty = false;
             _meters.Clear();
         }
@@ -198,6 +205,7 @@ namespace Csound.Unity
             EditorGUI.DrawRect(canvas, new Color(0.13f, 0.13f, 0.13f));
 
             var instances = GetInstances();
+            UpdateOutgoingRoutes(instances);
             EnsurePositions(instances);
 
             // Skip canvas input while the route popup is open — otherwise
@@ -336,7 +344,7 @@ namespace Csound.Unity
                 // Check "new route" port hit first (green "+" circle, right edge of node).
                 foreach (var cu in instances)
                 {
-                    var newP = NewRoutePortPos(cu, OutgoingRoutes(cu, instances).Count);
+                    var newP = NewRoutePortPos(cu, _outgoing[cu].Count);
                     if (Vector2.Distance(local, newP) <= PortR + 3f)
                     {
                         _creatingRoute = true;
@@ -467,7 +475,7 @@ namespace Csound.Unity
                     DrawCircle(IncomingPortPos(cu, i, inTotal), PortR, new Color(0.40f, 0.80f, 1.00f, 0.90f));
 
                 // Output ports: one blue circle per existing outgoing route + one green "+" port.
-                var outgoing   = OutgoingRoutes(cu, instances);
+                var outgoing   = _outgoing[cu];
                 var totalSlots = outgoing.Count + 1;
                 for (var i = 0; i < outgoing.Count; i++)
                     DrawCircle(OutgoingPortPos(cu, i, totalSlots), PortR, new Color(0.40f, 0.80f, 1.00f, 0.90f));
@@ -481,11 +489,6 @@ namespace Csound.Unity
 
         private void DrawEdges(CsoundUnity[] instances)
         {
-            // Pre-build outgoing-route lists so we can compute per-source port indices.
-            var ogCache = new Dictionary<CsoundUnity, List<(CsoundUnity dest, int ri)>>();
-            foreach (var inst in instances)
-                ogCache[inst] = OutgoingRoutes(inst, instances);
-
             foreach (var dest in instances)
             {
                 if (dest.audioInputRoutes == null) continue;
@@ -519,8 +522,8 @@ namespace Csound.Unity
 
                     // Determine which output port slot this edge starts from.
                     // source may have been disabled/destroyed since the cache was built — skip gracefully.
-                    if (!ogCache.TryGetValue(route.source, out var og)) continue;
-                    var slotIdx   = og.FindIndex(o => o.dest == dest && o.ri == ri);
+                    if (!_outgoing.TryGetValue(route.source, out var og)) continue;
+                    var slotIdx   = og.IndexOf((dest, ri));
                     if (slotIdx < 0) slotIdx = 0;
                     var totalSlots = og.Count + 1;
 
@@ -552,7 +555,7 @@ namespace Csound.Unity
         {
             if (!_creatingRoute || _routeSrc == null) return;
 
-            var src = NewRoutePortPos(_routeSrc, OutgoingRoutes(_routeSrc, instances).Count);
+            var src = NewRoutePortPos(_routeSrc, _outgoing.TryGetValue(_routeSrc, out var ports) ? ports.Count : 0);
             var dst = _routeDragPos;
 
             foreach (var cu in instances)
@@ -716,9 +719,8 @@ namespace Csound.Unity
             #endregion
 
             #region Routes
-            var instances = GetInstances();
             var routesIn  = cu.audioInputRoutes?.Count ?? 0;
-            var routesOut = OutgoingRoutes(cu, instances).Count;
+            var routesOut = _outgoing.TryGetValue(cu, out var ports) ? ports.Count : 0;
             PanelRow("Routes in",  routesIn .ToString());
             PanelRow("Routes out", routesOut.ToString());
             if (cu.muteAudioInputRoutes && routesIn > 0)
@@ -941,11 +943,6 @@ namespace Csound.Unity
             var bestDist = EdgeHit;
             var   best     = new EdgeKey { routeIndex = -1 };
 
-            // Pre-build outgoing cache for port-slot lookup.
-            var ogCache = new Dictionary<CsoundUnity, List<(CsoundUnity dest, int ri)>>();
-            foreach (var inst in instances)
-                ogCache[inst] = OutgoingRoutes(inst, instances);
-
             foreach (var dest in instances)
             {
                 if (dest.audioInputRoutes == null) continue;
@@ -956,8 +953,8 @@ namespace Csound.Unity
                     if (!_pos.ContainsKey(dest))            continue;
                     if (!_pos.ContainsKey(route.source))    continue;
 
-                    if (!ogCache.TryGetValue(route.source, out var og)) continue;
-                    var slotIdx  = og.FindIndex(o => o.dest == dest && o.ri == ri);
+                    if (!_outgoing.TryGetValue(route.source, out var og)) continue;
+                    var slotIdx  = og.IndexOf((dest, ri));
                     if (slotIdx < 0) slotIdx = 0;
 
                     var src = OutgoingPortPos(route.source, slotIdx, og.Count + 1);
@@ -1086,20 +1083,22 @@ namespace Csound.Unity
             return OutgoingPortPos(cu, outgoingCount, total);
         }
 
-        // All outgoing routes from src across all instances, in stable order.
-        private static List<(CsoundUnity dest, int routeIndex)> OutgoingRoutes(
-            CsoundUnity src, CsoundUnity[] instances)
+        private void UpdateOutgoingRoutes(CsoundUnity[] instances)
         {
-            var result = new List<(CsoundUnity, int)>();
-            if (!src) return result;
+            foreach (var ports in _outgoing.Values)
+                ports.Clear();
+
             foreach (var dest in instances)
             {
-                if (dest.audioInputRoutes == null) continue;
-                for (var i = 0; i < dest.audioInputRoutes.Count; i++)
-                    if (dest.audioInputRoutes[i]?.source == src)
-                        result.Add((dest, i));
+                var routes = dest.audioInputRoutes;
+                if (routes == null) continue;
+                for (int i = 0; i < routes.Count; i++)
+                {
+                    var source = routes[i]?.source;
+                    if (source && _outgoing.TryGetValue(source, out var ports))
+                        ports.Add((dest, i));
+                }
             }
-            return result;
         }
 
         // Incoming port for route at index [slotIdx] of [totalSlots] incoming routes.
