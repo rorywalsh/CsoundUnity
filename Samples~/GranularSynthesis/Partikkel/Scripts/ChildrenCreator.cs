@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace Csound.Unity.Samples.GranularSynthesis.Partikkel
 {
+    /// <summary>Places the sample's child audio sources and meters around the parent source.</summary>
     [RequireComponent(typeof(CsoundUnity))]
     public class ChildrenCreator : MonoBehaviour
     {

@@ -4,6 +4,7 @@ using RU = Csound.Unity.Utilities.RemapUtils;
 
 namespace Csound.Unity.Samples.GranularSynthesis.Partikkel
 {
+    /// <summary>Maps a cube's horizontal position to one or two Csound channels.</summary>
     public class ParameterSetter : MonoBehaviour
     {
         #region Fields
@@ -31,6 +32,7 @@ namespace Csound.Unity.Samples.GranularSynthesis.Partikkel
         #endregion
 
         #region Public API
+        /// <summary>Binds the channels and movement limits, then places the cube at the current channel values.</summary>
         public void Init(CsoundUnity csound, GameObject player, CsoundChannelController xChannel, CsoundChannelController zChannel, Vector2 minPos, Vector2 maxPos)
         {
             this._csound = csound;

@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace Csound.Unity.Samples.GranularSynthesis.Partikkel
 {
+    /// <summary>Displays the levels of the sample's Csound output channels in the UI.</summary>
     [RequireComponent(typeof(CsoundUnity))]
     public class VUMeters : MonoBehaviour
     {

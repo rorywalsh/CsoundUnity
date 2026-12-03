@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace Csound.Unity.Samples.GranularSynthesis.Partikkel
 {
+    /// <summary>Creates the parameter cubes and assigns their channels and movement limits.</summary>
     [RequireComponent(typeof(CsoundUnity))]
     public class ParametersController : MonoBehaviour
     {

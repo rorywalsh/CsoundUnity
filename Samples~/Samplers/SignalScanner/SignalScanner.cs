@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace Csound.Unity.Samples.SignalScanner
 {
+    /// <summary>Maps receiver tuning and antenna orientation to radio reception channels in Csound.</summary>
     [RequireComponent(typeof(CsoundUnity), typeof(AudioSource))]
     public class SignalScanner : MonoBehaviour
     {
@@ -15,9 +16,12 @@ namespace Csound.Unity.Samples.SignalScanner
         private static readonly Color Grid = new Color32(58, 84, 89, 255);
         private static readonly Color Signal = new Color32(100, 235, 186, 255);
 
-        [SerializeField, Range(MinFrequency, MaxFrequency)] private float _stationFrequency = 97.4f;
-        [SerializeField, Range(0f, 360f)] private float _stationBearing = 55f;
-        [SerializeField] private CsoundUnityPreset[] _radioPresets = System.Array.Empty<CsoundUnityPreset>();
+        [SerializeField, Range(MinFrequency, MaxFrequency), Tooltip("Carrier frequency that produces the strongest reception, in MHz.")]
+        private float _stationFrequency = 97.4f;
+        [SerializeField, Range(0f, 360f), Tooltip("Antenna bearing that produces the strongest reception, in degrees clockwise from north.")]
+        private float _stationBearing = 55f;
+        [SerializeField, Tooltip("Csound channel presets offered as radio profiles in the Game view.")]
+        private CsoundUnityPreset[] _radioPresets = System.Array.Empty<CsoundUnityPreset>();
 
         private CsoundUnity _csound;
         private AudioSource _transmission;

@@ -3,18 +3,20 @@ using RU = Csound.Unity.Utilities.RemapUtils;
 
 namespace Csound.Unity.Samples.GranularSynthesis.Partikkel
 {
+    /// <summary>Displays a level by scaling a 3D meter.</summary>
     public class Child3DMeter : MonoBehaviour
     {
         #region Fields
         [Tooltip("The object that will be rescaled based on the value received")]
         [SerializeField] GameObject _reactingObject;
-        [SerializeField] Vector3 _minScale = new Vector3(40, 0, 40);
-        [SerializeField] Vector3 _maxScale = new Vector3(40, 400, 40);
+        [SerializeField, Tooltip("Scale of the meter at zero input level.")] Vector3 _minScale = new Vector3(40, 0, 40);
+        [SerializeField, Tooltip("Scale of the meter at full input level.")] Vector3 _maxScale = new Vector3(40, 400, 40);
         [Tooltip("How reactive is the rescaling process")]
         [SerializeField] float _speed = 50;
         #endregion
 
         #region Public API
+        /// <summary>Moves the meter scale towards the value for the given normalised level.</summary>
         public void SetValue(float value)
         {
             var remappedScale = Remap(value, new Vector2(0, 1), _minScale, _maxScale, false);

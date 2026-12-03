@@ -2,11 +2,12 @@ using UnityEngine;
 
 namespace Csound.Unity.Samples.GranularSynthesis.Partikkel
 {
+    /// <summary>Handles first-person movement and lets the player push or drag parameter cubes.</summary>
     public class MoveLookAndPush : MonoBehaviour
     {
         #region Fields
-        [SerializeField] float _mouseSpeed = 3;
-        [SerializeField] float _speed = 50;
+        [SerializeField, Tooltip("Mouse sensitivity for looking around.")] float _mouseSpeed = 3;
+        [SerializeField, Tooltip("Player movement speed.")] float _speed = 50;
         [Tooltip("The push power of the player towards the rigidbodies")]
         [SerializeField] float _pushPower = 2f;
 

@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace Csound.Unity.Samples.BowDraw
 {
+    /// <summary>Tracks bow draw gestures and sends tension, movement and release events to Csound.</summary>
     [RequireComponent(typeof(CsoundUnity))]
     public class BowDraw : MonoBehaviour
     {
