@@ -1174,6 +1174,7 @@ namespace Csound.Unity
         /// <c>Init()</c> so the audio thread never allocates strings.
         /// </summary>
         private string[] _spoutChannelNames = System.Array.Empty<string>();
+        private MYFLT[][] _spoutDestinations = System.Array.Empty<MYFLT[]>();
         [HideInInspector][SerializeField] private List<string> _audioChannelsToAdd = new List<string>();
         [HideInInspector][SerializeField] private List<string> _audioChannelsToRemove = new List<string>();
         /// <summary>
@@ -2512,6 +2513,7 @@ namespace Csound.Unity
                 _routingBlockStart = -1;
 
                 UpdateAvailableAudioChannels();
+                ResolveSpoutDestinations();
 
                 var nchnls = (int)GetNchnls();
                 if (nchnls == 0) nchnls = numChannels;
@@ -2633,7 +2635,12 @@ namespace Csound.Unity
                                 GetAudioChannel(chanName, namedAudioChannelTempBufferDict[chanName]);
                             }
 
-                            OnCsoundPerformKsmps?.Invoke();
+                            var listener = OnCsoundPerformKsmps;
+                            if (listener != null)
+                            {
+                                listener();
+                                ResolveSpoutDestinations();
+                            }
                         }
 
                         // Stage the incoming clip sample before the output write below overwrites
@@ -2700,8 +2707,8 @@ namespace Csound.Unity
                     {
                         for (int ch = 0; ch < _spoutChannelNames.Length; ch++)
                         {
-                            if (!namedAudioChannelDataDict.TryGetValue(_spoutChannelNames[ch], out var spoutBuf)) continue;
-                            if (frame < spoutBuf.Length)
+                            var spoutBuf = _spoutDestinations[ch];
+                            if (spoutBuf != null && frame < spoutBuf.Length)
                                 spoutBuf[frame] = GetOutputSample((int)ksmpsIndex, ch) * inv0dbfs;
                         }
                     }

@@ -266,12 +266,20 @@ namespace Csound.Unity
             if (nch <= 0) nch = 2;
 
             _spoutChannelNames = new string[nch];
+            _spoutDestinations = new MYFLT[nch][];
             for (int ch = 0; ch < nch; ch++)
             {
                 _spoutChannelNames[ch] = $"main_out_{ch}";
                 if (!namedAudioChannelDataDict.ContainsKey(_spoutChannelNames[ch]))
                     namedAudioChannelDataDict.Add(_spoutChannelNames[ch], new MYFLT[bufferSize]);
             }
+        }
+
+        // User code can replace a public channel buffer between blocks or from a k-period listener.
+        private void ResolveSpoutDestinations()
+        {
+            for (int ch = 0; ch < _spoutChannelNames.Length; ch++)
+                namedAudioChannelDataDict.TryGetValue(_spoutChannelNames[ch], out _spoutDestinations[ch]);
         }
 
         private void UpdateAvailableAudioChannels()

@@ -60,7 +60,7 @@ namespace Csound.Unity
         {
             _bridges.Clear();
             _spinFillCallbacks.Clear();
-            _ksmpsCallbacks.Clear();
+            _outputCallbacks.Clear();
             _performanceFinishedCallbacks.Clear();
         }
 
@@ -96,8 +96,8 @@ namespace Csound.Unity
             }
             if (id >= 0 && id < _spinFillCallbacks.Count)
                 _spinFillCallbacks[id] = null;
-            if (id >= 0 && id < _ksmpsCallbacks.Count)
-                _ksmpsCallbacks[id] = null;
+            if (id >= 0 && id < _outputCallbacks.Count)
+                _outputCallbacks[id] = null;
             if (id >= 0 && id < _performanceFinishedCallbacks.Count)
                 _performanceFinishedCallbacks[id] = null;
         }
@@ -137,37 +137,21 @@ namespace Csound.Unity
         }
 
         #endregion
-        #region Post-ksmps callbacks (called on the audio thread)
+        #region Output segments
 
-        /// <summary>
-        /// One entry per registered bridge. Invoked on the audio thread immediately
-        /// after every <c>PerformKsmps</c> call, with the buffer frame offset at
-        /// which the new ksmps block starts. Used by <see cref="CsoundUnity"/> (in
-        /// IAudioGenerator mode) to fill <c>namedAudioChannelDataDict</c> so that
-        /// <c>CsoundUnityChild</c> and waveform analysers keep working.
-        /// </summary>
-        private static readonly List<System.Action<int>> _ksmpsCallbacks = new List<System.Action<int>>();
+        internal delegate void OutputSegmentCallback(int frameOffset, int periodOffset, int count,
+            int blockFrames, bool newPeriod);
 
-        /// <summary>
-        /// Registers an action to be called after each <c>PerformKsmps</c> for
-        /// instance <paramref name="id"/>.  The int argument is the buffer-frame
-        /// offset at which the new ksmps block begins.
-        /// </summary>
-        internal static void RegisterKsmpsCallback(int id, System.Action<int> callback)
+        private static readonly List<OutputSegmentCallback> _outputCallbacks = new List<OutputSegmentCallback>();
+
+        internal static void RegisterOutputCallback(int id, OutputSegmentCallback callback)
         {
-            while (_ksmpsCallbacks.Count <= id) _ksmpsCallbacks.Add(null);
-            _ksmpsCallbacks[id] = callback;
+            while (_outputCallbacks.Count <= id) _outputCallbacks.Add(null);
+            _outputCallbacks[id] = callback;
         }
 
-        /// <summary>
-        /// Invoked by <see cref="CsoundRealtime"/> on the audio thread after each
-        /// successful <c>PerformKsmps</c>.
-        /// </summary>
-        internal static void InvokeKsmpsCallback(int id, int bufferFrameOffset)
-        {
-            if (id >= 0 && id < _ksmpsCallbacks.Count)
-                _ksmpsCallbacks[id]?.Invoke(bufferFrameOffset);
-        }
+        internal static OutputSegmentCallback GetOutputCallback(int id)
+            => id >= 0 && id < _outputCallbacks.Count ? _outputCallbacks[id] : null;
 
         #endregion
         #region Performance-finished callbacks (called on the audio thread once)
