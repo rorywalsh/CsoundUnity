@@ -1546,6 +1546,9 @@ namespace Csound.Unity
         private readonly ConcurrentDictionary<string, CsoundSharedBuffer> _publishedAudioChannels =
             new ConcurrentDictionary<string, CsoundSharedBuffer>();
 
+        // Keep the request across Stop and Restart, since existing readers still follow this instance.
+        private volatile bool _publishAudioChannelSnapshots;
+
         /// <summary>
         /// Per-route copies of the source snapshot consumed by <see cref="PrecomputeRouteMix"/>,
         /// parallel to <see cref="audioInputRoutes"/>.
@@ -1705,6 +1708,15 @@ namespace Csound.Unity
             namedAudioChannelTempBufferDict.Clear();
             _publishedAudioChannels.Clear();
             _warnedMissingPresetChannels.Clear();
+
+            if (audioInputRoutes != null)
+            {
+                foreach (var route in audioInputRoutes)
+                {
+                    if (route?.source != null && !string.IsNullOrEmpty(route.sourceChannelName))
+                        route.source.RequestAudioChannelSnapshots();
+                }
+            }
 
             // Re-decided below, never carried over: whether the AudioSource is playing our carrier
             // depends on processClipAudio and on the path, and both can change between two Init calls.
@@ -2766,7 +2778,7 @@ namespace Csound.Unity
         /// </param>
         private void PublishAudioChannels(int frames, bool silent)
         {
-            if (frames <= 0 || namedAudioChannelDataDict.Count == 0) return;
+            if (!_publishAudioChannelSnapshots || frames <= 0 || namedAudioChannelDataDict.Count == 0) return;
 
             // Grows only when the DSP block size changes, so in steady state this allocates
             // nothing on the audio thread — the same bargain the rest of this file makes.
@@ -2806,11 +2818,19 @@ namespace Csound.Unity
         /// This is the supported way to take audio out of a channel. Reading
         /// <see cref="namedAudioChannelDataDict"/> instead reaches the live working array, which
         /// another thread may be half-way through writing.
+        /// If this is the first reader, completed blocks become available as audio is rendered
+        /// after the request.
         /// </remarks>
         public AudioChannelReader GetAudioChannelReader(string channelName)
         {
             if (string.IsNullOrEmpty(channelName)) return null;
+            RequestAudioChannelSnapshots();
             return new AudioChannelReader(this, channelName);
+        }
+
+        internal void RequestAudioChannelSnapshots()
+        {
+            if (!_publishAudioChannelSnapshots) _publishAudioChannelSnapshots = true;
         }
 
         /// <summary>
@@ -2945,15 +2965,21 @@ namespace Csound.Unity
             for (int r = 0; r < count; r++)
             {
                 var route = audioInputRoutes[r];
-                if (route == null || route.source == null || !route.source.IsInitialized) continue;
-                if (string.IsNullOrEmpty(route.sourceChannelName)) continue;
+                var source = route?.source;
+                if (source == null || !source.IsInitialized) continue;
+                var channelName = route.sourceChannelName;
+                if (string.IsNullOrEmpty(channelName)) continue;
 
                 // Read the source's published snapshot rather than its live working array.
                 // The source fills that array sample-by-sample from its own audio callback, and
                 // Unity gives no ordering guarantee between the two callbacks, so reading it
                 // directly can pick up a half-written block (and, on 32-bit ARM, torn doubles).
-                var publisher = route.source.GetPublishedAudioChannel(route.sourceChannelName);
-                if (publisher == null) continue;
+                var publisher = source.GetPublishedAudioChannel(channelName);
+                if (publisher == null)
+                {
+                    source.RequestAudioChannelSnapshots();
+                    continue;
+                }
 
                 var wanted = publisher.Length;
                 if (wanted <= 0) continue;

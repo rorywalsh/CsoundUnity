@@ -14,6 +14,35 @@ namespace Csound.Unity.Tests
     {
         private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
+        [Test]
+        public void The_first_reader_receives_the_next_completed_channel_block()
+        {
+            var obj = new GameObject();
+            obj.SetActive(false);
+            var component = obj.AddComponent<CsoundUnity>();
+            try
+            {
+                var publish = Bind<Action<int, bool>>(component, "PublishAudioChannels");
+                var live = new double[] { 0.125, -0.5 };
+                component.namedAudioChannelDataDict["main_out_0"] = live;
+                publish(live.Length, false);
+
+                var reader = component.GetAudioChannelReader("main_out_0");
+                var copy = new float[live.Length];
+                Assert.That(reader.Read(copy), Is.Zero);
+
+                live[0] = 0.25;
+                publish(live.Length, false);
+                Assert.That(reader.Read(copy), Is.EqualTo(live.Length));
+                Assert.That(copy, Is.EqualTo(new[] { 0.25f, -0.5f }));
+                Assert.That(component.namedAudioChannelDataDict["main_out_0"], Is.SameAs(live));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(obj);
+            }
+        }
+
         [TestCase(AudioPath.OnAudioFilterRead, 256, 32)]
         [TestCase(AudioPath.OnAudioFilterRead, 256, 48)]
         [TestCase(AudioPath.IAudioGenerator, 256, 32)]

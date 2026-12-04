@@ -286,7 +286,9 @@ namespace Csound.Unity
             if (csoundUnityGameObject)
             {
                 csoundUnity = csoundUnityGameObject.GetComponent<CsoundUnity>();
-                if (!csoundUnity)
+                if (csoundUnity)
+                    csoundUnity.RequestAudioChannelSnapshots();
+                else
                     Debug.LogError("CsoundUnity was not found?");
             }
 
@@ -427,6 +429,7 @@ namespace Csound.Unity
             RebuildNamedAudioChannelData();
 
             this.csoundUnity = csound;
+            csound.RequestAudioChannelSnapshots();
             this.csoundUnityGameObject = csound.gameObject;
             this.availableAudioChannels = csound.availableAudioChannels;
             this.selectedAudioChannelIndexByChannel = new int[2];
