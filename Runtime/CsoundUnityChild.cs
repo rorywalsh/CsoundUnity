@@ -820,6 +820,10 @@ namespace Csound.Unity
 
             SyncNamedAudioChannelData(_channelSnapshots, channelCount, publishedFrames);
 
+            var mono = channelCount == 1;
+            var monoSnapshot = mono && _channelStaleCounts[0] <= MaxStaleBlocks
+                ? _channelSnapshots[0]
+                : null;
             for (int i = 0, sampleIndex = 0; i < samples.Length; i += numChannels, sampleIndex++)
             {
                 // Once per frame, not per sample: the ramp is in frames, and calling it per
@@ -828,7 +832,21 @@ namespace Csound.Unity
 
                 // This component as one signal, for a spatialized instance: its channels summed, the
                 // same way the parent sums the orchestra's. Once per frame, and only when asked for.
-                var blend      = _spatialBlend;
+                var blend = _spatialBlend;
+                if (mono)
+                {
+                    var bed = monoSnapshot != null && sampleIndex < monoSnapshot.Length
+                        ? (float)(monoSnapshot[sampleIndex] / zerodbfs)
+                        : 0f;
+                    // Keep the signed-zero behavior of summing from silence.
+                    var mix = blend > 0f ? 0f + bed : 0f;
+                    var gain = AudioPathShared.BlendOutput(bed, mix, blend, _carrierChannels) * fade;
+
+                    for (var ch = 0; ch < numChannels; ch++)
+                        samples[i + ch] *= gain;
+                    continue;
+                }
+
                 var spatialMix = 0f;
                 if (blend > 0f)
                 {

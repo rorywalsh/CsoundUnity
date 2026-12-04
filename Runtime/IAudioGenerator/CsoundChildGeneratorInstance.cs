@@ -138,29 +138,35 @@ namespace Csound.Unity
                 channelNames.Length, buffer.channelCount,
                 entry.Child != null ? entry.Child.SpatialBlend : 0f);
 
+            var mono = channelNames.Length == 1;
+            var monoSnapshot = mono && entry.StaleCounts[0] <= CsoundUnityChild.MaxStaleBlocks
+                ? entry.Snapshots[0]
+                : null;
+            var outputChannels = buffer.channelCount;
             for (var f = 0; f < totalFrames; f++)
             {
                 // Startup fade-in: ramps 0→1 over fadeFrames frames, or is off when that is 0.
                 var fade = AudioPathShared.NextFade(fadeFrames, ref _startupFadeIndex);
 
-                for (var ch = 0; ch < buffer.channelCount; ch++)
+                var monoValue = monoSnapshot != null && f < monoSnapshot.Length
+                    ? monoSnapshot[f] * inv0dbfs * fade * invSpread
+                    : 0f;
+                for (var ch = 0; ch < outputChannels; ch++)
                 {
                     // The bed rule the other three paths follow: a MONO component reaches every
                     // speaker, a STEREO one maps one to one and the speakers past its second stay
                     // silent.
-                    var entryCh = AudioPathShared.BedChannel(ch, channelNames.Length);
-
-                    var value = 0f;
-                    if (entryCh >= 0)
+                    var value = monoValue;
+                    if (!mono && ch < channelNames.Length)
                     {
-                        var snap = entry.Snapshots[entryCh];
-                        if (snap != null && entry.StaleCounts[entryCh] <= CsoundUnityChild.MaxStaleBlocks
+                        var snap = entry.Snapshots[ch];
+                        if (snap != null && entry.StaleCounts[ch] <= CsoundUnityChild.MaxStaleBlocks
                             && f < snap.Length)
                             value = snap[f] * inv0dbfs * fade * invSpread;
                     }
 
                     buffer[ch, f] = value;
-                    if (scratch != null) scratch[f * buffer.channelCount + ch] = value;
+                    if (scratch != null) scratch[f * outputChannels + ch] = value;
                 }
             }
 
