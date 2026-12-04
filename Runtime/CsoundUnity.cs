@@ -2631,9 +2631,8 @@ namespace Csound.Unity
 
                             foreach (var chanName in availableAudioChannels)
                             {
-                                if (!namedAudioChannelTempBufferDict.ContainsKey(chanName)) continue;
-                                // Use the zero-allocation overload to avoid GC pressure on the audio thread.
-                                GetAudioChannel(chanName, namedAudioChannelTempBufferDict[chanName]);
+                                if (namedAudioChannelTempBufferDict.TryGetValue(chanName, out var tempBuffer))
+                                    GetAudioChannel(chanName, tempBuffer);
                             }
 
                             var listener = OnCsoundPerformKsmps;
@@ -2721,12 +2720,12 @@ namespace Csound.Unity
                     {
                         foreach (var chanName in availableAudioChannels)
                         {
-                            if (!namedAudioChannelDataDict.ContainsKey(chanName) || !namedAudioChannelTempBufferDict.ContainsKey(chanName)) continue;
-                            var tempBuf = namedAudioChannelTempBufferDict[chanName];
-                            var dataBuf = namedAudioChannelDataDict[chanName];
-                            var dataIdx = i / numChannels;
-                            if (ksmpsIndex < (uint)tempBuf.Length && dataIdx < dataBuf.Length)
-                                dataBuf[dataIdx] = tempBuf[ksmpsIndex];
+                            if (!namedAudioChannelDataDict.TryGetValue(chanName, out var dataBuf) ||
+                                !namedAudioChannelTempBufferDict.TryGetValue(chanName, out var tempBuf))
+                                continue;
+
+                            if (ksmpsIndex < (uint)tempBuf.Length && frame < dataBuf.Length)
+                                dataBuf[frame] = tempBuf[ksmpsIndex];
                         }
                     }
                 }

@@ -1271,14 +1271,10 @@ namespace Csound.Unity
             {
                 throw new ArgumentException("The destination must hold at least ksmps samples.", nameof(dest));
             }
-            var handle = GCHandle.Alloc(dest, GCHandleType.Pinned);
-            try
+            unsafe
             {
-                CsoundLib.NativeMethods.csoundGetAudioChannel(csound, name, handle.AddrOfPinnedObject());
-            }
-            finally
-            {
-                handle.Free();
+                fixed (MYFLT* samples = dest)
+                    CsoundLib.NativeMethods.csoundGetAudioChannel(csound, name, (IntPtr)samples);
             }
 #endif
         }
