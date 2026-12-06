@@ -1,5 +1,4 @@
 ## [Unreleased]
-- [Add] `MacroControl` maps one slider to several Csound widget channels with per-channel offsets and ranges.
 
 - [Fix] A visionOS build links: the visionOS folder holds libraries built for visionOS, where it held the iOS ones
 - [Add] The low latency audio input plugin for visionOS, device and simulator
@@ -8,6 +7,7 @@
 - [Change] An iOS build requires iOS 15, a visionOS build visionOS 1.0
 - [Add] A MIDI source connected after the scene starts is picked up, on macOS, iOS and visionOS
 - [Fix] A Cabbage 3 csd whose widget section is a JSON array, rather than an object, is read as Cabbage 3
+- [Add] `MacroControl` maps one slider to several Csound widget channels with per-channel offsets and ranges. Energy Charge demonstrates how to recapture the slider reference after loading a preset.
 
 ## [4.0.0-alpha.3] - 2026-11-28
 

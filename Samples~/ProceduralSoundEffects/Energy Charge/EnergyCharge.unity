@@ -1,0 +1,1218 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!29 &1
+OcclusionCullingSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_OcclusionBakeSettings:
+    smallestOccluder: 5
+    smallestHole: 0.25
+    backfaceThreshold: 100
+  m_SceneGUID: 00000000000000000000000000000000
+  m_OcclusionCullingData: {fileID: 0}
+--- !u!104 &2
+RenderSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 10
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_FogMode: 3
+  m_FogDensity: 0.01
+  m_LinearFogStart: 0
+  m_LinearFogEnd: 300
+  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientIntensity: 1
+  m_AmbientMode: 0
+  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_HaloStrength: 0.5
+  m_FlareStrength: 1
+  m_FlareFadeSpeed: 3
+  m_HaloTexture: {fileID: 0}
+  m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
+  m_DefaultReflectionMode: 0
+  m_DefaultReflectionResolution: 128
+  m_ReflectionBounces: 1
+  m_ReflectionIntensity: 1
+  m_CustomReflection: {fileID: 0}
+  m_Sun: {fileID: 0}
+  m_UseRadianceAmbientProbe: 0
+--- !u!157 &3
+LightmapSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
+  m_GISettings:
+    serializedVersion: 2
+    m_BounceScale: 1
+    m_IndirectOutputScale: 1
+    m_AlbedoBoost: 1
+    m_EnvironmentLightingMode: 0
+    m_EnableBakedLightmaps: 1
+    m_EnableRealtimeLightmaps: 0
+  m_LightmapEditorSettings:
+    serializedVersion: 12
+    m_Resolution: 2
+    m_BakeResolution: 40
+    m_AtlasSize: 1024
+    m_AO: 0
+    m_AOMaxDistance: 1
+    m_CompAOExponent: 1
+    m_CompAOExponentDirect: 0
+    m_ExtractAmbientOcclusion: 0
+    m_Padding: 2
+    m_LightmapParameters: {fileID: 0}
+    m_LightmapsBakeMode: 1
+    m_TextureCompression: 1
+    m_ReflectionCompression: 2
+    m_MixedBakeMode: 2
+    m_BakeBackend: 1
+    m_PVRSampling: 1
+    m_PVRDirectSampleCount: 32
+    m_PVRSampleCount: 512
+    m_PVRBounces: 2
+    m_PVREnvironmentSampleCount: 256
+    m_PVREnvironmentReferencePointCount: 2048
+    m_PVRFilteringMode: 1
+    m_PVRDenoiserTypeDirect: 1
+    m_PVRDenoiserTypeIndirect: 1
+    m_PVRDenoiserTypeAO: 1
+    m_PVRFilterTypeDirect: 0
+    m_PVRFilterTypeIndirect: 0
+    m_PVRFilterTypeAO: 0
+    m_PVREnvironmentMIS: 1
+    m_PVRCulling: 1
+    m_PVRFilteringGaussRadiusDirect: 1
+    m_PVRFilteringGaussRadiusIndirect: 5
+    m_PVRFilteringGaussRadiusAO: 2
+    m_PVRFilteringAtrousPositionSigmaDirect: 0.5
+    m_PVRFilteringAtrousPositionSigmaIndirect: 2
+    m_PVRFilteringAtrousPositionSigmaAO: 1
+    m_ExportTrainingData: 0
+    m_TrainingDataDestination: TrainingData
+    m_LightProbeSampleCountMultiplier: 4
+  m_LightingDataAsset: {fileID: 0}
+  m_LightingSettings: {fileID: 0}
+--- !u!196 &4
+NavMeshSettings:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_BuildSettings:
+    serializedVersion: 3
+    agentTypeID: 0
+    agentRadius: 0.5
+    agentHeight: 2
+    agentSlope: 45
+    agentClimb: 0.4
+    ledgeDropHeight: 0
+    maxJumpAcrossDistance: 0
+    minRegionArea: 2
+    manualCellSize: 0
+    cellSize: 0.16666667
+    manualTileSize: 0
+    tileSize: 256
+    buildHeightMesh: 0
+    maxJobWorkers: 0
+    preserveTilesOutsideBounds: 0
+    debug:
+      m_Flags: 0
+  m_NavMeshData: {fileID: 0}
+--- !u!1 &1036966230
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1036966233}
+  - component: {fileID: 1036966232}
+  - component: {fileID: 1036966231}
+  m_Layer: 0
+  m_Name: Main Camera
+  m_TagString: MainCamera
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!81 &1036966231
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  m_Enabled: 1
+--- !u!20 &1036966232
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.039, g: 0.035, b: 0.049, a: 1}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.3
+  far clip plane: 1000
+  field of view: 60
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: -1
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
+--- !u!4 &1036966233
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1218611534
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1218611537}
+  - component: {fileID: 1218611536}
+  - component: {fileID: 1218611535}
+  - component: {fileID: 1218611538}
+  m_Layer: 0
+  m_Name: Energy Charge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1218611535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d20258c641c94f0ea3dc32cfe3de904, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  logCsoundOutput: 0
+  initializeOnAwake: 1
+  mute: 0
+  pauseProcessing: 0
+  processClipAudio: 0
+  loudVolumeWarning: 1
+  loudWarningThreshold: 10
+  overrideSamplingRate: 0
+  audioRate: 48000
+  controlRate: 1500
+  ksmps: 32
+  updateOutputBuffer: 0
+  fadeInSeconds: 0
+  audioInputRoutes: []
+  muteAudioInputRoutes: 0
+  _measureDspLoad: 0
+  csoundScore:
+  environmentSettings: []
+  _csoundFileGUID: bb1a597894584729a95a657a5b7b5518
+  _csoundString: "<Cabbage>\nform caption(\"Energy Charge\") size(480, 912)
+    pluginId(\"EnCh\")\nhslider bounds(12, 12, 456, 30) channel(\"outputLevel\")
+    text(\"Output level\") range(0, 1, 0.72, 1, 0.01)\nhslider bounds(12, 44,
+    456, 30) channel(\"chargeLevel\") text(\"Oscillator 1 level\") range(0, 1,
+    0.56, 1, 0.01)\nhslider bounds(12, 76, 456, 30) channel(\"chargePitch\")
+    text(\"Coil fundamental (Hz)\") range(35, 180, 62, 1, 1)\nhslider bounds(12,
+    108, 456, 30) channel(\"chargeRise\") text(\"Coil pitch rise (octaves)\")
+    range(0, 3.5, 2.2, 1, 0.05)\nhslider bounds(12, 140, 456, 30)
+    channel(\"chargeCurvePower\") text(\"Charge curve power\") range(-2, 4, 1,
+    1, 0.01)\nhslider bounds(12, 172, 456, 30) channel(\"chargeDrive\")
+    text(\"Filter sweep\") range(0, 1, 0.54, 1, 0.01)\nhslider bounds(12, 204,
+    456, 30) channel(\"coilResonance\") text(\"Coil resonance\") range(0, 0.9,
+    0.7, 1, 0.01)\nhslider bounds(12, 236, 456, 30) channel(\"coilPulseWidth\")
+    text(\"Coil pulse width (%)\") range(10, 50, 28, 1, 1)\nhslider bounds(12,
+    268, 456, 30) channel(\"coil2Level\") text(\"Oscillator 2 level\") range(0,
+    1, 0.28, 1, 0.01)\nhslider bounds(12, 300, 456, 30) channel(\"coil2Detune\")
+    text(\"Oscillator 2 detune (Hz)\") range(-20, 20, 3.5, 1, 0.1)\nhslider
+    bounds(12, 332, 456, 30) channel(\"coilJitter\") text(\"Coil jitter
+    (cents)\") range(0, 100, 30, 1, 1)\nhslider bounds(12, 364, 456, 30)
+    channel(\"coilJitterRate\") text(\"Jitter rate (Hz)\") range(0.1, 12, 3.5,
+    1, 0.1)\nhslider bounds(12, 396, 456, 30) channel(\"fullPitchDepth\")
+    text(\"Full charge pitch depth (cents)\") range(0, 50, 0, 1, 0.1)\nhslider
+    bounds(12, 428, 456, 30) channel(\"fullPitchRate\") text(\"Full charge pitch
+    rate (Hz)\") range(0.2, 8, 0.7, 1, 0.01)\nhslider bounds(12, 460, 456, 30)
+    channel(\"holdRipple\") text(\"Stored charge ripple\") range(0, 1, 0.36, 1,
+    0.01)\nhslider bounds(12, 492, 456, 30) channel(\"humLevel\") text(\"Mains
+    hum level\") range(0, 1, 0.45, 1, 0.01)\nhslider bounds(12, 524, 456, 30)
+    channel(\"humPitch\") text(\"Mains frequency (Hz)\") range(50, 60, 50, 1,
+    10)\nhslider bounds(12, 556, 456, 30) channel(\"sparkLevel\") text(\"Spark
+    level\") range(0, 1, 0.41, 1, 0.01)\nhslider bounds(12, 588, 456, 30)
+    channel(\"sparkRate\") text(\"Spark rate (Hz)\") range(0, 80, 31, 1,
+    1)\nhslider bounds(12, 620, 456, 30) channel(\"sparkTone\") text(\"Spark
+    tone\") range(0, 1, 0.45, 1, 0.01)\ncombobox bounds(12, 652, 456, 30)
+    channel(\"sparkTrigger\") caption(\"Spark trigger\") items(\"Random
+    (dust)\", \"Mains synced\") value(2)\nhslider bounds(12, 684, 456, 30)
+    channel(\"dischargeLevel\") text(\"Discharge level\") range(0, 1, 0.70, 1,
+    0.01)\nhslider bounds(12, 716, 456, 30) channel(\"dischargeMs\")
+    text(\"Discharge length (ms)\") range(80, 1000, 540, 1, 5)\nhslider
+    bounds(12, 748, 456, 30) channel(\"dischargePitch\") text(\"Discharge pitch
+    offset (semitones)\") range(-24, 24, 0, 1, 1)\nhslider bounds(12, 780, 456,
+    30) channel(\"dischargeSnap\") text(\"Discharge snap\") range(0, 1, 0.58, 1,
+    0.01)\nhslider bounds(12, 812, 456, 30) channel(\"coilWave\") text(\"Coil
+    waveform (triangle to pulse)\") range(0, 1, 0, 1, 0.01)\nhslider bounds(12,
+    844, 456, 30) channel(\"coilSaturation\") text(\"Coil saturation\") range(0,
+    4, 0.65, 1, 0.01)\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n
+    -d\n</CsOptions>\n<CsInstruments>\n; SPDX-License-Identifier: MIT\n\nksmps =
+    32\nnchnls = 2\n0dbfs = 1\n\n; Use a clock seed so a fresh performance gets
+    different spark and drift sequences.\nseed 0\n\n; Each spark has 60 ms to
+    ring. The voice cap bounds the cost of dense bursts.\ngiArcVoices =
+    24\ngiArcSeconds = 0.06\ngaLeft init 0\ngaRight init 0\ngaRoomLeft init
+    0\ngaRoomRight init 0\n; The discharge reads this memory even after Unity
+    resets the charge.\ngkStoredPitch init 62\n; Bound overlapping discharges
+    and sparks so dense bursts have a fixed voice budget.\nmaxalloc 2,
+    4\nmaxalloc 3, giArcVoices\n\ngkChargeLevel init 0.56\ngkChargePitch init
+    62\ngkChargeRise init 2.2\ngkChargeCurvePower init 1\ngkChargeDrive init
+    0.54\ngkCoilResonance init 0.7\ngkCoilWave init 0\ngkCoilSaturation init
+    0.65\ngkCoilPulseWidth init 28\ngkCoil2Level init 0.28\ngkCoil2Detune init
+    3.5\ngkCoilJitter init 30\ngkCoilJitterRate init 3.5\ngkFullPitchDepth init
+    0\ngkFullPitchRate init 0.7\ngkHoldRipple init 0.36\ngkHumLevel init
+    0.45\ngkHumPitch init 50\ngkSparkLevel init 0.41\ngkSparkRate init
+    31\ngkSparkTone init 0.45\ngkSparkTrigger init 2\ngkOutputLevel init
+    0.72\n\n; Only UI targets are polled at 10 Hz. Smoothing runs at k-rate in
+    the instruments.\n; Charge and charging come from gameplay and are read
+    every k-cycle, including on discharge.\ninstr 1\n    kReadUi metro 10\n    if
+    kReadUi == 1 then\n        gkChargeLevel chnget \"chargeLevel\"\n        gkChargePitch
+    chnget \"chargePitch\"\n        gkChargeRise chnget \"chargeRise\"\n        gkChargeCurvePower
+    chnget \"chargeCurvePower\"\n        gkChargeDrive chnget \"chargeDrive\"\n        gkCoilResonance
+    chnget \"coilResonance\"\n        gkCoilWave chnget \"coilWave\"\n        gkCoilSaturation
+    chnget \"coilSaturation\"\n        gkCoilPulseWidth chnget
+    \"coilPulseWidth\"\n        gkCoil2Level chnget \"coil2Level\"\n        gkCoil2Detune
+    chnget \"coil2Detune\"\n        gkCoilJitter chnget \"coilJitter\"\n        gkCoilJitterRate
+    chnget \"coilJitterRate\"\n        gkFullPitchDepth chnget
+    \"fullPitchDepth\"\n        gkFullPitchRate chnget \"fullPitchRate\"\n        gkHoldRipple
+    chnget \"holdRipple\"\n        gkHumLevel chnget \"humLevel\"\n        gkHumPitch
+    chnget \"humPitch\"\n        gkSparkLevel chnget \"sparkLevel\"\n        gkSparkRate
+    chnget \"sparkRate\"\n        gkSparkTone chnget \"sparkTone\"\n        gkSparkTrigger
+    chnget \"sparkTrigger\"\n        gkOutputLevel chnget \"outputLevel\"\n    endif\nendin\n\nopcode
+    CoilVoice, ak, kkkkkkki\n    kFreq, kRate, kCents, kPwBase, kLock,
+    kSharedCents, kWave, iVoice xin\n    ; Voice 2 intentionally drifts faster,
+    with a shallower ramp-shape variation.\n    kJitter rspline -1, 1, (0.2 +
+    0.1 * iVoice) * kRate, (2 + 0.3 * iVoice) * kRate\n    iWidth = 0.16 - 0.03
+    * iVoice\n    kWidth rspline -iWidth, iWidth, 0.35 + 0.1 * iVoice, 2.4 + 0.4
+    * iVoice\n    kPw limit kPwBase + kWidth * kLock, 0.05, 0.65\n    kFreqMod =
+    kFreq * cent(kCents * kJitter * kLock + kSharedCents)\n    aTri vco2 1,
+    kFreqMod, 4, kPw\n    aPul vco2 1, kFreqMod, 2, kPw\n    ; The pulse is
+    about 5.5 dB louder. Compensate before crossfading to focus on timbre.\n    aWave
+    interp kWave\n    xout aTri + (aPul * 0.53 - aTri) * aWave,
+    kFreqMod\nendop\n\n; Continuous coil, mains hum and spark emitter.\ninstr
+    10\n    ; Keep the raw charge for detecting a reset and smooth the copy that
+    drives the sound.\n    kRequestedCharge limit chnget:k(\"charge\"), 0, 1\n    kCharge
+    portk kRequestedCharge, 0.021\n    kCharging portk
+    limit(chnget:k(\"charging\"), 0, 1), 0.035\n    ; Clamp incoming controls
+    before smoothing. The portk time is a half-time in seconds:\n    ; 0.035
+    halves the remaining distance after 35 ms. The optional last argument is the
+    initial value.\n    kLevel portk limit(gkChargeLevel, 0, 1), 0.025\n    kBase
+    portk limit(gkChargePitch, 35, 180), 0.035, 62\n    ; Rise sets the total
+    climb in octaves. Curve power distributes it across the charge ramp.\n    kRise
+    portk limit(gkChargeRise, 0, 3.5), 0.035, 2.2\n    kCurvePower portk
+    limit(gkChargeCurvePower, -2, 4), 0.035, 1\n    ; Drive sets how much the
+    filter opens with charge. The shape knob is shown as a percentage.\n    kDrive
+    portk limit(gkChargeDrive, 0, 1), 0.032\n    kResonance portk
+    limit(gkCoilResonance, 0, 0.9), 0.035\n    kWave portk limit(gkCoilWave, 0,
+    1), 0.035\n    kSaturation portk limit(gkCoilSaturation, 0, 4), 0.035,
+    0.65\n    kPulseWidth portk limit(gkCoilPulseWidth, 10, 50) * 0.01, 0.035,
+    0.28\n    ; Detune is in Hz so it directly sets the beat rate between
+    unmodulated voices.\n    kSecondLevel portk limit(gkCoil2Level, 0, 1),
+    0.025\n    kDetuneHz portk limit(gkCoil2Detune, -20, 20), 0.035\n    ;
+    Jitter is random pitch drift. The full-charge LFO gives regular pitch motion
+    near the top.\n    kJitter portk limit(gkCoilJitter, 0, 100), 0.035\n    kJitterRate
+    portk limit(gkCoilJitterRate, 0.1, 12), 0.035, 3.5\n    kFullPitchDepth
+    portk limit(gkFullPitchDepth, 0, 50), 0.035\n    kFullPitchRate portk
+    limit(gkFullPitchRate, 0.2, 8), 0.035, 0.7\n    ; Ripple is amplitude
+    variation. The hum and spark clock share a 50 or 60 Hz setting.\n    kRipple
+    portk limit(gkHoldRipple, 0, 1), 0.035\n    kHumLevel portk
+    limit(gkHumLevel, 0, 1), 0.035\n    kMains = gkHumPitch < 55 ? 50 : 60\n    ;
+    Spark level, event density and brightness are independent. The trigger mode
+    switches discretely.\n    kSpark portk limit(gkSparkLevel, 0, 1), 0.035\n    kRate
+    portk limit(gkSparkRate, 0, 80), 0.035\n    kSparkTone portk
+    limit(gkSparkTone, 0, 1), 0.035\n    kSparkTrigger = gkSparkTrigger\n\n    ;
+    Normalize the 93% to 98.5% charge window to x = 0..1.\n    ; x*x*(3 - 2*x)
+    is smoothstep, an S-curve with zero slope at both ends. Invert it\n    ; to
+    fade out jitter, shape variation and ripple while the base pitch can still
+    rise.\n    kLockPosition limit (kCharge - 0.93) / 0.055, 0, 1\n    kLock = 1
+    - kLockPosition * kLockPosition * (3 - 2 * kLockPosition)\n    ; Below 0.5,
+    map the knob to a small positive exponent. For example, -2 maps to 1/12.\n    ;
+    This gives an earlier climb while keeping the curve defined at zero
+    charge.\n    kExponent = kCurvePower >= 0.5 ? kCurvePower : 0.5 / (2 - 2 *
+    kCurvePower)\n    ; The contour is the fraction of the climb in octaves. At
+    half charge, power 1 gives 50%,\n    ; power 0.5 gives about 71%, and power
+    2 gives 25%. A factor of 2 raises pitch by one octave.\n    kContour =
+    kCharge ^ kExponent\n    kPitch = kBase * (2 ^ (kRise * kContour))\n    ;
+    Fade in one shared sine vibrato as individual pitch drift dies away.\n    kFullPitchLfo
+    lfo 1, kFullPitchRate, 0\n    kFullPitchOffset = kFullPitchLfo *
+    kFullPitchDepth * (1 - kLock)\n    ; Keep 30% of the shape offset at full
+    charge. A knob at 28% settles at 43.4%.\n    kPwBase = 0.5 + (kPulseWidth -
+    0.5) * (0.3 + 0.7 * kLock)\n    aFirst, kPitch1 CoilVoice kPitch,
+    kJitterRate, kJitter, kPwBase, kLock, kFullPitchOffset, kWave, 0\n    aSecond,
+    kPitch2 CoilVoice max(15, kPitch + kDetuneHz), kJitterRate, kJitter,
+    kPwBase, kLock, kFullPitchOffset, kWave, 1\n    if kRequestedCharge > 0
+    then\n        ; Latch the modulated pitch until Unity starts charging
+    again.\n        gkStoredPitch = kPitch1\n    endif\n    ; Interpolate the
+    volume controls to audio rate for the sample-by-sample multiplication.\n    aLevel1
+    interp kLevel\n    aLevel2 interp kSecondLevel\n\n    ; Use the previous
+    k-cycle's spark kick so scheduling stays after the signal path.\n    kArcKick
+    init 0\n    ; Open the low-pass as energy builds, with a short extra sweep
+    on sparks. The 0.4 * sr cap\n    ; keeps the cutoff below Nyquist at
+    different sample rates. Resonance also grows with charge.\n    kCutoff limit
+    220 + (1200 + 11100 * kDrive) * kCharge + 2200 * kArcKick, 100, sr * 0.4\n    kRes
+    = min(0.9, 0.14 + kResonance * (0.45 + 0.55 * kCharge))\n    ; Filter the
+    two voices together. Increase the input drive of tanh near full charge\n    ;
+    to round off peaks and add harmonics.\n    aCoil moogladder aFirst * aLevel1
+    + aSecond * aLevel2, kCutoff, kRes\n    aCoil = tanh(aCoil * (1 +
+    kSaturation * kCharge ^ 3))\n    ; The 0.68 power brings up the coil sooner
+    than a linear gain ramp. Add amplitude ripple\n    ; around that gain,
+    reduce the ripple during the climb, and fade it out near full charge.\n    kRippleShape
+    rspline -1, 1, 2, 8\n    aCoilGain interp 0.72 * kCharge ^ 0.68 * (1 + 0.35
+    * kRipple * kRippleShape * (1 - 0.7 * kCharging) * kLock)\n\n    ; A narrow
+    pulse adds upper harmonics so the mains hum carries on small speakers.\n    ;
+    The low-pass lets more of those harmonics through as charge increases.\n    kHumPw
+    rspline 0.06, 0.17, 0.3, 1.2\n    aHum vco2 1, kMains, 2, kHumPw\n    aHum
+    butterlp aHum, min(1100 + 2800 * kCharge, sr * 0.4)\n    aHumGain interp 0.2
+    * kHumLevel * kCharge ^ 0.68\n    aTone = aCoil * aCoilGain + aHum *
+    aHumGain\n    ; Send the same continuous tone to both sides. Individual
+    sparks supply the stereo spread.\n    gaLeft += aTone\n    gaRight +=
+    aTone\n\n    ; Spark density scales with the amount of charge. While
+    charging, add a burst term.\n    ; Cubing the random value favours low
+    densities and makes strong bursts rarer.\n    kBurst randomi 0, 1, 7\n    kDensity
+    = kRate * kCharge * (0.55 + kCharging * (0.1 + 1.9 * kBurst ^ 3))\n    ; The
+    1.45 power keeps individual sparks quieter in the early part of the
+    charge.\n    kArcGain = kSpark * kCharge ^ 1.45\n    ; The mains clock
+    offers two trigger slots per cycle, at 100 or 120 Hz.\n    kCrest metro 2 *
+    kMains\n    kArcCount = 0\n    ; Random mode can trigger at any control
+    tick. Mains-synced mode only triggers on clock ticks.\n    ; Skip very quiet
+    sparks in either mode to avoid spending voices on them.\n    if
+    kSparkTrigger == 1 then\n        kRandomArc dust 1, kDensity\n        kArcCount
+    = (kRandomArc > 0 && kArcGain > 0.001 ? 1 : 0)\n    elseif kCrest == 1 &&
+    kArcGain > 0.001 then\n        ; Convert sparks per second to sparks per
+    clock tick. Schedule the whole part and use\n        ; the fraction as the
+    chance of one extra spark: 30 sparks/s at 100 Hz gives a 30% chance per
+    tick.\n        kExpected = kDensity / (2 * kMains)\n        kArcCount =
+    int(kExpected + random:k(0, 1))\n    endif\n    ; A new arc briefly opens
+    the coil filter. The kick decays with an 8 ms time constant,\n    ; and
+    simultaneous arcs share a single kick so they cannot stack the cutoff
+    boost.\n    iArcKickDecay = exp(-1 / (kr * 0.008))\n    kArcKick =
+    max(kArcKick * iArcKickDecay, min(1, kArcCount) * kArcGain)\n    ; Each
+    event launches instr 3 immediately. Its p4, p5 and p6 carry charge, gain and
+    tone.\n    while kArcCount > 0 do\n        schedkwhen 1, 0, giArcVoices, 3,
+    0, giArcSeconds, kCharge, kArcGain, kSparkTone\n        kArcCount -= 1\n    od\nendin\n\n;
+    Unity triggers the discharge with the released charge in p4. The sweep
+    starts at the latched coil pitch.\ninstr 2\n    iCharge limit p4, 0, 1\n    ;
+    Read the controls once at the start of this voice so editing a slider
+    affects the next discharge.\n    iLevel limit chnget:i(\"dischargeLevel\"),
+    0, 1\n    ; Convert milliseconds to seconds. A partial charge uses between
+    55% and 100% of the set duration.\n    iDuration = 0.001 *
+    limit(chnget:i(\"dischargeMs\"), 80, 1000) * (0.55 + 0.45 * iCharge)\n    ;
+    Start from the last coil pitch, then transpose it by the discharge offset in
+    semitones.\n    iPitchOffset limit chnget:i(\"dischargePitch\"), -24, 24\n    iPitch
+    = max(20, i(gkStoredPitch) * semitone(iPitchOffset))\n    iSnap limit
+    chnget:i(\"dischargeSnap\"), 0, 1\n    iTone limit chnget:i(\"sparkTone\"),
+    0, 1\n    ; Replace the placeholder duration in the host event with the
+    calculated lifetime.\n    p3 = iDuration\n\n    ; Give the discharge a fast
+    exponential fall followed by a quiet tail. The pitch falls\n    ; to 12% of
+    its start, with a 20 Hz floor, and stays there for the final 16% of the
+    voice.\n    kEnv expseg 1, iDuration * 0.7, 0.012, iDuration * 0.3, 0.001\n    kSweep
+    expseg iPitch, iDuration * 0.84, max(20, iPitch * 0.12), iDuration * 0.16,
+    max(20, iPitch * 0.12)\n    ; Keep the ramp shape moving while the pitch
+    falls. Close the low-pass as the envelope falls\n    ; so the body gets
+    darker as well as quieter.\n    kPw rspline 0.08, 0.42, 3, 11\n    aBody
+    vco2 1, kSweep, 4, kPw\n    aBody moogladder aBody, min(300 + 6200 * kEnv,
+    sr * 0.4), 0.45\n    ; Use a 2 ms fade-in to soften the onset of the body.\n    aAttack
+    linseg 0, 0.002, 1, iDuration - 0.002, 1\n    aDecay interp kEnv\n    ; The
+    same decay slows the spark clock and reduces each spark's gain as the
+    discharge fades.\n    kTrig metro 240 * kEnv\n    kArcGain = 0.9 * iSnap *
+    iLevel * sqrt(iCharge) * kEnv\n    if kArcGain > 0.001 then\n        schedkwhen
+    kTrig, 0, giArcVoices, 3, 0, giArcSeconds, iCharge, kArcGain, iTone\n    endif\n    ;
+    Square-root scaling keeps partial discharges more audible than a linear gain
+    ramp.\n    ; The body stays centred and sends a quarter of its signal to the
+    stereo room buses.\n    aOut = aBody * aAttack * aDecay * 0.65 *
+    sqrt(iCharge) * iLevel\n    gaLeft += aOut\n    gaRight += aOut\n    gaRoomLeft
+    += aOut * 0.25\n    gaRoomRight += aOut * 0.25\nendin\n\n; One spark: a
+    short impulse excites a waveguide and two comb resonances with per-voice
+    tuning and pan.\ninstr 3\n    iCharge limit p4, 0, 1\n    ; Vary the
+    loudness at note start so repeated sparks have different accents.\n    iGain
+    = p5 * random:i(0.4, 1)\n    iTone limit p6, 0, 1\n    ; A zero interval
+    gives one impulse. High-pass it and feed a randomly tuned feedback delay\n    ;
+    with a low-pass in the loop. The short ringing response gives the spark a
+    pitched edge.\n    aClick mpulse iGain, 0\n    aClick butterhp aClick, 600\n    aClick
+    wguide1 aClick, cpsoct(random:i(9.5, 13.2)), sr / 4, 0.55\n\n    ; Shorter
+    delays make the arcs brighter at high tone and high charge.\n    iDelayScale
+    = (1.45 - 0.95 * iTone) * (1 - 0.22 * iCharge)\n    iDelay1 = max(1 / sr,
+    random:i(0.00018, 0.0042) * iDelayScale)\n    iDelay2 = max(1 / sr,
+    random:i(0.00018, 0.0042) * iDelayScale)\n    ; Give the two combs different
+    delay lengths to colour the same click. The 13 ms and 7 ms\n    ; arguments
+    are the times to decay by 60 dB. The delay lengths are the last arguments.\n    ;
+    Contract each delay during the spark. Bright arcs sweep further in the same
+    60 ms.\n    iDelayEnd = 0.85 - 0.26 * iTone - 0.12 * iCharge\n    kDelayRatio
+    linseg 1, p3, iDelayEnd\n    ; The longest possible starting delay is 0.0042
+    * 1.45 seconds.\n    aComb1 vcomb aClick, 0.013, max(1 / sr, iDelay1 *
+    kDelayRatio), 0.0061\n    aComb2 vcomb aClick, 0.007, max(1 / sr, iDelay2 *
+    kDelayRatio), 0.0061\n    ; Reduce low-end build-up after summing and fade
+    the voice to zero at the end of its note.\n    aArc butterhp (aComb1 +
+    aComb2) * 0.4, 300\n    aEnv linseg 1, p3, 0\n    ; Choose a position and
+    room send once per spark so a burst spreads across the stereo field.\n    aLeft,
+    aRight pan2 aArc * aEnv, random:i(0.12, 0.88)\n    gaLeft += aLeft\n    gaRight
+    += aRight\n    iRoomGain random 0.17, 0.33\n    gaRoomLeft += aLeft *
+    iRoomGain\n    gaRoomRight += aRight * iRoomGain\nendin\n\n; Mix the dry and
+    room buses once per block, then clear them for the next block.\ninstr 99\n    ;
+    Smooth the master gain before applying it sample by sample.\n    kOutput
+    portk limit(gkOutputLevel, 0, 1), 0.025\n    aOutput interp kOutput\n    ;
+    Only signals sent to the room buses excite the reverb. Blend the return with
+    the dry mix\n    ; and use tanh to round off peaks after the two are
+    summed.\n    aRoomLeft, aRoomRight reverbsc gaRoomLeft, gaRoomRight, 0.7,
+    min(6500, sr * 0.4)\n    out 0.88 * tanh(gaLeft + 0.55 * aRoomLeft) *
+    aOutput, 0.88 * tanh(gaRight + 0.55 * aRoomRight) * aOutput\n    ; Clear the
+    input buses for the next block. The reverb keeps its own internal tail.\n    clear
+    gaLeft, gaRight, gaRoomLeft,
+    gaRoomRight\nendin\n</CsInstruments>\n<CsScore>\n; Start the control reader,
+    continuous emitter and master mix at time zero.\ni 1 0 z\ni 10 0 z\ni 99 0
+    z\n</CsScore>\n</CsoundSynthesizer>\n"
+  _csoundFileName: EnergyCharge.csd
+  _csoundAsset: {fileID: 102900000, guid: bb1a597894584729a95a657a5b7b5518, type: 3}
+  _channels:
+  - type: form
+    channel: ''
+    text: ''
+    caption: Energy Charge
+    min: 0
+    max: 0
+    value: 0
+    skew: 0
+    increment: 0
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 0
+    y: 0
+    width: 480
+    height: 912
+  - type: hslider
+    channel: outputLevel
+    text: Output level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.72
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 12
+    width: 456
+    height: 30
+  - type: hslider
+    channel: chargeLevel
+    text: Oscillator 1 level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.56
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 44
+    width: 456
+    height: 30
+  - type: hslider
+    channel: chargePitch
+    text: Coil fundamental (Hz)
+    caption: ''
+    min: 35
+    max: 180
+    value: 62
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 76
+    width: 456
+    height: 30
+  - type: hslider
+    channel: chargeRise
+    text: Coil pitch rise (octaves)
+    caption: ''
+    min: 0
+    max: 3.5
+    value: 2.2
+    skew: 1
+    increment: 0.05
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 108
+    width: 456
+    height: 30
+  - type: hslider
+    channel: chargeCurvePower
+    text: Charge curve power
+    caption: ''
+    min: -2
+    max: 4
+    value: 1
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 140
+    width: 456
+    height: 30
+  - type: hslider
+    channel: chargeDrive
+    text: Filter sweep
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.54
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 172
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coilResonance
+    text: Coil resonance
+    caption: ''
+    min: 0
+    max: 0.9
+    value: 0.7
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 204
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coilPulseWidth
+    text: Coil pulse width (%)
+    caption: ''
+    min: 10
+    max: 50
+    value: 28
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 236
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coil2Level
+    text: Oscillator 2 level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.28
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 268
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coil2Detune
+    text: Oscillator 2 detune (Hz)
+    caption: ''
+    min: -20
+    max: 20
+    value: 3.5
+    skew: 1
+    increment: 0.1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 300
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coilJitter
+    text: Coil jitter (cents)
+    caption: ''
+    min: 0
+    max: 100
+    value: 30
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 332
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coilJitterRate
+    text: Jitter rate (Hz)
+    caption: ''
+    min: 0.1
+    max: 12
+    value: 3.5
+    skew: 1
+    increment: 0.1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 364
+    width: 456
+    height: 30
+  - type: hslider
+    channel: fullPitchDepth
+    text: Full charge pitch depth (cents)
+    caption: ''
+    min: 0
+    max: 50
+    value: 0
+    skew: 1
+    increment: 0.1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 396
+    width: 456
+    height: 30
+  - type: hslider
+    channel: fullPitchRate
+    text: Full charge pitch rate (Hz)
+    caption: ''
+    min: 0.2
+    max: 8
+    value: 0.7
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 428
+    width: 456
+    height: 30
+  - type: hslider
+    channel: holdRipple
+    text: Stored charge ripple
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.36
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 460
+    width: 456
+    height: 30
+  - type: hslider
+    channel: humLevel
+    text: Mains hum level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.45
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 492
+    width: 456
+    height: 30
+  - type: hslider
+    channel: humPitch
+    text: Mains frequency (Hz)
+    caption: ''
+    min: 50
+    max: 60
+    value: 50
+    skew: 1
+    increment: 10
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 524
+    width: 456
+    height: 30
+  - type: hslider
+    channel: sparkLevel
+    text: Spark level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.41
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 556
+    width: 456
+    height: 30
+  - type: hslider
+    channel: sparkRate
+    text: Spark rate (Hz)
+    caption: ''
+    min: 0
+    max: 80
+    value: 31
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 588
+    width: 456
+    height: 30
+  - type: hslider
+    channel: sparkTone
+    text: Spark tone
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.45
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 620
+    width: 456
+    height: 30
+  - type: combobox
+    channel: sparkTrigger
+    text: ''
+    caption: Spark trigger
+    min: 1
+    max: 2
+    value: 1
+    skew: 1
+    increment: 0.001
+    options:
+    - Random (dust)
+    - Mains synced
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 652
+    width: 456
+    height: 30
+  - type: hslider
+    channel: dischargeLevel
+    text: Discharge level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.7
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 684
+    width: 456
+    height: 30
+  - type: hslider
+    channel: dischargeMs
+    text: Discharge length (ms)
+    caption: ''
+    min: 80
+    max: 1000
+    value: 540
+    skew: 1
+    increment: 5
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 716
+    width: 456
+    height: 30
+  - type: hslider
+    channel: dischargePitch
+    text: Discharge pitch offset (semitones)
+    caption: ''
+    min: -24
+    max: 24
+    value: 0
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 748
+    width: 456
+    height: 30
+  - type: hslider
+    channel: dischargeSnap
+    text: Discharge snap
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.58
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 780
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coilWave
+    text: Coil waveform (triangle to pulse)
+    caption: ''
+    min: 0
+    max: 1
+    value: 0
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 812
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coilSaturation
+    text: Coil saturation
+    caption: ''
+    min: 0
+    max: 4
+    value: 0.65
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 844
+    width: 456
+    height: 30
+  _availableAudioChannels: []
+  _unsupportedWidgets: []
+  _nchnls: 2
+  _audioChannelsToAdd: []
+  _audioChannelsToRemove: []
+  _drawCsoundString: 0
+  _drawTestScore: 0
+  _drawSettings: 1
+  _drawAudioInputRoutes: 1
+  _drawChannels: 1
+  _drawAudioChannels: 0
+  _drawPresets: 0
+  _drawPresetsLoad: 0
+  _drawPresetsSave: 0
+  _drawPresetsImport: 0
+  _showRuntimeEnvironmentPath: 0
+  _currentPreset: {fileID: 0}
+  _currentPresetName:
+  _currentPresetSaveFolder:
+  _currentPresetLoadFolder:
+  _audioRoutingBufferSize: 512
+  _audioPath: 0
+  _generatorStartupDelay: 0
+  webGLAssetsList: []
+  _webGLSpatialization: 1
+--- !u!82 &1218611536
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &1218611537
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -6.23}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1218611538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b32955582e254a658a610d40f69e7de4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _chargeSeconds: 2.8
+  _cancelSeconds: 0.85
+  _renderInterface: 1
+  _presetButton: {fileID: 1002, guid: cdd6388248744ec8b174368f762a60cb, type: 3}
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 1036966233}
+  - {fileID: 1218611537}

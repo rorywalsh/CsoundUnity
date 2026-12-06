@@ -1,0 +1,553 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cc83b726b41f0c4ba68dac38255a4dd, type: 3}
+  m_Name: Containment Leak
+  m_EditorClassIdentifier: ''
+  presetName: Containment Leak
+  csoundFileName: EnergyCharge.csd
+  editorCsdAsset: {fileID: 102900000, guid: bb1a597894584729a95a657a5b7b5518, type: 3}
+  channels:
+  - type: form
+    channel: ''
+    text: ''
+    caption: Energy Charge
+    min: 0
+    max: 0
+    value: 0
+    skew: 0
+    increment: 0
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 0
+    y: 0
+    width: 480
+    height: 912
+  - type: hslider
+    channel: outputLevel
+    text: Output level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.66
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 12
+    width: 456
+    height: 30
+  - type: hslider
+    channel: chargeLevel
+    text: Oscillator 1 level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.49
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 44
+    width: 456
+    height: 30
+  - type: hslider
+    channel: chargePitch
+    text: Coil fundamental (Hz)
+    caption: ''
+    min: 35
+    max: 180
+    value: 60
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 76
+    width: 456
+    height: 30
+  - type: hslider
+    channel: chargeRise
+    text: Coil pitch rise (octaves)
+    caption: ''
+    min: 0
+    max: 3.5
+    value: 1.25
+    skew: 1
+    increment: 0.05
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 108
+    width: 456
+    height: 30
+  - type: hslider
+    channel: chargeCurvePower
+    text: Charge curve power
+    caption: ''
+    min: -2
+    max: 4
+    value: 0.78
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 140
+    width: 456
+    height: 30
+  - type: hslider
+    channel: chargeDrive
+    text: Filter sweep
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.54
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 172
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coilResonance
+    text: Coil resonance
+    caption: ''
+    min: 0
+    max: 0.9
+    value: 0.7
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 204
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coilPulseWidth
+    text: Coil pulse width (%)
+    caption: ''
+    min: 10
+    max: 50
+    value: 20
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 236
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coil2Level
+    text: Oscillator 2 level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.44
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 268
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coil2Detune
+    text: Oscillator 2 detune (Hz)
+    caption: ''
+    min: -20
+    max: 20
+    value: -11
+    skew: 1
+    increment: 0.1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 300
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coilJitter
+    text: Coil jitter (cents)
+    caption: ''
+    min: 0
+    max: 100
+    value: 86
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 332
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coilJitterRate
+    text: Jitter rate (Hz)
+    caption: ''
+    min: 0.1
+    max: 12
+    value: 8.8
+    skew: 1
+    increment: 0.1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 364
+    width: 456
+    height: 30
+  - type: hslider
+    channel: fullPitchDepth
+    text: Full charge pitch depth (cents)
+    caption: ''
+    min: 0
+    max: 50
+    value: 31
+    skew: 1
+    increment: 0.1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 396
+    width: 456
+    height: 30
+  - type: hslider
+    channel: fullPitchRate
+    text: Full charge pitch rate (Hz)
+    caption: ''
+    min: 0.2
+    max: 8
+    value: 1.45
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 428
+    width: 456
+    height: 30
+  - type: hslider
+    channel: holdRipple
+    text: Stored charge ripple
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.79
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 460
+    width: 456
+    height: 30
+  - type: hslider
+    channel: humLevel
+    text: Mains hum level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.49
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 492
+    width: 456
+    height: 30
+  - type: hslider
+    channel: humPitch
+    text: Mains frequency (Hz)
+    caption: ''
+    min: 50
+    max: 60
+    value: 50
+    skew: 1
+    increment: 10
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 524
+    width: 456
+    height: 30
+  - type: hslider
+    channel: sparkLevel
+    text: Spark level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.83
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 556
+    width: 456
+    height: 30
+  - type: hslider
+    channel: sparkRate
+    text: Spark rate (Hz)
+    caption: ''
+    min: 0
+    max: 80
+    value: 61
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 588
+    width: 456
+    height: 30
+  - type: hslider
+    channel: sparkTone
+    text: Spark tone
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.53
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 620
+    width: 456
+    height: 30
+  - type: combobox
+    channel: sparkTrigger
+    text: ''
+    caption: Spark trigger
+    min: 1
+    max: 2
+    value: 0
+    skew: 1
+    increment: 1
+    options:
+    - Random (dust)
+    - Mains synced
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 652
+    width: 456
+    height: 30
+  - type: hslider
+    channel: dischargeLevel
+    text: Discharge level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.69
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 684
+    width: 456
+    height: 30
+  - type: hslider
+    channel: dischargeMs
+    text: Discharge length (ms)
+    caption: ''
+    min: 80
+    max: 1000
+    value: 440
+    skew: 1
+    increment: 5
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 716
+    width: 456
+    height: 30
+  - type: hslider
+    channel: dischargePitch
+    text: Discharge pitch offset (semitones)
+    caption: ''
+    min: -24
+    max: 24
+    value: -2
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 748
+    width: 456
+    height: 30
+  - type: hslider
+    channel: dischargeSnap
+    text: Discharge snap
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.74
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 780
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coilWave
+    text: Coil waveform (triangle to pulse)
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.55
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 812
+    width: 456
+    height: 30
+  - type: hslider
+    channel: coilSaturation
+    text: Coil saturation
+    caption: ''
+    min: 0
+    max: 4
+    value: 2.65
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 844
+    width: 456
+    height: 30
+  _drawChannels: 0
