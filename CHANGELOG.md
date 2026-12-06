@@ -1,4 +1,5 @@
 ## [Unreleased]
+- [Add] `MacroControl` maps one slider to several Csound widget channels with per-channel offsets and ranges.
 
 - [Fix] A visionOS build links: the visionOS folder holds libraries built for visionOS, where it held the iOS ones
 - [Add] The low latency audio input plugin for visionOS, device and simulator
