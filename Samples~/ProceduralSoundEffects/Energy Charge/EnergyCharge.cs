@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using Csound.Unity.Samples.ProceduralSoundEffects;
 using UnityEngine;
+using static Csound.Unity.Samples.ProceduralSoundEffects.ProceduralPanel;
 
 namespace Csound.Unity.Samples.EnergyCharge
 {
@@ -26,17 +28,6 @@ namespace Csound.Unity.Samples.EnergyCharge
         private const int SegmentWidth = 36;
         private const int SegmentHeight = 47;
         private const int MeterWidth = (Segments - 1) * SegmentStride + SegmentWidth;
-        private const int TraceWidth = 256;
-        private const int TraceHeight = 40;
-        private const float TraceInterval = 1f / 25f;
-        private const float TraceGain = 2.25f;
-        private static readonly Color Background = new Color32(9, 15, 27, 255);
-        private static readonly Color Panel = new Color32(17, 26, 43, 255);
-        private static readonly Color Track = new Color32(11, 20, 35, 255);
-        private static readonly Color Border = new Color32(43, 62, 86, 255);
-        private static readonly Color Text = new Color32(238, 246, 255, 255);
-        private static readonly Color Muted = new Color32(159, 180, 203, 255);
-        private static readonly Color Current = new Color32(104, 243, 244, 255);
         private static readonly Color Full = new Color32(186, 255, 160, 255);
         private static readonly Color DischargeFlash = new Color32(255, 211, 127, 255);
 
@@ -62,17 +53,12 @@ namespace Csound.Unity.Samples.EnergyCharge
         [SerializeField, Tooltip("Draw the Game view controls. Press H in the Game view to toggle them while holding the current charge.")]
         private bool _renderInterface = true;
 
-        [SerializeField] private EnergyChargePresetButton _presetButton;
+        [SerializeField] private PanelPresetButton _presetButton;
 
         private CsoundUnity _csound;
         private (CsoundUnityPreset Preset, GUIContent Label)[] _presets = Array.Empty<(CsoundUnityPreset, GUIContent)>();
-        private AudioChannelReader _traceReader;
         private Texture2D _meterTexture;
-        private Texture2D _traceTexture;
-        private readonly float[] _traceSamples = new float[4096];
-        private readonly Color32[] _tracePixels = new Color32[TraceWidth * TraceHeight];
-        private float _nextTraceUpdate;
-        private bool _hasTrace;
+        private WaveformTrace _trace;
         private int _chargeControl;
         private bool _charging;
         private bool _draining;
@@ -115,9 +101,8 @@ namespace Csound.Unity.Samples.EnergyCharge
             foreach (var macro in _macros) macro.Control.AssertUniqueTargets(targets);
 #endif
             _csound = GetComponent<CsoundUnity>();
-            _traceReader = _csound.GetAudioChannelReader("main_out_0");
             _meterTexture = BuildMeterTexture();
-            _traceTexture = CreateTexture(TraceWidth, TraceHeight, FilterMode.Bilinear);
+            _trace = new WaveformTrace(_csound.GetAudioChannelReader("main_out_0"));
         }
 
         private void OnEnable()
@@ -132,7 +117,7 @@ namespace Csound.Unity.Samples.EnergyCharge
         {
             if (!_csound.IsInitialized || !_csound.HasCompiled)
             {
-                _hasTrace = false;
+                _trace.Clear();
                 return;
             }
 
@@ -153,7 +138,7 @@ namespace Csound.Unity.Samples.EnergyCharge
             }
 
             SendChargeChannels();
-            if (_renderInterface) UpdateTrace();
+            if (_renderInterface) _trace.Update();
         }
 
         private void OnApplicationFocus(bool focused)
@@ -167,7 +152,7 @@ namespace Csound.Unity.Samples.EnergyCharge
             _draining = false;
             _charge = 0f;
             _lastDischarge = float.NegativeInfinity;
-            _hasTrace = false;
+            _trace.Clear();
             if (!_csound) return;
             _csound.OnCsoundInitialized -= OnCsoundInitialized;
             _csound.OnChannelsUpdated -= OnChannelsUpdated;
@@ -178,7 +163,8 @@ namespace Csound.Unity.Samples.EnergyCharge
         private void OnDestroy()
         {
             Destroy(_meterTexture);
-            Destroy(_traceTexture);
+            // Awake is deferred on a component that starts disabled, so the trace may not exist.
+            _trace?.Dispose();
         }
 
         private void InvalidateSentChannels()
@@ -259,7 +245,7 @@ namespace Csound.Unity.Samples.EnergyCharge
             {
                 _title = new GUIStyle(GUI.skin.label) { fontSize = 44, fontStyle = FontStyle.Bold, normal = { textColor = Text } };
                 _label = new GUIStyle(GUI.skin.label) { fontSize = 18, normal = { textColor = Muted } };
-                _readout = new GUIStyle(_title) { alignment = TextAnchor.MiddleRight, fontSize = 36, normal = { textColor = Current } };
+                _readout = new GUIStyle(_title) { alignment = TextAnchor.MiddleRight, fontSize = 36, normal = { textColor = Accent } };
                 _button = new GUIStyle(GUIStyle.none)
                 {
                     alignment = TextAnchor.MiddleCenter, fontSize = 19, fontStyle = FontStyle.Bold,
@@ -271,16 +257,11 @@ namespace Csound.Unity.Samples.EnergyCharge
             var panelHeight = _presetButton && presetRows > 0
                 ? PresetGridTop + presetRows * PresetRowHeight + 18f
                 : ControlsHeight;
-            var scale = Mathf.Min(Screen.width / (MinimumPanelWidth + 2f * ViewPadding),
-                Screen.height / (panelHeight + 2f * ViewPadding));
-            if (scale <= 0f) return;
-
             // Expand the layout in landscape while keeping text and pointer coordinates uniformly scaled.
-            var panelWidth = Screen.width / scale - 2f * ViewPadding;
-            var offset = new Vector2(ViewPadding * scale, (Screen.height - panelHeight * scale) * 0.5f);
-            var pointer = (Event.current.mousePosition - offset) / scale;
-            var previousMatrix = GUI.matrix;
-            GUI.matrix = Matrix4x4.TRS(offset, Quaternion.identity, new Vector3(scale, scale, 1f));
+            if (!PanelLayout.TryBegin(MinimumPanelWidth, panelHeight, ViewPadding, out var layout)) return;
+
+            var panelWidth = layout.Width;
+            var pointer = layout.Pointer;
 
             var ready = _csound.IsInitialized && _csound.HasCompiled;
             const float buttonGap = 12f;
@@ -290,9 +271,9 @@ namespace Csound.Unity.Samples.EnergyCharge
             var cancelButton = new Rect(dischargeButton.xMax + buttonGap, chargeButton.y, buttonWidth * 0.25f, chargeButton.height);
             HandleCharge(chargeButton, pointer, ready);
             var flash = Mathf.Clamp01(1f - (Time.unscaledTime - _lastDischarge) / FlashDuration);
-            var colour = Color.Lerp(Color.Lerp(Current, Full, _charge * _charge), DischargeFlash, flash);
+            var colour = Color.Lerp(Color.Lerp(Accent, Full, _charge * _charge), DischargeFlash, flash);
 
-            Fill(new Rect(-offset.x / scale, -offset.y / scale, Screen.width / scale, Screen.height / scale), Background);
+            layout.FillScreen(Background);
             Fill(new Rect(0f, 0f, panelWidth, panelHeight), Border);
             Fill(new Rect(1f, 1f, panelWidth - 2f, panelHeight - 2f), Panel);
             Fill(new Rect(1f, 1f, panelWidth - 2f, 3f), colour);
@@ -300,12 +281,12 @@ namespace Csound.Unity.Samples.EnergyCharge
             GUI.Label(new Rect(PanelMargin, 87f, panelWidth - 2f * PanelMargin, 26f), InstructionsLabel, _label);
             DrawMeter(panelWidth, ready, flash, colour);
 
-            DrawButton(chargeButton, ChargeButtonLabel, pointer, ready, true, _charging);
-            if (DrawButton(dischargeButton, DischargeButtonLabel, pointer, ready && _charge >= MinimumDischarge))
+            Button(chargeButton, ChargeButtonLabel, _button, pointer, ready, true, _charging);
+            if (Button(dischargeButton, DischargeButtonLabel, _button, pointer, ready && _charge >= MinimumDischarge))
             {
                 Discharge();
             }
-            if (DrawButton(cancelButton, CancelButtonLabel, pointer, ready && _charge > 0f && !_draining))
+            if (Button(cancelButton, CancelButtonLabel, _button, pointer, ready && _charge > 0f && !_draining))
             {
                 _charging = false;
                 _draining = true;
@@ -313,7 +294,7 @@ namespace Csound.Unity.Samples.EnergyCharge
             DrawTimings(panelWidth);
             DrawMacros(panelWidth, ready);
             DrawPresets(panelWidth, ready);
-            GUI.matrix = previousMatrix;
+            layout.End();
         }
 
         private void DrawTimings(float panelWidth)
@@ -456,30 +437,15 @@ namespace Csound.Unity.Samples.EnergyCharge
                     new Rect(0f, 0.5f, fillFraction, 0.5f), colour);
             }
 
-            if (!_hasTrace)
+            if (!_trace.HasTrace)
             {
                 Fill(new Rect(meterX, 279f, meterWidth, 1.8f), Border);
                 return;
             }
 
             var intensity = Mathf.Max(_charge, flash * _dischargedCharge);
-            DrawTexture(new Rect(meterX, 279f - TraceHeight * 0.5f, meterWidth, TraceHeight), _traceTexture,
-                new Rect(0f, 0f, 1f, 1f), Color.Lerp(Border, colour, intensity));
-        }
-
-        private bool DrawButton(Rect bounds, GUIContent caption, Vector2 pointer, bool enabled, bool hold = false, bool pressed = false)
-        {
-            var hovered = enabled && bounds.Contains(pointer);
-            Fill(bounds, pressed || hovered ? Current : Border);
-            var background = !enabled ? Track : pressed ? new Color32(37, 92, 102, 255) : Panel;
-            Fill(new Rect(bounds.x + 1f, bounds.y + 1f, bounds.width - 2f, bounds.height - 2f), background);
-            var wasEnabled = GUI.enabled;
-            GUI.enabled = wasEnabled && enabled;
-            var clicked = false;
-            if (hold) GUI.Label(bounds, caption, _button);
-            else clicked = GUI.Button(bounds, caption, _button);
-            GUI.enabled = wasEnabled;
-            return clicked;
+            _trace.Draw(new Rect(meterX, 279f - WaveformTrace.Height * 0.5f, meterWidth, WaveformTrace.Height),
+                Color.Lerp(Border, colour, intensity));
         }
 
         private static Texture2D BuildMeterTexture()
@@ -502,86 +468,6 @@ namespace Csound.Unity.Samples.EnergyCharge
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
             return texture;
-        }
-
-        private void UpdateTrace()
-        {
-            var now = Time.unscaledTime;
-            if (now < _nextTraceUpdate) return;
-            _nextTraceUpdate = now + TraceInterval;
-
-            var count = _traceReader.Read(_traceSamples);
-            if (count <= 0) return;
-
-            var firstVisibleSample = 0;
-            while (firstVisibleSample < count && Mathf.Abs(_traceSamples[firstVisibleSample]) < 0.0001f) firstVisibleSample++;
-            if (firstVisibleSample == count)
-            {
-                _hasTrace = false;
-                return;
-            }
-
-            Array.Clear(_tracePixels, 0, _tracePixels.Length);
-            var previous = _traceSamples[0];
-            var nextSample = 1;
-            var step = (count - 1f) / (TraceWidth - 1);
-            for (var x = 0; x < TraceWidth; x++)
-            {
-                var position = x == TraceWidth - 1 ? count - 1 : Mathf.Min(x * step, count - 1);
-                var index = (int)position;
-                var sample = Mathf.Lerp(_traceSamples[index], _traceSamples[Mathf.Min(index + 1, count - 1)], position - index);
-                var low = Mathf.Min(previous, sample);
-                var high = Mathf.Max(previous, sample);
-                // Include peaks between columns when the DSP block is wider than the texture.
-                for (; nextSample <= index; nextSample++)
-                {
-                    low = Mathf.Min(low, _traceSamples[nextSample]);
-                    high = Mathf.Max(high, _traceSamples[nextSample]);
-                }
-                var endRow = TraceRow(high);
-                for (var y = TraceRow(low); y <= endRow; y++)
-                {
-                    _tracePixels[y * TraceWidth + x] = Color.white;
-                }
-                previous = sample;
-            }
-
-            _traceTexture.SetPixels32(_tracePixels);
-            _traceTexture.Apply(false);
-            _hasTrace = true;
-        }
-
-        private static int TraceRow(float sample)
-        {
-            if (float.IsNaN(sample)) sample = 0f;
-            return Mathf.RoundToInt((0.5f + 0.5f * Mathf.Clamp(sample * TraceGain, -1f, 1f)) * (TraceHeight - 1));
-        }
-
-        private static Texture2D CreateTexture(int width, int height, FilterMode filter)
-        {
-            return new Texture2D(width, height, TextureFormat.RGBA32, false)
-            {
-                filterMode = filter,
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.HideAndDontSave
-            };
-        }
-
-        private static void DrawTexture(Rect rect, Texture2D texture, Rect coordinates, Color colour)
-        {
-            var previous = GUI.color;
-            GUI.color = colour;
-            GUI.DrawTextureWithTexCoords(rect, texture, coordinates, true);
-            GUI.color = previous;
-        }
-
-        private static void Fill(Rect rect, Color colour)
-        {
-            if (Event.current.type != EventType.Repaint) return;
-            var previous = GUI.color;
-            GUI.color = colour;
-            GUI.DrawTexture(rect, Texture2D.whiteTexture);
-            GUI.color = previous;
         }
     }
 }
