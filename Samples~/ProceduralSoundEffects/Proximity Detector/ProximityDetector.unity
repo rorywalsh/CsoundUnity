@@ -1,0 +1,733 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!29 &1
+OcclusionCullingSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_OcclusionBakeSettings:
+    smallestOccluder: 5
+    smallestHole: 0.25
+    backfaceThreshold: 100
+  m_SceneGUID: 00000000000000000000000000000000
+  m_OcclusionCullingData: {fileID: 0}
+--- !u!104 &2
+RenderSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 10
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_FogMode: 3
+  m_FogDensity: 0.01
+  m_LinearFogStart: 0
+  m_LinearFogEnd: 300
+  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientIntensity: 1
+  m_AmbientMode: 0
+  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_HaloStrength: 0.5
+  m_FlareStrength: 1
+  m_FlareFadeSpeed: 3
+  m_HaloTexture: {fileID: 0}
+  m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
+  m_DefaultReflectionMode: 0
+  m_DefaultReflectionResolution: 128
+  m_ReflectionBounces: 1
+  m_ReflectionIntensity: 1
+  m_CustomReflection: {fileID: 0}
+  m_Sun: {fileID: 0}
+  m_UseRadianceAmbientProbe: 0
+--- !u!157 &3
+LightmapSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
+  m_GISettings:
+    serializedVersion: 2
+    m_BounceScale: 1
+    m_IndirectOutputScale: 1
+    m_AlbedoBoost: 1
+    m_EnvironmentLightingMode: 0
+    m_EnableBakedLightmaps: 1
+    m_EnableRealtimeLightmaps: 0
+  m_LightmapEditorSettings:
+    serializedVersion: 12
+    m_Resolution: 2
+    m_BakeResolution: 40
+    m_AtlasSize: 1024
+    m_AO: 0
+    m_AOMaxDistance: 1
+    m_CompAOExponent: 1
+    m_CompAOExponentDirect: 0
+    m_ExtractAmbientOcclusion: 0
+    m_Padding: 2
+    m_LightmapParameters: {fileID: 0}
+    m_LightmapsBakeMode: 1
+    m_TextureCompression: 1
+    m_ReflectionCompression: 2
+    m_MixedBakeMode: 2
+    m_BakeBackend: 1
+    m_PVRSampling: 1
+    m_PVRDirectSampleCount: 32
+    m_PVRSampleCount: 512
+    m_PVRBounces: 2
+    m_PVREnvironmentSampleCount: 256
+    m_PVREnvironmentReferencePointCount: 2048
+    m_PVRFilteringMode: 1
+    m_PVRDenoiserTypeDirect: 1
+    m_PVRDenoiserTypeIndirect: 1
+    m_PVRDenoiserTypeAO: 1
+    m_PVRFilterTypeDirect: 0
+    m_PVRFilterTypeIndirect: 0
+    m_PVRFilterTypeAO: 0
+    m_PVREnvironmentMIS: 1
+    m_PVRCulling: 1
+    m_PVRFilteringGaussRadiusDirect: 1
+    m_PVRFilteringGaussRadiusIndirect: 5
+    m_PVRFilteringGaussRadiusAO: 2
+    m_PVRFilteringAtrousPositionSigmaDirect: 0.5
+    m_PVRFilteringAtrousPositionSigmaIndirect: 2
+    m_PVRFilteringAtrousPositionSigmaAO: 1
+    m_ExportTrainingData: 0
+    m_TrainingDataDestination: TrainingData
+    m_LightProbeSampleCountMultiplier: 4
+  m_LightingDataAsset: {fileID: 0}
+  m_LightingSettings: {fileID: 0}
+--- !u!196 &4
+NavMeshSettings:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_BuildSettings:
+    serializedVersion: 3
+    agentTypeID: 0
+    agentRadius: 0.5
+    agentHeight: 2
+    agentSlope: 45
+    agentClimb: 0.4
+    ledgeDropHeight: 0
+    maxJumpAcrossDistance: 0
+    minRegionArea: 2
+    manualCellSize: 0
+    cellSize: 0.16666667
+    manualTileSize: 0
+    tileSize: 256
+    buildHeightMesh: 0
+    maxJobWorkers: 0
+    preserveTilesOutsideBounds: 0
+    debug:
+      m_Flags: 0
+  m_NavMeshData: {fileID: 0}
+--- !u!1 &1036966230
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1036966233}
+  - component: {fileID: 1036966232}
+  - component: {fileID: 1036966231}
+  m_Layer: 0
+  m_Name: Main Camera
+  m_TagString: MainCamera
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!81 &1036966231
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  m_Enabled: 1
+--- !u!20 &1036966232
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.039, g: 0.035, b: 0.049, a: 1}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.3
+  far clip plane: 1000
+  field of view: 60
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: -1
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
+--- !u!4 &1036966233
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1218611534
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1218611537}
+  - component: {fileID: 1218611536}
+  - component: {fileID: 1218611535}
+  - component: {fileID: 1218611538}
+  m_Layer: 0
+  m_Name: Proximity Detector
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1218611535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d20258c641c94f0ea3dc32cfe3de904, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  logCsoundOutput: 0
+  initializeOnAwake: 1
+  mute: 0
+  pauseProcessing: 0
+  processClipAudio: 0
+  loudVolumeWarning: 1
+  loudWarningThreshold: 10
+  overrideSamplingRate: 0
+  audioRate: 48000
+  controlRate: 1500
+  ksmps: 32
+  updateOutputBuffer: 0
+  fadeInSeconds: 0
+  audioInputRoutes: []
+  muteAudioInputRoutes: 0
+  _measureDspLoad: 0
+  csoundScore:
+  environmentSettings: []
+  _csoundFileGUID: 66aa5efb8fcd4b1ca5b68e101dd2bed7
+  _csoundString: "<Cabbage>\nform caption(\"Proximity Detector\") size(480,
+    400), pluginId(\"PrxD\")\nhslider bounds(12, 12, 456, 30)
+    channel(\"rateNear\") text(\"Near rate (Hz)\") range(0, 90, 26, 1,
+    0.1)\nhslider bounds(12, 44, 456, 30) channel(\"rateFar\") text(\"Far rate
+    (Hz)\") range(0, 90, 1, 1, 0.1)\nhslider bounds(12, 76, 456, 30)
+    channel(\"rateCurve\") text(\"Rate curve\") range(0.5, 3, 1.4, 1,
+    0.01)\nhslider bounds(12, 108, 456, 30) channel(\"jitter\") text(\"Timing
+    jitter\") range(0, 1, 1, 1, 0.01)\nhslider bounds(12, 140, 456, 30)
+    channel(\"clickTone\") text(\"Click tone (Hz)\") range(300, 5000, 2400, 1,
+    1)\nhslider bounds(12, 172, 456, 30) channel(\"tailRatio\") text(\"Tail /
+    interval\") range(0.001, 2, 0.005, 1, 0.001)\nhslider bounds(12, 204, 456,
+    30) channel(\"clickSpread\") text(\"Click detune (cents)\") range(0, 60, 45,
+    1, 1)\nhslider bounds(12, 236, 456, 30) channel(\"clickLevel\") text(\"Click
+    level\") range(0, 1, 0.65, 1, 0.01)\nhslider bounds(12, 268, 456, 30)
+    channel(\"space\") text(\"Room send\") range(0, 1, 0.03, 1, 0.01)\nhslider
+    bounds(12, 300, 456, 30) channel(\"detectRange\") text(\"Detection range\")
+    range(0.05, 1, 0.98, 1, 0.01)\nhslider bounds(12, 332, 456, 30)
+    channel(\"outputLevel\") text(\"Output level\") range(0, 1, 0.8, 1,
+    0.01)\nhslider bounds(12, 364, 456, 30) channel(\"outputGainDb\")
+    text(\"Output gain (dB)\") range(0, 12, 0, 1,
+    0.1)\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n -d
+    -m0\n</CsOptions>\n<CsInstruments>\n; SPDX-License-Identifier: MIT\n\nksmps
+    = 32\nnchnls = 2\n0dbfs = 1\n\nseed 0\ngkDistance chnexport \"distance\",
+    1\ngkDistance init 1\ngaDry init 0\ngaSend init 0\nmaxalloc 2, 16\n\n; Map
+    distance to a click clock. Each tick starts one resonator voice.\ninstr 1\n    kRawDistance
+    limit gkDistance, 0, 1\n    kDistance portk kRawDistance, 0.025, 1\n    kRange
+    limit chnget:k(\"detectRange\"), 0.05, 1\n    kNear limit
+    chnget:k(\"rateNear\"), 0, 90\n    kFar limit chnget:k(\"rateFar\"), 0,
+    kNear\n    kCurve limit chnget:k(\"rateCurve\"), 0.5, 3\n    ; Normalize
+    within the detection range so the curve spans far rate to near rate.\n    kProximity
+    = 1 - limit(kDistance / kRange, 0, 1)\n    kRate = kFar + (kNear - kFar) *
+    kProximity ^ kCurve\n    ; Hold a random rate multiplier for one nominal
+    period. At zero jitter the clock is regular.\n    kJitter limit
+    chnget:k(\"jitter\"), 0, 1\n    kWobble randomh -1, 1, kRate\n    ; Use raw
+    distance at the boundary so clicks stop immediately while existing tails
+    decay.\n    kActive = (kRawDistance < 1 && kRawDistance <= kRange && kRate >
+    0 ? 1 : 0)\n    kTrigger metro kActive * kRate * (1 + 0.9 * kJitter *
+    kWobble)\n    if kActive == 1 && kTrigger == 1 then\n        ; Shorten tails
+    as ticks get closer together. Ratios above one allow deliberate overlap.\n        kRatio
+    limit chnget:k(\"tailRatio\"), 0.001, 2\n        kTail limit kRatio / kRate,
+    0.001, 0.26\n        kTone limit chnget:k(\"clickTone\"), 300, 5000\n        kSpread
+    limit chnget:k(\"clickSpread\"), 0, 60\n        kLevel limit
+    chnget:k(\"clickLevel\"), 0, 1\n        kSpace limit chnget:k(\"space\"), 0,
+    1\n        ; Allow a block for event scheduling before rounding the audible
+    tail to whole blocks.\n        kDuration = (1 + ceil(kTail * kr)) / kr\n        schedkwhen
+    kTrigger, 0, 0, 2, 0, kDuration, kTone, kSpread, kLevel, kSpace, kTail\n    endif\nendin\n\n;
+    Each voice captures its pitch, level, room send and tail length at the
+    trigger.\ninstr 2\n    iDetune random -p5, p5\n    iFrequency = p4 *
+    cent(iDetune)\n    ; A mode resonance drops 40 dB in about 1.466 * Q /
+    frequency seconds.\n    iQ = max(1, p8 * iFrequency / 1.466)\n    ; A
+    one-sample impulse keeps the excitation spectrum independent of ksmps.\n    aImpulse
+    mpulse 1, 0\n    aRing mode aImpulse, iFrequency, iQ\n    ; Fade the last
+    part of the resonance so the voice ends without a discontinuity.\n    aEnd
+    linseg 1, p8 * 0.8, 1, p8 * 0.2, 0\n    aClick = aRing * aEnd * p6\n    gaDry
+    += aClick\n    gaSend += aClick * p7\nendin\n\n; Mix the shared click and
+    room buses, then apply the final gain and output level.\ninstr 99\n    kOutput
+    portk limit(chnget:k(\"outputLevel\"), 0, 1), 0.02\n    aOutput interp
+    kOutput\n    kGainDb portk limit(chnget:k(\"outputGainDb\"), 0, 12), 0.02\n    aGain
+    interp ampdb(kGainDb)\n    aRoomL, aRoomR reverbsc gaSend, gaSend, 0.76,
+    min(6000, sr * 0.4)\n    ; Boost the complete stereo mix before the soft
+    ceiling to keep peaks bounded.\n    out 0.85 * tanh((gaDry + aRoomL) *
+    aGain) * aOutput, 0.85 * tanh((gaDry + aRoomR) * aGain) * aOutput\n    clear
+    gaDry, gaSend\nendin\n</CsInstruments>\n<CsScore>\ni 1 0 z\ni 99 0
+    z\n</CsScore>\n</CsoundSynthesizer>\n"
+  _csoundFileName: ProximityDetector.csd
+  _csoundAsset: {fileID: 102900000, guid: 66aa5efb8fcd4b1ca5b68e101dd2bed7, type: 3}
+  _channels:
+  - type: form
+    channel: ''
+    text: ''
+    caption: Proximity Detector
+    min: 0
+    max: 0
+    value: 0
+    skew: 0
+    increment: 0
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 0
+    y: 0
+    width: 480
+    height: 400
+  - type: hslider
+    channel: rateNear
+    text: Near rate (Hz)
+    caption: ''
+    min: 0
+    max: 90
+    value: 26
+    skew: 1
+    increment: 0.1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 12
+    width: 456
+    height: 30
+  - type: hslider
+    channel: rateFar
+    text: Far rate (Hz)
+    caption: ''
+    min: 0
+    max: 90
+    value: 1
+    skew: 1
+    increment: 0.1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 44
+    width: 456
+    height: 30
+  - type: hslider
+    channel: rateCurve
+    text: Rate curve
+    caption: ''
+    min: 0.5
+    max: 3
+    value: 1.4
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 76
+    width: 456
+    height: 30
+  - type: hslider
+    channel: jitter
+    text: Timing jitter
+    caption: ''
+    min: 0
+    max: 1
+    value: 1
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 108
+    width: 456
+    height: 30
+  - type: hslider
+    channel: clickTone
+    text: Click tone (Hz)
+    caption: ''
+    min: 300
+    max: 5000
+    value: 2400
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 140
+    width: 456
+    height: 30
+  - type: hslider
+    channel: tailRatio
+    text: Tail / interval
+    caption: ''
+    min: 0.001
+    max: 2
+    value: 0.005
+    skew: 1
+    increment: 0.001
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 172
+    width: 456
+    height: 30
+  - type: hslider
+    channel: clickSpread
+    text: Click detune (cents)
+    caption: ''
+    min: 0
+    max: 60
+    value: 45
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 204
+    width: 456
+    height: 30
+  - type: hslider
+    channel: clickLevel
+    text: Click level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.65
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 236
+    width: 456
+    height: 30
+  - type: hslider
+    channel: space
+    text: Room send
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.03
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 268
+    width: 456
+    height: 30
+  - type: hslider
+    channel: detectRange
+    text: Detection range
+    caption: ''
+    min: 0.05
+    max: 1
+    value: 0.98
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 300
+    width: 456
+    height: 30
+  - type: hslider
+    channel: outputLevel
+    text: Output level
+    caption: ''
+    min: 0
+    max: 1
+    value: 0.8
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 332
+    width: 456
+    height: 30
+  - type: hslider
+    channel: outputGainDb
+    text: Output gain (dB)
+    caption: ''
+    min: 0
+    max: 12
+    value: 0
+    skew: 1
+    increment: 0.1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 364
+    width: 456
+    height: 30
+  _availableAudioChannels: []
+  _unsupportedWidgets: []
+  _nchnls: 2
+  _audioChannelsToAdd: []
+  _audioChannelsToRemove: []
+  _drawCsoundString: 0
+  _drawTestScore: 0
+  _drawSettings: 1
+  _drawAudioInputRoutes: 1
+  _drawChannels: 1
+  _drawAudioChannels: 0
+  _drawPresets: 0
+  _drawPresetsLoad: 0
+  _drawPresetsSave: 0
+  _drawPresetsImport: 0
+  _showRuntimeEnvironmentPath: 0
+  _currentPreset: {fileID: 11400000, guid: 95a73a5baf2440a1a2b8d0632cd2c12a, type: 2}
+  _currentPresetName: Geiger
+  _currentPresetSaveFolder:
+  _currentPresetLoadFolder:
+  _audioRoutingBufferSize: 512
+  _audioPath: 0
+  _generatorStartupDelay: 0
+  webGLAssetsList: []
+  _webGLSpatialization: 1
+--- !u!82 &1218611536
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &1218611537
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -6.23}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1218611538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b9fe51e08264e9b9a73c1fa96adc2c3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _presetButton: {fileID: 1002, guid: cdd6388248744ec8b174368f762a60cb, type: 3}
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 1036966233}
+  - {fileID: 1218611537}

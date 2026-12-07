@@ -1,5 +1,6 @@
 ## [Unreleased]
 
+- [Add] Proximity Detector sample with six procedural sensor sounds driven by the distance to a target.
 - [Fix] A visionOS build links: the visionOS folder holds libraries built for visionOS, where it held the iOS ones
 - [Add] The low latency audio input plugin for visionOS, device and simulator
 - [Add] An Apple build takes the libraries of the SDK selected in Player Settings, device or simulator
