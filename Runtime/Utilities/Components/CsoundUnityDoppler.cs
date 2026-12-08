@@ -146,6 +146,10 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
         private Transform _listener;
         private string    _prefix = string.Empty;
+        private string    _resolvedDistanceChannel = string.Empty;
+        private string    _resolvedDelayChannel    = string.Empty;
+        private string    _resolvedClosingChannel  = string.Empty;
+        private string    _resolvedRatioChannel    = string.Empty;
         private bool      _isInitialized;
 
         private Vector3 _lastSourcePosition;
@@ -201,6 +205,7 @@ namespace Csound.Unity.Utilities.MonoBehaviours
                 FindListener();
                 _havePositions = false;
                 if (_listener == null) return;
+                if (_csound != null && _csound.IsInitialized) _isInitialized = true;
             }
 
             if (_csound == null || !_csound.IsInitialized) return;
@@ -221,20 +226,29 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         private void ResolvePrefix()
         {
             _prefix = _channelPrefix == null ? string.Empty : _channelPrefix.Trim();
-            if (_prefix.Length > 0) return;
 
 #if !UNITY_WEBGL || UNITY_EDITOR
-            var child = GetComponent<CsoundUnityChild>();
-            if (child == null || child.availableAudioChannels == null) return;
-
-            var picked = child.selectedAudioChannelIndexByChannel;
-            if (picked == null || picked.Length == 0) return;
-
-            var index = picked[0];
-            if (index < 0 || index >= child.availableAudioChannels.Count) return;
-
-            _prefix = child.availableAudioChannels[index];
+            if (_prefix.Length == 0)
+            {
+                var child = GetComponent<CsoundUnityChild>();
+                if (child != null && child.availableAudioChannels != null)
+                {
+                    var picked = child.selectedAudioChannelIndexByChannel;
+                    if (picked != null && picked.Length > 0)
+                    {
+                        var index = picked[0];
+                        if (index >= 0 && index < child.availableAudioChannels.Count)
+                            _prefix = child.availableAudioChannels[index];
+                    }
+                }
+            }
 #endif
+
+            // Precompute the four full channel names once so Update() never allocates strings.
+            _resolvedDistanceChannel = Named(_distanceChannel);
+            _resolvedDelayChannel    = Named(_delayChannel);
+            _resolvedClosingChannel  = Named(_closingChannel);
+            _resolvedRatioChannel    = Named(_ratioChannel);
         }
 
         /// <summary>One channel's full name: the prefix, then what the field says.</summary>
@@ -243,11 +257,7 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
         private void FindListener()
         {
-#if UNITY_2022_2_OR_NEWER
-            var ears = Object.FindAnyObjectByType<AudioListener>();
-#else
-            var ears = Object.FindObjectOfType<AudioListener>();
-#endif
+            var ears = SceneObjectUtils.FindAny<AudioListener>();
             _listener = ears != null ? ears.transform : null;
         }
 
@@ -311,24 +321,18 @@ namespace Csound.Unity.Utilities.MonoBehaviours
             // f' = f (c + listener towards source) / (c - source towards listener). The source is
             // held below the speed of sound: at it the denominator is zero, and past it the formula
             // describes a shock wave rather than a pitch.
-            var approaching = Mathf.Min(_sourceSpeed, _speedOfSound * 0.95f);
-            Ratio = (_speedOfSound + _listenerSpeed) / (_speedOfSound - approaching);
+            var c = Mathf.Max(1f, _speedOfSound);
+            var approaching = Mathf.Min(_sourceSpeed, c * 0.95f);
+            Ratio = (c + _listenerSpeed) / (c - approaching);
             if (Ratio < 0f) Ratio = 0f;
         }
 
         private void Send()
         {
-            Send(_distanceChannel, Distance);
-            Send(_delayChannel,    Delay);
-            Send(_closingChannel,  ClosingSpeed);
-            Send(_ratioChannel,    Ratio);
-        }
-
-        /// <summary>One number, under its prefixed name, unless the name was left empty.</summary>
-        private void Send(string channel, float value)
-        {
-            var name = Named(channel);
-            if (name.Length > 0) _csound.SetChannel(name, value);
+            if (_resolvedDistanceChannel.Length > 0) _csound.SetChannel(_resolvedDistanceChannel, Distance);
+            if (_resolvedDelayChannel.Length > 0)    _csound.SetChannel(_resolvedDelayChannel,    Delay);
+            if (_resolvedClosingChannel.Length > 0)  _csound.SetChannel(_resolvedClosingChannel,  ClosingSpeed);
+            if (_resolvedRatioChannel.Length > 0)    _csound.SetChannel(_resolvedRatioChannel,    Ratio);
         }
 
         #endregion
