@@ -103,9 +103,10 @@ namespace Csound.Unity
                 destSpinChannel   = destSpinChannel,
                 level             = level,
             });
-            // Invalidate the fade-index array so it is rebuilt on the next ksmps block.
-            _spinFadeIndices    = System.Array.Empty<int>();
-            _spinNeedsClearing  = true;
+            if (!string.IsNullOrEmpty(sourceChannelName))
+                source.RequestAudioChannelSnapshots();
+            SyncAudioInputRoutesSnapshot();
+            _spinNeedsClearing = true;
             return hasCycle ? AudioRouteResult.AddedWithCycle : AudioRouteResult.Added;
         }
 
@@ -117,7 +118,7 @@ namespace Csound.Unity
         {
             if (index < 0 || index >= audioInputRoutes.Count) return;
             audioInputRoutes.RemoveAt(index);
-            _spinFadeIndices = System.Array.Empty<int>();
+            SyncAudioInputRoutesSnapshot();
         }
 
         /// <summary>
@@ -128,7 +129,7 @@ namespace Csound.Unity
         {
             if (source == null) return;
             audioInputRoutes.RemoveAll(r => r.source == source);
-            _spinFadeIndices = System.Array.Empty<int>();
+            SyncAudioInputRoutesSnapshot();
         }
 
         /// <summary>
@@ -144,7 +145,7 @@ namespace Csound.Unity
                 r.source            == source            &&
                 r.sourceChannelName == sourceChannelName &&
                 r.destSpinChannel   == destSpinChannel);
-            _spinFadeIndices = System.Array.Empty<int>();
+            SyncAudioInputRoutesSnapshot();
         }
 
         /// <summary>
@@ -153,7 +154,20 @@ namespace Csound.Unity
         public void RemoveAllAudioInputRoutes()
         {
             audioInputRoutes.Clear();
-            _spinFadeIndices = System.Array.Empty<int>();
+            SyncAudioInputRoutesSnapshot();
+        }
+
+        /// <summary>
+        /// Publishes an immutable copy of <see cref="audioInputRoutes"/> for the audio thread and
+        /// bumps the topology generation so per-route fade and snapshot state resets cleanly on the
+        /// next audio block.
+        /// </summary>
+        internal void SyncAudioInputRoutesSnapshot()
+        {
+            _activeRoutes = audioInputRoutes != null && audioInputRoutes.Count > 0
+                ? audioInputRoutes.ToArray()
+                : System.Array.Empty<AudioInputRoute>();
+            System.Threading.Interlocked.Increment(ref _routesGeneration);
         }
 
         /// <summary>

@@ -409,7 +409,8 @@ namespace Csound.Unity
                 return;
             }
 
-            var spinInUse = (audioInputRoutes != null && audioInputRoutes.Count > 0)
+            var routes = _activeRoutes;
+            var spinInUse = (routes != null && routes.Length > 0)
                             || _spinNeedsClearing
                             || nativeAudioInputProvider != null;
             if (spinInUse)

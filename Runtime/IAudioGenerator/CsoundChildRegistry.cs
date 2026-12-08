@@ -17,7 +17,8 @@ THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 #if UNITY_6000_0_OR_NEWER && (!UNITY_WEBGL || UNITY_EDITOR)
 
-using System.Collections.Generic;
+using System;
+using System.Threading;
 
 #if UNITY_EDITOR || UNITY_STANDALONE
 using MYFLT = System.Double;
@@ -71,7 +72,7 @@ namespace Csound.Unity
         /// <c>true</c> once <see cref="Parent"/> is known and <see cref="ChannelNames"/>
         /// contains at least one entry.
         /// </summary>
-        internal bool IsReady => Parent != null && ChannelNames != null && ChannelNames.Length > 0;
+        internal bool IsReady => !ReferenceEquals(Parent, null) && ChannelNames != null && ChannelNames.Length > 0;
     }
 
     /// <summary>
@@ -81,12 +82,30 @@ namespace Csound.Unity
     /// <para>
     /// Mirrors the design of <see cref="CsoundBridgeRegistry"/>: each child stores
     /// only an integer ID in its unmanaged <see cref="CsoundChildRealtime"/> struct
-    /// and looks up the managed entry at audio-thread time.
+    /// and looks up the managed entry at audio-thread time using a lock-free copy-on-write
+    /// array swap.
     /// </para>
     /// </summary>
     internal static class CsoundChildRegistry
     {
-        private static readonly List<CsoundChildEntry> _entries = new List<CsoundChildEntry>();
+        private static readonly object _writeLock = new object();
+        private static CsoundChildEntry[] _entries = Array.Empty<CsoundChildEntry>();
+        private static int _nextId;
+
+        /// <summary>
+        /// Clears the registry when Play mode starts so static slots do not accumulate
+        /// across sessions when Domain Reload is disabled.
+        /// </summary>
+        [UnityEngine.RuntimeInitializeOnLoadMethod(
+            UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetForNewPlaySession()
+        {
+            lock (_writeLock)
+            {
+                Volatile.Write(ref _entries, Array.Empty<CsoundChildEntry>());
+                _nextId = 0;
+            }
+        }
 
         #region Registration
 
@@ -97,9 +116,22 @@ namespace Csound.Unity
         /// </summary>
         internal static int Register(CsoundChildEntry entry)
         {
-            var id = _entries.Count;
-            _entries.Add(entry);
-            return id;
+            lock (_writeLock)
+            {
+                var id = _nextId++;
+                var entries = _entries;
+                if (id >= entries.Length)
+                {
+                    var newSize = entries.Length == 0 ? 8 : entries.Length * 2;
+                    while (newSize <= id) newSize *= 2;
+                    var grown = new CsoundChildEntry[newSize];
+                    Array.Copy(entries, grown, entries.Length);
+                    entries = grown;
+                    Volatile.Write(ref _entries, entries);
+                }
+                Volatile.Write(ref entries[id], entry);
+                return id;
+            }
         }
 
         /// <summary>
@@ -108,8 +140,12 @@ namespace Csound.Unity
         /// </summary>
         internal static void Unregister(int id)
         {
-            if (id >= 0 && id < _entries.Count)
-                _entries[id] = null;
+            lock (_writeLock)
+            {
+                var entries = _entries;
+                if (id >= 0 && id < entries.Length)
+                    Volatile.Write(ref entries[id], null);
+            }
         }
 
         #endregion
@@ -117,7 +153,10 @@ namespace Csound.Unity
 
         /// <summary>Returns the entry at <paramref name="id"/>, or <c>null</c> if not found.</summary>
         internal static CsoundChildEntry GetEntry(int id)
-            => (id >= 0 && id < _entries.Count) ? _entries[id] : null;
+        {
+            var entries = Volatile.Read(ref _entries);
+            return (uint)id < (uint)entries.Length ? Volatile.Read(ref entries[id]) : null;
+        }
 
         #endregion
     }

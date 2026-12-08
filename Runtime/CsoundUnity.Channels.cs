@@ -284,23 +284,48 @@ namespace Csound.Unity
 
         private void UpdateAvailableAudioChannels()
         {
-            // add any new channel that could have been added in the meantime
-            foreach (var newChan in _audioChannelsToAdd)
+            while (_pendingAudioChannelCommands.TryDequeue(out var cmd))
             {
-                _availableAudioChannels.Add(newChan);
-                namedAudioChannelDataDict.Add(newChan, new MYFLT[bufferSize]);
-                namedAudioChannelTempBufferDict.Add(newChan, new MYFLT[_ksmps]);
-            }
-            _audioChannelsToAdd.Clear();
+                switch (cmd.Kind)
+                {
+                    case AudioChannelCommandKind.Add:
+                        if (string.IsNullOrWhiteSpace(cmd.Name) || namedAudioChannelDataDict.ContainsKey(cmd.Name))
+                            break;
+                        if (!_availableAudioChannels.Contains(cmd.Name))
+                            _availableAudioChannels.Add(cmd.Name);
+                        var dataBuf = cmd.DataBuffer != null && cmd.DataBuffer.Length == bufferSize
+                            ? cmd.DataBuffer
+                            : new MYFLT[Mathf.Max(1, bufferSize)];
+                        var tempBuf = cmd.TempBuffer != null && cmd.TempBuffer.Length == (int)_ksmps
+                            ? cmd.TempBuffer
+                            : new MYFLT[Mathf.Max(1, (int)_ksmps)];
+                        namedAudioChannelDataDict.Add(cmd.Name, dataBuf);
+                        namedAudioChannelTempBufferDict.Add(cmd.Name, tempBuf);
+                        break;
 
-            // also remove channels that could have been removed after the last processed block
-            foreach (var oldChan in _audioChannelsToRemove)
-            {
-                _availableAudioChannels.Remove(oldChan);
-                namedAudioChannelDataDict.Remove(oldChan);
-                namedAudioChannelTempBufferDict.Remove(oldChan);
+                    case AudioChannelCommandKind.Remove:
+                        if (string.IsNullOrWhiteSpace(cmd.Name)) break;
+                        _availableAudioChannels.Remove(cmd.Name);
+                        namedAudioChannelDataDict.Remove(cmd.Name);
+                        namedAudioChannelTempBufferDict.Remove(cmd.Name);
+                        break;
+
+                    case AudioChannelCommandKind.Resize:
+                        var newSize = cmd.NewBufferSize;
+                        if (newSize <= 0 || namedAudioChannelDataDict.Count == 0) break;
+                        if (_channelResizeKeys == null) _channelResizeKeys = new List<string>();
+                        _channelResizeKeys.Clear();
+                        _channelResizeKeys.AddRange(namedAudioChannelDataDict.Keys);
+                        for (int i = 0; i < _channelResizeKeys.Count; i++)
+                        {
+                            var key = _channelResizeKeys[i];
+                            if (!namedAudioChannelDataDict.TryGetValue(key, out var existing)) continue;
+                            if (existing != null && existing.Length == newSize) continue;
+                            namedAudioChannelDataDict[key] = new MYFLT[newSize];
+                        }
+                        break;
+                }
             }
-            _audioChannelsToRemove.Clear();
         }
 
         /// <summary>
@@ -309,15 +334,12 @@ namespace Csound.Unity
         /// <param name="channel">The channel to be added</param>
         public void AddAudioChannel(string channel)
         {
-            if (namedAudioChannelDataDict.ContainsKey(channel) ||
-                _availableAudioChannels.Contains(channel) ||
-                _audioChannelsToAdd.Contains(channel))
-            {
-                Debug.LogWarning($"Cannot add available audio channel {channel}, it is already present");
-                return;
-            }
+            if (string.IsNullOrWhiteSpace(channel)) return;
 
-            _audioChannelsToAdd.Add(channel);
+            var dataBuf = new MYFLT[Mathf.Max(1, bufferSize)];
+            var tempBuf = new MYFLT[Mathf.Max(1, (int)_ksmps)];
+            _pendingAudioChannelCommands.Enqueue(
+                new AudioChannelCommand(AudioChannelCommandKind.Add, channel, dataBuf, tempBuf));
         }
 
 
@@ -327,14 +349,10 @@ namespace Csound.Unity
         /// <param name="channel">The channel to be removed</param>
         public void RemoveAudioChannel(string channel)
         {
-            if (_availableAudioChannels.Contains(channel) && namedAudioChannelDataDict.ContainsKey(channel) &&
-                namedAudioChannelTempBufferDict.ContainsKey(channel)
-                && !_audioChannelsToRemove.Contains(channel))
-            {
-                // The removal will happen during the next OnAudioFilterRead call
-                // Check the ProcessBlock(float[], int) method
-                _audioChannelsToRemove.Add(channel);
-            }
+            if (string.IsNullOrWhiteSpace(channel)) return;
+            // The removal will happen on the audio thread during the next block update.
+            _pendingAudioChannelCommands.Enqueue(
+                new AudioChannelCommand(AudioChannelCommandKind.Remove, channel));
         }
 
         /// <summary>

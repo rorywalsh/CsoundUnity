@@ -17,7 +17,8 @@ THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 #if UNITY_6000_0_OR_NEWER && (!UNITY_WEBGL || UNITY_EDITOR)
 
-using System.Collections.Generic;
+using System;
+using System.Threading;
 
 namespace Csound.Unity
 {
@@ -33,22 +34,33 @@ namespace Csound.Unity
     /// </para>
     ///
     /// <para>
-    /// Slots are never removed from the lists — they are nulled on unregister — so IDs stay stable
-    /// for as long as the lists do. That is one Play session: <see cref="ResetForNewPlaySession"/>
-    /// clears them at each start, because with domain reload disabled the statics outlive a session
-    /// and would otherwise carry dead slots into the next one.
+    /// Slots are never removed from the backing array — they are nulled on unregister — so IDs stay
+    /// stable for as long as the Play session lasts. Array growth uses copy-on-write reference swaps
+    /// under <see cref="_writeLock"/> so audio-thread lookups remain completely lock-free even when
+    /// new instances initialize mid-session. <see cref="ResetForNewPlaySession"/> clears the array
+    /// on each Play start when domain reload is disabled.
     /// </para>
     /// </summary>
     internal static class CsoundBridgeRegistry
     {
-        private static readonly List<CsoundUnityBridge> _bridges = new List<CsoundUnityBridge>();
+        private sealed class Slot
+        {
+            public volatile CsoundUnityBridge Bridge;
+            public volatile Action<int> SpinFillCallback;
+            public volatile OutputSegmentCallback OutputCallback;
+            public volatile Action PerformanceFinishedCallback;
+        }
+
+        private static readonly object _writeLock = new object();
+        private static Slot[] _slots = Array.Empty<Slot>();
+        private static int _nextId;
 
         /// <summary>
         /// Empties the registry when Play mode starts.
         /// <para>
-        /// Needed because these lists are static and IDs only ever grow: with Domain Reload
-        /// disabled Unity keeps static state between Play mode sessions, so without this the lists
-        /// carry every slot from every previous session, each holding a bridge whose native Csound
+        /// Needed because this table is static and IDs only ever grow: with Domain Reload
+        /// disabled Unity keeps static state between Play mode sessions, so without this the table
+        /// carries every slot from every previous session, each holding a bridge whose native Csound
         /// instance has already been freed. They grow for as long as the Editor stays open.
         /// Resetting on entering Play mode with <c>SubsystemRegistration</c> is what Unity's own
         /// documentation prescribes for exactly this case.
@@ -58,72 +70,77 @@ namespace Csound.Unity
             UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetForNewPlaySession()
         {
-            _bridges.Clear();
-            _spinFillCallbacks.Clear();
-            _outputCallbacks.Clear();
-            _performanceFinishedCallbacks.Clear();
+            lock (_writeLock)
+            {
+                Volatile.Write(ref _slots, Array.Empty<Slot>());
+                _nextId = 0;
+            }
         }
 
         #region Registration
 
         /// <summary>
-        /// Registers a bridge (and an optional command queue) and returns the stable
-        /// integer ID that <see cref="CsoundRealtime.InstanceId"/> and
-        /// <see cref="CsoundControl.InstanceId"/> must store.
-        ///
-        /// <para>
-        /// Always called on the main thread, before the audio system starts producing
-        /// frames — no additional synchronisation is needed.
-        /// </para>
+        /// Registers a bridge and returns the stable integer ID that
+        /// <see cref="CsoundRealtime.InstanceId"/> and <see cref="CsoundControl.InstanceId"/> store.
+        /// Thread-safe against concurrent audio-thread reads from already-running instances.
         /// </summary>
         internal static int Register(CsoundUnityBridge bridge)
         {
-            var id = _bridges.Count;
-            _bridges.Add(bridge);
-            return id;
+            lock (_writeLock)
+            {
+                var id = _nextId++;
+                var slots = _slots;
+                if (id >= slots.Length)
+                {
+                    var newSize = slots.Length == 0 ? 8 : slots.Length * 2;
+                    while (newSize <= id) newSize *= 2;
+                    var grown = new Slot[newSize];
+                    Array.Copy(slots, grown, slots.Length);
+                    slots = grown;
+                    Volatile.Write(ref _slots, slots);
+                }
+                Volatile.Write(ref slots[id], new Slot { Bridge = bridge });
+                return id;
+            }
         }
 
         /// <summary>
         /// Nulls out the slot at <paramref name="id"/> so that any in-flight audio-thread
         /// call to <see cref="GetBridge"/> returns <c>null</c> (→ silence) after teardown.
-        /// Does <b>not</b> shrink the lists; IDs remain stable.
+        /// Does <b>not</b> shrink the array; IDs remain stable.
         /// </summary>
         internal static void Unregister(int id)
         {
-            if (id >= 0 && id < _bridges.Count)
+            lock (_writeLock)
             {
-                _bridges[id] = null;
+                var slots = _slots;
+                if (id >= 0 && id < slots.Length)
+                {
+                    var slot = slots[id];
+                    if (slot != null)
+                    {
+                        slot.Bridge = null;
+                        slot.SpinFillCallback = null;
+                        slot.OutputCallback = null;
+                        slot.PerformanceFinishedCallback = null;
+                    }
+                    Volatile.Write(ref slots[id], null);
+                }
             }
-            if (id >= 0 && id < _spinFillCallbacks.Count)
-                _spinFillCallbacks[id] = null;
-            if (id >= 0 && id < _outputCallbacks.Count)
-                _outputCallbacks[id] = null;
-            if (id >= 0 && id < _performanceFinishedCallbacks.Count)
-                _performanceFinishedCallbacks[id] = null;
         }
 
         #endregion
         #region Pre-ksmps spin-fill callbacks (called on the audio thread)
 
         /// <summary>
-        /// One entry per registered bridge. Invoked on the audio thread immediately
-        /// <b>before</b> each <c>PerformKsmps</c> call, so that audio input routes
-        /// can inject samples into Csound's spin buffer before processing begins.
-        /// Used by <see cref="CsoundUnity"/> in IAudioGenerator mode to support
-        /// <c>audioInputRoutes</c> (the same feature that <c>ApplyAudioInputRoutes</c>
-        /// provides on the <c>OnAudioFilterRead</c> path).
-        /// </summary>
-        private static readonly List<System.Action<int>> _spinFillCallbacks = new List<System.Action<int>>();
-
-        /// <summary>
         /// Registers an action to be called <b>before</b> each <c>PerformKsmps</c>
         /// for instance <paramref name="id"/>.  The int argument is the buffer-frame
         /// offset at which the new ksmps block begins.
         /// </summary>
-        internal static void RegisterSpinFillCallback(int id, System.Action<int> callback)
+        internal static void RegisterSpinFillCallback(int id, Action<int> callback)
         {
-            while (_spinFillCallbacks.Count <= id) _spinFillCallbacks.Add(null);
-            _spinFillCallbacks[id] = callback;
+            var slot = GetSlot(id);
+            if (slot != null) slot.SpinFillCallback = callback;
         }
 
         /// <summary>
@@ -132,8 +149,7 @@ namespace Csound.Unity
         /// </summary>
         internal static void InvokeSpinFillCallback(int id, int bufferFrameOffset)
         {
-            if (id >= 0 && id < _spinFillCallbacks.Count)
-                _spinFillCallbacks[id]?.Invoke(bufferFrameOffset);
+            GetSlot(id)?.SpinFillCallback?.Invoke(bufferFrameOffset);
         }
 
         #endregion
@@ -142,46 +158,41 @@ namespace Csound.Unity
         internal delegate void OutputSegmentCallback(int frameOffset, int periodOffset, int count,
             int blockFrames, bool newPeriod);
 
-        private static readonly List<OutputSegmentCallback> _outputCallbacks = new List<OutputSegmentCallback>();
-
         internal static void RegisterOutputCallback(int id, OutputSegmentCallback callback)
         {
-            while (_outputCallbacks.Count <= id) _outputCallbacks.Add(null);
-            _outputCallbacks[id] = callback;
+            var slot = GetSlot(id);
+            if (slot != null) slot.OutputCallback = callback;
         }
 
         internal static OutputSegmentCallback GetOutputCallback(int id)
-            => id >= 0 && id < _outputCallbacks.Count ? _outputCallbacks[id] : null;
+            => GetSlot(id)?.OutputCallback;
 
         #endregion
         #region Performance-finished callbacks (called on the audio thread once)
 
-        /// <summary>
-        /// One entry per registered bridge. Invoked on the audio thread the first time
-        /// <c>PerformKsmps</c> returns non-zero (score ended naturally).
-        /// Used by <see cref="CsoundUnity"/> to set <c>performanceFinished = true</c>
-        /// so that <c>MonitorPerformanceEnd</c> fires and calls <c>Stop()</c>.
-        /// </summary>
-        private static readonly List<System.Action> _performanceFinishedCallbacks = new List<System.Action>();
-
-        internal static void RegisterPerformanceFinishedCallback(int id, System.Action callback)
+        internal static void RegisterPerformanceFinishedCallback(int id, Action callback)
         {
-            while (_performanceFinishedCallbacks.Count <= id) _performanceFinishedCallbacks.Add(null);
-            _performanceFinishedCallbacks[id] = callback;
+            var slot = GetSlot(id);
+            if (slot != null) slot.PerformanceFinishedCallback = callback;
         }
 
         internal static void InvokePerformanceFinishedCallback(int id)
         {
-            if (id >= 0 && id < _performanceFinishedCallbacks.Count)
-                _performanceFinishedCallbacks[id]?.Invoke();
+            GetSlot(id)?.PerformanceFinishedCallback?.Invoke();
         }
 
         #endregion
         #region Lookups (called from audio thread / control thread)
 
+        private static Slot GetSlot(int id)
+        {
+            var slots = Volatile.Read(ref _slots);
+            return (uint)id < (uint)slots.Length ? Volatile.Read(ref slots[id]) : null;
+        }
+
         /// <summary>Returns the bridge at <paramref name="id"/>, or <c>null</c> if not found.</summary>
         internal static CsoundUnityBridge GetBridge(int id)
-            => (id >= 0 && id < _bridges.Count) ? _bridges[id] : null;
+            => GetSlot(id)?.Bridge;
 
         #endregion
     }

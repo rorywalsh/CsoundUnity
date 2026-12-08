@@ -73,6 +73,8 @@ namespace Csound.Unity
         private float _hostSampleRate;
         private int _hostKsmps;
         private readonly object _resetGate = new object();
+        private bool _timerPeriodSet;
+        internal volatile int ResetGeneration;
         // Reusable single-element buffer — avoids new MYFLT[1] allocation on every sample read/write.
         // Only ever accessed from the audio thread (ProcessBlock via GetSpoutSample/SetSpinSample/AddSpinSample).
         private readonly MYFLT[] _oneValueBuffer = new MYFLT[1];
@@ -419,6 +421,7 @@ namespace Csound.Unity
 
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             timeBeginPeriod(1);
+            _timerPeriodSet = true;
 #endif
 
             int ret = CsoundLib.NativeMethods.csoundCompileCSD(csound, csdFile, mode: 1, async: 0);
@@ -836,9 +839,6 @@ namespace Csound.Unity
         /// </returns>
         public virtual bool Destroy()
         {
-#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
-            timeEndPeriod(1);
-#endif
 #if !UNITY_WEBGL || UNITY_EDITOR
             var handle = csound;
             if (handle == IntPtr.Zero) return true;   // already destroyed — freeing twice is a crash
@@ -865,6 +865,9 @@ namespace Csound.Unity
 
             if (!System.Threading.Monitor.TryEnter(_channelDataGate, 200))
             {
+                // The instance is retained, so reopen the audio door instead of leaving it
+                // permanently muted with _closing == true.
+                _closing = false;
                 Debug.LogWarning("[CsoundUnity] Csound destroy deferred: a channel data operation is still active.");
                 return false;
             }
@@ -903,6 +906,13 @@ namespace Csound.Unity
                 CsoundLib.NativeMethods.csoundDestroy(handle);
                 ClearStringArrayBuffers();
                 DiscardQueuedTableCopies();
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+                if (_timerPeriodSet)
+                {
+                    timeEndPeriod(1);
+                    _timerPeriodSet = false;
+                }
+#endif
             }
             finally { System.Threading.Monitor.Exit(_channelDataGate); }
 #else
@@ -910,6 +920,12 @@ namespace Csound.Unity
             _ksmpsCache = _nchnlsCached = _nchnlsInputCached = 0;
             _srCached = _krCached = _zerodbfsCached = 0;
             _versionCached = 0;
+            if (_assignedInstanceId >= 0)
+            {
+                CsoundWebGL.NativeMethods.csoundStop(_assignedInstanceId, 0);
+                _instances.Remove(_assignedInstanceId);
+                _assignedInstanceId = -1;
+            }
 #endif
             return true;
         }
@@ -1040,6 +1056,7 @@ namespace Csound.Unity
                 _nchnlsCached = CsoundLib.NativeMethods.csoundGetChannels(csound, 0);
                 _nchnlsInputCached = CsoundLib.NativeMethods.csoundGetChannels(csound, 1);
                 prepareAudio?.Invoke();
+                ResetGeneration++;
                 _awaitingStart = false;
                 return 0;
             }
@@ -1135,7 +1152,9 @@ namespace Csound.Unity
         public long GetCurrentTimeSamples()
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
-            return CsoundLib.NativeMethods.csoundGetCurrentTimeSamples(csound);
+            var handle = csound;
+            if (handle == IntPtr.Zero) return 0;
+            return CsoundLib.NativeMethods.csoundGetCurrentTimeSamples(handle);
 #else
         return 0;
 #endif
@@ -1152,7 +1171,9 @@ namespace Csound.Unity
         public void SendScoreEvent(string scoreEvent)
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
-            CsoundLib.NativeMethods.csoundEventString(csound, scoreEvent, 0);
+            var handle = csound;
+            if (handle == IntPtr.Zero || _closing || string.IsNullOrEmpty(scoreEvent)) return;
+            CsoundLib.NativeMethods.csoundEventString(handle, scoreEvent, 0);
 #else
         CsoundWebGL.NativeMethods.csoundInputMessage(_assignedInstanceId, scoreEvent);
 #endif
@@ -1164,7 +1185,9 @@ namespace Csound.Unity
         public void RewindScore()
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
-            CsoundLib.NativeMethods.csoundRewindScore(csound);
+            var handle = csound;
+            if (handle == IntPtr.Zero || _closing) return;
+            CsoundLib.NativeMethods.csoundRewindScore(handle);
 #endif
         }
 
@@ -1383,7 +1406,13 @@ namespace Csound.Unity
         public void TableCopyOut(int table, out MYFLT[] dest)
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
-            var len = CsoundLib.NativeMethods.csoundTableLength(csound, table);
+            var handle = csound;
+            if (handle == IntPtr.Zero || _closing)
+            {
+                dest = null;
+                return;
+            }
+            var len = CsoundLib.NativeMethods.csoundTableLength(handle, table);
             if (len < 1)
             {
                 dest = null;
@@ -1391,10 +1420,11 @@ namespace Csound.Unity
             }
 
             dest = new MYFLT[len];
-            var des = Marshal.AllocHGlobal(sizeof(MYFLT) * dest.Length);
-            CsoundLib.NativeMethods.csoundTableCopyOut(csound, table, des, 0);
-            Marshal.Copy(des, dest, 0, len);
-            Marshal.FreeHGlobal(des);
+            unsafe
+            {
+                fixed (MYFLT* p = dest)
+                    CsoundLib.NativeMethods.csoundTableCopyOut(handle, table, (IntPtr)p, 0);
+            }
 #else
         dest = new MYFLT[0]; // TODO
 #endif
@@ -1409,9 +1439,10 @@ namespace Csound.Unity
         public void TableCopyIn(int table, MYFLT[] source)
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
-            if (source == null || source.Length == 0) return;
+            var handle = csound;
+            if (handle == IntPtr.Zero || _closing || source == null || source.Length == 0) return;
 
-            var len = CsoundLib.NativeMethods.csoundGetTable(csound, out var tablePtr, table);
+            var len = CsoundLib.NativeMethods.csoundGetTable(handle, out var tablePtr, table);
             if (len < source.Length || tablePtr == IntPtr.Zero) return;
 
             // Csound copies len + 1 samples. Include the guard point in the preserved suffix.
@@ -1422,7 +1453,7 @@ namespace Csound.Unity
             unsafe
             {
                 fixed (MYFLT* samples = buffer)
-                    CsoundLib.NativeMethods.csoundTableCopyIn(csound, table, (IntPtr)samples, 0);
+                    CsoundLib.NativeMethods.csoundTableCopyIn(handle, table, (IntPtr)samples, 0);
             }
 #endif
         }
@@ -1561,13 +1592,16 @@ namespace Csound.Unity
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
             if (_awaitingStart) return 0;
-            if (_spoutPtr == IntPtr.Zero)
+            var ptr = _spoutPtr;
+            if (ptr == IntPtr.Zero)
             {
-                if (csound == IntPtr.Zero) return 0;
-                _spoutPtr = CsoundLib.NativeMethods.csoundGetSpout(csound);
-                if (_spoutPtr == IntPtr.Zero) return 0;
+                var handle = csound;
+                if (handle == IntPtr.Zero) return 0;
+                ptr = CsoundLib.NativeMethods.csoundGetSpout(handle);
+                if (ptr == IntPtr.Zero) return 0;
+                _spoutPtr = ptr;
             }
-            unsafe { return ((MYFLT*)_spoutPtr)[frame * (int)_nchnlsCached + channel]; }
+            unsafe { return ((MYFLT*)ptr)[frame * (int)_nchnlsCached + channel]; }
 #else
             return 0;
 #endif
@@ -1584,13 +1618,16 @@ namespace Csound.Unity
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
             if (_awaitingStart) return;
-            if (_spinPtr == IntPtr.Zero)
+            var ptr = _spinPtr;
+            if (ptr == IntPtr.Zero)
             {
-                if (csound == IntPtr.Zero) return;
-                _spinPtr = CsoundLib.NativeMethods.csoundGetSpin(csound);
-                if (_spinPtr == IntPtr.Zero) return;
+                var handle = csound;
+                if (handle == IntPtr.Zero) return;
+                ptr = CsoundLib.NativeMethods.csoundGetSpin(handle);
+                if (ptr == IntPtr.Zero) return;
+                _spinPtr = ptr;
             }
-            unsafe { ((MYFLT*)_spinPtr)[frame * (int)_nchnlsInputCached + channel] += sample; }
+            unsafe { ((MYFLT*)ptr)[frame * (int)_nchnlsInputCached + channel] += sample; }
 #endif
         }
 
@@ -1605,13 +1642,16 @@ namespace Csound.Unity
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
             if (_awaitingStart) return;
-            if (_spinPtr == IntPtr.Zero)
+            var ptr = _spinPtr;
+            if (ptr == IntPtr.Zero)
             {
-                if (csound == IntPtr.Zero) return;
-                _spinPtr = CsoundLib.NativeMethods.csoundGetSpin(csound);
-                if (_spinPtr == IntPtr.Zero) return;
+                var handle = csound;
+                if (handle == IntPtr.Zero) return;
+                ptr = CsoundLib.NativeMethods.csoundGetSpin(handle);
+                if (ptr == IntPtr.Zero) return;
+                _spinPtr = ptr;
             }
-            unsafe { ((MYFLT*)_spinPtr)[frame * (int)_nchnlsInputCached + channel] = sample; }
+            unsafe { ((MYFLT*)ptr)[frame * (int)_nchnlsInputCached + channel] = sample; }
 #endif
         }
 
@@ -1825,7 +1865,7 @@ namespace Csound.Unity
                         y          = hintProxy.y,
                         height     = hintProxy.height,
                         width      = hintProxy.width,
-                        attributes = CharPtr2String(proxy.name)
+                        attributes = CharPtr2String(hintProxy.attributes)
                     };
                     channels.Add(chanName, info);
                 }

@@ -50,6 +50,10 @@ namespace Csound.Unity
     /// </summary>
     public interface INativeAudioInputProvider
     {
+        /// <summary>
+        /// Writes captured audio frames for the upcoming <c>PerformKsmps</c> block into Csound's spin buffer.
+        /// Called on the audio thread; must not allocate or block.
+        /// </summary>
         /// <param name="ksmpsLen">Number of sample frames in the current ksmps block.</param>
         /// <param name="nchnlsInput">Number of Csound input channels (<c>nchnls_i</c>).</param>
         void FillSpinBuffer(int ksmpsLen, uint nchnlsInput);
@@ -1207,7 +1211,34 @@ namespace Csound.Unity
 
 #pragma warning restore 414
 
-        private bool initialized = false;
+        private enum AudioChannelCommandKind { Add, Remove, Resize }
+
+        private readonly struct AudioChannelCommand
+        {
+            public readonly AudioChannelCommandKind Kind;
+            public readonly string Name;
+            public readonly MYFLT[] DataBuffer;
+            public readonly MYFLT[] TempBuffer;
+            public readonly int NewBufferSize;
+
+            public AudioChannelCommand(AudioChannelCommandKind kind, string name,
+                MYFLT[] dataBuffer = null, MYFLT[] tempBuffer = null, int newBufferSize = 0)
+            {
+                Kind = kind;
+                Name = name;
+                DataBuffer = dataBuffer;
+                TempBuffer = tempBuffer;
+                NewBufferSize = newBufferSize;
+            }
+        }
+
+        private readonly ConcurrentQueue<AudioChannelCommand> _pendingAudioChannelCommands =
+            new ConcurrentQueue<AudioChannelCommand>();
+        private volatile AudioInputRoute[] _activeRoutes = System.Array.Empty<AudioInputRoute>();
+        private int _routesGeneration;
+        private int _appliedRoutesGeneration = -1;
+
+        private volatile bool initialized = false;
         private bool _initializing = false;
 
         /// <summary>
@@ -1279,6 +1310,8 @@ namespace Csound.Unity
         private void Update()
         {
             if (audioSource != null) _spatialBlend = Mathf.Clamp01(audioSource.spatialBlend);
+            if (audioInputRoutes != null && audioInputRoutes.Count != _activeRoutes.Length)
+                SyncAudioInputRoutesSnapshot();
 
             if (csound == null) return;
             csound.LoudThreshold = LoudLimit;
@@ -1462,7 +1495,18 @@ namespace Csound.Unity
         /// </summary>
         private void ResizeAudioChannelBuffers()
         {
-            if (bufferSize <= 0 || namedAudioChannelDataDict.Count == 0) return;
+            if (bufferSize <= 0) return;
+
+            if (initialized)
+            {
+                // Audio thread may be enumerating namedAudioChannelDataDict; defer the resize
+                // so it runs on the audio thread in UpdateAvailableAudioChannels.
+                _pendingAudioChannelCommands.Enqueue(
+                    new AudioChannelCommand(AudioChannelCommandKind.Resize, null, newBufferSize: bufferSize));
+                return;
+            }
+
+            if (namedAudioChannelDataDict.Count == 0) return;
 
             // Keys copied first: assigning through the indexer while enumerating Keys is not safe.
             if (_channelResizeKeys == null) _channelResizeKeys = new List<string>();
@@ -1517,7 +1561,7 @@ namespace Csound.Unity
         /// calling <see cref="ClearSpin"/> every ksmps after all routes are removed,
         /// so Csound reads silence rather than stale samples.
         /// </summary>
-        private bool _spinNeedsClearing;
+        private volatile bool _spinNeedsClearing;
 
         /// <summary>
         /// One-block staging buffer for <see cref="processClipAudio"/>.
@@ -1709,6 +1753,8 @@ namespace Csound.Unity
             _publishedAudioChannels.Clear();
             _warnedMissingPresetChannels.Clear();
 
+            _cachedObjectName = name;
+            SyncAudioInputRoutesSnapshot();
             if (audioInputRoutes != null)
             {
                 foreach (var route in audioInputRoutes)
@@ -1972,16 +2018,21 @@ namespace Csound.Unity
                 StopCoroutine(_monitorPerformanceCoroutine);
                 _monitorPerformanceCoroutine = null;
             }
-            // Set initialized = false FIRST. The audio thread checks this in both the outer
-            // ProcessBlock guard and the inner per-sample guard, so it will exit before
-            // reaching any direct csound.* native calls.
-            // The destroy itself is synchronous, at the end of this method: the bridge closes itself
-            // to the audio thread and waits for any in-flight callback before freeing.
+            // Set initialized = false FIRST and close/drain the bridge BEFORE clearing any
+            // audio-thread working arrays or dictionaries. DestroyCsoundInstance() waits for
+            // any in-flight audio callback to exit TryEnterAudio(), so tearing it down first
+            // guarantees no concurrent ProcessBlock / PrecomputeRouteMix / PublishAudioChannels
+            // can touch the collections we clear below.
             initialized = false;
             _initializing = false;
 #if UNITY_6000_0_OR_NEWER && (!UNITY_WEBGL || UNITY_EDITOR)
             OnStoppedGenerator();
 #endif
+#if UNITY_WEBGL && !UNITY_EDITOR
+            CleanupWebGL();
+#endif
+            DestroyCsoundInstance();
+
             ResetRunState();
             _spinFadeIndices      = System.Array.Empty<int>(); // reset so next Init re-arms all route fades
             _routePreMixBuffer    = System.Array.Empty<float>();
@@ -1991,6 +2042,7 @@ namespace Csound.Unity
             _routeCursors         = System.Array.Empty<int>();
             _routeSnapshotLengths = System.Array.Empty<int>();
             _routeStaleCounts     = System.Array.Empty<int>();
+            _appliedRoutesGeneration = -1;
             InvalidateChannelsIndex();
 
             // Drop the published snapshots before clearing the live buffers, so instances routed
@@ -2000,9 +2052,9 @@ namespace Csound.Unity
             _outputBufferPublisher.Clear();
             _outputBufferCursor = 0;
 
+            while (_pendingAudioChannelCommands.TryDequeue(out _)) { }
             namedAudioChannelDataDict.Clear();
             namedAudioChannelTempBufferDict.Clear();
-            DestroyCsoundInstance();
             OnCsoundStopped?.Invoke();
         }
 
@@ -2614,8 +2666,9 @@ namespace Csound.Unity
                             // Clear spin once per ksmps block so all contributors start from zero
                             // and mix additively without stale data from the previous block.
                             // Only paid when spin is actually in use (routes, clip audio, or recently cleared).
+                            var routes = _activeRoutes;
                             var spinInUse = processClipAudio
-                                            || (audioInputRoutes != null && audioInputRoutes.Count > 0)
+                                            || (routes != null && routes.Length > 0)
                                             || _spinNeedsClearing
                                             || nativeAudioInputProvider != null;
                             if (spinInUse)
@@ -2897,14 +2950,15 @@ namespace Csound.Unity
         /// <param name="destNumChannels">Number of Unity audio channels on this instance (unused, kept for API compatibility).</param>
         private void ApplyAudioInputRoutes(int blockFrameOffset, int destNumChannels)
         {
-            if (audioInputRoutes == null || audioInputRoutes.Count == 0 || muteAudioInputRoutes) return;
+            var routes = _activeRoutes;
+            if (routes == null || routes.Length == 0 || muteAudioInputRoutes) return;
 
             int ksmps       = (int)GetKsmps();
             int routingSize = Mathf.Max(_audioRoutingBufferSize, ksmps);
             int blockStart  = (blockFrameOffset / routingSize) * routingSize;
 
             if (blockStart != _routingBlockStart)
-                PrecomputeRouteMix(blockStart);
+                PrecomputeRouteMix(blockStart, routes);
 
             ApplyPreMixToSpin(blockFrameOffset);
         }
@@ -2916,37 +2970,34 @@ namespace Csound.Unity
         /// reducing overhead at low ksmps values.
         /// </summary>
         /// <param name="blockStart">The frame offset at which this routing block begins.</param>
-        private void PrecomputeRouteMix(int blockStart)
+        /// <param name="routes">Immutable snapshot of active audio input routes for this callback.</param>
+        private void PrecomputeRouteMix(int blockStart, AudioInputRoute[] routes)
         {
-            if (audioInputRoutes == null || audioInputRoutes.Count == 0 || muteAudioInputRoutes) return;
+            if (routes == null || routes.Length == 0 || muteAudioInputRoutes) return;
 
-            int count       = audioInputRoutes.Count;
+            int count       = routes.Length;
+            int gen         = System.Threading.Volatile.Read(ref _routesGeneration);
             int ksmps       = (int)GetKsmps();
             int routingSize = Mathf.Max(_audioRoutingBufferSize, ksmps); // must be >= ksmps
 
-            // Keep per-route fade array in sync.
-            if (_spinFadeIndices.Length != count)
+            // Keep per-route fade & snapshot arrays in sync with route topology changes.
+            if (gen != _appliedRoutesGeneration || _spinFadeIndices.Length != count)
             {
                 var next = new int[count];
                 for (int i = 0; i < count; i++) next[i] = -1;
-                _spinFadeIndices = next;
-            }
-
-            // Keep the per-route snapshot arrays in sync. Cursors reset with the route list,
-            // which is correct: a rebuilt route should take the next published block.
-            if (_routeSnapshots.Length != count)
-            {
+                _spinFadeIndices      = next;
                 _routeSnapshots       = new float[count][];
                 _routeCursors         = new int[count];
                 _routeSnapshotLengths = new int[count];
                 _routeStaleCounts     = new int[count];
+                _appliedRoutesGeneration = gen;
             }
 
             // Find max destination spin channel.
             int maxSpinCh = 0;
             for (int r = 0; r < count; r++)
-                if (audioInputRoutes[r] != null)
-                    maxSpinCh = System.Math.Max(maxSpinCh, audioInputRoutes[r].destSpinChannel + 1);
+                if (routes[r] != null)
+                    maxSpinCh = System.Math.Max(maxSpinCh, routes[r].destSpinChannel + 1);
             if (maxSpinCh <= 0) return;
 
             // Resize pre-mix buffer if needed.
@@ -2964,9 +3015,9 @@ namespace Csound.Unity
 
             for (int r = 0; r < count; r++)
             {
-                var route = audioInputRoutes[r];
+                var route = routes[r];
                 var source = route?.source;
-                if (source == null || !source.IsInitialized) continue;
+                if (ReferenceEquals(source, null) || !source.IsInitialized) continue;
                 var channelName = route.sourceChannelName;
                 if (string.IsNullOrEmpty(channelName)) continue;
 
@@ -3080,6 +3131,7 @@ namespace Csound.Unity
         /// <returns></returns>
         IEnumerator Logging(float interval)
         {
+            var wait = new WaitForSeconds(interval);
             while (true)
             {
                 while (this.logCsoundOutput)
@@ -3095,17 +3147,14 @@ namespace Csound.Unity
                     if (csound == null) yield break;
 
 #if !UNITY_WEBGL || UNITY_EDITOR
-                    for (int i = 0; i < csound.GetCsoundMessageCount(); i++)
+                    while (csound != null && csound.GetCsoundMessageCount() > 0 && this.logCsoundOutput)
                     {
-                        if (csound == null) yield break;
-                        if (this.logCsoundOutput)    // exiting when csound messages are very high in number
-                        {
-                            print(csound.GetCsoundMessage());
-                            yield return null;          //avoids Unity stuck on performance end
-                        }
+                        print(csound.GetCsoundMessage());
+                        yield return null;          //avoids Unity stuck on performance end
                     }
+                    if (csound == null) yield break;
 #endif
-                    yield return new WaitForSeconds(interval);
+                    yield return wait;
                 }
                 yield return null; //wait one frame
             }
@@ -3396,6 +3445,9 @@ namespace Csound.Unity
             _initializing = false;
 #if UNITY_6000_0_OR_NEWER && (!UNITY_WEBGL || UNITY_EDITOR)
             OnStoppedGenerator();
+#endif
+#if UNITY_WEBGL && !UNITY_EDITOR
+            CleanupWebGL();
 #endif
             DestroyCsoundInstance();
         }

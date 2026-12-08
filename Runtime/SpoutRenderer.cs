@@ -56,6 +56,14 @@ namespace Csound.Unity
         private bool _performanceFinished;
 
         /// <summary>
+        /// Last <see cref="CsoundUnityBridge.ResetGeneration"/> observed by this renderer. When
+        /// <c>CsoundReset()</c> → <c>CompileOrc()</c> → <c>CsoundStart()</c> starts a fresh
+        /// orchestra on the same bridge, the generation bumps and this struct resets its local
+        /// ksmps cursor, fade counter and finished flag.
+        /// </summary>
+        private int _resetGeneration;
+
+        /// <summary>
         /// Fills one block: performs Csound every <c>ksmps</c> frames and writes spout into
         /// <paramref name="buffer"/>, honouring mute, pause and the startup fade. Writes silence
         /// instead whenever the bridge is not there to be read, so the caller never has to.
@@ -72,7 +80,22 @@ namespace Csound.Unity
             var totalFrames = buffer.frameCount;
 
             var bridge = CsoundBridgeRegistry.GetBridge(instanceId);
-            if (bridge == null || _performanceFinished)
+            if (bridge == null)
+            {
+                buffer.Clear();
+                return;
+            }
+
+            var gen = bridge.ResetGeneration;
+            if (gen != _resetGeneration)
+            {
+                _resetGeneration     = gen;
+                _ksmpsIndex          = 0;
+                _startupFadeIndex    = 0;
+                _performanceFinished = false;
+            }
+
+            if (_performanceFinished)
             {
                 buffer.Clear();
                 return;

@@ -181,5 +181,27 @@ endin";
             Assert.IsFalse(_bridge.TryEnterAudio());
             Assert.IsFalse(_bridge.Reset());
         }
+
+        [Test]
+        public void Start_bumps_reset_generation_for_unity6_renderers()
+        {
+            var before = _bridge.ResetGeneration;
+            Assert.IsTrue(_bridge.Reset());
+            Assert.AreEqual(0, _bridge.CompileOrc(Orchestra));
+            Assert.AreEqual(0, _bridge.Start());
+            Assert.Greater(_bridge.ResetGeneration, before);
+        }
+
+        [Test]
+        public void Destroyed_bridge_ignores_score_and_table_calls_safely()
+        {
+            Assert.IsTrue(_bridge.Destroy());
+            Assert.DoesNotThrow(() => _bridge.SendScoreEvent("i 1 0 1"));
+            Assert.DoesNotThrow(() => _bridge.RewindScore());
+            Assert.AreEqual(0, _bridge.GetCurrentTimeSamples());
+            _bridge.TableCopyOut(1, out var dest);
+            Assert.IsNull(dest);
+            Assert.DoesNotThrow(() => _bridge.TableCopyIn(1, new[] { 0.5 }));
+        }
     }
 }
