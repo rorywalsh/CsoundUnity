@@ -182,12 +182,25 @@ namespace Csound.Unity.Timelines
 
         #region OnEnable
 
+        private const double PlayRepaintInterval = 0.1; // ~10 Hz in Play Mode instead of 60+ Hz
+        private double _nextPlayRepaintTime;
+
         private void OnDisable()
         {
+            EditorApplication.update               -= OnEditorUpdate;
             Undo.undoRedoPerformed                 -= OnUndoRedo;
             EditorApplication.hierarchyChanged     -= ForgetControllers;
             EditorApplication.playModeStateChanged -= ForgetControllers;
             ReleasePastedSnapshot();
+        }
+
+        private void OnEditorUpdate()
+        {
+            if (!Application.isPlaying) return;
+            var now = EditorApplication.timeSinceStartup;
+            if (now < _nextPlayRepaintTime) return;
+            _nextPlayRepaintTime = now + PlayRepaintInterval;
+            Repaint();
         }
 
         private void ForgetControllers()                      => _controllers = null;
@@ -204,6 +217,8 @@ namespace Csound.Unity.Timelines
 
         private void OnEnable()
         {
+            EditorApplication.update               -= OnEditorUpdate;
+            EditorApplication.update               += OnEditorUpdate;
             Undo.undoRedoPerformed                 -= OnUndoRedo;
             Undo.undoRedoPerformed                 += OnUndoRedo;
             EditorApplication.hierarchyChanged     -= ForgetControllers;
@@ -657,8 +672,12 @@ namespace Csound.Unity.Timelines
             if (candidate?.asset == _clip)
                 _timelineClip = candidate;
 
-            // Repaint on mouse move so hover borders update without clicks.
-            if (Event.current.type == EventType.MouseMove) Repaint();
+            // Repaint on mouse move only in interactive grid modes (Pattern/Step) where hover borders
+            // respond to pointer position; avoids unnecessary repaints in Score/Swarm/etc.
+            if (Event.current.type == EventType.MouseMove && _behaviour != null && _behaviour.scoreInfo != null
+                && (_behaviour.scoreInfo.mode == CsoundUnityScorePlayableBehaviour.ScoreMode.Pattern
+                    || _behaviour.scoreInfo.mode == CsoundUnityScorePlayableBehaviour.ScoreMode.Step))
+                Repaint();
 
             serializedObject.Update();
 
@@ -928,11 +947,9 @@ namespace Csound.Unity.Timelines
         }
 
         /// <summary>
-        /// In play mode this inspector reads what the graph runs, and what it runs changes without any
-        /// event the editor could listen to: a director stopped from a script or from the Timeline window
-        /// leaves nothing behind to repaint on.
+        /// Throttled via <see cref="OnEditorUpdate"/> (~10 Hz in Play Mode) instead of 60+ Hz constant repaint.
         /// </summary>
-        public override bool RequiresConstantRepaint() => Application.isPlaying;
+        public override bool RequiresConstantRepaint() => false;
 
         /// <summary>
         /// Puts back what a graph rebuild took from this clip alone. The controller offers the same for

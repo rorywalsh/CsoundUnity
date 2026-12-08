@@ -37,13 +37,45 @@ namespace Csound.Unity.Timelines.Editor
     [CustomEditor(typeof(CsoundUnityTimelineController))]
     public class CsoundUnityTimelineControllerEditor : UnityEditor.Editor
     {
-        private bool _allowOtherTimeline;
-        private bool _byPosition;
-        private bool _showPlaybackEvents;
+        private static readonly Dictionary<(System.Type, string), string> s_tooltipCache =
+            new Dictionary<(System.Type, string), string>();
+
+        private const double PlayRepaintInterval    = 0.1;  // ~10 Hz instead of 60+ Hz constant repaint
+        private const double ClipboardCheckInterval = 0.25;
+
+        private bool   _allowOtherTimeline;
+        private bool   _byPosition;
+        private bool   _showPlaybackEvents;
+        private double _nextPlayRepaintTime;
+        private double _nextClipboardCheckTime;
+        private bool   _cachedClipboardLooksLikeState;
+
+        private void OnEnable()
+        {
+            EditorApplication.update -= OnEditorUpdate;
+            EditorApplication.update += OnEditorUpdate;
+            _nextClipboardCheckTime = 0;
+        }
+
+        private void OnDisable()
+        {
+            EditorApplication.update -= OnEditorUpdate;
+        }
+
+        private void OnEditorUpdate()
+        {
+            if (!Application.isPlaying) return;
+            var now = EditorApplication.timeSinceStartup;
+            if (now < _nextPlayRepaintTime) return;
+            _nextPlayRepaintTime = now + PlayRepaintInterval;
+            Repaint();
+        }
 
         /// <summary>Draw controller settings, shared-tempo followers and Timeline state controls.</summary>
         public override void OnInspectorGUI()
         {
+            serializedObject.Update();
+
             DrawFields();
             DrawPlaybackEvents();
 
@@ -58,6 +90,7 @@ namespace Csound.Unity.Timelines.Editor
                 EditorGUILayout.HelpBox("Assign a PlayableDirector playing a Timeline to save or apply a " +
                                         "state.", MessageType.Info);
                 DrawStateField();
+                serializedObject.ApplyModifiedProperties();
                 return;
             }
 
@@ -72,6 +105,7 @@ namespace Csound.Unity.Timelines.Editor
                                         "timeline asset instead of starting an empty one.",
                                         MessageType.Info);
                 DrawStateField();
+                serializedObject.ApplyModifiedProperties();
                 return;
             }
 
@@ -106,6 +140,8 @@ namespace Csound.Unity.Timelines.Editor
             EditorGUILayout.Space();
             DrawApplySection(controller, timeline, clips, playing, live);
             DrawAutosaveSection(controller, playing, live);
+
+            serializedObject.ApplyModifiedProperties();
         }
 
         private static void DrawSharedTempo(CsoundUnityTimelineController controller, List<ScoreClip> clips)
@@ -151,10 +187,9 @@ namespace Csound.Unity.Timelines.Editor
         }
 
         /// <summary>
-        /// In play mode this section reads what the graph runs, and a director stopped from a script or
-        /// from the Timeline window raises nothing the editor could repaint on.
+        /// Throttled via <see cref="OnEditorUpdate"/> (~10 Hz in Play Mode) instead of 60+ Hz constant repaint.
         /// </summary>
-        public override bool RequiresConstantRepaint() => Application.isPlaying;
+        public override bool RequiresConstantRepaint() => false;
 
         #region Fields
 
@@ -163,8 +198,6 @@ namespace Csound.Unity.Timelines.Editor
         /// </summary>
         private void DrawFields()
         {
-            serializedObject.Update();
-
             var property = serializedObject.GetIterator();
             var children = true;
 
@@ -183,8 +216,6 @@ namespace Csound.Unity.Timelines.Editor
                 if (IsPlaybackEventField(property.name)) continue;
                 DrawWithTooltip(property);
             }
-
-            serializedObject.ApplyModifiedProperties();
         }
 
         private static bool IsPlaybackEventField(string name)
@@ -194,13 +225,13 @@ namespace Csound.Unity.Timelines.Editor
 
         private void DrawPlaybackEvents()
         {
-            serializedObject.Update();
             _showPlaybackEvents = EditorGUILayout.Foldout(_showPlaybackEvents, "Playback Events", true);
             if (!_showPlaybackEvents) return;
             using (new EditorGUI.IndentLevelScope())
             {
-                DrawWithTooltip(serializedObject.FindProperty("enablePlaybackEvents"));
-                using (new EditorGUI.DisabledScope(!serializedObject.FindProperty("enablePlaybackEvents").boolValue))
+                var enableProp = serializedObject.FindProperty("enablePlaybackEvents");
+                DrawWithTooltip(enableProp);
+                using (new EditorGUI.DisabledScope(!enableProp.boolValue))
                 {
                     DrawWithTooltip(serializedObject.FindProperty("playbackEventOffset"));
                     EditorGUILayout.HelpBox("NoteScheduled fires when sent to Csound. NoteStarted and StepChanged are " +
@@ -213,7 +244,6 @@ namespace Csound.Unity.Timelines.Editor
                     DrawWithTooltip(serializedObject.FindProperty("OnStepChanged"));
                 }
             }
-            serializedObject.ApplyModifiedProperties();
         }
 
         /// <summary>
@@ -233,10 +263,16 @@ namespace Csound.Unity.Timelines.Editor
                       new GUIContent(string.Empty, tooltip));
         }
 
-        /// <summary>The [Tooltip] on the field behind a property, or null when it carries none.</summary>
+        /// <summary>The [Tooltip] on the field behind a property (cached), or null when it carries none.</summary>
         private static string TooltipOf(SerializedProperty property)
         {
-            for (var type = property.serializedObject.targetObject.GetType(); type != null; type = type.BaseType)
+            var targetType = property.serializedObject.targetObject.GetType();
+            var key = (targetType, property.name);
+            if (s_tooltipCache.TryGetValue(key, out var cached))
+                return cached;
+
+            string result = null;
+            for (var type = targetType; type != null; type = type.BaseType)
             {
                 var field = type.GetField(property.name,
                                           BindingFlags.Instance | BindingFlags.Public |
@@ -245,10 +281,12 @@ namespace Csound.Unity.Timelines.Editor
                 if (field == null) continue;
 
                 var tooltip = field.GetCustomAttribute<TooltipAttribute>();
-                return tooltip?.tooltip;
+                result = tooltip?.tooltip;
+                break;
             }
 
-            return null;
+            s_tooltipCache[key] = result;
+            return result;
         }
 
         #endregion Fields
@@ -347,12 +385,22 @@ namespace Csound.Unity.Timelines.Editor
                 }
             }
 
-            using (new EditorGUI.DisabledScope(!live || !LooksLikeState(EditorGUIUtility.systemCopyBuffer)))
+            var now = EditorApplication.timeSinceStartup;
+            if (now >= _nextClipboardCheckTime)
+            {
+                _nextClipboardCheckTime = now + ClipboardCheckInterval;
+                _cachedClipboardLooksLikeState = LooksLikeState(EditorGUIUtility.systemCopyBuffer);
+            }
+
+            using (new EditorGUI.DisabledScope(!live || !_cachedClipboardLooksLikeState))
             {
                 if (GUILayout.Button(new GUIContent("Paste JSON and apply",
                         "Reads a state from the clipboard and writes it straight away, without saving an " +
                         "asset first.")))
+                {
+                    _nextClipboardCheckTime = 0;
                     PasteAndApply(controller, timeline, clips, playing, _byPosition);
+                }
             }
         }
 
@@ -362,12 +410,10 @@ namespace Csound.Unity.Timelines.Editor
         /// </summary>
         private void DrawStateField()
         {
-            serializedObject.Update();
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("timelineState"),
-                                          new GUIContent("Timeline state"));
-            serializedObject.ApplyModifiedProperties();
+            var prop = serializedObject.FindProperty("timelineState");
+            EditorGUILayout.PropertyField(prop, new GUIContent("Timeline state"));
 
-            var state = ((CsoundUnityTimelineController)target).timelineState;
+            var state = prop.objectReferenceValue as CsoundUnityScoreState;
             if (state != null) EditorGUILayout.LabelField(" ", state.Summary, EditorStyles.miniLabel);
         }
 
