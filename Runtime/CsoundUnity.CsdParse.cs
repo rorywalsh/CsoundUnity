@@ -348,10 +348,10 @@ namespace Csound.Unity
             var globalArrays = new HashSet<string>();
             var localArrays = new HashSet<string>();
             var localScope = false;
-            foreach (var rawLine in csdContent.Split('\n'))
+            foreach (var rawLine in SplitCsdLines(csdContent))
             {
-                var line = rawLine.TrimStart();
-                if (line.StartsWith(";")) continue;
+                var line = StripCsoundInlineComment(rawLine).Trim();
+                if (string.IsNullOrEmpty(line)) continue;
                 var identifier = ReadCsoundIdentifier(line);
                 if (identifier == "instr" || identifier == "opcode")
                 {
@@ -369,9 +369,10 @@ namespace Csound.Unity
                     if (!localScope || identifier.StartsWith("ga")) globalArrays.Add(identifier);
                     else localArrays.Add(identifier);
                 }
-                if (!line.Contains("chnset")) continue;
 
-                var lndx = line.IndexOf("chnset");
+                var lndx = FindCsoundKeyword(line, "chnset");
+                if (lndx < 0) continue;
+
                 var chnsetEnd = lndx + "chnset".Length + 1;
                 if (chnsetEnd >= line.Length) continue;
 
@@ -384,15 +385,58 @@ namespace Csound.Unity
                 // Reading an array as a scalar can create the wrong native channel before its producer starts.
                 if (localArrays.Contains(source) || globalArrays.Contains(source)) continue;
 
-                if (!split[1].TrimStart().StartsWith("\"") ||
-                    !split[1].TrimEnd().EndsWith("\""))
+                var channelToken = split[1].Trim();
+                if (!channelToken.StartsWith("\"") || !channelToken.EndsWith("\"") || channelToken.Length < 2)
                     continue; // discard non-literal channel names
 
-                var ach = split[1].Replace('\\', ' ').Replace('\"', ' ').Trim();
+                var ach = channelToken.Replace('\\', ' ').Replace('\"', ' ').Trim();
                 if (!string.IsNullOrEmpty(ach) && !result.Contains(ach))
                     result.Add(ach);
             }
             return result;
+        }
+
+        private static string StripCsoundInlineComment(string line)
+        {
+            if (string.IsNullOrEmpty(line)) return string.Empty;
+            var inQuotes = false;
+            for (var i = 0; i < line.Length; i++)
+            {
+                var c = line[i];
+                if (c == '"' && (i == 0 || line[i - 1] != '\\'))
+                {
+                    inQuotes = !inQuotes;
+                    continue;
+                }
+                if (inQuotes) continue;
+                if (c == ';') return line.Substring(0, i);
+                if (c == '/' && i + 1 < line.Length && line[i + 1] == '/') return line.Substring(0, i);
+            }
+            return line;
+        }
+
+        private static int FindCsoundKeyword(string line, string keyword)
+        {
+            var inQuotes = false;
+            var kwLen = keyword.Length;
+            for (var i = 0; i <= line.Length - kwLen; i++)
+            {
+                var c = line[i];
+                if (c == '"' && (i == 0 || line[i - 1] != '\\'))
+                {
+                    inQuotes = !inQuotes;
+                    continue;
+                }
+                if (inQuotes) continue;
+
+                if (string.Compare(line, i, keyword, 0, kwLen, StringComparison.Ordinal) != 0) continue;
+
+                var beforeOk = i == 0 || !(char.IsLetterOrDigit(line[i - 1]) || line[i - 1] == '_');
+                var afterIdx = i + kwLen;
+                var afterOk = afterIdx < line.Length && char.IsWhiteSpace(line[afterIdx]);
+                if (beforeOk && afterOk) return i;
+            }
+            return -1;
         }
 
         private static string ReadCsoundIdentifier(string line)
@@ -479,15 +523,12 @@ namespace Csound.Unity
 
                     // rangeX(min, max, value) — case-insensitive
                     controller.SetRange(0, 1, 0);
-                    int rxIdx = trimmd.IndexOf("rangex(", StringComparison.OrdinalIgnoreCase);
-                    if (rxIdx > -1)
+                    if (TryGetAttribute(trimmd, "rangex(", out var rxContent, StringComparison.OrdinalIgnoreCase))
                     {
-                        var range = trimmd.Substring(rxIdx + 7);
-                        range = range.Substring(0, range.IndexOf(")"));
-                        var tokens = range.Split(',');
-                        float xMin = tokens.Length > 0 ? float.Parse(tokens[0].Trim(), CultureInfo.InvariantCulture) : 0;
-                        float xMax = tokens.Length > 1 ? float.Parse(tokens[1].Trim(), CultureInfo.InvariantCulture) : 1;
-                        float xVal = tokens.Length > 2 ? float.Parse(tokens[2].Trim(), CultureInfo.InvariantCulture) : xMin;
+                        var tokens = rxContent.Split(',');
+                        float xMin = tokens.Length > 0 ? ParseCsdFloatOrDefault(tokens[0], 0f) : 0f;
+                        float xMax = tokens.Length > 1 ? ParseCsdFloatOrDefault(tokens[1], 1f) : 1f;
+                        float xVal = tokens.Length > 2 ? ParseCsdFloatOrDefault(tokens[2], xMin) : xMin;
                         controller.SetRange(xMin, xMax, xVal);
                     }
 
@@ -495,15 +536,12 @@ namespace Csound.Unity
                     controller.minY   = 0f;
                     controller.maxY   = 1f;
                     controller.value2 = 0f;
-                    int ryIdx = trimmd.IndexOf("rangey(", StringComparison.OrdinalIgnoreCase);
-                    if (ryIdx > -1)
+                    if (TryGetAttribute(trimmd, "rangey(", out var ryContent, StringComparison.OrdinalIgnoreCase))
                     {
-                        var range = trimmd.Substring(ryIdx + 7);
-                        range = range.Substring(0, range.IndexOf(")"));
-                        var tokens = range.Split(',');
-                        float yMin = tokens.Length > 0 ? float.Parse(tokens[0].Trim(), CultureInfo.InvariantCulture) : 0;
-                        float yMax = tokens.Length > 1 ? float.Parse(tokens[1].Trim(), CultureInfo.InvariantCulture) : 1;
-                        float yVal = tokens.Length > 2 ? float.Parse(tokens[2].Trim(), CultureInfo.InvariantCulture) : yMin;
+                        var tokens = ryContent.Split(',');
+                        float yMin = tokens.Length > 0 ? ParseCsdFloatOrDefault(tokens[0], 0f) : 0f;
+                        float yMax = tokens.Length > 1 ? ParseCsdFloatOrDefault(tokens[1], 1f) : 1f;
+                        float yVal = tokens.Length > 2 ? ParseCsdFloatOrDefault(tokens[2], yMin) : yMin;
                         controller.minY   = yMin;
                         controller.maxY   = yMax;
                         controller.value2 = yVal;
@@ -537,42 +575,33 @@ namespace Csound.Unity
                     // range(absMin, absMax, defMin:defMax[, skew[, increment]])
                     controller.SetRange(0, 1, 0);
                     controller.value2 = 1f;
-                    int rsIdx = trimmd.IndexOf("range(", StringComparison.OrdinalIgnoreCase);
-                    if (rsIdx > -1)
+                    if (TryGetAttribute(trimmd, "range(", out var rsContent, StringComparison.OrdinalIgnoreCase))
                     {
-                        var range = trimmd.Substring(rsIdx + 6);
-                        range = range.Substring(0, range.IndexOf(")"));
-                        var tokens = range.Split(',');
-                        for (var ti = 0; ti < tokens.Length; ti++)
-                        {
-                            tokens[ti] = string.Join("", tokens[ti].Split(default(string[]), StringSplitOptions.RemoveEmptyEntries));
-                            if (tokens[ti].StartsWith("."))  tokens[ti] = "0"  + tokens[ti];
-                            if (tokens[ti].StartsWith("-.")) tokens[ti] = "-0" + tokens[ti].Substring(2);
-                        }
-                        float absMin = tokens.Length > 0 ? float.Parse(tokens[0], CultureInfo.InvariantCulture) : 0f;
-                        float absMax = tokens.Length > 1 ? float.Parse(tokens[1], CultureInfo.InvariantCulture) : 1f;
+                        var tokens = rsContent.Split(',');
+                        float absMin = tokens.Length > 0 ? ParseCsdFloatOrDefault(tokens[0], 0f) : 0f;
+                        float absMax = tokens.Length > 1 ? ParseCsdFloatOrDefault(tokens[1], 1f) : 1f;
                         float defMin, defMax, rsSkew;
 
                         if (tokens.Length > 2 && tokens[2].Contains(":"))
                         {
                             // Cabbage colon format: "defMin:defMax"
                             var halves = tokens[2].Split(':');
-                            defMin = float.Parse(halves[0], CultureInfo.InvariantCulture);
-                            defMax = halves.Length > 1 ? float.Parse(halves[1], CultureInfo.InvariantCulture) : absMax;
-                            rsSkew = tokens.Length > 3 ? float.Parse(tokens[3], CultureInfo.InvariantCulture) : 1f;
-                            if (tokens.Length > 4)
-                                controller.SetRange(absMin, absMax, defMin, rsSkew, float.Parse(tokens[4], CultureInfo.InvariantCulture));
+                            defMin = ParseCsdFloatOrDefault(halves[0], absMin);
+                            defMax = halves.Length > 1 ? ParseCsdFloatOrDefault(halves[1], absMax) : absMax;
+                            rsSkew = tokens.Length > 3 ? ParseCsdFloatOrDefault(tokens[3], 1f) : 1f;
+                            if (tokens.Length > 4 && TryParseCsdFloat(tokens[4], out var rsInc))
+                                controller.SetRange(absMin, absMax, defMin, rsSkew, rsInc);
                             else
                                 controller.SetRange(absMin, absMax, defMin, rsSkew);
                         }
                         else
                         {
                             // Four-value format: defMin and defMax as separate tokens
-                            defMin = tokens.Length > 2 ? float.Parse(tokens[2], CultureInfo.InvariantCulture) : absMin;
-                            defMax = tokens.Length > 3 ? float.Parse(tokens[3], CultureInfo.InvariantCulture) : absMax;
-                            rsSkew = tokens.Length > 4 ? float.Parse(tokens[4], CultureInfo.InvariantCulture) : 1f;
-                            if (tokens.Length > 5)
-                                controller.SetRange(absMin, absMax, defMin, rsSkew, float.Parse(tokens[5], CultureInfo.InvariantCulture));
+                            defMin = tokens.Length > 2 ? ParseCsdFloatOrDefault(tokens[2], absMin) : absMin;
+                            defMax = tokens.Length > 3 ? ParseCsdFloatOrDefault(tokens[3], absMax) : absMax;
+                            rsSkew = tokens.Length > 4 ? ParseCsdFloatOrDefault(tokens[4], 1f) : 1f;
+                            if (tokens.Length > 5 && TryParseCsdFloat(tokens[5], out var rsInc))
+                                controller.SetRange(absMin, absMax, defMin, rsSkew, rsInc);
                             else
                                 controller.SetRange(absMin, absMax, defMin, rsSkew);
                         }
@@ -604,34 +633,21 @@ namespace Csound.Unity
                         Debug.LogWarning($"[CsoundUnity] Encoder '{controller.channel}': Cabbage documents value() and increment() for encoders. " +
                                          "CsoundUnity reads the initial value and step from range() and ignores min, max and skew.");
                         var rangeTokens = SplitAttributeValues(encoderRange);
-                        if (rangeTokens.Length > 2 &&
-                            float.TryParse(rangeTokens[2], NumberStyles.Float,
-                                           CultureInfo.InvariantCulture, out float encRangeValue))
+                        if (rangeTokens.Length > 2 && TryParseCsdFloat(rangeTokens[2], out float encRangeValue))
                             controller.value = encRangeValue;
-                        if (rangeTokens.Length > 4 &&
-                            float.TryParse(rangeTokens[4], NumberStyles.Float,
-                                           CultureInfo.InvariantCulture, out float encRangeInc))
+                        if (rangeTokens.Length > 4 && TryParseCsdFloat(rangeTokens[4], out float encRangeInc))
                             controller.increment = encRangeInc;
                     }
 
                     // increment(step) — step size per encoder tick
-                    int incIdx = trimmd.IndexOf("increment(", StringComparison.OrdinalIgnoreCase);
-                    if (incIdx > -1)
-                    {
-                        var incStr = trimmd.Substring(incIdx + 10);
-                        incStr = incStr.Substring(0, incStr.IndexOf(")")).Trim();
-                        if (float.TryParse(incStr, NumberStyles.Float, CultureInfo.InvariantCulture, out float inc))
-                            controller.increment = inc;
-                    }
+                    if (TryGetAttribute(trimmd, "increment(", out var incStr, StringComparison.OrdinalIgnoreCase)
+                        && TryParseCsdFloat(incStr, out float inc))
+                        controller.increment = inc;
 
                     // value(initial) — optional starting value
-                    if (trimmd.IndexOf("value(") > -1)
-                    {
-                        var valStr = trimmd.Substring(trimmd.IndexOf("value(") + 6);
-                        valStr = valStr.Substring(0, valStr.IndexOf(")")).Trim();
-                        if (float.TryParse(valStr, NumberStyles.Float, CultureInfo.InvariantCulture, out float val))
-                            controller.value = val;
-                    }
+                    if (TryGetAttribute(trimmd, "value(", out var valStr, StringComparison.OrdinalIgnoreCase)
+                        && TryParseCsdFloat(valStr, out float val))
+                        controller.value = val;
 
                     // text("label") — display label, takes priority over popupPrefix
                     if (TryGetAttribute(trimmd, "text(", out var encoderText))
@@ -660,13 +676,10 @@ namespace Csound.Unity
                     if (TryGetAttribute(trimmd, "caption(", out var formCaption))
                         controller.caption = SplitAttributeValues(formCaption)[0];
 
-                    // size(width, height) — plugin window dimensions
-                    int sizeIdx = trimmd.IndexOf("size(", StringComparison.OrdinalIgnoreCase);
-                    if (sizeIdx > -1)
+                    // size(width, height) — plugin window dimensions (word-boundary safe so fontSize() won't match)
+                    if (TryGetAttribute(trimmd, "size(", out var sizeContent, StringComparison.OrdinalIgnoreCase))
                     {
-                        var inner = trimmd.Substring(sizeIdx + 5);
-                        inner = inner.Substring(0, inner.IndexOf(")"));
-                        var tokens = inner.Split(',');
+                        var tokens = sizeContent.Split(',');
                         if (tokens.Length >= 2)
                         {
                             if (int.TryParse(tokens[0].Trim(), out var w)) controller.width  = w;
@@ -715,53 +728,32 @@ namespace Csound.Unity
                     if (TryGetAttribute(trimmd, "channel(", out var widgetChannel))
                         controller.channel = SplitAttributeValues(widgetChannel)[0];
 
-                    if (trimmd.IndexOf("range(") > -1)
+                    if (TryGetAttribute(trimmd, "range(", out var rangeContent, StringComparison.OrdinalIgnoreCase))
                     {
-                        var rangeAt = trimmd.IndexOf("range(");
-                        if (rangeAt != -1)
+                        var tokens = rangeContent.Split(',');
+                        if (tokens.Length >= 2 &&
+                            TryParseCsdFloat(tokens[0], out var min) &&
+                            TryParseCsdFloat(tokens[1], out var max))
                         {
-                            var range = trimmd.Substring(rangeAt + 6);
-                            range = range.Substring(0, range.IndexOf(")"));
-                            var delimiterChars = new char[] { ',' };
-                            var tokens = range.Split(delimiterChars);
-                            for (var i = 0; i < tokens.Length; i++)
-                            {
-                                tokens[i] = string.Join("", tokens[i].Split(default(string[]), StringSplitOptions.RemoveEmptyEntries));
-                                if (tokens[i].StartsWith("."))
-                                {
-                                    tokens[i] = "0" + tokens[i];
-                                }
-                                if (tokens[i].StartsWith("-."))
-                                {
-                                    tokens[i] = "-0" + tokens[i].Substring(2, tokens[i].Length - 2);
-                                }
-                            }
-                            var min = float.Parse(tokens[0], CultureInfo.InvariantCulture);
-                            var max = float.Parse(tokens[1], CultureInfo.InvariantCulture);
-                            var val       = tokens.Length > 2 ? float.Parse(tokens[2], CultureInfo.InvariantCulture) : 0f;
-                            var skew      = tokens.Length > 3 ? float.Parse(tokens[3], CultureInfo.InvariantCulture) : 1f;
+                            var val  = tokens.Length > 2 ? ParseCsdFloatOrDefault(tokens[2], 0f) : 0f;
+                            var skew = tokens.Length > 3 ? ParseCsdFloatOrDefault(tokens[3], 1f) : 1f;
                             // Only pass increment when explicitly declared in range() — otherwise
                             // SetRange uses its own default (0.01f) so sliders behave as floats.
-                            if (tokens.Length > 4)
-                            {
-                                var increment = float.Parse(tokens[4], CultureInfo.InvariantCulture);
+                            if (tokens.Length > 4 && TryParseCsdFloat(tokens[4], out var increment))
                                 controller.SetRange(min, max, val, skew, increment);
-                            }
                             else
-                            {
                                 controller.SetRange(min, max, val, skew);
-                            }
                         }
                     }
 
-                    if (line.IndexOf("value(") > -1)
+                    if (TryGetAttribute(trimmd, "value(", out var rawValue, StringComparison.OrdinalIgnoreCase))
                     {
-                        var value = trimmd.Substring(trimmd.IndexOf("value(") + 6);
-                        value = value.Substring(0, value.IndexOf(")"));
-                        value = value.Replace("\"", "");
+                        var valueStr = rawValue.Replace("\"", "").Trim();
                         // Cabbage's value() is already in Csound's terms, 1-based for a combobox
-                        controller.SetFromCsoundValue(
-                            value.Length > 0 ? float.Parse(value, CultureInfo.InvariantCulture) : 0);
+                        if (valueStr.Length == 0)
+                            controller.SetFromCsoundValue(0f);
+                        else if (TryParseCsdFloat(valueStr, out var parsedVal))
+                            controller.SetFromCsoundValue(parsedVal);
                     }
                     locaChannelControllers.Add(controller);
                 }
@@ -828,11 +820,26 @@ namespace Csound.Unity
                                             StringComparison comparison = StringComparison.Ordinal)
         {
             content = null;
+            if (string.IsNullOrEmpty(line) || string.IsNullOrEmpty(attribute)) return false;
 
-            var open = line.IndexOf(attribute, comparison);
+            var open = -1;
+            var attrLen = attribute.Length;
+            var scanInQuotes = false;
+            for (var i = 0; i <= line.Length - attrLen; i++)
+            {
+                var c = line[i];
+                if (c == '"') { scanInQuotes = !scanInQuotes; continue; }
+                if (scanInQuotes) continue;
+
+                if (string.Compare(line, i, attribute, 0, attrLen, comparison) != 0) continue;
+                if (i > 0 && (char.IsLetterOrDigit(line[i - 1]) || line[i - 1] == '_')) continue;
+
+                open = i;
+                break;
+            }
             if (open < 0) return false;
 
-            var start    = open + attribute.Length;
+            var start    = open + attrLen;
             var depth    = 1;
             var inQuotes = false;
 
@@ -850,6 +857,25 @@ namespace Csound.Unity
                 }
             }
             return false;
+        }
+
+        private static bool TryParseCsdFloat(string raw, out float result)
+        {
+            result = 0f;
+            if (string.IsNullOrWhiteSpace(raw)) return false;
+
+            var cleaned = string.Join("", raw.Split(default(string[]), StringSplitOptions.RemoveEmptyEntries));
+            if (cleaned.Length == 0) return false;
+            if (cleaned.StartsWith("."))  cleaned = "0"  + cleaned;
+            else if (cleaned.StartsWith("-.")) cleaned = "-0." + cleaned.Substring(2);
+
+            return float.TryParse(cleaned, NumberStyles.Float, CultureInfo.InvariantCulture, out result)
+                   && !float.IsNaN(result) && !float.IsInfinity(result);
+        }
+
+        private static float ParseCsdFloatOrDefault(string raw, float fallback)
+        {
+            return TryParseCsdFloat(raw, out var parsed) ? parsed : fallback;
         }
 
         /// <summary>
@@ -892,12 +918,9 @@ namespace Csound.Unity
         /// </summary>
         private static void ParseBounds(string line, CsoundChannelController controller)
         {
-            var idx = line.IndexOf("bounds(", StringComparison.OrdinalIgnoreCase);
-            if (idx < 0) return;
-            var inner = line.Substring(idx + 7);
-            var end = inner.IndexOf(')');
-            if (end < 0) return;
-            var tokens = inner.Substring(0, end).Split(',');
+            if (!TryGetAttribute(line, "bounds(", out var boundsContent, StringComparison.OrdinalIgnoreCase))
+                return;
+            var tokens = boundsContent.Split(',');
             if (tokens.Length < 4) return;
             if (int.TryParse(tokens[0].Trim(), out var x))      controller.x      = x;
             if (int.TryParse(tokens[1].Trim(), out var y))      controller.y      = y;
