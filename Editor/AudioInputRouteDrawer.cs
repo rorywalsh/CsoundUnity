@@ -118,11 +118,9 @@ namespace Csound.Unity
             var chanRect = new Rect(x, y, w, LineH);
             var source = sourceProp.objectReferenceValue as CsoundUnity;
 
-            // Build the full list of selectable channel names via SerializedObject so
-            // the data is always current even in edit mode (no play required):
-            //   • _availableAudioChannels — named audio channels declared in the CSD
-            //     (e.g. chnset aSignal, "myChannel")
-            //   • main_out_0, main_out_1, … — auto-generated spout channels from _nchnls
+            // Build the selectable channel list without allocating a SerializedObject on every
+            // IMGUI event (Layout / Repaint / MouseMove): read availableAudioChannels directly and
+            // cache the private serialized _nchnls briefly per source instance.
             var userChannels = System.Array.Empty<string>();
             var spoutChannels = System.Array.Empty<string>();
 
@@ -130,19 +128,15 @@ namespace Csound.Unity
             {
                 try
                 {
-                    var sourceSO = new SerializedObject(source);
-
-                    var availProp = sourceSO.FindProperty("_availableAudioChannels");
-                    if (availProp != null && availProp.isArray && availProp.arraySize > 0)
+                    var avail = source.availableAudioChannels;
+                    if (avail != null && avail.Count > 0)
                     {
-                        userChannels = new string[availProp.arraySize];
-                        for (int i = 0; i < availProp.arraySize; i++)
-                            userChannels[i] = availProp.GetArrayElementAtIndex(i).stringValue;
+                        userChannels = new string[avail.Count];
+                        for (int i = 0; i < avail.Count; i++)
+                            userChannels[i] = avail[i];
                     }
 
-                    var nchlsProp = sourceSO.FindProperty("_nchnls");
-                    var nch = nchlsProp?.intValue ?? 0;
-                    if (nch <= 0) nch = 2; // default to stereo until CSD is (re)assigned — matches graph view
+                    var nch = GetCachedNchnls(source);
                     spoutChannels = new string[nch];
                     for (var i = 0; i < nch; i++)
                         spoutChannels[i] = $"main_out_{i}";
@@ -248,6 +242,22 @@ namespace Csound.Unity
             #endregion
 
             EditorGUI.EndProperty();
+        }
+        private static readonly System.Collections.Generic.Dictionary<int, (int nchnls, double expiresAt)>
+            s_nchnlsCache = new System.Collections.Generic.Dictionary<int, (int, double)>();
+
+        private static int GetCachedNchnls(CsoundUnity source)
+        {
+            var id  = Csound.Unity.Utilities.SceneObjectUtils.GetRuntimeId(source);
+            var now = EditorApplication.timeSinceStartup;
+            if (s_nchnlsCache.TryGetValue(id, out var entry) && now < entry.expiresAt)
+                return entry.nchnls;
+
+            var so  = new SerializedObject(source);
+            var nch = so.FindProperty("_nchnls")?.intValue ?? 0;
+            if (nch <= 0) nch = 2; // default to stereo until CSD is (re)assigned — matches graph view
+            s_nchnlsCache[id] = (nch, now + 0.5);
+            return nch;
         }
     }
 }

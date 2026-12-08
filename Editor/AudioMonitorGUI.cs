@@ -69,6 +69,64 @@ namespace Csound.Unity
         #region FFT caches
 
         private float[][] _fftCaches;
+        private float[][] _sharedSpectra;
+
+        private static readonly float[] s_fixedHues       = { 120f, 210f, 0f, 45f, 270f, 180f };
+        private static readonly float[] s_spectrumNiceHz  = { 50f, 100f, 200f, 500f, 1000f, 2000f, 5000f, 10000f, 20000f };
+        private static readonly float[] s_spectrogramNiceHz = { 100f, 200f, 500f, 1000f, 2000f, 5000f, 10000f, 20000f };
+
+        private static GUIStyle s_chLabelStyle;
+        private static GUIStyle s_dbRangeStyle;
+        private static GUIStyle s_timeStyle;
+        private static GUIStyle s_dbGridStyle;
+        private static GUIStyle s_specFreqStyle;
+        private static GUIStyle s_sgFreqStyle;
+
+        private static GUIStyle ChannelLabelStyle(Color col)
+        {
+            s_chLabelStyle ??= new GUIStyle(EditorStyles.boldLabel) { fontSize = 11 };
+            s_chLabelStyle.normal.textColor = col;
+            return s_chLabelStyle;
+        }
+
+        private static GUIStyle DbRangeStyle() =>
+            s_dbRangeStyle ??= new GUIStyle(EditorStyles.miniLabel)
+            {
+                normal    = { textColor = new Color(0.55f, 0.55f, 0.55f) },
+                alignment = TextAnchor.UpperRight,
+                fontSize  = 9,
+            };
+
+        private static GUIStyle TimeStyle() =>
+            s_timeStyle ??= new GUIStyle(EditorStyles.miniLabel)
+            {
+                normal    = { textColor = new Color(0.5f, 0.5f, 0.5f) },
+                alignment = TextAnchor.MiddleCenter,
+                fontSize  = 9,
+            };
+
+        private static GUIStyle DbGridStyle() =>
+            s_dbGridStyle ??= new GUIStyle(EditorStyles.miniLabel)
+            {
+                normal   = { textColor = new Color(0.42f, 0.42f, 0.42f) },
+                fontSize = 9,
+            };
+
+        private static GUIStyle SpectrumFreqStyle() =>
+            s_specFreqStyle ??= new GUIStyle(EditorStyles.miniLabel)
+            {
+                normal    = { textColor = new Color(0.6f, 0.6f, 0.6f) },
+                alignment = TextAnchor.UpperCenter,
+                fontSize  = 9,
+            };
+
+        private static GUIStyle SpectrogramFreqStyle() =>
+            s_sgFreqStyle ??= new GUIStyle(EditorStyles.miniLabel)
+            {
+                normal    = { textColor = new Color(0.60f, 0.60f, 0.60f) },
+                alignment = TextAnchor.MiddleRight,
+                fontSize  = 9,
+            };
 
         #endregion
 
@@ -107,8 +165,7 @@ namespace Csound.Unity
             if (nCh <= 6)
             {
                 // Fixed palette: green, blue, red, orange, purple, cyan
-                float[] fixedHues = { 120f, 210f, 0f, 45f, 270f, 180f };
-                float hue = fixedHues[ch % fixedHues.Length] / 360f;
+                float hue = s_fixedHues[ch % s_fixedHues.Length] / 360f;
                 return Color.HSVToRGB(hue, 0.80f, 0.90f);
             }
 
@@ -377,9 +434,7 @@ namespace Csound.Unity
                         }
 
                         string chLabel = nCh <= 2 ? (c == 0 ? "L" : "R") : $"Ch {c + 1}";
-                        var lStyle = new GUIStyle(EditorStyles.boldLabel)
-                            { normal = { textColor = chCol }, fontSize = 11 };
-                        GUI.Label(new Rect(rect.x + 4, rowTop + 2, 32, 16), chLabel, lStyle);
+                        GUI.Label(new Rect(rect.x + 4, rowTop + 2, 32, 16), chLabel, ChannelLabelStyle(chCol));
                     }
 
                     // Bottom divider after last channel
@@ -393,9 +448,11 @@ namespace Csound.Unity
             {
                 EnsureFftCaches(fftSize, nCh);
                 FillFftCaches(buffer, nCh, fftSize);
-                sharedSpectra = new float[nCh][];
+                if (_sharedSpectra == null || _sharedSpectra.Length != nCh)
+                    _sharedSpectra = new float[nCh][];
                 for (int c = 0; c < nCh; c++)
-                    sharedSpectra[c] = FFTUtils.CalculateSpectrum(_fftCaches[c]);
+                    _sharedSpectra[c] = FFTUtils.CalculateSpectrum(_fftCaches[c]);
+                sharedSpectra = _sharedSpectra;
             }
 
             // Spectrum
@@ -448,17 +505,10 @@ namespace Csound.Unity
 
                         // Channel label (top-left of each row)
                         string chLabel = nCh <= 2 ? (c == 0 ? "L" : "R") : $"Ch {c + 1}";
-                        var chStyle = new GUIStyle(EditorStyles.boldLabel)
-                            { normal = { textColor = chCol }, fontSize = 11 };
-                        GUI.Label(new Rect(displayRect.x + 4, displayRect.y + c * rowH + 2, 32, 16), chLabel, chStyle);
+                        GUI.Label(new Rect(displayRect.x + 4, displayRect.y + c * rowH + 2, 32, 16), chLabel, ChannelLabelStyle(chCol));
 
                         // dB range labels (top-right and floor-right of each row)
-                        var dbStyle = new GUIStyle(EditorStyles.miniLabel)
-                        {
-                            normal    = { textColor = new Color(0.55f, 0.55f, 0.55f) },
-                            alignment = TextAnchor.UpperRight,
-                            fontSize  = 9,
-                        };
+                        var dbStyle  = DbRangeStyle();
                         float dbW    = displayRect.width - 2f;
                         float rowTop = displayRect.y + c * rowH;
                         GUI.Label(new Rect(displayRect.x, rowTop + 1,          dbW, 11), "0 dB",                              dbStyle);
@@ -549,22 +599,14 @@ namespace Csound.Unity
 
                         // Channel label (top-left of each row)
                         string chLabel = nCh <= 2 ? (c == 0 ? "L" : "R") : $"Ch {c + 1}";
-                        var chCol   = ChannelColor(c, nCh);
-                        var chStyle = new GUIStyle(EditorStyles.boldLabel) { normal = { textColor = chCol }, fontSize = 11 };
-                        GUI.Label(new Rect(displayRect.x + 4, rowTop + 2, 32, 16), chLabel, chStyle);
+                        GUI.Label(new Rect(displayRect.x + 4, rowTop + 2, 32, 16), chLabel, ChannelLabelStyle(ChannelColor(c, nCh)));
                     }
 
                     // Frequency labels on right side of each channel row
                     DrawSpectrogramFreqLabels(displayRect, sgH, maxBin, binHz, nCh);
 
                     // Bottom label: time direction
-                    var timeStyle = new GUIStyle(EditorStyles.miniLabel)
-                    {
-                        normal    = { textColor = new Color(0.5f, 0.5f, 0.5f) },
-                        alignment = TextAnchor.MiddleCenter,
-                        fontSize  = 9,
-                    };
-                    GUI.Label(labelRow, "\u2190 time", timeStyle);
+                    GUI.Label(labelRow, "\u2190 time", TimeStyle());
                 }
             }
 
@@ -684,8 +726,7 @@ namespace Csound.Unity
         private static void DrawDbGrid(Rect rect, float rowOffset, float rowH, float dbRange)
         {
             var gridCol = new Color(0.22f, 0.22f, 0.22f);
-            var style   = new GUIStyle(EditorStyles.miniLabel)
-                { normal = { textColor = new Color(0.42f, 0.42f, 0.42f) }, fontSize = 9 };
+            var style   = DbGridStyle();
 
             for (float db = -20f; db > -dbRange + 1f; db -= 20f)
             {
@@ -701,17 +742,11 @@ namespace Csound.Unity
         {
             if (displayBins <= 0 || binHz <= 0f) return;
 
-            var style = new GUIStyle(EditorStyles.miniLabel)
-            {
-                normal    = { textColor = new Color(0.6f, 0.6f, 0.6f) },
-                alignment = TextAnchor.UpperCenter,
-                fontSize  = 9,
-            };
+            var style   = SpectrumFreqStyle();
             var tickCol = new Color(0.40f, 0.40f, 0.40f);
             float maxHz = displayBins * binHz;
 
-            float[] niceHz = { 50f, 100f, 200f, 500f, 1000f, 2000f, 5000f, 10000f, 20000f };
-            foreach (float f in niceHz)
+            foreach (float f in s_spectrumNiceHz)
             {
                 if (f < binHz) continue;
                 if (f > maxHz) break;
@@ -734,22 +769,15 @@ namespace Csound.Unity
             float minHz = binHz;   // skip DC (bin 0)
             if (maxHz <= minHz) return;
 
-            var style = new GUIStyle(EditorStyles.miniLabel)
-            {
-                normal    = { textColor = new Color(0.60f, 0.60f, 0.60f) },
-                alignment = TextAnchor.MiddleRight,
-                fontSize  = 9,
-            };
+            var style   = SpectrogramFreqStyle();
             var tickCol = new Color(0.55f, 0.55f, 0.55f, 0.6f);
             float logSpan = Mathf.Log(maxHz / minHz);
-
-            float[] niceHz = { 100f, 200f, 500f, 1000f, 2000f, 5000f, 10000f, 20000f };
 
             for (int ch = 0; ch < nCh; ch++)
             {
                 float rowTop = displayRect.y + ch * chRowH;
 
-                foreach (float f in niceHz)
+                foreach (float f in s_spectrogramNiceHz)
                 {
                     if (f < minHz || f > maxHz) continue;
 

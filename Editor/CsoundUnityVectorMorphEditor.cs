@@ -38,9 +38,36 @@ namespace Csound.Unity
         static readonly Color CrosshairColor   = new Color(0.20f, 0.80f, 1.00f, 0.25f);
         static readonly Color LabelColor       = new Color(0.70f, 0.70f, 0.70f);
 
+        private const double PlayRepaintInterval = 0.066; // ~15 Hz in Play Mode instead of double 120 Hz repaint
+        private double _nextPlayRepaintTime;
+
+        private static GUIStyle s_leftStyle;
+        private static GUIStyle s_rightStyle;
+        private static GUIStyle s_hintStyle;
+
         #endregion
 
         #region Inspector GUI
+
+        private void OnEnable()
+        {
+            EditorApplication.update -= OnEditorUpdate;
+            EditorApplication.update += OnEditorUpdate;
+        }
+
+        private void OnDisable()
+        {
+            EditorApplication.update -= OnEditorUpdate;
+        }
+
+        private void OnEditorUpdate()
+        {
+            if (!Application.isPlaying) return;
+            var now = EditorApplication.timeSinceStartup;
+            if (now < _nextPlayRepaintTime) return;
+            _nextPlayRepaintTime = now + PlayRepaintInterval;
+            Repaint();
+        }
 
         public override void OnInspectorGUI()
         {
@@ -52,7 +79,7 @@ namespace Csound.Unity
             DrawPad();
         }
 
-        public override bool RequiresConstantRepaint() => Application.isPlaying;
+        public override bool RequiresConstantRepaint() => false;
 
         #endregion
 
@@ -79,59 +106,57 @@ namespace Csound.Unity
                     morph.position = new Vector2(nx, ny);
                     e.Use();
                     EditorUtility.SetDirty(morph);
+                    Repaint();
                 }
                 EditorGUIUtility.AddCursorRect(rect, MouseCursor.MoveArrow);
             }
 
-            EditorGUI.DrawRect(rect, BackgroundColor);
+            var pos = morph.position;
 
-            EditorGUI.DrawRect(new Rect(rect.x,          rect.y,         rect.width, 1),          BorderColor);
-            EditorGUI.DrawRect(new Rect(rect.x,          rect.yMax - 1,  rect.width, 1),          BorderColor);
-            EditorGUI.DrawRect(new Rect(rect.x,          rect.y,         1,          rect.height), BorderColor);
-            EditorGUI.DrawRect(new Rect(rect.xMax - 1,   rect.y,         1,          rect.height), BorderColor);
-
-            DrawGridLine(rect, horizontal: true,  t: 0.25f);
-            DrawGridLine(rect, horizontal: true,  t: 0.50f);
-            DrawGridLine(rect, horizontal: true,  t: 0.75f);
-            DrawGridLine(rect, horizontal: false, t: 0.25f);
-            DrawGridLine(rect, horizontal: false, t: 0.50f);
-            DrawGridLine(rect, horizontal: false, t: 0.75f);
-
-            // Corner labels — Y is flipped (screen Y grows down, position.y grows up).
-            var leftStyle  = CornerStyle(TextAnchor.MiddleLeft);
-            var rightStyle = CornerStyle(TextAnchor.MiddleRight);
-
-            var bl = PresetName(morph.bottomLeft);
-            var br = PresetName(morph.bottomRight);
-            var tl = PresetName(morph.topLeft);
-            var tr = PresetName(morph.topRight);
-
-            GUI.Label(new Rect(rect.x + Padding,                 rect.y + Padding,              LabelWidth, LabelH), tl, leftStyle);
-            GUI.Label(new Rect(rect.xMax - LabelWidth - Padding, rect.y + Padding,              LabelWidth, LabelH), tr, rightStyle);
-            GUI.Label(new Rect(rect.x + Padding,                 rect.yMax - LabelH - Padding,  LabelWidth, LabelH), bl, leftStyle);
-            GUI.Label(new Rect(rect.xMax - LabelWidth - Padding, rect.yMax - LabelH - Padding,  LabelWidth, LabelH), br, rightStyle);
-
-            if (interactive)
+            if (Event.current.type == EventType.Repaint)
             {
-                var hintStyle = new GUIStyle(EditorStyles.centeredGreyMiniLabel) { normal = { textColor = new Color(0.5f, 0.5f, 0.5f) } };
-                GUI.Label(new Rect(rect.x, rect.y + rect.height * 0.5f - 7f, rect.width, 14f), "drag to control", hintStyle);
+                EditorGUI.DrawRect(rect, BackgroundColor);
+
+                EditorGUI.DrawRect(new Rect(rect.x,          rect.y,         rect.width, 1),          BorderColor);
+                EditorGUI.DrawRect(new Rect(rect.x,          rect.yMax - 1,  rect.width, 1),          BorderColor);
+                EditorGUI.DrawRect(new Rect(rect.x,          rect.y,         1,          rect.height), BorderColor);
+                EditorGUI.DrawRect(new Rect(rect.xMax - 1,   rect.y,         1,          rect.height), BorderColor);
+
+                DrawGridLine(rect, horizontal: true,  t: 0.25f);
+                DrawGridLine(rect, horizontal: true,  t: 0.50f);
+                DrawGridLine(rect, horizontal: true,  t: 0.75f);
+                DrawGridLine(rect, horizontal: false, t: 0.25f);
+                DrawGridLine(rect, horizontal: false, t: 0.50f);
+                DrawGridLine(rect, horizontal: false, t: 0.75f);
+
+                // Corner labels — Y is flipped (screen Y grows down, position.y grows up).
+                var leftStyle  = LeftCornerStyle();
+                var rightStyle = RightCornerStyle();
+
+                var bl = PresetName(morph.bottomLeft);
+                var br = PresetName(morph.bottomRight);
+                var tl = PresetName(morph.topLeft);
+                var tr = PresetName(morph.topRight);
+
+                GUI.Label(new Rect(rect.x + Padding,                 rect.y + Padding,              LabelWidth, LabelH), tl, leftStyle);
+                GUI.Label(new Rect(rect.xMax - LabelWidth - Padding, rect.y + Padding,              LabelWidth, LabelH), tr, rightStyle);
+                GUI.Label(new Rect(rect.x + Padding,                 rect.yMax - LabelH - Padding,  LabelWidth, LabelH), bl, leftStyle);
+                GUI.Label(new Rect(rect.xMax - LabelWidth - Padding, rect.yMax - LabelH - Padding,  LabelWidth, LabelH), br, rightStyle);
+
+                if (interactive)
+                    GUI.Label(new Rect(rect.x, rect.y + rect.height * 0.5f - 7f, rect.width, 14f), "drag to control", HintStyle());
+
+                float dx = rect.x + Mathf.Clamp01(pos.x) * rect.width;
+                float dy = rect.y + (1f - Mathf.Clamp01(pos.y)) * rect.height;
+
+                EditorGUI.DrawRect(new Rect(rect.x, dy,  rect.width, 1), CrosshairColor);
+                EditorGUI.DrawRect(new Rect(dx, rect.y,  1, rect.height), CrosshairColor);
+                EditorGUI.DrawRect(new Rect(dx - DotRadius, dy - DotRadius, DotRadius * 2, DotRadius * 2), DotColor);
             }
-
-            var pos  = morph.position;
-            float dx = rect.x + Mathf.Clamp01(pos.x) * rect.width;
-            float dy = rect.y + (1f - Mathf.Clamp01(pos.y)) * rect.height;
-
-            EditorGUI.DrawRect(new Rect(rect.x, dy,  rect.width, 1), CrosshairColor);
-            EditorGUI.DrawRect(new Rect(dx, rect.y,  1, rect.height), CrosshairColor);
-            EditorGUI.DrawRect(new Rect(dx - DotRadius, dy - DotRadius, DotRadius * 2, DotRadius * 2), DotColor);
 
             EditorGUILayout.Space(2);
             using (new EditorGUI.DisabledScope(true))
                 EditorGUILayout.Vector2Field("", pos);
-
-            // Keep repainting in play mode so the dot follows live position.
-            if (Application.isPlaying)
-                Repaint();
         }
 
         static void DrawGridLine(Rect rect, bool horizontal, float t)
@@ -145,11 +170,25 @@ namespace Csound.Unity
         static string PresetName(CsoundUnityPreset p) =>
             p != null ? (string.IsNullOrEmpty(p.presetName) ? p.name : p.presetName) : "—";
 
-        static GUIStyle CornerStyle(TextAnchor anchor) => new GUIStyle(EditorStyles.miniLabel)
-        {
-            alignment = anchor,
-            normal    = { textColor = LabelColor }
-        };
+        static GUIStyle LeftCornerStyle() =>
+            s_leftStyle ??= new GUIStyle(EditorStyles.miniLabel)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                normal    = { textColor = LabelColor }
+            };
+
+        static GUIStyle RightCornerStyle() =>
+            s_rightStyle ??= new GUIStyle(EditorStyles.miniLabel)
+            {
+                alignment = TextAnchor.MiddleRight,
+                normal    = { textColor = LabelColor }
+            };
+
+        static GUIStyle HintStyle() =>
+            s_hintStyle ??= new GUIStyle(EditorStyles.centeredGreyMiniLabel)
+            {
+                normal = { textColor = new Color(0.5f, 0.5f, 0.5f) }
+            };
 
         #endregion
     }

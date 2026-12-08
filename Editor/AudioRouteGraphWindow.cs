@@ -103,7 +103,41 @@ namespace Csound.Unity
         private GUIStyle _nodeNameStyle;
         private GUIStyle _nodeInfoStyle;
         private GUIStyle _edgeLabelStyle;
+        private GUIStyle _edgeLabelSelectedStyle;
+        private GUIStyle _panelTitleStyle;
+        private GUIStyle _panelMuteStyle;
+        private GUIStyle _panelStateStyle;
+        private GUIStyle _dspBarLabelStyle;
+        private GUIStyle _popupTitleStyle;
+        private GUIStyle _popupWarnStyle;
         private bool     _stylesReady;
+
+        private readonly Dictionary<int, (string csdName, string pathLabel, int nchnls, double expiresAt)> _instanceMetaCache =
+            new Dictionary<int, (string, string, int, double)>();
+
+        private (string csdName, string pathLabel, int nchnls) GetCachedInstanceMeta(CsoundUnity cu)
+        {
+            var id  = SceneObjectUtils.GetRuntimeId(cu);
+            var now = EditorApplication.timeSinceStartup;
+            if (_instanceMetaCache.TryGetValue(id, out var cached) && now < cached.expiresAt)
+                return (cached.csdName, cached.pathLabel, cached.nchnls);
+
+            var so      = new SerializedObject(cu);
+            var csdProp = so.FindProperty("_csoundFileName");
+            var csdName = csdProp != null && !string.IsNullOrEmpty(csdProp.stringValue)
+                ? System.IO.Path.GetFileName(csdProp.stringValue) : "—";
+#if UNITY_6000_0_OR_NEWER
+            var pathProp  = so.FindProperty("_audioPath");
+            var pathLabel = pathProp != null
+                ? ((AudioPath)pathProp.intValue).ToString()
+                : nameof(AudioPath.OnAudioFilterRead);
+#else
+            var pathLabel = "OnAudioFilterRead";
+#endif
+            var nch = so.FindProperty("_nchnls")?.intValue ?? 0;
+            _instanceMetaCache[id] = (csdName, pathLabel, nch, now + 0.5);
+            return (csdName, pathLabel, nch);
+        }
         [SerializeField] private bool _liveUpdate = true;
         private CsoundUnity[] _instances = System.Array.Empty<CsoundUnity>();
         private bool _instancesDirty = true;
@@ -674,28 +708,15 @@ namespace Csound.Unity
             GUILayout.BeginArea(new Rect(rect.x + 10f, rect.y + 10f, rect.width - 20f, rect.height - 20f));
 
             #region Title
-            var titleStyle = new GUIStyle(EditorStyles.boldLabel)
-            {
-                fontSize  = 12,
-                wordWrap  = true,
-                normal    = { textColor = new Color(0.75f, 0.90f, 1.00f) },
-            };
-            GUILayout.Label(cu.gameObject.name, titleStyle);
+            GUILayout.Label(cu.gameObject.name, _panelTitleStyle);
             DrawHRule();
             #endregion
 
             #region CSD + audio path
-            var so      = new SerializedObject(cu);
-            var csdProp = so.FindProperty("_csoundFileName");
-            var csdName = csdProp != null && !string.IsNullOrEmpty(csdProp.stringValue)
-                ? System.IO.Path.GetFileName(csdProp.stringValue) : "—";
+            var (csdName, pathLabel, nch) = GetCachedInstanceMeta(cu);
             PanelRow("CSD", csdName);
 
 #if UNITY_6000_0_OR_NEWER
-            var pathProp  = so.FindProperty("_audioPath");
-            var pathLabel = pathProp != null
-                ? ((AudioPath)pathProp.intValue).ToString()
-                : nameof(AudioPath.OnAudioFilterRead);
             PanelRow("Path", pathLabel);
 #endif
             #endregion
@@ -703,7 +724,7 @@ namespace Csound.Unity
             #region Settings
             PanelRow("sr / kr", $"{cu.audioRate} / {cu.controlRate}");
             PanelRow("ksmps", cu.ksmps.ToString());
-            PanelRow("nchnls", so.FindProperty("_nchnls")?.intValue.ToString() ?? "—");
+            PanelRow("nchnls", nch > 0 ? nch.ToString() : "—");
             DrawHRule();
             #endregion
 
@@ -725,9 +746,7 @@ namespace Csound.Unity
             PanelRow("Routes out", routesOut.ToString());
             if (cu.muteAudioInputRoutes && routesIn > 0)
             {
-                var muteStyle = new GUIStyle(EditorStyles.miniLabel)
-                    { normal = { textColor = new Color(1f, 0.7f, 0.2f) } };
-                GUILayout.Label("⚠  Routes muted", muteStyle);
+                GUILayout.Label("⚠  Routes muted", _panelMuteStyle);
             }
             DrawHRule();
             #endregion
@@ -736,11 +755,8 @@ namespace Csound.Unity
             if (Application.isPlaying)
             {
                 var isInit = cu.IsInitialized;
-                var stateStyle = new GUIStyle(EditorStyles.miniLabel)
-                {
-                    normal = { textColor = isInit ? new Color(0.3f, 1f, 0.5f) : new Color(1f, 0.4f, 0.4f) }
-                };
-                GUILayout.Label(isInit ? "● Initialized" : "○ Not initialized", stateStyle);
+                _panelStateStyle.normal.textColor = isInit ? new Color(0.3f, 1f, 0.5f) : new Color(1f, 0.4f, 0.4f);
+                GUILayout.Label(isInit ? "● Initialized" : "○ Not initialized", _panelStateStyle);
 
                 EditorGUILayout.Space(4f);
 
@@ -765,9 +781,7 @@ namespace Csound.Unity
                     EditorGUI.DrawRect(barRect, new Color(0.10f, 0.10f, 0.10f));
                     EditorGUI.DrawRect(new Rect(barRect.x, barRect.y,
                         barRect.width * Mathf.Clamp01(load), barRect.height), col);
-                    EditorGUI.LabelField(barRect,
-                        $"  {load * 100f:F1}%",
-                        new GUIStyle(EditorStyles.miniLabel) { normal = { textColor = Color.white } });
+                    EditorGUI.LabelField(barRect, $"  {load * 100f:F1}%", _dspBarLabelStyle);
                 }
             }
             #endregion
@@ -805,9 +819,8 @@ namespace Csound.Unity
             if (src.availableAudioChannels != null)
                 list.AddRange(src.availableAudioChannels);
 
-            // Auto-generated spout channels from _nchnls (serialized, available at edit time).
-            var so  = new SerializedObject(src);
-            var nch = so.FindProperty("_nchnls")?.intValue ?? 0;
+            // Auto-generated spout channels from _nchnls (cached, available at edit time).
+            var nch = GetCachedInstanceMeta(src).nchnls;
             if (nch <= 0) nch = 2;
             for (var i = 0; i < nch; i++)
             {
@@ -845,20 +858,13 @@ namespace Csound.Unity
             GUILayout.BeginArea(popupR);
             EditorGUILayout.Space(8f);
 
-            var titleStyle = new GUIStyle(EditorStyles.boldLabel)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize  = 12,
-            };
             EditorGUILayout.LabelField(
                 $"{_routePopupSrc.gameObject.name}  →  {_routePopupDest.gameObject.name}",
-                titleStyle);
+                _popupTitleStyle);
 
             if (_routePopupSrc == _routePopupDest)
             {
-                var warnStyle = new GUIStyle(EditorStyles.miniLabel)
-                    { normal = { textColor = new Color(1f, 0.45f, 0.20f) }, alignment = TextAnchor.MiddleCenter };
-                EditorGUILayout.LabelField("⚠  Self-connection — enable Force to allow", warnStyle);
+                EditorGUILayout.LabelField("⚠  Self-connection — enable Force to allow", _popupWarnStyle);
             }
 
             EditorGUILayout.Space(6f);
@@ -868,8 +874,7 @@ namespace Csound.Unity
             {
                 // Fall back to main_out channels
                 channels = new List<string>();
-                var srcSO = new SerializedObject(_routePopupSrc);
-                var nch   = srcSO.FindProperty("_nchnls")?.intValue ?? 0;
+                var nch = GetCachedInstanceMeta(_routePopupSrc).nchnls;
                 if (nch <= 0) nch = 2;
                 for (var i = 0; i < nch; i++) channels.Add($"main_out_{i}");
             }
@@ -1185,6 +1190,7 @@ namespace Csound.Unity
         private static void DrawBezierEdge(Vector2 src, Vector2 dst, Color col, float width,
                                             float arcBias = 0f)
         {
+            if (Event.current.type != EventType.Repaint) return;
             var (t0, t1) = BezierControls(src, dst, arcBias);
             Handles.BeginGUI();
             Handles.DrawBezier(src, dst, t0, t1, col, null, width);
@@ -1193,7 +1199,7 @@ namespace Csound.Unity
 
         private static void DrawArrow(Vector2 tip, Vector2 dir, Color col)
         {
-            if (dir == Vector2.zero) return;
+            if (Event.current.type != EventType.Repaint || dir == Vector2.zero) return;
             dir.Normalize();
             var right = new Vector2(-dir.y, dir.x);
             Handles.BeginGUI();
@@ -1207,22 +1213,17 @@ namespace Csound.Unity
 
         private void DrawEdgeLabel(Vector2 center, string text, bool selected)
         {
+            if (Event.current.type != EventType.Repaint) return;
             var sz   = _edgeLabelStyle.CalcSize(new GUIContent(text));
             var rect = new Rect(center.x - sz.x * 0.5f, center.y - sz.y - 2f, sz.x, sz.y);
             EditorGUI.DrawRect(new Rect(rect.x - 2f, rect.y - 1f, rect.width + 4f, rect.height + 2f),
                 selected ? new Color(0.2f, 0.2f, 0.4f, 0.85f) : new Color(0f, 0f, 0f, 0.60f));
-            if (!selected)
-            {
-                GUI.Label(rect, text, _edgeLabelStyle);
-                return;
-            }
-            var selStyle = new GUIStyle(_edgeLabelStyle);
-            selStyle.normal.textColor = Color.white;
-            GUI.Label(rect, text, selStyle);
+            GUI.Label(rect, text, selected ? _edgeLabelSelectedStyle : _edgeLabelStyle);
         }
 
         private static void DrawCircle(Vector2 center, float r, Color col)
         {
+            if (Event.current.type != EventType.Repaint) return;
             Handles.BeginGUI();
             Handles.color = col;
             Handles.DrawSolidDisc(center, Vector3.forward, r);
@@ -1273,6 +1274,42 @@ namespace Csound.Unity
                 {
                     textColor = new Color(0.85f, 0.90f, 0.95f)
                 }
+            };
+
+            _edgeLabelSelectedStyle = new GUIStyle(_edgeLabelStyle)
+            {
+                normal = { textColor = Color.white }
+            };
+
+            _panelTitleStyle = new GUIStyle(EditorStyles.boldLabel)
+            {
+                fontSize = 12,
+                wordWrap = true,
+                normal   = { textColor = new Color(0.75f, 0.90f, 1.00f) },
+            };
+
+            _panelMuteStyle = new GUIStyle(EditorStyles.miniLabel)
+            {
+                normal = { textColor = new Color(1f, 0.7f, 0.2f) }
+            };
+
+            _panelStateStyle = new GUIStyle(EditorStyles.miniLabel);
+
+            _dspBarLabelStyle = new GUIStyle(EditorStyles.miniLabel)
+            {
+                normal = { textColor = Color.white }
+            };
+
+            _popupTitleStyle = new GUIStyle(EditorStyles.boldLabel)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize  = 12,
+            };
+
+            _popupWarnStyle = new GUIStyle(EditorStyles.miniLabel)
+            {
+                normal    = { textColor = new Color(1f, 0.45f, 0.20f) },
+                alignment = TextAnchor.MiddleCenter,
             };
 
             _stylesReady = true;
