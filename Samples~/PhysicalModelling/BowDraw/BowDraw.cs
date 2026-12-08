@@ -17,6 +17,8 @@ namespace Csound.Unity.Samples.BowDraw
         private static readonly Color Cord = new Color32(255, 195, 119, 255);
         private static readonly Color Stave = new Color32(180, 118, 79, 255);
         private static readonly Vector2 Nock = new Vector2(395f, 226f);
+        private static readonly GUIContent TitleLabel = new GUIContent("Bow Draw & Release");
+        private static readonly GUIContent InstructionsLabel = new GUIContent("Drag the arrow left to draw the bow. Let go to shoot.");
 
         private CsoundUnity _csound;
         private GUIStyle _title;
@@ -25,8 +27,14 @@ namespace Csound.Unity.Samples.BowDraw
         private float _grabX;
         private float _pull;
         private float _lastPull;
+        private float _sentTension = float.NaN;
+        private float _sentMovement = float.NaN;
         private float _releasedPull;
         private float _releaseTime = float.NegativeInfinity;
+        private int _displayedDrawPercent = -1;
+        private readonly GUIContent _drawLabel = new GUIContent();
+
+        private bool Ready => _csound && _csound.IsInitialized && _csound.HasCompiled;
 
         private void Awake() => _csound = GetComponent<CsoundUnity>();
 
@@ -34,8 +42,20 @@ namespace Csound.Unity.Samples.BowDraw
         {
             var motion = Mathf.Abs(_pull - _lastPull) / Mathf.Max(Time.unscaledDeltaTime, 0.001f);
             _lastPull = _pull;
-            _csound.SetChannel("tension", _pull);
-            _csound.SetChannel("movement", _dragging ? Mathf.Clamp01(motion * 0.4f) : 0f);
+            if (!Ready) return;
+
+            if (_sentTension != _pull)
+            {
+                _csound.SetChannel("tension", _pull);
+                _sentTension = _pull;
+            }
+
+            var movement = _dragging ? Mathf.Clamp01(motion * 0.4f) : 0f;
+            if (_sentMovement != movement)
+            {
+                _csound.SetChannel("movement", movement);
+                _sentMovement = movement;
+            }
         }
 
         private void OnApplicationFocus(bool focused)
@@ -46,7 +66,9 @@ namespace Csound.Unity.Samples.BowDraw
         private void OnDisable()
         {
             CancelPull();
-            if (!_csound) return;
+            _sentTension = float.NaN;
+            _sentMovement = float.NaN;
+            if (!Ready) return;
 
             _csound.SetChannel("tension", 0f);
             _csound.SetChannel("movement", 0f);
@@ -68,10 +90,16 @@ namespace Csound.Unity.Samples.BowDraw
 
             HandlePull(mouse);
             Fill(new Rect(0, 0, 720, 410), Panel);
-            GUI.Label(new Rect(28, 22, 660, 45), "Bow Draw & Release", _title);
-            GUI.Label(new Rect(28, 76, 660, 28), "Drag the arrow left to draw the bow. Let go to shoot.", _label);
+            GUI.Label(new Rect(28, 22, 660, 45), TitleLabel, _title);
+            GUI.Label(new Rect(28, 76, 660, 28), InstructionsLabel, _label);
             DrawBow();
-            GUI.Label(new Rect(84, 337, 500, 28), $"Draw    {_pull:P0}", _label);
+            var drawPercent = Mathf.RoundToInt(_pull * 100f);
+            if (_displayedDrawPercent != drawPercent)
+            {
+                _displayedDrawPercent = drawPercent;
+                _drawLabel.text = $"Draw    {drawPercent}%";
+            }
+            GUI.Label(new Rect(84, 337, 500, 28), _drawLabel, _label);
             Fill(new Rect(88, 371, 544, 9), Track);
             Fill(new Rect(88, 371, 544 * _pull, 9), Cord);
 
@@ -106,7 +134,8 @@ namespace Csound.Unity.Samples.BowDraw
                         _releasedPull = _pull;
                         _releaseTime = Time.unscaledTime;
                         var flightTime = (FlightEdge - Nock.x + PullTravel * _releasedPull) / ArrowSpeed(_releasedPull);
-                        _csound.SendScoreEvent(FormattableString.Invariant($"i 2 0 {flightTime} {_releasedPull}"));
+                        if (Ready)
+                            _csound.SendScoreEvent(FormattableString.Invariant($"i 2 0 {flightTime} {_releasedPull}"));
                     }
                     CancelPull();
                     GUIUtility.hotControl = 0;

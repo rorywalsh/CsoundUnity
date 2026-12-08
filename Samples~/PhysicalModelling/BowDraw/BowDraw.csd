@@ -28,7 +28,10 @@ ksmps = 32
 nchnls = 2
 0dbfs = 1
 
+seed 0
 maxalloc 2, 4
+gaL init 0
+gaR init 0
 
 instr 1
     kPull portk limit(chnget:k("tension"), 0, 1), 0.035
@@ -54,10 +57,11 @@ instr 1
     kStringPitch = (kBasePitch + kPitchRise * kPull ^ 1.35) * kWaver
     aFundamental poscil 1, kStringPitch
     aOvertone poscil 0.34, 2 * kStringPitch
-    aTension butterlp aFundamental + aOvertone, kBrightness * (315 + 1080 * kPull ^ 2)
+    aTension butterlp aFundamental + aOvertone, min(kBrightness * (315 + 1080 * kPull ^ 2), sr * 0.4)
     aTensionGain interp kToneLevel * kMotion * kPull ^ 1.2
     aDraw = aCreak + aTension * aTensionGain * (0.7 + 0.3 * aPulse)
-    out aDraw, aDraw
+    gaL += aDraw
+    gaR += aDraw
 endin
 
 instr 2
@@ -74,7 +78,7 @@ instr 2
     iDopplerDrop limit chnget:i("flightDoppler"), 0, 16
     iDopplerStart = iFlightDuration * limit(chnget:i("flightDopplerStart"), 1, 30) * 0.01
     iDopplerSweep = iFlightDuration * limit(chnget:i("flightDopplerSweep"), 5, 65) * 0.01
-    p3 = max(p3, iFlightDuration)
+    p3 = max(max(p3, iFlightDuration), 0.028 + iReleaseDecay + 0.048)
     aNoise rand 1
     aContact linseg 0, 0.0007, 1, 0.0032, 0.19, 0.0045, 0
     aStrike = aNoise * aContact
@@ -91,23 +95,31 @@ instr 2
     aFlightAttack limit aFlightPhase / 0.065, 0, 1
     aFlightDistance limit 1 - aFlightPhase, 0, 1
     aFlightGain = aFlightAttack * aFlightDistance ^ iFlightFade
-    kDistanceCutoff expseg iFlightCutoff, iFlightDuration, iFlightCutoff * (145 / 420)
-    iDopplerRatio = 2 ^ (-iDopplerDrop / 12)
-    kDoppler expseg 1, iDopplerStart, 1, iDopplerSweep, iDopplerRatio
-    kFlightCutoff = kDistanceCutoff * kDoppler
+    iDistanceEnd = iFlightCutoff * (145 / 420)
+    kDistanceCutoff expseg iFlightCutoff, iFlightDuration, iDistanceEnd, p3, iDistanceEnd
+    kDopplerSemis linseg 0, iDopplerStart, 0, iDopplerSweep, -iDopplerDrop
+    kDoppler = semitone(kDopplerSemis)
+    kFlightCutoff = limit(kDistanceCutoff * kDoppler, 30, sr * 0.4)
     aFlight butterhp aNoise, 60
     aFlight butterlp aFlight, kFlightCutoff
     aFlight butterlp aFlight, kFlightCutoff
-    kFlightCenter = 0.63 * kFlightCutoff
+    kFlightCenter = limit(0.63 * kFlightCutoff, 20, sr * 0.4)
     aFlightFocus butterbp aFlight, kFlightCenter, 0.7 * kFlightCenter
     aFlight += aFlightFocus * (iDopplerDrop / 12)
     kFlightPan linseg 0.55, iFlightDuration, 0.93
     aFlightL, aFlightR pan2 aFlight * aFlightGain * iFlightLevel * (0.30 + 0.50 * iPull) * iStrength, kFlightPan
-    out aRelease + aFlightL, aRelease + aFlightR
+    gaL += aRelease + aFlightL
+    gaR += aRelease + aFlightR
+endin
+
+instr 99
+    out 0.9 * tanh(gaL), 0.9 * tanh(gaR)
+    clear gaL, gaR
 endin
 </CsInstruments>
 <CsScore>
 f 0 z
 i 1 0 z
+i 99 0 z
 </CsScore>
 </CsoundSynthesizer>
