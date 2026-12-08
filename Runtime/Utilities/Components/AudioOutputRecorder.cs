@@ -203,6 +203,10 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         [ContextMenu("Start Recording")]
         public void StartRecording()
         {
+            // Close the audio gate and wait for any in-flight callback before touching _buffer or _lateBlocks.
+            _recording = false;
+            CloseAudioGateAndWait();
+
             if (forceSpeakerMode) AskForSpeakerMode();
 
             _sampleRate = AudioSettings.outputSampleRate;
@@ -220,6 +224,7 @@ namespace Csound.Unity.Utilities.MonoBehaviours
             _lateBlocks.Clear();
             _sinceLastBlock.Reset();
             _recording    = true;
+            Interlocked.Exchange(ref _audioGateOpen, 1);
 
             // Two speaker modes, and they can disagree: the project asks for one, the output device
             // reports what it can carry, and the mix runs at the narrower of the two.
@@ -243,8 +248,9 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         public void StopRecording()
         {
             _recording = false;
+            CloseAudioGateAndWait();
 
-            var samples = Mathf.Min(_written, _buffer?.Length ?? 0);
+            var samples = Mathf.Min(Volatile.Read(ref _written), _buffer?.Length ?? 0);
             if (samples == 0 || _channels == 0)
             {
                 Debug.LogWarning($"[AudioOutputRecorder] nothing was recorded. This component has to be " +
@@ -259,7 +265,7 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
             // Nothing left to write: Update polls the count to catch a recording that ran its length
             // on the audio thread, and a non-zero one would write the same file again next frame.
-            _written      = 0;
+            Volatile.Write(ref _written, 0);
             _pendingWrite = false;
         }
 
@@ -287,6 +293,20 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         private int     _written;              // samples, not frames
         private volatile bool _recording;
         private volatile bool _pendingWrite;
+        private int     _audioGateOpen;        // 1 while OnAudioFilterRead may touch _buffer/_lateBlocks
+        private int     _audioInFlight;        // count of audio callbacks currently inside the gate
+
+        private void CloseAudioGateAndWait()
+        {
+            Interlocked.Exchange(ref _audioGateOpen, 0);
+            var deadline = System.Diagnostics.Stopwatch.GetTimestamp() + (System.Diagnostics.Stopwatch.Frequency / 5); // 200 ms
+            var spin = new SpinWait();
+            while (Volatile.Read(ref _audioInFlight) > 0 &&
+                   System.Diagnostics.Stopwatch.GetTimestamp() < deadline)
+            {
+                spin.SpinOnce();
+            }
+        }
 
         private void OnEnable()
         {
@@ -307,51 +327,61 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
         private void OnAudioFilterRead(float[] data, int channels)
         {
-            if (!_recording) return;
+            if (Volatile.Read(ref _audioGateOpen) == 0 || !_recording) return;
 
-            if (channels > _capacityChannels)
+            Interlocked.Increment(ref _audioInFlight);
+            try
             {
-                // The output grew under us, and the buffer was sized for what it was. Nothing may be
-                // allocated here, so this one ends and Update writes what there is.
-                _recording    = false;
-                _pendingWrite = true;
-                return;
-            }
+                if (Volatile.Read(ref _audioGateOpen) == 0 || !_recording) return;
 
-            _channels = channels;
-
-            // Compare callback spacing with the duration of its audio. Delivery can be uneven
-            // while buffered audio still reaches the device on time; these are timing observations,
-            // not device underrun notifications.
-            if (reportLateBlocks)
-            {
-                var frames = data.Length / channels;
-                var expected = frames * 1000.0 / _sampleRate;
-
-                if (_sinceLastBlock.IsRunning)
+                if (channels > _capacityChannels)
                 {
-                    var elapsed = _sinceLastBlock.Elapsed.TotalMilliseconds;
-                    if (elapsed > expected * lateBlockFactor && _lateBlocks.Count < MaxLateBlocks)
-                        _lateBlocks.Add((_written / (double)(_sampleRate * channels), elapsed, expected));
+                    // The output grew under us, and the buffer was sized for what it was. Nothing may be
+                    // allocated here, so this one ends and Update writes what there is.
+                    _recording    = false;
+                    _pendingWrite = true;
+                    return;
                 }
 
-                _sinceLastBlock.Restart();
+                _channels = channels;
+
+                // Compare callback spacing with the duration of its audio. Delivery can be uneven
+                // while buffered audio still reaches the device on time; these are timing observations,
+                // not device underrun notifications.
+                if (reportLateBlocks)
+                {
+                    var frames = data.Length / channels;
+                    var expected = frames * 1000.0 / _sampleRate;
+
+                    if (_sinceLastBlock.IsRunning)
+                    {
+                        var elapsed = _sinceLastBlock.Elapsed.TotalMilliseconds;
+                        if (elapsed > expected * lateBlockFactor && _lateBlocks.Count < MaxLateBlocks)
+                            _lateBlocks.Add((_written / (double)(_sampleRate * channels), elapsed, expected));
+                    }
+
+                    _sinceLastBlock.Restart();
+                }
+
+                // Counted in frames: the buffer holds recordSeconds of the width it was sized for, and a
+                // narrower output would otherwise record proportionally longer.
+                var limit = Mathf.Min(Mathf.Max(1, recordSeconds) * _sampleRate * channels, _buffer.Length);
+
+                var start = _written;
+                if (start + data.Length > limit)
+                {
+                    _recording    = false;
+                    _pendingWrite = true;
+                    return;
+                }
+
+                Array.Copy(data, 0, _buffer, start, data.Length);
+                Interlocked.Add(ref _written, data.Length);
             }
-
-            // Counted in frames: the buffer holds recordSeconds of the width it was sized for, and a
-            // narrower output would otherwise record proportionally longer.
-            var limit = Mathf.Min(Mathf.Max(1, recordSeconds) * _sampleRate * channels, _buffer.Length);
-
-            var start = _written;
-            if (start + data.Length > limit)
+            finally
             {
-                _recording    = false;
-                _pendingWrite = true;
-                return;
+                Interlocked.Decrement(ref _audioInFlight);
             }
-
-            Array.Copy(data, 0, _buffer, start, data.Length);
-            Interlocked.Add(ref _written, data.Length);
         }
 
         private void Update()
@@ -424,22 +454,43 @@ namespace Csound.Unity.Utilities.MonoBehaviours
             }
         }
 
-        /// <summary>Whether a folder exists, or can be made, and takes a file.</summary>
+        private static string _cachedProbeFolder;
+        private static bool   _cachedProbeResult;
+        private static long   _cachedProbeTicks;
+        private const long    ProbeCacheTtlTicks = TimeSpan.TicksPerSecond * 2;
+
+        /// <summary>Whether a folder exists, or can be made, and takes a file (cached briefly to avoid
+        /// creating/deleting a probe file on every Inspector repaint).</summary>
         private static bool CanWriteInto(string folder)
         {
+            if (string.IsNullOrWhiteSpace(folder)) return false;
+
+            var now = DateTime.UtcNow.Ticks;
+            if (string.Equals(folder, _cachedProbeFolder, StringComparison.Ordinal) &&
+                (now - _cachedProbeTicks) < ProbeCacheTtlTicks)
+            {
+                return _cachedProbeResult;
+            }
+
+            bool writable;
             try
             {
                 Directory.CreateDirectory(folder);
 
                 var probe = Path.Combine(folder, ".csoundunity-write-probe");
-                File.WriteAllBytes(probe, new byte[0]);
+                File.WriteAllBytes(probe, Array.Empty<byte>());
                 File.Delete(probe);
-                return true;
+                writable = true;
             }
             catch (Exception)
             {
-                return false;
+                writable = false;
             }
+
+            _cachedProbeFolder = folder;
+            _cachedProbeResult = writable;
+            _cachedProbeTicks  = now;
+            return writable;
         }
 
         private void WriteFile(int samples)
@@ -472,16 +523,12 @@ namespace Csound.Unity.Utilities.MonoBehaviours
                 return;
             }
 
-            // The package's own writer. A WAV at 32 bits holds IEEE floats, so a mix that reached
-            // three times full scale is three times full scale in the file. Everything else is
-            // integer and clamps, AIFF at 32 bits included: that depth is 32 bit integer there, since
-            // floating point samples need the AIFF-C form this writer does not emit.
-            var recorded = new float[samples];
-            Array.Copy(_buffer, 0, recorded, 0, samples);
-
+            // Write directly from _buffer up to `samples` — avoids cloning a 20–66 MB float[] on Stop.
+            // A WAV at 32 bits holds IEEE floats, so a mix that reached three times full scale is
+            // preserved; everything else is integer and clamps (AIFF at 32 bits included).
             var written = aiff
-                ? WriteAudioFileUtils.WriteAif(recorded, path, _channels, _sampleRate, (int)bitsPerSample)
-                : WriteAudioFileUtils.WriteWav(recorded, path, _channels, _sampleRate, (int)bitsPerSample);
+                ? WriteAudioFileUtils.WriteAif(_buffer, samples, path, _channels, _sampleRate, (int)bitsPerSample)
+                : WriteAudioFileUtils.WriteWav(_buffer, samples, path, _channels, _sampleRate, (int)bitsPerSample);
 
             if (written)
             {

@@ -76,50 +76,84 @@ namespace Csound.Unity.Utilities
         /// <param name="destination">The destination path for the AIFF file.</param>
         /// <param name="channels">The number of audio channels.</param>
         /// <param name="frequency">The sample rate in Hertz (Hz).</param>
-        /// <param name="bitsPerSample">The number of bits per sample.</param>
+        /// <param name="bitsPerSample">The number of bits per sample (8, 16, 24 or 32).</param>
         /// <returns>True if the writing succeeds; false otherwise.</returns>
         public static bool WriteAif(float[] samples, string destination, int channels, int frequency, int bitsPerSample)
         {
+            return WriteAif(samples, samples != null ? samples.Length : 0, destination, channels, frequency, bitsPerSample);
+        }
+
+        /// <summary>
+        /// Writes the first <paramref name="sampleCount"/> samples of <paramref name="samples"/> to an
+        /// AIFF (Audio Interchange File Format) file without allocating a trimmed copy.
+        /// </summary>
+        /// <param name="samples">Buffer containing interleaved audio samples.</param>
+        /// <param name="sampleCount">Number of samples from <paramref name="samples"/> to write.</param>
+        /// <param name="destination">The destination path for the AIFF file.</param>
+        /// <param name="channels">The number of audio channels.</param>
+        /// <param name="frequency">The sample rate in Hertz (Hz).</param>
+        /// <param name="bitsPerSample">The number of bits per sample (8, 16, 24 or 32).</param>
+        /// <returns>True if the writing succeeds; false otherwise.</returns>
+        public static bool WriteAif(float[] samples, int sampleCount, string destination, int channels, int frequency, int bitsPerSample)
+        {
+            if (samples == null || sampleCount < 0 || sampleCount > samples.Length)
+            {
+                Debug.LogError("[WriteAudioFileUtils] Invalid samples buffer or sampleCount for AIFF output.");
+                return false;
+            }
+            if (channels <= 0 || frequency <= 0)
+            {
+                Debug.LogError($"[WriteAudioFileUtils] Invalid AIFF format parameters: channels={channels}, frequency={frequency}.");
+                return false;
+            }
+            if (bitsPerSample != 8 && bitsPerSample != 16 && bitsPerSample != 24 && bitsPerSample != 32)
+            {
+                Debug.LogError($"[WriteAudioFileUtils] Unsupported bits per sample ({bitsPerSample}) for AIFF. Supported: 8, 16, 24, 32.");
+                return false;
+            }
+
             try
             {
-                using (var fileStream = new FileStream(destination, FileMode.Create))
+                var bytesPerSample = bitsPerSample / 8;
+                var dataBytes      = (long)sampleCount * bytesPerSample;
+                var numFrames      = sampleCount / channels;
+
+                using (var fileStream = new FileStream(destination, FileMode.Create, FileAccess.Write))
                 using (var writer = new BinaryWriter(fileStream))
                 {
                     writer.Write(Encoding.ASCII.GetBytes("FORM"));
-                    writer.Write(0); // Placeholder for file size
+                    writer.Write(0); // Placeholder for FORM chunk size
                     writer.Write(Encoding.ASCII.GetBytes("AIFF"));
 
                     writer.Write(Encoding.ASCII.GetBytes("COMM"));
-                    writer.Write(SwapEndian(18));
-                    writer.Write(SwapEndian((short)channels));
-                    var commSampleCountPos = fileStream.Position;
-                    writer.Write(0); // Placeholder for total number of samples
-                    writer.Write(SwapEndian((short)bitsPerSample));
+                    WriteBigEndianInt32(writer, 18);
+                    WriteBigEndianInt16(writer, (short)channels);
+                    WriteBigEndianInt32(writer, numFrames);
+                    WriteBigEndianInt16(writer, (short)bitsPerSample);
                     writer.Write(ConvertToIeeeExtended(frequency));
 
                     writer.Write(Encoding.ASCII.GetBytes("SSND"));
-                    var dataSizePos = fileStream.Position;
-                    writer.Write(0); // Placeholder for data size
-                    writer.Write(0); // Zero offset
-                    writer.Write(SwapEndian((int)(channels * bitsPerSample / 8)));
+                    WriteBigEndianInt32(writer, (int)(dataBytes + 8)); // 8 bytes for offset + blockSize
+                    WriteBigEndianInt32(writer, 0); // offset = 0
+                    WriteBigEndianInt32(writer, 0); // blockSize = 0 (AIFF spec when offset is 0)
 
-                    WriteSamples(writer, samples, bitsPerSample);
+                    WriteAiffSamplesChunked(writer, samples, sampleCount, bitsPerSample);
 
+                    // IFF chunks must end on an even byte boundary; pad byte is not counted in SSND ckSize
+                    // but IS included in the enclosing FORM size.
+                    if ((dataBytes & 1L) != 0)
+                        writer.Write((byte)0);
+
+                    var totalLength = fileStream.Length;
                     writer.Seek(4, SeekOrigin.Begin);
-                    writer.Write(SwapEndian((int)(fileStream.Length - 8)));
-                    writer.Seek((int)commSampleCountPos, SeekOrigin.Begin);
-                    writer.Write(SwapEndian((int)(fileStream.Length - 54) / (channels * bitsPerSample / 8)));
-                    writer.Seek((int)dataSizePos, SeekOrigin.Begin);
-                    writer.Write(SwapEndian((int)(fileStream.Length - dataSizePos - 4)));
-
-                    writer.Close();
-                    fileStream.Close();
+                    WriteBigEndianInt32(writer, (int)(totalLength - 8));
 
                     return true;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Debug.LogError($"[WriteAudioFileUtils] Failed to write AIFF file '{destination}': {ex.Message}");
                 return false;
             }
         }
@@ -131,13 +165,49 @@ namespace Csound.Unity.Utilities
         /// <param name="destination">The destination path for the WAV file.</param>
         /// <param name="channels">The number of audio channels.</param>
         /// <param name="frequency">The sample rate in Hertz (Hz).</param>
-        /// <param name="bitsPerSample">The number of bits per sample.</param>
+        /// <param name="bitsPerSample">The number of bits per sample (8, 16, 24 or 32).</param>
         /// <returns>True if the writing succeeds; false otherwise.</returns>
         public static bool WriteWav(float[] samples, string destination, int channels, int frequency, int bitsPerSample)
         {
+            return WriteWav(samples, samples != null ? samples.Length : 0, destination, channels, frequency, bitsPerSample);
+        }
+
+        /// <summary>
+        /// Writes the first <paramref name="sampleCount"/> samples of <paramref name="samples"/> to a
+        /// WAV (Waveform Audio File Format) file without allocating a trimmed copy.
+        /// </summary>
+        /// <param name="samples">Buffer containing interleaved audio samples.</param>
+        /// <param name="sampleCount">Number of samples from <paramref name="samples"/> to write.</param>
+        /// <param name="destination">The destination path for the WAV file.</param>
+        /// <param name="channels">The number of audio channels.</param>
+        /// <param name="frequency">The sample rate in Hertz (Hz).</param>
+        /// <param name="bitsPerSample">The number of bits per sample (8, 16, 24 or 32).</param>
+        /// <returns>True if the writing succeeds; false otherwise.</returns>
+        public static bool WriteWav(float[] samples, int sampleCount, string destination, int channels, int frequency, int bitsPerSample)
+        {
+            if (samples == null || sampleCount < 0 || sampleCount > samples.Length)
+            {
+                Debug.LogError("[WriteAudioFileUtils] Invalid samples buffer or sampleCount for WAV output.");
+                return false;
+            }
+            if (channels <= 0 || frequency <= 0)
+            {
+                Debug.LogError($"[WriteAudioFileUtils] Invalid WAV format parameters: channels={channels}, frequency={frequency}.");
+                return false;
+            }
+            if (bitsPerSample != 8 && bitsPerSample != 16 && bitsPerSample != 24 && bitsPerSample != 32)
+            {
+                Debug.LogError($"[WriteAudioFileUtils] Unsupported bits per sample ({bitsPerSample}) for WAV. Supported: 8, 16, 24, 32.");
+                return false;
+            }
+
             try
             {
-                using (var writer = new BinaryWriter(File.Open(destination, FileMode.Create)))
+                var bytesPerSample = bitsPerSample / 8;
+                var dataBytes      = (long)sampleCount * bytesPerSample;
+
+                using (var fileStream = new FileStream(destination, FileMode.Create, FileAccess.Write))
+                using (var writer = new BinaryWriter(fileStream))
                 {
                     writer.Write(Encoding.ASCII.GetBytes("RIFF"));
                     writer.Write(0); // Placeholder for the chunk size
@@ -150,58 +220,29 @@ namespace Csound.Unity.Utilities
                     writer.Write((short)(bitsPerSample == 32 ? 3 : 1)); // AudioFormat
                     writer.Write((short)channels);
                     writer.Write((int)frequency);
-                    writer.Write((int)(frequency * channels * (bitsPerSample / 8))); // ByteRate
-                    writer.Write((short)(channels * (bitsPerSample / 8))); // BlockAlign
+                    writer.Write((int)(frequency * channels * bytesPerSample)); // ByteRate
+                    writer.Write((short)(channels * bytesPerSample)); // BlockAlign
                     writer.Write((short)bitsPerSample);
 
                     writer.Write(Encoding.ASCII.GetBytes("data"));
-                    writer.Write((int)(samples.Length * (bitsPerSample / 8))); // Subchunk2Size
+                    writer.Write((int)dataBytes); // Subchunk2Size
 
-                    switch (bitsPerSample)
-                    {
-                        case 8:
-                            for (int i = 0; i < samples.Length; i++)
-                            {
-                                var sample = ConvertTo8Bit(samples[i]);
-                                writer.Write(sample);
-                            }
-                            break;
-                        case 16:
-                            for (int i = 0; i < samples.Length; i++)
-                            {
-                                var sample = ConvertTo16Bit(samples[i]);
-                                writer.Write(sample);
-                            }
-                            break;
-                        case 24:
-                            for (int i = 0; i < samples.Length; i++)
-                            {
-                                var sample = ConvertTo24Bit(samples[i]);
-                                writer.Write(sample);
-                            }
-                            break;
-                        case 32:
-                            for (int i = 0; i < samples.Length; i++)
-                            {
-                                writer.Write(samples[i]);
-                            }
-                            break;
-                        default:
-                            Console.WriteLine("Unsupported bits per sample.");
-                            return false;
-                    }
+                    WriteWavSamplesChunked(writer, samples, sampleCount, bitsPerSample);
 
-                    var fileSize = writer.BaseStream.Length;
+                    // RIFF chunks must end on an even byte boundary.
+                    if ((dataBytes & 1L) != 0)
+                        writer.Write((byte)0);
+
+                    var fileSize = fileStream.Length;
                     writer.Seek(4, SeekOrigin.Begin);
                     writer.Write((int)(fileSize - 8));
                 }
 
-                Console.WriteLine("WAV file generated successfully.");
                 return true;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Failed to write WAV file: {ex.Message}");
+                Debug.LogError($"[WriteAudioFileUtils] Failed to write WAV file '{destination}': {ex.Message}");
                 return false;
             }
         }
@@ -210,63 +251,147 @@ namespace Csound.Unity.Utilities
 
         #region Private helpers
 
-        private static void WriteSamples(BinaryWriter writer, float[] samples, int bitsPerSample)
+        // Divisible by 1, 2, 3, and 4 bytes per sample so no sample ever splits across chunk boundaries.
+        private const int ChunkBufferBytes = 16380;
+
+        private static void WriteBigEndianInt16(BinaryWriter writer, short value)
         {
-            for (int i = 0; i < samples.Length; i++)
+            writer.Write((byte)(value >> 8));
+            writer.Write((byte)(value & 0xFF));
+        }
+
+        private static void WriteBigEndianInt32(BinaryWriter writer, int value)
+        {
+            writer.Write((byte)(value >> 24));
+            writer.Write((byte)(value >> 16));
+            writer.Write((byte)(value >> 8));
+            writer.Write((byte)(value & 0xFF));
+        }
+
+        /// <summary>
+        /// Writes AIFF samples (signed, big-endian) in chunks using a single reusable byte buffer
+        /// to avoid per-sample managed allocations.
+        /// </summary>
+        private static void WriteAiffSamplesChunked(BinaryWriter writer, float[] samples, int sampleCount, int bitsPerSample)
+        {
+            if (sampleCount == 0) return;
+
+            var bytesPerSample  = bitsPerSample / 8;
+            var samplesPerChunk = ChunkBufferBytes / bytesPerSample;
+            var chunk           = new byte[samplesPerChunk * bytesPerSample];
+
+            var offset = 0;
+            while (offset < sampleCount)
             {
-                WriteSample(writer, samples[i], bitsPerSample);
+                var count = Math.Min(samplesPerChunk, sampleCount - offset);
+                var pos   = 0;
+
+                switch (bitsPerSample)
+                {
+                    case 8:
+                        for (var i = 0; i < count; i++)
+                            chunk[pos++] = (byte)(sbyte)(Clamp(samples[offset + i]) * sbyte.MaxValue);
+                        break;
+                    case 16:
+                        for (var i = 0; i < count; i++)
+                        {
+                            var v = (short)(Clamp(samples[offset + i]) * short.MaxValue);
+                            chunk[pos++] = (byte)(v >> 8);
+                            chunk[pos++] = (byte)(v & 0xFF);
+                        }
+                        break;
+                    case 24:
+                        for (var i = 0; i < count; i++)
+                        {
+                            var v = (int)(Clamp(samples[offset + i]) * 8388607f); // 2^23 - 1
+                            chunk[pos++] = (byte)(v >> 16);
+                            chunk[pos++] = (byte)(v >> 8);
+                            chunk[pos++] = (byte)(v & 0xFF);
+                        }
+                        break;
+                    case 32:
+                        for (var i = 0; i < count; i++)
+                        {
+                            // Multiply in double: int.MaxValue is not representable in float, so a
+                            // full-scale sample would round up and overflow to int.MinValue.
+                            var v = (int)((double)Clamp(samples[offset + i]) * int.MaxValue);
+                            chunk[pos++] = (byte)(v >> 24);
+                            chunk[pos++] = (byte)(v >> 16);
+                            chunk[pos++] = (byte)(v >> 8);
+                            chunk[pos++] = (byte)(v & 0xFF);
+                        }
+                        break;
+                }
+
+                writer.Write(chunk, 0, pos);
+                offset += count;
             }
         }
 
         /// <summary>
-        /// Writes one sample for AIFF: signed, big-endian, and exactly as many bytes as the header
-        /// declares. Every depth is signed here, unlike WAV, whose 8-bit is unsigned.
+        /// Writes WAV samples (little-endian; unsigned 8-bit, signed 16/24-bit PCM, IEEE float 32-bit)
+        /// in chunks using a single reusable byte buffer to avoid per-sample managed allocations.
         /// </summary>
-        private static void WriteSample(BinaryWriter writer, float sample, int bitsPerSample)
+        private static void WriteWavSamplesChunked(BinaryWriter writer, float[] samples, int sampleCount, int bitsPerSample)
         {
-            var s = Clamp(sample);
-            switch (bitsPerSample)
+            if (sampleCount == 0) return;
+
+            var bytesPerSample  = bitsPerSample / 8;
+            var samplesPerChunk = ChunkBufferBytes / bytesPerSample;
+            var chunk           = new byte[samplesPerChunk * bytesPerSample];
+
+            var offset = 0;
+            while (offset < sampleCount)
             {
-                case 8:
-                    writer.Write((byte)(sbyte)(s * sbyte.MaxValue));
-                    break;
-                case 16:
-                    writer.Write(SwapEndian((short)(s * short.MaxValue)));
-                    break;
-                case 24:
-                    writer.Write(SwapEndian24((int)(s * 8388607f)));   // 2^23 - 1, three bytes
-                    break;
-                case 32:
-                    // The multiply is done in double: int.MaxValue is not representable in a
-                    // float, so a full-scale sample rounds up past it and the cast overflows to
-                    // int.MinValue, flipping the polarity of every peak.
-                    writer.Write(SwapEndian((int)((double)s * int.MaxValue)));
-                    break;
-                default:
-                    throw new NotSupportedException("Only 8, 16, 24 and 32 bits per sample are supported.");
+                var count = Math.Min(samplesPerChunk, sampleCount - offset);
+                var pos   = 0;
+
+                switch (bitsPerSample)
+                {
+                    case 8:
+                        for (var i = 0; i < count; i++)
+                            chunk[pos++] = (byte)((Clamp(samples[offset + i]) + 1.0f) * 0.5f * byte.MaxValue);
+                        break;
+                    case 16:
+                        for (var i = 0; i < count; i++)
+                        {
+                            var v = (short)(Clamp(samples[offset + i]) * short.MaxValue);
+                            chunk[pos++] = (byte)(v & 0xFF);
+                            chunk[pos++] = (byte)((v >> 8) & 0xFF);
+                        }
+                        break;
+                    case 24:
+                        for (var i = 0; i < count; i++)
+                        {
+                            var v = (int)(Clamp(samples[offset + i]) * 8388607f); // 2^23 - 1
+                            chunk[pos++] = (byte)(v & 0xFF);
+                            chunk[pos++] = (byte)((v >> 8) & 0xFF);
+                            chunk[pos++] = (byte)((v >> 16) & 0xFF);
+                        }
+                        break;
+                    case 32:
+                        if (BitConverter.IsLittleEndian)
+                        {
+                            pos = count * sizeof(float);
+                            Buffer.BlockCopy(samples, offset * sizeof(float), chunk, 0, pos);
+                        }
+                        else
+                        {
+                            for (var i = 0; i < count; i++)
+                            {
+                                var bits = BitConverter.SingleToInt32Bits(samples[offset + i]);
+                                chunk[pos++] = (byte)(bits & 0xFF);
+                                chunk[pos++] = (byte)((bits >> 8) & 0xFF);
+                                chunk[pos++] = (byte)((bits >> 16) & 0xFF);
+                                chunk[pos++] = (byte)((bits >> 24) & 0xFF);
+                            }
+                        }
+                        break;
+                }
+
+                writer.Write(chunk, 0, pos);
+                offset += count;
             }
-        }
-
-        private static byte[] SwapEndian(short value)
-        {
-            return new byte[] { (byte)(value >> 8), (byte)(value & 0xFF) };
-        }
-
-        private static byte[] SwapEndian(int value)
-        {
-            return new byte[] { (byte)(value >> 24), (byte)(value >> 16), (byte)(value >> 8), (byte)(value & 0xFF) };
-        }
-
-        /// <summary>Three bytes, most significant first, for 24-bit AIFF.</summary>
-        private static byte[] SwapEndian24(int value)
-        {
-            return new byte[] { (byte)(value >> 16), (byte)(value >> 8), (byte)(value & 0xFF) };
-        }
-
-        private static byte[] SwapEndian(float value)
-        {
-            var intValue = BitConverter.ToInt32(BitConverter.GetBytes(value), 0);
-            return SwapEndian(intValue);
         }
 
         private static byte[] ConvertToIeeeExtended(double value)
@@ -345,30 +470,6 @@ namespace Csound.Unity.Utilities
         private static ulong FloatToUnsigned(double f)
         {
             return ((ulong)(((long)(f - 2147483648.0)) + 2147483647L) + 1);
-        }
-
-        private static byte ConvertTo8Bit(float sample)
-        {
-            return (byte)((Clamp(sample) + 1.0f) * 0.5f * byte.MaxValue);   // 8-bit WAV is unsigned
-        }
-
-        private static short ConvertTo16Bit(float sample)
-        {
-            return (short)(Clamp(sample) * short.MaxValue);
-        }
-
-        private static byte[] ConvertTo24Bit(float sample)
-        {
-            // Scaled to the 24-bit range, and written little-endian, which is what WAV wants.
-            // Scaling to 32 bits and keeping the low three bytes wraps anything past 1/256 of full
-            // scale; MSB first gives noise of exactly the right length.
-            var value = (int)(Clamp(sample) * 8388607f);   // 2^23 - 1
-            return new[]
-            {
-                (byte)(value & 0xFF),
-                (byte)((value >> 8) & 0xFF),
-                (byte)((value >> 16) & 0xFF)
-            };
         }
 
         /// <summary>
