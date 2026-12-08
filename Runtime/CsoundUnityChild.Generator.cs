@@ -143,35 +143,73 @@ namespace Csound.Unity
             }
 
             if (csoundUnity.IsInitialized)
-            {
                 SetupChildGenerator();
-            }
+        }
+
+        partial void OnEnableGenerator()
+        {
+            if (!_started || _audioPath != AudioPath.IAudioGenerator) return;
+            if (_childInstanceId >= 0) return;
+            if (csoundUnity != null && csoundUnity.IsInitialized)
+                SetupChildGenerator();
+        }
+
+        partial void OnParentInitializedGenerator()
+        {
+            if (!_started || !isActiveAndEnabled || _audioPath != AudioPath.IAudioGenerator) return;
+            if (_childInstanceId < 0)
+                SetupChildGenerator();
             else
-            {
-                // Parent hasn't compiled yet (e.g. initializeOnAwake = false).
-                // Wait for the initialized event.
-                csoundUnity.OnCsoundInitialized += SetupChildGenerator;
-            }
+                RefreshChildRegistryEntry();
+        }
+
+        partial void OnAudioChannelSelectionChanged()
+        {
+            if (_audioPath != AudioPath.IAudioGenerator) return;
+            if (_childInstanceId >= 0)
+                RefreshChildRegistryEntry();
+            else if (_started && isActiveAndEnabled && csoundUnity != null && csoundUnity.IsInitialized)
+                SetupChildGenerator();
         }
 
         #endregion
         #region Generator lifecycle
 
-        private void SetupChildGenerator()
+        private string[] ResolveGeneratorChannelNames()
         {
-            if (csoundUnity == null || !csoundUnity.IsInitialized) return;
-
-            // Build the channel name array: one entry per AudioChannelsSetting slot.
             var numSlots  = (int)AudioChannelsSetting;
             var chanNames = new string[numSlots];
+            var list      = csoundUnity != null ? csoundUnity.availableAudioChannels : null;
             for (int ch = 0; ch < numSlots; ch++)
             {
                 var idx = (selectedAudioChannelIndexByChannel != null && selectedAudioChannelIndexByChannel.Length > ch)
                     ? selectedAudioChannelIndexByChannel[ch]
                     : 0;
-                var  list = csoundUnity.availableAudioChannels;
-                chanNames[ch] = (list != null && idx < list.Count) ? list[idx] : null;
+                chanNames[ch] = (list != null && idx >= 0 && idx < list.Count) ? list[idx] : null;
             }
+            return chanNames;
+        }
+
+        private void RefreshChildRegistryEntry()
+        {
+            var entry = CsoundChildRegistry.GetEntry(_childInstanceId);
+            if (entry == null || csoundUnity == null) return;
+
+            var chanNames = ResolveGeneratorChannelNames();
+            System.Threading.Volatile.Write(ref entry.ChannelNames, chanNames);
+            System.Threading.Volatile.Write(ref entry.Zerodbfs, csoundUnity.Get0dbfs());
+        }
+
+        private void SetupChildGenerator()
+        {
+            if (csoundUnity == null || !csoundUnity.IsInitialized) return;
+            if (_childInstanceId >= 0)
+            {
+                RefreshChildRegistryEntry();
+                return;
+            }
+
+            var chanNames = ResolveGeneratorChannelNames();
 
             var entry = new CsoundChildEntry
             {
@@ -181,12 +219,15 @@ namespace Csound.Unity
                 Zerodbfs     = csoundUnity.Get0dbfs(),
             };
 
-            _childInstanceId        = CsoundChildRegistry.Register(entry);
+            _childInstanceId           = CsoundChildRegistry.Register(entry);
             _childUsingIAudioGenerator = true;
 
             // Replace the dummy-clip approach with IAudioGenerator.
+            // Clear _usingCarrierClip because we drop the carrier clip here; leaving it true
+            // would cause SetCarrierPaused / SilenceIfCarrier to treat a null or user clip as ours.
             audioSource.Stop();
             audioSource.clip      = null;
+            _usingCarrierClip     = false;
             audioSource.generator = this;
             audioSource.Play();
 
@@ -222,8 +263,6 @@ namespace Csound.Unity
         partial void OnDestroyGenerator()
         {
             TeardownChildGenerator();
-            if (csoundUnity != null)
-                csoundUnity.OnCsoundInitialized -= SetupChildGenerator;
         }
 
         #endregion

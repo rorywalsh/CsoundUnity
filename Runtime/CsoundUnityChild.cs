@@ -157,7 +157,10 @@ namespace Csound.Unity
         int numBuffers;
         private MYFLT zerodbfs;
         private AudioSource audioSource;
-        private CsoundUnity csoundUnity;
+        private volatile CsoundUnity csoundUnity;
+        private volatile string[] _availableChannelsSnapshot = System.Array.Empty<string>();
+        private volatile bool _destroyed;
+        private bool _started;
 
         /// <summary>
         /// Per-channel copies of the parent's published snapshots, and the read cursors into them.
@@ -283,6 +286,7 @@ namespace Csound.Unity
 
         private void Awake()
         {
+            _destroyed = false;
             if (csoundUnityGameObject)
             {
                 csoundUnity = csoundUnityGameObject.GetComponent<CsoundUnity>();
@@ -332,20 +336,18 @@ namespace Csound.Unity
         {
             _startupFadeIndex = 0;
             SetCarrierPaused(false);
+#if UNITY_6000_0_OR_NEWER
+            OnEnableGenerator();
+#endif
         }
 
         void Start()
         {
+            _started = true;
             if (csoundUnity)
             {
-                zerodbfs = csoundUnity.Get0dbfs();
-
-                // Sync availableAudioChannels from the parent at runtime.
-                // The serialised copy may be stale or empty after a fresh package import
-                // (the CsoundUnityChildEditor only syncs it when the inspector is open).
-                // We always overwrite here so the runtime source of truth is the parent.
-                if (csoundUnity.availableAudioChannels != null)
-                    availableAudioChannels = csoundUnity.availableAudioChannels;
+                SubscribeParentInitialized(csoundUnity);
+                SyncFromParent();
             }
 #if UNITY_6000_0_OR_NEWER
             OnStartGenerator();
@@ -359,7 +361,8 @@ namespace Csound.Unity
             // Skip the classic multiplication loop so we don't double-process.
             if (_childUsingIAudioGenerator) return;
 #endif
-            if (csoundUnity == null)
+            var parent = csoundUnity;
+            if (_destroyed || ReferenceEquals(parent, null))
             {
                 // The parent is gone — destroyed, or never wired up. Nothing will write this block,
                 // so the carrier underneath it must not be passed through.
@@ -367,7 +370,7 @@ namespace Csound.Unity
                 return;
             }
 
-            ProcessBlock(data, channels);
+            ProcessBlock(data, channels, parent);
         }
 
 #if UNITY_6000_0_OR_NEWER
@@ -403,9 +406,12 @@ namespace Csound.Unity
 
         private void OnDestroy()
         {
+            _destroyed = true;
             // Outside the Unity 6 guard the other two messages sit in: the subscription is made on
             // every version, so it has to be dropped on every version.
             AudioSettings.OnAudioConfigurationChanged -= OnAudioConfigurationChanged;
+            if (!ReferenceEquals(csoundUnity, null))
+                csoundUnity.OnCsoundInitialized -= OnParentCsoundInitialized;
 #if UNITY_6000_0_OR_NEWER
             OnDestroyGenerator();
 #endif
@@ -428,12 +434,18 @@ namespace Csound.Unity
 
             RebuildNamedAudioChannelData();
 
+            if (!ReferenceEquals(csoundUnity, null))
+                csoundUnity.OnCsoundInitialized -= OnParentCsoundInitialized;
+
             this.csoundUnity = csound;
             csound.RequestAudioChannelSnapshots();
             this.csoundUnityGameObject = csound.gameObject;
-            this.availableAudioChannels = csound.availableAudioChannels;
             this.selectedAudioChannelIndexByChannel = new int[2];
-            zerodbfs = csoundUnity.Get0dbfs();
+            SubscribeParentInitialized(csound);
+            SyncFromParent();
+#if UNITY_6000_0_OR_NEWER
+            OnAudioChannelSelectionChanged();
+#endif
         }
 
         /// <summary>
@@ -443,7 +455,14 @@ namespace Csound.Unity
         /// <param name="audioChannel">The CsoundUnity audioChannel index in the CsoundUnity.availableAudioChannels list</param>
         public void SetAudioChannel(int channel, int audioChannel)
         {
+            if (selectedAudioChannelIndexByChannel == null)
+                selectedAudioChannelIndexByChannel = new int[2];
+            if (channel < 0 || channel >= selectedAudioChannelIndexByChannel.Length) return;
+
             selectedAudioChannelIndexByChannel[channel] = audioChannel;
+#if UNITY_6000_0_OR_NEWER
+            OnAudioChannelSelectionChanged();
+#endif
         }
 
 #if UNITY_EDITOR
@@ -466,11 +485,14 @@ namespace Csound.Unity
 
 #if UNITY_6000_0_OR_NEWER
         /// <summary>Set to true by CsoundUnityChild.Generator.cs when IAudioGenerator path is active.</summary>
-        private bool _childUsingIAudioGenerator;
+        private volatile bool _childUsingIAudioGenerator;
 
         partial void OnStartGenerator();
+        partial void OnEnableGenerator();
         partial void OnDisableGenerator();
         partial void OnDestroyGenerator();
+        partial void OnParentInitializedGenerator();
+        partial void OnAudioChannelSelectionChanged();
 #endif
 
         /// <summary>
@@ -478,7 +500,45 @@ namespace Csound.Unity
         /// Unity 6 guard, unlike its only writer: the dummy-clip rebuild reads it on every version, and
         /// below Unity 6 — where there is no OnApplicationQuit here — it simply stays false.
         /// </summary>
-        private bool _quitting;
+        private volatile bool _quitting;
+
+        private void SubscribeParentInitialized(CsoundUnity parent)
+        {
+            if (ReferenceEquals(parent, null)) return;
+            parent.OnCsoundInitialized -= OnParentCsoundInitialized;
+            parent.OnCsoundInitialized += OnParentCsoundInitialized;
+        }
+
+        private void OnParentCsoundInitialized()
+        {
+            SyncFromParent();
+#if UNITY_6000_0_OR_NEWER
+            OnParentInitializedGenerator();
+#endif
+        }
+
+        /// <summary>
+        /// Copies the parent's <c>0dbfs</c> and <c>availableAudioChannels</c> into local state and
+        /// publishes an immutable array snapshot for the audio thread so it never aliases or races
+        /// the parent's mutable <see cref="List{T}"/>.
+        /// </summary>
+        private void SyncFromParent()
+        {
+            var parent = csoundUnity;
+            if (!parent) return;
+
+            zerodbfs = parent.Get0dbfs();
+
+            var parentChannels = parent.availableAudioChannels;
+            if (parentChannels != null)
+            {
+                // Copy rather than alias: the parent's audio thread mutates its own list in
+                // UpdateAvailableAudioChannels().
+                var copy = new List<string>(parentChannels);
+                availableAudioChannels    = copy;
+                _availableChannelsSnapshot = copy.ToArray();
+            }
+        }
 
         /// <summary>
         /// True while the application is shutting down, whether or not <c>OnApplicationQuit</c>
@@ -777,20 +837,23 @@ namespace Csound.Unity
             return publishedFrames;
         }
 
-        void ProcessBlock(float[] samples, int numChannels)
+        void ProcessBlock(float[] samples, int numChannels, CsoundUnity parent)
         {
-            if (availableAudioChannels == null || availableAudioChannels.Count < 1 || !csoundUnity.IsInitialized)
+            var channelsSnapshot = _availableChannelsSnapshot;
+            if (channelsSnapshot == null || channelsSnapshot.Length < 1 || !parent.IsInitialized)
             {
                 SilenceIfCarrier(samples);
                 return;
             }
 
             // 0dbfs not yet known — wait for OnParentCsoundInitialized.
-            if (zerodbfs <= 0)
+            var z = zerodbfs;
+            if (z <= 0)
             {
                 SilenceIfCarrier(samples);
                 return;
             }
+            var inv0dbfs = (float)(1.0 / z);
 
             var channelCount = (int)AudioChannelsSetting;
             if (_channelSnapshots.Length != channelCount)
@@ -810,17 +873,19 @@ namespace Csound.Unity
                           && i < selectedAudioChannelIndexByChannel.Length
                     ? selectedAudioChannelIndexByChannel[i]
                     : -1;
-                _channelNames[i] = idx >= 0 && idx < availableAudioChannels.Count
-                    ? availableAudioChannels[idx]
+                _channelNames[i] = idx >= 0 && idx < channelsSnapshot.Length
+                    ? channelsSnapshot[idx]
                     : null;
             }
 
             var publishedFrames = PullPublishedChannels(
-                csoundUnity, _channelNames, _channelSnapshots, _channelCursors, _channelStaleCounts);
+                parent, _channelNames, _channelSnapshots, _channelCursors, _channelStaleCounts);
 
             SyncNamedAudioChannelData(_channelSnapshots, channelCount, publishedFrames);
 
-            var mono = channelCount == 1;
+            var blend        = _spatialBlend;
+            var invBlendNorm = AudioPathShared.BlendInvNorm(blend, _carrierChannels);
+            var mono         = channelCount == 1;
             var monoSnapshot = mono && _channelStaleCounts[0] <= MaxStaleBlocks
                 ? _channelSnapshots[0]
                 : null;
@@ -832,15 +897,14 @@ namespace Csound.Unity
 
                 // This component as one signal, for a spatialized instance: its channels summed, the
                 // same way the parent sums the orchestra's. Once per frame, and only when asked for.
-                var blend = _spatialBlend;
                 if (mono)
                 {
                     var bed = monoSnapshot != null && sampleIndex < monoSnapshot.Length
-                        ? (float)(monoSnapshot[sampleIndex] / zerodbfs)
+                        ? monoSnapshot[sampleIndex] * inv0dbfs
                         : 0f;
                     // Keep the signed-zero behavior of summing from silence.
                     var mix = blend > 0f ? 0f + bed : 0f;
-                    var gain = AudioPathShared.BlendOutput(bed, mix, blend, _carrierChannels) * fade;
+                    var gain = AudioPathShared.BlendOutputPrecomputed(bed, mix, blend, invBlendNorm) * fade;
 
                     for (var ch = 0; ch < numChannels; ch++)
                         samples[i + ch] *= gain;
@@ -855,7 +919,7 @@ namespace Csound.Unity
                         var snap = _channelSnapshots[c];
                         if (snap == null || _channelStaleCounts[c] > MaxStaleBlocks
                             || sampleIndex >= snap.Length) continue;
-                        spatialMix += (float)(snap[sampleIndex] / zerodbfs);
+                        spatialMix += snap[sampleIndex] * inv0dbfs;
                     }
                 }
 
@@ -872,11 +936,11 @@ namespace Csound.Unity
                         var snapshot = _channelSnapshots[source];
                         if (snapshot != null && _channelStaleCounts[source] <= MaxStaleBlocks
                             && sampleIndex < snapshot.Length)
-                            bed = (float)(snapshot[sampleIndex] / zerodbfs);
+                            bed = snapshot[sampleIndex] * inv0dbfs;
                     }
 
                     samples[i + channel] *=
-                        AudioPathShared.BlendOutput(bed, spatialMix, blend, _carrierChannels) * fade;
+                        AudioPathShared.BlendOutputPrecomputed(bed, spatialMix, blend, invBlendNorm) * fade;
                 }
             }
 

@@ -72,7 +72,14 @@ namespace Csound.Unity
         /// <c>true</c> once <see cref="Parent"/> is known and <see cref="ChannelNames"/>
         /// contains at least one entry.
         /// </summary>
-        internal bool IsReady => !ReferenceEquals(Parent, null) && ChannelNames != null && ChannelNames.Length > 0;
+        internal bool IsReady
+        {
+            get
+            {
+                var names = Volatile.Read(ref ChannelNames);
+                return !ReferenceEquals(Parent, null) && names != null && names.Length > 0;
+            }
+        }
     }
 
     /// <summary>

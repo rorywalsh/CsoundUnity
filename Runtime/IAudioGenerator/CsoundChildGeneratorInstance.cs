@@ -104,8 +104,15 @@ namespace Csound.Unity
                 return totalFrames;
             }
 
-            var channelNames = entry.ChannelNames;
-            var inv0dbfs = entry.Zerodbfs > 0.0 ? (float)(1.0 / entry.Zerodbfs) : 1f;
+            var channelNames = System.Threading.Volatile.Read(ref entry.ChannelNames);
+            if (channelNames == null || channelNames.Length == 0)
+            {
+                buffer.Clear();
+                return totalFrames;
+            }
+
+            var zerodbfs = System.Threading.Volatile.Read(ref entry.Zerodbfs);
+            var inv0dbfs = zerodbfs > 0.0 ? (float)(1.0 / zerodbfs) : 1f;
 
             // Pull one complete published block per channel before touching the output. Never
             // read the parent's live arrays: they are written on the parent's own audio callback,
@@ -120,36 +127,40 @@ namespace Csound.Unity
             var publishedFrames = CsoundUnityChild.PullPublishedChannels(
                 entry.Parent, channelNames, entry.Snapshots, entry.Cursors, entry.StaleCounts);
 
+            var child    = entry.Child;
+            var hasChild = !object.ReferenceEquals(child, null);
+
             // Same hand-off the OnAudioFilterRead path makes, so the component's observers see
             // this path too instead of staying empty.
-            entry.Child?.SyncNamedAudioChannelData(entry.Snapshots, channelNames.Length, publishedFrames);
+            if (hasChild) child.SyncNamedAudioChannelData(entry.Snapshots, channelNames.Length, publishedFrames);
 
             // Filled alongside the output below rather than from the snapshots: what an observer
             // wants is the block as it leaves, with inv0dbfs and the fade already applied.
-            var scratch = entry.Child?.GetOutputScratch(totalFrames * buffer.channelCount);
+            var outputChannels = buffer.channelCount;
+            var scratch = hasChild ? child.GetOutputScratch(totalFrames * outputChannels) : null;
 
             // Read once per block rather than per frame: it is the component's setting, and it
             // can change while playing.
-            var fadeFrames = entry.Child != null ? entry.Child.StartupFadeFrames : 0;
+            var fadeFrames = hasChild ? child.StartupFadeFrames : 0;
 
             // A MONO component is written into every channel, and Unity sums them for a spatialized
             // source, which costs the width of the output. See AudioPathShared.SpreadDivisor.
             var invSpread = 1f / AudioPathShared.SpreadDivisor(
-                channelNames.Length, buffer.channelCount,
-                entry.Child != null ? entry.Child.SpatialBlend : 0f);
+                channelNames.Length, outputChannels,
+                hasChild ? child.SpatialBlend : 0f);
+            var baseGain = inv0dbfs * invSpread;
 
             var mono = channelNames.Length == 1;
             var monoSnapshot = mono && entry.StaleCounts[0] <= CsoundUnityChild.MaxStaleBlocks
                 ? entry.Snapshots[0]
                 : null;
-            var outputChannels = buffer.channelCount;
             for (var f = 0; f < totalFrames; f++)
             {
                 // Startup fade-in: ramps 0→1 over fadeFrames frames, or is off when that is 0.
-                var fade = AudioPathShared.NextFade(fadeFrames, ref _startupFadeIndex);
+                var frameGain = baseGain * AudioPathShared.NextFade(fadeFrames, ref _startupFadeIndex);
 
                 var monoValue = monoSnapshot != null && f < monoSnapshot.Length
-                    ? monoSnapshot[f] * inv0dbfs * fade * invSpread
+                    ? monoSnapshot[f] * frameGain
                     : 0f;
                 for (var ch = 0; ch < outputChannels; ch++)
                 {
@@ -162,7 +173,7 @@ namespace Csound.Unity
                         var snap = entry.Snapshots[ch];
                         if (snap != null && entry.StaleCounts[ch] <= CsoundUnityChild.MaxStaleBlocks
                             && f < snap.Length)
-                            value = snap[f] * inv0dbfs * fade * invSpread;
+                            value = snap[f] * frameGain;
                     }
 
                     buffer[ch, f] = value;
@@ -171,7 +182,7 @@ namespace Csound.Unity
             }
 
             if (scratch != null)
-                entry.Child.PublishOutput(scratch, totalFrames * buffer.channelCount, buffer.channelCount);
+                child.PublishOutput(scratch, totalFrames * outputChannels, outputChannels);
 
             return totalFrames;
         }
