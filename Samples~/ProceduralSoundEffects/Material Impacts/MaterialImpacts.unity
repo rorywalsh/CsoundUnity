@@ -1,0 +1,803 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!29 &1
+OcclusionCullingSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_OcclusionBakeSettings:
+    smallestOccluder: 5
+    smallestHole: 0.25
+    backfaceThreshold: 100
+  m_SceneGUID: 00000000000000000000000000000000
+  m_OcclusionCullingData: {fileID: 0}
+--- !u!104 &2
+RenderSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 10
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_FogMode: 3
+  m_FogDensity: 0.01
+  m_LinearFogStart: 0
+  m_LinearFogEnd: 300
+  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientIntensity: 1
+  m_AmbientMode: 0
+  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_HaloStrength: 0.5
+  m_FlareStrength: 1
+  m_FlareFadeSpeed: 3
+  m_HaloTexture: {fileID: 0}
+  m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
+  m_DefaultReflectionMode: 0
+  m_DefaultReflectionResolution: 128
+  m_ReflectionBounces: 1
+  m_ReflectionIntensity: 1
+  m_CustomReflection: {fileID: 0}
+  m_Sun: {fileID: 0}
+  m_UseRadianceAmbientProbe: 0
+--- !u!157 &3
+LightmapSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
+  m_GISettings:
+    serializedVersion: 2
+    m_BounceScale: 1
+    m_IndirectOutputScale: 1
+    m_AlbedoBoost: 1
+    m_EnvironmentLightingMode: 0
+    m_EnableBakedLightmaps: 1
+    m_EnableRealtimeLightmaps: 0
+  m_LightmapEditorSettings:
+    serializedVersion: 12
+    m_Resolution: 2
+    m_BakeResolution: 40
+    m_AtlasSize: 1024
+    m_AO: 0
+    m_AOMaxDistance: 1
+    m_CompAOExponent: 1
+    m_CompAOExponentDirect: 0
+    m_ExtractAmbientOcclusion: 0
+    m_Padding: 2
+    m_LightmapParameters: {fileID: 0}
+    m_LightmapsBakeMode: 1
+    m_TextureCompression: 1
+    m_ReflectionCompression: 2
+    m_MixedBakeMode: 2
+    m_BakeBackend: 1
+    m_PVRSampling: 1
+    m_PVRDirectSampleCount: 32
+    m_PVRSampleCount: 512
+    m_PVRBounces: 2
+    m_PVREnvironmentSampleCount: 256
+    m_PVREnvironmentReferencePointCount: 2048
+    m_PVRFilteringMode: 1
+    m_PVRDenoiserTypeDirect: 1
+    m_PVRDenoiserTypeIndirect: 1
+    m_PVRDenoiserTypeAO: 1
+    m_PVRFilterTypeDirect: 0
+    m_PVRFilterTypeIndirect: 0
+    m_PVRFilterTypeAO: 0
+    m_PVREnvironmentMIS: 1
+    m_PVRCulling: 1
+    m_PVRFilteringGaussRadiusDirect: 1
+    m_PVRFilteringGaussRadiusIndirect: 5
+    m_PVRFilteringGaussRadiusAO: 2
+    m_PVRFilteringAtrousPositionSigmaDirect: 0.5
+    m_PVRFilteringAtrousPositionSigmaIndirect: 2
+    m_PVRFilteringAtrousPositionSigmaAO: 1
+    m_ExportTrainingData: 0
+    m_TrainingDataDestination: TrainingData
+    m_LightProbeSampleCountMultiplier: 4
+  m_LightingDataAsset: {fileID: 0}
+  m_LightingSettings: {fileID: 0}
+--- !u!196 &4
+NavMeshSettings:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_BuildSettings:
+    serializedVersion: 3
+    agentTypeID: 0
+    agentRadius: 0.5
+    agentHeight: 2
+    agentSlope: 45
+    agentClimb: 0.4
+    ledgeDropHeight: 0
+    maxJumpAcrossDistance: 0
+    minRegionArea: 2
+    manualCellSize: 0
+    cellSize: 0.16666667
+    manualTileSize: 0
+    tileSize: 256
+    buildHeightMesh: 0
+    maxJobWorkers: 0
+    preserveTilesOutsideBounds: 0
+    debug:
+      m_Flags: 0
+  m_NavMeshData: {fileID: 0}
+--- !u!1 &1036966230
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1036966233}
+  - component: {fileID: 1036966232}
+  - component: {fileID: 1036966231}
+  m_Layer: 0
+  m_Name: Main Camera
+  m_TagString: MainCamera
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!81 &1036966231
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  m_Enabled: 1
+--- !u!20 &1036966232
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.2, g: 0.2, b: 0.2, a: 1}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.3
+  far clip plane: 1000
+  field of view: 60
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: -1
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
+--- !u!4 &1036966233
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1218611534
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1218611537}
+  - component: {fileID: 1218611536}
+  - component: {fileID: 1218611535}
+  - component: {fileID: 1218611538}
+  m_Layer: 0
+  m_Name: Material Impacts
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1218611535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d20258c641c94f0ea3dc32cfe3de904, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  logCsoundOutput: 0
+  initializeOnAwake: 1
+  mute: 0
+  pauseProcessing: 0
+  processClipAudio: 0
+  loudVolumeWarning: 1
+  loudWarningThreshold: 10
+  overrideSamplingRate: 0
+  audioRate: 48000
+  controlRate: 1500
+  ksmps: 32
+  updateOutputBuffer: 0
+  fadeInSeconds: 0
+  audioInputRoutes: []
+  muteAudioInputRoutes: 0
+  _measureDspLoad: 0
+  csoundScore:
+  environmentSettings: []
+  _csoundFileGUID: e991bc0c41d84b31a49b59bbae1370eb
+  _csoundString: "<Cabbage>\nform caption(\"Material Impacts\") size(480, 370),
+    pluginId(\"Matl\")\ncombobox bounds(12, 12, 456, 30) channel(\"material\")
+    text(\"Metal\", \"Wood\", \"Glass\", \"Stone\", \"Plastic\", \"Wood and
+    leather\", \"Wood and glass\", \"Ceramic\") value(2) popuptext(\"Selects the
+    modal profile.\") caption(\"Selects the modal profile.\")\nhslider
+    bounds(12, 44, 456, 30) channel(\"baseFreq\") text(\"Body pitch (Hz)\")
+    range(40, 800, 140, 0.6, 1) popuptext(\"Fine-tunes the body pitch.\")
+    caption(\"Fine-tunes the body pitch.\")\nhslider bounds(12, 76, 456, 30)
+    channel(\"brightness\") text(\"Brightness\") range(0, 1, 0.3, 1, 0.01)
+    popuptext(\"Controls how strongly the higher body modes are excited.\")
+    caption(\"Controls how strongly the higher body modes are
+    excited.\")\nhslider bounds(12, 108, 456, 30) channel(\"strikePos\")
+    text(\"Strike position\") range(0, 1, 0.35, 1, 0.01) popuptext(\"Changes
+    which modes receive energy from the next strike.\") caption(\"Changes which
+    modes receive energy from the next strike.\")\nhslider bounds(12, 140, 456,
+    30) channel(\"hardness\") text(\"Strike hardness\") range(0, 1, 0.4, 1,
+    0.01) popuptext(\"Sets the brightness of the brief contact.\")
+    caption(\"Sets the brightness of the brief contact.\")\nhslider bounds(12,
+    172, 456, 30) channel(\"force\") text(\"Strike force\") range(0, 1, 0.75, 1,
+    0.01) popuptext(\"Sets the strength of the next strike.\") caption(\"Sets
+    the strength of the next strike.\")\nhslider bounds(12, 204, 456, 30)
+    channel(\"outputGain\") text(\"Output gain (dB)\") range(0, 12, 0, 1, 0.1)
+    popuptext(\"Boosts the object before the soft ceiling.\") caption(\"Boosts
+    the object before the soft ceiling.\")\nhslider bounds(12, 236, 456, 30)
+    channel(\"objectSize\") text(\"Object size\") range(0.5, 2, 1, 1, 0.01)
+    popuptext(\"Larger bodies ring lower.\") caption(\"Larger bodies ring
+    lower.\")\nhslider bounds(12, 268, 456, 30) channel(\"thickness\")
+    text(\"Thickness\") range(0.5, 2, 1, 1, 0.01) popuptext(\"Thicker walls
+    shift the modes and change the weight of the contact.\") caption(\"Thicker
+    walls shift the modes and change the weight of the contact.\")\nhslider
+    bounds(12, 300, 456, 30) channel(\"ringTime\") text(\"Ring time (s)\")
+    range(0.04, 2.5, 0.32, 1, 0.01) popuptext(\"Nominal low-mode decay after a
+    strike at the reference angle.\") caption(\"Nominal low-mode decay after a
+    strike at the reference angle.\")\nhslider bounds(12, 332, 456, 30)
+    channel(\"strikeAngle\") text(\"Strike angle\") range(0, 1, 0.3, 1, 0.01)
+    popuptext(\"Moves from a square hit to a glancing blow and changes pitch and
+    decay.\") caption(\"Moves from a square hit to a glancing blow and changes
+    pitch and decay.\")\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n -d
+    -m0\n</CsOptions>\n<CsInstruments>\n; SPDX-License-Identifier: MIT\n\nksmps
+    = 32\nnchnls = 2\n0dbfs = 1\n\nseed 0\n; Two overlapping bursts of eight
+    targets use 16 transient voices at ksmps 32.\nmaxalloc 10, 48\ngiVoiceCount
+    = 24\ngiModeCount = 14\ngiRatios[] fillarray 1, 2.09, 3.44, 3.96, 5.44,
+    6.74, 8.15, 9.73, 11.2, 13.1, 15.4, 18, 21.3, 25.1\n; Glass uses closely
+    spaced partials from a bottle tap. The ratios follow Body
+    pitch.\ngiBottleRatios[] fillarray 1, 2.26, 3.27, 4.12, 4.78, 5.35, 6.12,
+    6.24, 6.48, 7.30, 8.53, 9.74, 9.87, 12.35\ngiBottleWeights[] fillarray 0.24,
+    0.16, 0.25, 0.25, 0.32, 0.40, 0.90, 1.20, 1.15, 0.25, 0.30, 0.67, 0.76,
+    0.20\n; Paired modes and a low shell group distinguish the ceramic
+    profile.\ngiCeramicRatios[] fillarray 1, 1.019, 1.72, 2.15, 2.19, 2.88,
+    3.64, 3.71, 4.43, 5.08, 5.62, 6.46, 7.61, 8.73\ngiCeramicWeights[] fillarray
+    1, 0.59, 0.54, 0.81, 0.47, 0.56, 0.58, 0.31, 0.43, 0.28, 0.20, 0.19, 0.12,
+    0.08\ngiInharm[] fillarray 1, 0.55, 0.85, 0.70, 0.60, 0.50, 0.55,
+    1\ngiRingDefaults[] fillarray 1.10, 0.32, 0.48, 0.10, 0.13, 0.04, 0.42,
+    0.46\ngkObject[] init giVoiceCount\ngkMaterial[] init
+    giVoiceCount\ngkPitch[] init giVoiceCount\ngkBrightness[] init
+    giVoiceCount\ngkRingTime[] init giVoiceCount\ngkRemaining[] init
+    giVoiceCount\ngkGain[] init giVoiceCount\ngaStrikes[] init giVoiceCount *
+    giModeCount\ngaRouted[] init giVoiceCount\ngaMix init 0\n\n#define MODE(N)
+    #\n    ; The composite has a low wooden body and a separate group of glass
+    partials.\n    iRatio$N = (iMaterial == 2 ? giBottleRatios[$N] : 1 +
+    (giRatios[$N] - 1) * giInharm[iMaterial])\n    if iMaterial == 6 && $N >= 6
+    then\n        iRatio$N = giBottleRatios[$N] * 2.15\n    elseif iMaterial ==
+    7 then\n        iRatio$N = giCeramicRatios[$N]\n    endif\n    iFrequency$N
+    = iPitch * iRatio$N\n    iIndex$N = iSlot * giModeCount + $N\n    aStrike$N
+    = gaStrikes[iIndex$N]\n    gaStrikes[iIndex$N] = 0\n    iBandwidth$N =
+    min(10000, sr * 0.22)\n    iFade$N = 1 - limit((iFrequency$N / iBandwidth$N
+    - 0.7) / 0.3, 0, 1)\n    if iFade$N > 0 then\n        iWeight$N = iRatio$N ^
+    (-0.9 + 0.75 * iBright)\n        iDecaySlope$N = (iMaterial == 6 && $N >= 6
+    ? 0.34 : iDamp)\n        kQ$N = max(0.7, iRing * $M_PI * iFrequency$N /
+    (6.91 * iRatio$N ^ iDecaySlope$N))\n        aMode$N mode (aStrike$N + aExc *
+    iWeight$N * 0.5) * iFade$N, iFrequency$N, kQ$N\n        aBody += aMode$N\n    endif\n#\n\nopcode
+    MaterialBody, a, aiiiii\n    aExc, iSlot, iMaterial, iPitch, iBright, iRing
+    xin\n    iDamping[] fillarray 0.30, 1.45, 0.22, 1.10, 1.30, 1.80, 1.40,
+    0.58\n    iDamp = iDamping[iMaterial]\n    aBody = 0\n    $MODE(0)\n    $MODE(1)\n    $MODE(2)\n    $MODE(3)\n    $MODE(4)\n    $MODE(5)\n    $MODE(6)\n    $MODE(7)\n    $MODE(8)\n    $MODE(9)\n    $MODE(10)\n    $MODE(11)\n    $MODE(12)\n    $MODE(13)\n    xout
+    aBody * 0.42\nendop\n\nmassign 0, 1\ninstr 1\n    iVelocity veloc 0, 1\n    event_i
+    \"i\", 8, 0, 0.02, 1, chnget:i(\"material\"), chnget:i(\"baseFreq\"),
+    chnget:i(\"brightness\"), iVelocity * chnget:i(\"force\"),
+    chnget:i(\"strikePos\"), chnget:i(\"hardness\"), chnget:i(\"outputGain\"),
+    chnget:i(\"objectSize\"), chnget:i(\"thickness\"), chnget:i(\"ringTime\"),
+    chnget:i(\"strikeAngle\")\n    turnoff\nendin\n\ninstr 8\n    iMaterial
+    limit round(p5) - 1, 0, 7\n    iBase limit p6, 40, 800\n    iBright limit
+    p7, 0, 1\n    iPosition limit p9, 0, 1\n    iSize limit (p12 > 0 ? p12 : 1),
+    0.5, 2\n    iThickness limit (p13 > 0 ? p13 : 1), 0.5, 2\n    iRingBase
+    limit (p14 > 0 ? p14 : giRingDefaults[iMaterial]), 0.04, 2.5\n    iFields
+    pcount\n    iAngle limit (iFields >= 15 ? p15 : 0.3), 0, 1\n    iHardness
+    limit p10 * (1 - 0.33 * iAngle) * iThickness ^ 0.25, 0, 1\n    ; A glancing
+    impact excites a slightly different pitch and a shorter ring, especially in
+    sheet metal.\n    iAnglePitch = (iMaterial == 0 ? 1.036 - 0.105 * iAngle :
+    1.018 - 0.05 * iAngle)\n    iContactPitch = (iMaterial == 2 || iMaterial ==
+    6 ? 0.956 + 0.088 * iPosition : 1)\n    iPitch = iBase * iThickness ^ 0.48 /
+    iSize ^ 1.20 * iAnglePitch * iContactPitch\n    iRing = iRingBase *
+    (iMaterial == 0 ? 1.24 - 0.72 * iAngle : 1.12 - 0.34 * iAngle)\n    kFree =
+    -1\n    kMatch = -1\n    kSlot = 0\n    while kSlot < giVoiceCount do\n        if
+    gkObject[kSlot] == p4 && gkMaterial[kSlot] == iMaterial then\n            if
+    gkPitch[kSlot] == iPitch && gkBrightness[kSlot] == iBright &&
+    gkRingTime[kSlot] == iRing then\n                kMatch = kSlot\n            endif\n        elseif
+    gkObject[kSlot] == 0 && kFree < 0 then\n            kFree = kSlot\n        endif\n        kSlot
+    += 1\n    od\n    if kMatch >= 0 then\n        kSlot = kMatch\n    elseif
+    kFree >= 0 then\n        kSlot = kFree\n        gkObject[kSlot] = p4\n        gkMaterial[kSlot]
+    = iMaterial\n        gkPitch[kSlot] = iPitch\n        gkBrightness[kSlot] =
+    iBright\n        gkRingTime[kSlot] = iRing\n        event \"i\", 50 + (kSlot
+    + 1) / 100, 0, -1, kSlot, iMaterial, iPitch, iBright, iRing\n    else\n        turnoff\n        kgoto
+    Done\n    endif\n\n    gkGain[kSlot] = limit(p11, 0, 12)\n    gkRemaining[kSlot]
+    = max(gkRemaining[kSlot], 0.12 + iRing * 1.35)\n    event \"i\", 10, 0,
+    0.004 + 1 / kr, kSlot, iMaterial, iBright, limit(p8, 0, 1), iPosition,
+    iHardness\n    turnoff\nDone:\nendin\n\ninstr 10\n    iSeed random 0.001,
+    0.999\n    iVariation random 0.85, 1.2\n    aNoise rand 1, iSeed\n    aEnvelope
+    expseg 1, 0.001, 0.06, 0.0016, 0.001, 0.0014, 0.000001\n    aHit butterlp
+    aNoise * aEnvelope, min(900 + 11000 * p9, sr * 0.4)\n    aHit *= p7 *
+    iVariation\n    kMode = 0\n    while kMode < giModeCount do\n        if p5
+    == 2 then\n            kRatio = giBottleRatios[kMode]\n        elseif p5 ==
+    6 && kMode >= 6 then\n            kRatio = giBottleRatios[kMode] * 2.15\n        elseif
+    p5 == 7 then\n            kRatio = giCeramicRatios[kMode]\n        else\n            kRatio
+    = 1 + (giRatios[kMode] - 1) * giInharm[p5]\n        endif\n        kPosition
+    = abs(sin(0.03 * kMode + kRatio * p8 * $M_PI))\n        kWeight = kRatio ^
+    (-0.9 + 0.75 * p6) * kPosition\n        if p5 == 2 || (p5 == 6 && kMode >=
+    6) then\n            kWeight *= giBottleWeights[kMode]\n        elseif p5 ==
+    7 then\n            kWeight *= giCeramicWeights[kMode]\n        endif\n        gaStrikes[p4
+    * giModeCount + kMode] += aHit * kWeight\n        kMode += 1\n    od\nendin\n\ninstr
+    50\n    iSlot = p4\n    aBody MaterialBody gaRouted[iSlot], iSlot, p5, p6,
+    p7, p8\n    gaRouted[iSlot] = 0\n    kGain portk gkGain[iSlot], 0.02,
+    i(gkGain, iSlot)\n    gaMix += aBody * ampdb(kGain) * 0.52\n    gkRemaining[iSlot]
+    -= 1 / kr\n    if gkRemaining[iSlot] <= 0 then\n        gkObject[iSlot] =
+    0\n        turnoff\n    endif\nendin\n\ninstr 99\n    ; Apply one soft
+    ceiling to the combined mix after per-object gain.\n    aOut = 0.92 *
+    tanh(gaMix)\n    out aOut, aOut\n    clear
+    gaMix\nendin\n</CsInstruments>\n<CsScore>\ni 99 0
+    z\n</CsScore>\n</CsoundSynthesizer>\n"
+  _csoundFileName: MaterialImpacts.csd
+  _csoundAsset: {fileID: 102900000, guid: e991bc0c41d84b31a49b59bbae1370eb, type: 3}
+  _channels:
+  - type: "form"
+    channel: ""
+    text: ""
+    caption: "Material Impacts"
+    min: 0
+    max: 0
+    value: 0
+    skew: 0
+    increment: 0
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 0
+    y: 0
+    width: 480
+    height: 370
+  - type: "combobox"
+    channel: material
+    text: ""
+    caption: "Selects the modal profile."
+    min: 1
+    max: 8
+    value: 1
+    skew: 1
+    increment: 0.001
+    options:
+    - "Metal"
+    - "Wood"
+    - "Glass"
+    - "Stone"
+    - "Plastic"
+    - "Wood and leather"
+    - "Wood and glass"
+    - "Ceramic"
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 12
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: baseFreq
+    text: "Body pitch (Hz)"
+    caption: "Fine-tunes the body pitch."
+    min: 40.0
+    max: 800.0
+    value: 140.0
+    skew: 0.6
+    increment: 1.0
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 44
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: brightness
+    text: "Brightness"
+    caption: "Controls how strongly the higher body modes are excited."
+    min: 0.0
+    max: 1.0
+    value: 0.3
+    skew: 1.0
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 76
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: strikePos
+    text: "Strike position"
+    caption: "Changes which modes receive energy from the next strike."
+    min: 0.0
+    max: 1.0
+    value: 0.35
+    skew: 1.0
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 108
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: hardness
+    text: "Strike hardness"
+    caption: "Sets the brightness of the brief contact."
+    min: 0.0
+    max: 1.0
+    value: 0.4
+    skew: 1.0
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 140
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: force
+    text: "Strike force"
+    caption: "Sets the strength of the next strike."
+    min: 0.0
+    max: 1.0
+    value: 0.75
+    skew: 1.0
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 172
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: outputGain
+    text: "Output gain (dB)"
+    caption: "Boosts the object before the soft ceiling."
+    min: 0.0
+    max: 12.0
+    value: 0.0
+    skew: 1.0
+    increment: 0.1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 204
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: objectSize
+    text: "Object size"
+    caption: "Larger bodies ring lower."
+    min: 0.5
+    max: 2.0
+    value: 1.0
+    skew: 1.0
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 236
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: thickness
+    text: "Thickness"
+    caption: "Thicker walls shift the modes and change the weight of the contact."
+    min: 0.5
+    max: 2.0
+    value: 1.0
+    skew: 1.0
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 268
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: ringTime
+    text: "Ring time (s)"
+    caption: "Nominal low-mode decay after a strike at the reference angle."
+    min: 0.04
+    max: 2.5
+    value: 0.32
+    skew: 1.0
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 300
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: strikeAngle
+    text: "Strike angle"
+    caption: "Moves from a square hit to a glancing blow and changes pitch and decay."
+    min: 0.0
+    max: 1.0
+    value: 0.3
+    skew: 1.0
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 332
+    width: 456
+    height: 30
+  _availableAudioChannels: []
+  _unsupportedWidgets: []
+  _nchnls: 2
+  _audioChannelsToAdd: []
+  _audioChannelsToRemove: []
+  _drawCsoundString: 0
+  _drawTestScore: 0
+  _drawSettings: 1
+  _drawAudioInputRoutes: 1
+  _drawChannels: 1
+  _drawAudioChannels: 0
+  _drawPresets: 0
+  _drawPresetsLoad: 0
+  _drawPresetsSave: 0
+  _drawPresetsImport: 0
+  _showRuntimeEnvironmentPath: 0
+  _currentPreset: {fileID: 11400000, guid: e56fc0cde6014b2eb4da81fd301bacf0, type: 2}
+  _currentPresetName: Glass Bottle
+  _currentPresetSaveFolder:
+  _currentPresetLoadFolder:
+  _audioRoutingBufferSize: 512
+  _audioPath: 0
+  _generatorStartupDelay: 0
+  webGLAssetsList: []
+  _webGLSpatialization: 1
+--- !u!82 &1218611536
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &1218611537
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -6.23}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1218611538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218611534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e582374e92b4061b4b097365222b3ec, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _presetButton: {fileID: 1002, guid: cdd6388248744ec8b174368f762a60cb, type: 3}
+  _objects:
+  - {fileID: 11400000, guid: e56fc0cde6014b2eb4da81fd301bacf0, type: 2}
+  - {fileID: 11400000, guid: 70c4736bcb284d2b8b2bb57f80f28a95, type: 2}
+  - {fileID: 11400000, guid: 65e1de7331e6414babf9e26aa394b0cc, type: 2}
+  - {fileID: 11400000, guid: a4ee9c4569b24ca2a9aed74964d45028, type: 2}
+  - {fileID: 11400000, guid: 9cf510bd7ada4fc68a3f4a62c83ae282, type: 2}
+  - {fileID: 11400000, guid: 1f7612a4cc04410eb696a2776c2cf144, type: 2}
+  - {fileID: 11400000, guid: ad0b912c5ed24e9ab2bccc3e387ca741, type: 2}
+  - {fileID: 11400000, guid: 664747b185334bed946dc84ba94d3268, type: 2}
+  - {fileID: 11400000, guid: d839b7ad1152420a9f17895379289e8e, type: 2}
+  - {fileID: 11400000, guid: 325178d09b584ba0a8ddc3bd0a6326fd, type: 2}
+  - {fileID: 11400000, guid: 95a9061fe1184b58b0bc4f874d757ce9, type: 2}
+  - {fileID: 11400000, guid: 6d4b9ac2556642e4889993396d65ba26, type: 2}
+  - {fileID: 11400000, guid: a255dfa12fd94f1fb44f9a0b30c68ddd, type: 2}
+  - {fileID: 11400000, guid: 5b1abc3a327644538b628411f79c7e38, type: 2}
+  - {fileID: 11400000, guid: e04e95eca60a4e99881020ee5a6a7121, type: 2}
+  - {fileID: 11400000, guid: 782490a19a544897ac398a40f13de1d8, type: 2}
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 1036966233}
+  - {fileID: 1218611537}
