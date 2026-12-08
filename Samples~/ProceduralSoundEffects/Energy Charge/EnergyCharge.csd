@@ -79,35 +79,32 @@ gkSparkTone init 0.45
 gkSparkTrigger init 2
 gkOutputLevel init 0.72
 
-; Only UI targets are polled at 10 Hz. Smoothing runs at k-rate in the instruments.
-; Charge and charging come from gameplay and are read every k-cycle, including on discharge.
+; Read UI controls at k-rate for immediate macro and preset responsiveness.
+; Smoothing runs at k-rate in the instruments.
 instr 1
-    kReadUi metro 10
-    if kReadUi == 1 then
-        gkChargeLevel chnget "chargeLevel"
-        gkChargePitch chnget "chargePitch"
-        gkChargeRise chnget "chargeRise"
-        gkChargeCurvePower chnget "chargeCurvePower"
-        gkChargeDrive chnget "chargeDrive"
-        gkCoilResonance chnget "coilResonance"
-        gkCoilWave chnget "coilWave"
-        gkCoilSaturation chnget "coilSaturation"
-        gkCoilPulseWidth chnget "coilPulseWidth"
-        gkCoil2Level chnget "coil2Level"
-        gkCoil2Detune chnget "coil2Detune"
-        gkCoilJitter chnget "coilJitter"
-        gkCoilJitterRate chnget "coilJitterRate"
-        gkFullPitchDepth chnget "fullPitchDepth"
-        gkFullPitchRate chnget "fullPitchRate"
-        gkHoldRipple chnget "holdRipple"
-        gkHumLevel chnget "humLevel"
-        gkHumPitch chnget "humPitch"
-        gkSparkLevel chnget "sparkLevel"
-        gkSparkRate chnget "sparkRate"
-        gkSparkTone chnget "sparkTone"
-        gkSparkTrigger chnget "sparkTrigger"
-        gkOutputLevel chnget "outputLevel"
-    endif
+    gkChargeLevel chnget "chargeLevel"
+    gkChargePitch chnget "chargePitch"
+    gkChargeRise chnget "chargeRise"
+    gkChargeCurvePower chnget "chargeCurvePower"
+    gkChargeDrive chnget "chargeDrive"
+    gkCoilResonance chnget "coilResonance"
+    gkCoilWave chnget "coilWave"
+    gkCoilSaturation chnget "coilSaturation"
+    gkCoilPulseWidth chnget "coilPulseWidth"
+    gkCoil2Level chnget "coil2Level"
+    gkCoil2Detune chnget "coil2Detune"
+    gkCoilJitter chnget "coilJitter"
+    gkCoilJitterRate chnget "coilJitterRate"
+    gkFullPitchDepth chnget "fullPitchDepth"
+    gkFullPitchRate chnget "fullPitchRate"
+    gkHoldRipple chnget "holdRipple"
+    gkHumLevel chnget "humLevel"
+    gkHumPitch chnget "humPitch"
+    gkSparkLevel chnget "sparkLevel"
+    gkSparkRate chnget "sparkRate"
+    gkSparkTone chnget "sparkTone"
+    gkSparkTrigger chnget "sparkTrigger"
+    gkOutputLevel chnget "outputLevel"
 endin
 
 opcode CoilVoice, ak, kkkkkkki
@@ -162,6 +159,14 @@ instr 10
     kSparkTone portk limit(gkSparkTone, 0, 1), 0.035
     kSparkTrigger = gkSparkTrigger
 
+    ; Use the previous k-cycle's spark kick so scheduling stays after the signal path.
+    kArcKick init 0
+    ; Skip audio-rate synthesis while completely discharged to avoid idle DSP cost.
+    if kCharge < 0.0001 && kRequestedCharge == 0 then
+        kArcKick = 0
+        kgoto Idle
+    endif
+
     ; Normalize the 93% to 98.5% charge window to x = 0..1.
     ; x*x*(3 - 2*x) is smoothstep, an S-curve with zero slope at both ends. Invert it
     ; to fade out jitter, shape variation and ripple while the base pitch can still rise.
@@ -189,8 +194,6 @@ instr 10
     aLevel1 interp kLevel
     aLevel2 interp kSecondLevel
 
-    ; Use the previous k-cycle's spark kick so scheduling stays after the signal path.
-    kArcKick init 0
     ; Open the low-pass as energy builds, with a short extra sweep on sparks. The 0.4 * sr cap
     ; keeps the cutoff below Nyquist at different sample rates. Resonance also grows with charge.
     kCutoff limit 220 + (1200 + 11100 * kDrive) * kCharge + 2200 * kArcKick, 100, sr * 0.4
@@ -244,6 +247,7 @@ instr 10
         schedkwhen 1, 0, giArcVoices, 3, 0, giArcSeconds, kCharge, kArcGain, kSparkTone
         kArcCount -= 1
     od
+Idle:
 endin
 
 ; Unity triggers the discharge with the released charge in p4. The sweep starts at the latched coil pitch.

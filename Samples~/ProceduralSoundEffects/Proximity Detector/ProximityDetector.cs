@@ -26,6 +26,7 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
         private CsoundUnity _csound;
         private WaveformTrace _trace;
         private (CsoundUnityPreset Preset, GUIContent Label)[] _presets = Array.Empty<(CsoundUnityPreset, GUIContent)>();
+        private string _presetsFileName;
         private float _distance = 1f;
         private float _sentDistance = float.NaN;
         private bool _renderInterface = true;
@@ -44,15 +45,24 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
 
         private void OnEnable()
         {
+            _sentDistance = float.NaN;
             _csound.OnCsoundInitialized += OnCsoundInitialized;
-            OnCsoundInitialized();
+            LoadPresets();
         }
 
         private void OnCsoundInitialized()
         {
             _sentDistance = float.NaN;
+            LoadPresets();
+        }
+
+        private void LoadPresets()
+        {
+            var fileName = _csound.csoundFileName;
+            if (string.IsNullOrEmpty(fileName) || _presetsFileName == fileName) return;
+            _presetsFileName = fileName;
             var presets = Array.FindAll(Resources.LoadAll<CsoundUnityPreset>("Presets"),
-                preset => preset.csoundFileName == _csound.csoundFileName);
+                preset => preset.csoundFileName == fileName);
             Array.Sort(presets, (left, right) =>
                 StringComparer.OrdinalIgnoreCase.Compare(left.presetName, right.presetName));
             _presets = Array.ConvertAll(presets, preset => (preset, new GUIContent(preset.presetName)));

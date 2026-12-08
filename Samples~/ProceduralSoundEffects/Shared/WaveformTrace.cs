@@ -9,13 +9,14 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
     /// A small oscilloscope over one Csound audio channel: it keeps a texture of the latest DSP block
     /// and draws it as a waveform. Read it from the main thread, at whatever rate the panel refreshes.
     /// </summary>
-    public sealed class WaveformTrace
+    public sealed class WaveformTrace : IDisposable
     {
         /// <summary>The texture height in pixels, and the height to draw it at in panel units.</summary>
         public const int Height = 40;
 
         private const int Width = 256;
         private const float Interval = 1f / 25f;
+        private static readonly Color32 White = new Color32(255, 255, 255, 255);
 
         private readonly AudioChannelReader _reader;
         private readonly float[] _samples = new float[4096];
@@ -31,6 +32,7 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
         /// <param name="gain">Vertical scale. Raise it for quiet or spiky signals.</param>
         public WaveformTrace(AudioChannelReader reader, float gain = 2.25f)
         {
+            if (reader == null) throw new ArgumentNullException(nameof(reader));
             _reader = reader;
             _gain = gain;
             _texture = ProceduralPanel.CreateTexture(Width, Height, FilterMode.Bilinear);
@@ -80,7 +82,7 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
                 var endRow = Row(high);
                 for (var y = Row(low); y <= endRow; y++)
                 {
-                    _pixels[y * Width + x] = Color.white;
+                    _pixels[y * Width + x] = White;
                 }
                 previous = sample;
             }

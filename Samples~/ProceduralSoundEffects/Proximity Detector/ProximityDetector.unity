@@ -261,70 +261,7 @@ MonoBehaviour:
   csoundScore:
   environmentSettings: []
   _csoundFileGUID: 66aa5efb8fcd4b1ca5b68e101dd2bed7
-  _csoundString: "<Cabbage>\nform caption(\"Proximity Detector\") size(480,
-    400), pluginId(\"PrxD\")\nhslider bounds(12, 12, 456, 30)
-    channel(\"rateNear\") text(\"Near rate (Hz)\") range(0, 90, 26, 1,
-    0.1)\nhslider bounds(12, 44, 456, 30) channel(\"rateFar\") text(\"Far rate
-    (Hz)\") range(0, 90, 1, 1, 0.1)\nhslider bounds(12, 76, 456, 30)
-    channel(\"rateCurve\") text(\"Rate curve\") range(0.5, 3, 1.4, 1,
-    0.01)\nhslider bounds(12, 108, 456, 30) channel(\"jitter\") text(\"Timing
-    jitter\") range(0, 1, 1, 1, 0.01)\nhslider bounds(12, 140, 456, 30)
-    channel(\"clickTone\") text(\"Click tone (Hz)\") range(300, 5000, 2400, 1,
-    1)\nhslider bounds(12, 172, 456, 30) channel(\"tailRatio\") text(\"Tail /
-    interval\") range(0.001, 2, 0.005, 1, 0.001)\nhslider bounds(12, 204, 456,
-    30) channel(\"clickSpread\") text(\"Click detune (cents)\") range(0, 60, 45,
-    1, 1)\nhslider bounds(12, 236, 456, 30) channel(\"clickLevel\") text(\"Click
-    level\") range(0, 1, 0.65, 1, 0.01)\nhslider bounds(12, 268, 456, 30)
-    channel(\"space\") text(\"Room send\") range(0, 1, 0.03, 1, 0.01)\nhslider
-    bounds(12, 300, 456, 30) channel(\"detectRange\") text(\"Detection range\")
-    range(0.05, 1, 0.98, 1, 0.01)\nhslider bounds(12, 332, 456, 30)
-    channel(\"outputLevel\") text(\"Output level\") range(0, 1, 0.8, 1,
-    0.01)\nhslider bounds(12, 364, 456, 30) channel(\"outputGainDb\")
-    text(\"Output gain (dB)\") range(0, 12, 0, 1,
-    0.1)\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n -d
-    -m0\n</CsOptions>\n<CsInstruments>\n; SPDX-License-Identifier: MIT\n\nksmps
-    = 32\nnchnls = 2\n0dbfs = 1\n\nseed 0\ngkDistance chnexport \"distance\",
-    1\ngkDistance init 1\ngaDry init 0\ngaSend init 0\nmaxalloc 2, 16\n\n; Map
-    distance to a click clock. Each tick starts one resonator voice.\ninstr 1\n    kRawDistance
-    limit gkDistance, 0, 1\n    kDistance portk kRawDistance, 0.025, 1\n    kRange
-    limit chnget:k(\"detectRange\"), 0.05, 1\n    kNear limit
-    chnget:k(\"rateNear\"), 0, 90\n    kFar limit chnget:k(\"rateFar\"), 0,
-    kNear\n    kCurve limit chnget:k(\"rateCurve\"), 0.5, 3\n    ; Normalize
-    within the detection range so the curve spans far rate to near rate.\n    kProximity
-    = 1 - limit(kDistance / kRange, 0, 1)\n    kRate = kFar + (kNear - kFar) *
-    kProximity ^ kCurve\n    ; Hold a random rate multiplier for one nominal
-    period. At zero jitter the clock is regular.\n    kJitter limit
-    chnget:k(\"jitter\"), 0, 1\n    kWobble randomh -1, 1, kRate\n    ; Use raw
-    distance at the boundary so clicks stop immediately while existing tails
-    decay.\n    kActive = (kRawDistance < 1 && kRawDistance <= kRange && kRate >
-    0 ? 1 : 0)\n    kTrigger metro kActive * kRate * (1 + 0.9 * kJitter *
-    kWobble)\n    if kActive == 1 && kTrigger == 1 then\n        ; Shorten tails
-    as ticks get closer together. Ratios above one allow deliberate overlap.\n        kRatio
-    limit chnget:k(\"tailRatio\"), 0.001, 2\n        kTail limit kRatio / kRate,
-    0.001, 0.26\n        kTone limit chnget:k(\"clickTone\"), 300, 5000\n        kSpread
-    limit chnget:k(\"clickSpread\"), 0, 60\n        kLevel limit
-    chnget:k(\"clickLevel\"), 0, 1\n        kSpace limit chnget:k(\"space\"), 0,
-    1\n        ; Allow a block for event scheduling before rounding the audible
-    tail to whole blocks.\n        kDuration = (1 + ceil(kTail * kr)) / kr\n        schedkwhen
-    kTrigger, 0, 0, 2, 0, kDuration, kTone, kSpread, kLevel, kSpace, kTail\n    endif\nendin\n\n;
-    Each voice captures its pitch, level, room send and tail length at the
-    trigger.\ninstr 2\n    iDetune random -p5, p5\n    iFrequency = p4 *
-    cent(iDetune)\n    ; A mode resonance drops 40 dB in about 1.466 * Q /
-    frequency seconds.\n    iQ = max(1, p8 * iFrequency / 1.466)\n    ; A
-    one-sample impulse keeps the excitation spectrum independent of ksmps.\n    aImpulse
-    mpulse 1, 0\n    aRing mode aImpulse, iFrequency, iQ\n    ; Fade the last
-    part of the resonance so the voice ends without a discontinuity.\n    aEnd
-    linseg 1, p8 * 0.8, 1, p8 * 0.2, 0\n    aClick = aRing * aEnd * p6\n    gaDry
-    += aClick\n    gaSend += aClick * p7\nendin\n\n; Mix the shared click and
-    room buses, then apply the final gain and output level.\ninstr 99\n    kOutput
-    portk limit(chnget:k(\"outputLevel\"), 0, 1), 0.02\n    aOutput interp
-    kOutput\n    kGainDb portk limit(chnget:k(\"outputGainDb\"), 0, 12), 0.02\n    aGain
-    interp ampdb(kGainDb)\n    aRoomL, aRoomR reverbsc gaSend, gaSend, 0.76,
-    min(6000, sr * 0.4)\n    ; Boost the complete stereo mix before the soft
-    ceiling to keep peaks bounded.\n    out 0.85 * tanh((gaDry + aRoomL) *
-    aGain) * aOutput, 0.85 * tanh((gaDry + aRoomR) * aGain) * aOutput\n    clear
-    gaDry, gaSend\nendin\n</CsInstruments>\n<CsScore>\ni 1 0 z\ni 99 0
-    z\n</CsScore>\n</CsoundSynthesizer>\n"
+  _csoundString: "<Cabbage>\nform caption(\"Proximity Detector\") size(480, 400), pluginId(\"PrxD\")\nhslider bounds(12, 12, 456, 30) channel(\"rateNear\") text(\"Near rate (Hz)\") range(0, 90, 26, 1, 0.1)\nhslider bounds(12, 44, 456, 30) channel(\"rateFar\") text(\"Far rate (Hz)\") range(0, 90, 1, 1, 0.1)\nhslider bounds(12, 76, 456, 30) channel(\"rateCurve\") text(\"Rate curve\") range(0.5, 3, 1.4, 1, 0.01)\nhslider bounds(12, 108, 456, 30) channel(\"jitter\") text(\"Timing jitter\") range(0, 1, 1, 1, 0.01)\nhslider bounds(12, 140, 456, 30) channel(\"clickTone\") text(\"Click tone (Hz)\") range(300, 5000, 2400, 1, 1)\nhslider bounds(12, 172, 456, 30) channel(\"tailRatio\") text(\"Tail / interval\") range(0.001, 2, 0.005, 1, 0.001)\nhslider bounds(12, 204, 456, 30) channel(\"clickSpread\") text(\"Click detune (cents)\") range(0, 60, 45, 1, 1)\nhslider bounds(12, 236, 456, 30) channel(\"clickLevel\") text(\"Click level\") range(0, 1, 0.65, 1, 0.01)\nhslider bounds(12, 268, 456, 30) channel(\"space\") text(\"Room send\") range(0, 1, 0.03, 1, 0.01)\nhslider bounds(12, 300, 456, 30) channel(\"detectRange\") text(\"Detection range\") range(0.05, 1, 0.98, 1, 0.01)\nhslider bounds(12, 332, 456, 30) channel(\"outputLevel\") text(\"Output level\") range(0, 1, 0.8, 1, 0.01)\nhslider bounds(12, 364, 456, 30) channel(\"outputGainDb\") text(\"Output gain (dB)\") range(0, 12, 0, 1, 0.1)\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n -d -m0\n</CsOptions>\n<CsInstruments>\n; SPDX-License-Identifier: MIT\n\nksmps = 32\nnchnls = 2\n0dbfs = 1\n\nseed 0\ngkDistance chnexport \"distance\", 1\ngkDistance init 1\ngaDry init 0\ngaSend init 0\nmaxalloc 2, 16\n\n; Map distance to a click clock. Each tick starts one resonator voice.\ninstr 1\n    kRawDistance limit gkDistance, 0, 1\n    kDistance portk kRawDistance, 0.025, 1\n    kRange limit chnget:k(\"detectRange\"), 0.05, 1\n    kNear limit chnget:k(\"rateNear\"), 0, 90\n    kFar limit chnget:k(\"rateFar\"), 0, kNear\n    kCurve limit chnget:k(\"rateCurve\"), 0.5, 3\n    ; Normalize within the detection range so the curve spans far rate to near rate.\n    kProximity = 1 - limit(kDistance / kRange, 0, 1)\n    kRate = kFar + (kNear - kFar) * kProximity ^ kCurve\n    ; Hold a random rate multiplier for one nominal period. At zero jitter the clock is regular.\n    kJitter limit chnget:k(\"jitter\"), 0, 1\n    kWobble randomh -1, 1, kRate\n    ; Use raw distance at the boundary so clicks stop immediately while existing tails decay.\n    kActive = (kRawDistance < 1 && kRawDistance <= kRange && kRate > 0 ? 1 : 0)\n    kTrigger metro kActive * kRate * (1 + 0.9 * kJitter * kWobble)\n    if kActive == 1 && kTrigger == 1 then\n        ; Shorten tails as ticks get closer together. Ratios above one allow deliberate overlap.\n        kRatio limit chnget:k(\"tailRatio\"), 0.001, 2\n        kTail limit kRatio / kRate, 0.001, 0.26\n        kTone limit chnget:k(\"clickTone\"), 300, 5000\n        kSpread limit chnget:k(\"clickSpread\"), 0, 60\n        kLevel limit chnget:k(\"clickLevel\"), 0, 1\n        kSpace limit chnget:k(\"space\"), 0, 1\n        ; Allow a block for event scheduling before rounding the audible tail to whole blocks.\n        kDuration = (1 + ceil(kTail * kr)) / kr\n        schedulek 2, 0, kDuration, kTone, kSpread, kLevel, kSpace, kTail\n    endif\nendin\n\n; Each voice captures its pitch, level, room send and tail length at the trigger.\ninstr 2\n    iDetune random -p5, p5\n    iFrequency = p4 * cent(iDetune)\n    ; A mode resonance drops 40 dB in about 1.466 * Q / frequency seconds.\n    iQ = max(1, p8 * iFrequency / 1.466)\n    ; A one-sample impulse keeps the excitation spectrum independent of ksmps.\n    aImpulse mpulse 1, 0\n    aRing mode aImpulse, iFrequency, iQ\n    ; Fade the last part of the resonance so the voice ends without a discontinuity.\n    aEnd linseg 1, p8 * 0.8, 1, p8 * 0.2, 0\n    aClick = aRing * aEnd * p6\n    gaDry += aClick\n    gaSend += aClick * p7\nendin\n\n; Mix the shared click and room buses, then apply the final gain and output level.\ninstr 99\n    kOutput portk limit(chnget:k(\"outputLevel\"), 0, 1), 0.02\n    aOutput interp kOutput\n    kGainDb portk limit(chnget:k(\"outputGainDb\"), 0, 12), 0.02\n    aGain interp ampdb(kGainDb)\n    aRoomL, aRoomR reverbsc gaSend, gaSend, 0.76, min(6000, sr * 0.4)\n    ; Boost the complete stereo mix before the soft ceiling to keep peaks bounded.\n    out 0.85 * tanh((gaDry + aRoomL) * aGain) * aOutput, 0.85 * tanh((gaDry + aRoomR) * aGain) * aOutput\n    clear gaDry, gaSend\nendin\n</CsInstruments>\n<CsScore>\ni 1 0 z\ni 99 0 z\n</CsScore>\n</CsoundSynthesizer>\n"
   _csoundFileName: ProximityDetector.csd
   _csoundAsset: {fileID: 102900000, guid: 66aa5efb8fcd4b1ca5b68e101dd2bed7, type: 3}
   _channels:
@@ -657,7 +594,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 1
+      value: 0
       inSlope: 0
       outSlope: 0
       tangentMode: 0

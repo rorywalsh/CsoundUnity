@@ -57,6 +57,7 @@ namespace Csound.Unity.Samples.EnergyCharge
 
         private CsoundUnity _csound;
         private (CsoundUnityPreset Preset, GUIContent Label)[] _presets = Array.Empty<(CsoundUnityPreset, GUIContent)>();
+        private string _presetsFileName;
         private Texture2D _meterTexture;
         private WaveformTrace _trace;
         private int _chargeControl;
@@ -182,8 +183,11 @@ namespace Csound.Unity.Samples.EnergyCharge
 
         private void FindPresets()
         {
+            var fileName = _csound.csoundFileName;
+            if (string.IsNullOrEmpty(fileName) || _presetsFileName == fileName) return;
+            _presetsFileName = fileName;
             var presets = Array.FindAll(Resources.LoadAll<CsoundUnityPreset>("Presets"),
-                preset => preset.csoundFileName == _csound.csoundFileName);
+                preset => preset.csoundFileName == fileName);
             Array.Sort(presets, (left, right) =>
                 StringComparer.OrdinalIgnoreCase.Compare(left.presetName, right.presetName));
             _presets = Array.ConvertAll(presets, preset => (preset, new GUIContent(preset.presetName)));

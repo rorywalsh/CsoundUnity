@@ -44,8 +44,8 @@ gkBrightness[] init giVoiceCount
 gkRingTime[] init giVoiceCount
 gkRemaining[] init giVoiceCount
 gkGain[] init giVoiceCount
+gkVoiceGen[] init giVoiceCount
 gaStrikes[] init giVoiceCount * giModeCount
-gaRouted[] init giVoiceCount
 gaMix init 0
 
 #define MODE(N) #
@@ -63,16 +63,15 @@ gaMix init 0
     iBandwidth$N = min(10000, sr * 0.22)
     iFade$N = 1 - limit((iFrequency$N / iBandwidth$N - 0.7) / 0.3, 0, 1)
     if iFade$N > 0 then
-        iWeight$N = iRatio$N ^ (-0.9 + 0.75 * iBright)
         iDecaySlope$N = (iMaterial == 6 && $N >= 6 ? 0.34 : iDamp)
         kQ$N = max(0.7, iRing * $M_PI * iFrequency$N / (6.91 * iRatio$N ^ iDecaySlope$N))
-        aMode$N mode (aStrike$N + aExc * iWeight$N * 0.5) * iFade$N, iFrequency$N, kQ$N
+        aMode$N mode aStrike$N * iFade$N, iFrequency$N, kQ$N
         aBody += aMode$N
     endif
 #
 
-opcode MaterialBody, a, aiiiii
-    aExc, iSlot, iMaterial, iPitch, iBright, iRing xin
+opcode MaterialBody, a, iiiii
+    iSlot, iMaterial, iPitch, iBright, iRing xin
     iDamping[] fillarray 0.30, 1.45, 0.22, 1.10, 1.30, 1.80, 1.40, 0.58
     iDamp = iDamping[iMaterial]
     aBody = 0
@@ -118,10 +117,16 @@ instr 8
     iRing = iRingBase * (iMaterial == 0 ? 1.24 - 0.72 * iAngle : 1.12 - 0.34 * iAngle)
     kFree = -1
     kMatch = -1
+    kSteal = 0
+    kMinRemaining = gkRemaining[0]
     kSlot = 0
     while kSlot < giVoiceCount do
+        if gkRemaining[kSlot] < kMinRemaining then
+            kMinRemaining = gkRemaining[kSlot]
+            kSteal = kSlot
+        endif
         if gkObject[kSlot] == p4 && gkMaterial[kSlot] == iMaterial then
-            if gkPitch[kSlot] == iPitch && gkBrightness[kSlot] == iBright && gkRingTime[kSlot] == iRing then
+            if abs(gkPitch[kSlot] - iPitch) <= 0.001 * iPitch && abs(gkBrightness[kSlot] - iBright) <= 0.001 && abs(gkRingTime[kSlot] - iRing) <= 0.001 then
                 kMatch = kSlot
             endif
         elseif gkObject[kSlot] == 0 && kFree < 0 then
@@ -129,69 +134,91 @@ instr 8
         endif
         kSlot += 1
     od
+    kDuration = 0.12 + iRing * 1.35
     if kMatch >= 0 then
         kSlot = kMatch
-    elseif kFree >= 0 then
-        kSlot = kFree
+        gkGain[kSlot] = limit(p11, 0, 12)
+        gkRemaining[kSlot] = max(gkRemaining[kSlot], kDuration)
+    else
+        if kFree >= 0 then
+            kSlot = kFree
+        else
+            kSlot = kSteal
+            turnoff2 50 + (kSlot + 1) / 100, 4, 0
+        endif
+        gkVoiceGen[kSlot] += 1
         gkObject[kSlot] = p4
         gkMaterial[kSlot] = iMaterial
         gkPitch[kSlot] = iPitch
         gkBrightness[kSlot] = iBright
         gkRingTime[kSlot] = iRing
-        event "i", 50 + (kSlot + 1) / 100, 0, -1, kSlot, iMaterial, iPitch, iBright, iRing
-    else
-        turnoff
-        kgoto Done
+        gkGain[kSlot] = limit(p11, 0, 12)
+        gkRemaining[kSlot] = kDuration
+        event "i", 50 + (kSlot + 1) / 100, 0, -1, kSlot, iMaterial, iPitch, iBright, iRing, gkVoiceGen[kSlot]
     endif
 
-    gkGain[kSlot] = limit(p11, 0, 12)
-    gkRemaining[kSlot] = max(gkRemaining[kSlot], 0.12 + iRing * 1.35)
     event "i", 10, 0, 0.004 + 1 / kr, kSlot, iMaterial, iBright, limit(p8, 0, 1), iPosition, iHardness
     turnoff
-Done:
 endin
 
 instr 10
     iSeed random 0.001, 0.999
     iVariation random 0.85, 1.2
+    iBaseIndex = p4 * giModeCount
+    iMaterial = p5
+    iBright = p6
+    iPosition = p8
+    iWeights[] init giModeCount
+    iMode = 0
+    while iMode < giModeCount do
+        if iMaterial == 2 then
+            iRatio = giBottleRatios[iMode]
+        elseif iMaterial == 6 && iMode >= 6 then
+            iRatio = giBottleRatios[iMode] * 2.15
+        elseif iMaterial == 7 then
+            iRatio = giCeramicRatios[iMode]
+        else
+            iRatio = 1 + (giRatios[iMode] - 1) * giInharm[iMaterial]
+        endif
+        iPosWeight = abs(sin(0.03 * iMode + iRatio * iPosition * $M_PI))
+        iWeight = iRatio ^ (-0.9 + 0.75 * iBright) * iPosWeight
+        if iMaterial == 2 || (iMaterial == 6 && iMode >= 6) then
+            iWeight *= giBottleWeights[iMode]
+        elseif iMaterial == 7 then
+            iWeight *= giCeramicWeights[iMode]
+        endif
+        iWeights[iMode] = iWeight
+        iMode += 1
+    od
+
     aNoise rand 1, iSeed
     aEnvelope expseg 1, 0.001, 0.06, 0.0016, 0.001, 0.0014, 0.000001
     aHit butterlp aNoise * aEnvelope, min(900 + 11000 * p9, sr * 0.4)
     aHit *= p7 * iVariation
     kMode = 0
     while kMode < giModeCount do
-        if p5 == 2 then
-            kRatio = giBottleRatios[kMode]
-        elseif p5 == 6 && kMode >= 6 then
-            kRatio = giBottleRatios[kMode] * 2.15
-        elseif p5 == 7 then
-            kRatio = giCeramicRatios[kMode]
-        else
-            kRatio = 1 + (giRatios[kMode] - 1) * giInharm[p5]
-        endif
-        kPosition = abs(sin(0.03 * kMode + kRatio * p8 * $M_PI))
-        kWeight = kRatio ^ (-0.9 + 0.75 * p6) * kPosition
-        if p5 == 2 || (p5 == 6 && kMode >= 6) then
-            kWeight *= giBottleWeights[kMode]
-        elseif p5 == 7 then
-            kWeight *= giCeramicWeights[kMode]
-        endif
-        gaStrikes[p4 * giModeCount + kMode] += aHit * kWeight
+        gaStrikes[iBaseIndex + kMode] += aHit * iWeights[kMode]
         kMode += 1
     od
 endin
 
 instr 50
     iSlot = p4
-    aBody MaterialBody gaRouted[iSlot], iSlot, p5, p6, p7, p8
-    gaRouted[iSlot] = 0
+    iGen = p9
+    if gkVoiceGen[iSlot] != iGen then
+        turnoff
+        kgoto Done
+    endif
+    aBody MaterialBody iSlot, p5, p6, p7, p8
     kGain portk gkGain[iSlot], 0.02, i(gkGain, iSlot)
     gaMix += aBody * ampdb(kGain) * 0.52
     gkRemaining[iSlot] -= 1 / kr
     if gkRemaining[iSlot] <= 0 then
         gkObject[iSlot] = 0
+        gkRemaining[iSlot] = 0
         turnoff
     endif
+Done:
 endin
 
 instr 99

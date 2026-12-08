@@ -38,6 +38,7 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
         private CsoundUnity _csound;
         private WaveformTrace _trace;
         private GUIContent[] _objectLabels;
+        private (float Value, GUIContent Label)[] _macroValues;
         private GUIStyle _titleStyle;
         private GUIStyle _hintStyle;
         private GUIStyle _macroValueStyle;
@@ -53,6 +54,11 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
             _trace = new WaveformTrace(_csound.GetAudioChannelReader("main_out_0"));
             _objectLabels = Array.ConvertAll(_objects ?? Array.Empty<CsoundUnityPreset>(),
                 preset => new GUIContent(preset ? preset.presetName : string.Empty));
+            _macroValues = new (float Value, GUIContent Label)[Macros.Length];
+            for (var i = 0; i < _macroValues.Length; i++)
+            {
+                _macroValues[i] = (float.NaN, new GUIContent());
+            }
             if (_objects != null)
             {
                 _selected = Mathf.Max(0, Array.IndexOf(_objects, _csound.CurrentPreset));
@@ -186,8 +192,13 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
                 var y = MacrosTop + i / MacroColumns * MacroRowHeight;
                 var sliderWidth = column - gap;
                 var value = (float)channel.CsoundValue;
+                if (_macroValues[i].Value != value)
+                {
+                    _macroValues[i].Value = value;
+                    _macroValues[i].Label.text = (value * displayScale).ToString(format);
+                }
                 GUI.Label(new Rect(x, y, sliderWidth, 20f), label, _hintStyle);
-                GUI.Label(new Rect(x, y, sliderWidth, 20f), (value * displayScale).ToString(format), _macroValueStyle);
+                GUI.Label(new Rect(x, y, sliderWidth, 20f), _macroValues[i].Label, _macroValueStyle);
                 var next = GUI.HorizontalSlider(new Rect(x, y + 23f, sliderWidth, 18f), value, channel.min, channel.max);
                 if (next != value)
                 {

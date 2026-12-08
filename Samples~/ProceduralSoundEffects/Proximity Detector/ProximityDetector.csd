@@ -58,7 +58,7 @@ instr 1
         kSpace limit chnget:k("space"), 0, 1
         ; Allow a block for event scheduling before rounding the audible tail to whole blocks.
         kDuration = (1 + ceil(kTail * kr)) / kr
-        schedkwhen kTrigger, 0, 0, 2, 0, kDuration, kTone, kSpread, kLevel, kSpace, kTail
+        schedulek 2, 0, kDuration, kTone, kSpread, kLevel, kSpace, kTail
     endif
 endin
 
