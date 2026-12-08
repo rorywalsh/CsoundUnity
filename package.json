@@ -8,6 +8,13 @@
     "url": "https://github.com/rorywalsh/CsoundUnity"
   },
   "unity": "2022.3",
+  "documentationUrl": "https://rorywalsh.github.io/CsoundUnity/",
+  "changelogUrl": "https://github.com/rorywalsh/CsoundUnity/blob/master/CHANGELOG.md",
+  "licensesUrl": "https://github.com/rorywalsh/CsoundUnity/blob/master/LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rorywalsh/CsoundUnity.git"
+  },
   "dependencies": {
     "com.unity.ugui": "1.0.0"
   },
