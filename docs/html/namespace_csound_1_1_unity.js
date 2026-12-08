@@ -47,6 +47,7 @@ var namespace_csound_1_1_unity =
     [ "CsoundWorker", "class_csound_1_1_unity_1_1_csound_worker.html", "class_csound_1_1_unity_1_1_csound_worker" ],
     [ "EnvironmentSettings", "class_csound_1_1_unity_1_1_environment_settings.html", "class_csound_1_1_unity_1_1_environment_settings" ],
     [ "INativeAudioInputProvider", "interface_csound_1_1_unity_1_1_i_native_audio_input_provider.html", "interface_csound_1_1_unity_1_1_i_native_audio_input_provider" ],
+    [ "MacroControl", "class_csound_1_1_unity_1_1_macro_control.html", "class_csound_1_1_unity_1_1_macro_control" ],
     [ "SpoutRenderer", "struct_csound_1_1_unity_1_1_spout_renderer.html", "struct_csound_1_1_unity_1_1_spout_renderer" ],
     [ "AudioPath", "namespace_csound_1_1_unity.html#a3c464381227b9e55c51724ba8d42693e", [
       [ "OnAudioFilterRead", "namespace_csound_1_1_unity.html#a3c464381227b9e55c51724ba8d42693ea5146696e37f7db8cab397498c5555835", null ],

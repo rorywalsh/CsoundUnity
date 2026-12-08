@@ -103,6 +103,7 @@ var class_csound_1_1_unity_1_1_csound_unity_bridge =
     [ "LoudThreshold", "class_csound_1_1_unity_1_1_csound_unity_bridge.html#a2ba5ef9b85510921a494674c26ecd583", null ],
     [ "Muted", "class_csound_1_1_unity_1_1_csound_unity_bridge.html#a421c6419c779bc35b291b814c73998b5", null ],
     [ "Paused", "class_csound_1_1_unity_1_1_csound_unity_bridge.html#a9c1fba01ef9e71b9dda7270dd1e7a713", null ],
+    [ "ResetGeneration", "class_csound_1_1_unity_1_1_csound_unity_bridge.html#adda48512d92ad9075bed9e1cd8d9647b", null ],
     [ "SpatialBlend", "class_csound_1_1_unity_1_1_csound_unity_bridge.html#af64158fbab5520d2be7b5d1ec95237a2", null ],
     [ "StartupFadeFrames", "class_csound_1_1_unity_1_1_csound_unity_bridge.html#aa7bcc712b7c58fc82577b137aac5bb53", null ],
     [ "WebGLVariation", "class_csound_1_1_unity_1_1_csound_unity_bridge.html#a2a1ec2ef6cc072a09628edb482aac331", null ],

@@ -100,6 +100,7 @@ var NAVTREEINDEX0 =
 "_f_f_t_utils_8cs.html":[3,0,1,5,2],
 "_i_midi_receiver_8cs.html":[3,0,1,1,0,2],
 "_i_tempo_provider_8cs.html":[3,0,1,4,18],
+"_macro_control_8cs.html":[3,0,1,41],
 "_midi_packet_splitter_8cs.html":[3,0,1,1,0,3],
 "_music_utils_8cs.html":[3,0,1,5,3],
 "_native_audio_input_bridge_8cs.html":[3,0,1,2,6],
@@ -110,7 +111,7 @@ var NAVTREEINDEX0 =
 "_sequencer_preset_8cs.html":[3,0,1,4,19],
 "_sequencer_preset_catalog_8cs.html":[3,0,1,4,20],
 "_sequencer_u_i_base_8cs.html":[3,0,1,4,0,1],
-"_spout_renderer_8cs.html":[3,0,1,41],
+"_spout_renderer_8cs.html":[3,0,1,42],
 "_step_u_i_builder_8cs.html":[3,0,1,4,0,2],
 "_table_loader_8cs.html":[3,0,1,5,0,7],
 "_u_r_l_button_8cs.html":[3,0,1,5,0,8],
@@ -248,6 +249,5 @@ var NAVTREEINDEX0 =
 "class_csound_1_1_unity_1_1_cabbage3_size.html#a435ed5c85b16e3baefdce613dec108f7":[2,0,0,0,16,1],
 "class_csound_1_1_unity_1_1_cabbage3_size.html#a5abc90885ea13602e513b481992cbb2e":[1,0,0,0,16,0],
 "class_csound_1_1_unity_1_1_cabbage3_size.html#a5abc90885ea13602e513b481992cbb2e":[2,0,0,0,16,0],
-"class_csound_1_1_unity_1_1_cabbage3_widget.html":[1,0,0,0,17],
-"class_csound_1_1_unity_1_1_cabbage3_widget.html":[2,0,0,0,17]
+"class_csound_1_1_unity_1_1_cabbage3_widget.html":[1,0,0,0,17]
 };

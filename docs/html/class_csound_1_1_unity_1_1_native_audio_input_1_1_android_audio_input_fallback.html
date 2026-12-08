@@ -125,8 +125,10 @@ Inheritance diagram for Csound.Unity.NativeAudioInput.AndroidAudioInputFallback:
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a427afa61f26939631c1385897d7aeb92" id="r_a427afa61f26939631c1385897d7aeb92"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a427afa61f26939631c1385897d7aeb92">Open</a> (string deviceName, int channelCount, int sampleRate)</td></tr>
 <tr class="memdesc:a427afa61f26939631c1385897d7aeb92"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens the microphone using <a class="el" href="namespace_csound_1_1_unity.html">Unity</a>'s Microphone API. Must be called from the main thread.  <br /></td></tr>
+<tr class="memitem:a297678616c2d921ed45bd879577af8a6" id="r_a297678616c2d921ed45bd879577af8a6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a297678616c2d921ed45bd879577af8a6">PumpFromMainThread</a> ()</td></tr>
+<tr class="memdesc:a297678616c2d921ed45bd879577af8a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies newly recorded samples from <a class="el" href="namespace_csound_1_1_unity.html">Unity</a>'s <a class="el" href="">AudioClip</a> into the lock-free ring buffer. Call from <a class="el" href="namespace_csound_1_1_unity.html">Unity</a>'s main thread (<code>Update</code>).  <br /></td></tr>
 <tr class="memitem:a5b9d25422160bcb81f811da6bc874e36" id="r_a5b9d25422160bcb81f811da6bc874e36"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a5b9d25422160bcb81f811da6bc874e36">ReadFrames</a> (float[] dest, int frameCount, int destChannelCount)</td></tr>
-<tr class="memdesc:a5b9d25422160bcb81f811da6bc874e36"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads up to <em>frameCount</em>  frames into <em>dest</em> . Interleaves mono mic signal across <em>destChannelCount</em>  channels. Must be safe to call from the audio thread (reads AudioClip data via GetData). Returns the number of frames written.  <br /></td></tr>
+<tr class="memdesc:a5b9d25422160bcb81f811da6bc874e36"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads up to <em>frameCount</em>  frames from the lock-free ring buffer into <em>dest</em> , spreading mono samples across <em>destChannelCount</em> . Safe to call from the audio thread: never calls <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> main-thread APIs and never allocates.  <br /></td></tr>
 <tr class="memitem:a0ccc167bbff9dcf87bf81af36b7853c7" id="r_a0ccc167bbff9dcf87bf81af36b7853c7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0ccc167bbff9dcf87bf81af36b7853c7">Close</a> ()</td></tr>
 <tr class="memitem:a3dfbba69becba55779184587cf96cea7" id="r_a3dfbba69becba55779184587cf96cea7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3dfbba69becba55779184587cf96cea7">Dispose</a> ()</td></tr>
 </table><table class="memberdecls">
@@ -137,6 +139,7 @@ Properties</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Fallback audio input for Android devices that cannot use AAudio (API &lt; 26). Uses <a class="el" href="namespace_csound_1_1_unity.html">Unity</a>'s <a class="el" href="">Microphone</a> API, which works on all Android versions but has higher latency than AAudio. </p>
+<p><a class="el" href="namespace_csound_1_1_unity.html">Unity</a>'s <a class="el" href="">Microphone.GetPosition</a> and <a class="el" href="">AudioClip.GetData</a> are main-thread-only APIs, so <a class="el" href="#a297678616c2d921ed45bd879577af8a6">PumpFromMainThread</a> drains captured samples on <code>Update</code> into a lock-free SPSC ring buffer that <a class="el" href="#a5b9d25422160bcb81f811da6bc874e36">ReadFrames</a> consumes safely on the audio thread. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a0ccc167bbff9dcf87bf81af36b7853c7" name="a0ccc167bbff9dcf87bf81af36b7853c7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0ccc167bbff9dcf87bf81af36b7853c7">&#9670;&#160;</a></span>Close()</h2>
@@ -233,6 +236,33 @@ Properties</h2></td></tr>
 
 </div>
 </div>
+<a id="a297678616c2d921ed45bd879577af8a6" name="a297678616c2d921ed45bd879577af8a6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a297678616c2d921ed45bd879577af8a6">&#9670;&#160;</a></span>PumpFromMainThread()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Csound.Unity.NativeAudioInput.AndroidAudioInputFallback.PumpFromMainThread </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Copies newly recorded samples from <a class="el" href="namespace_csound_1_1_unity.html">Unity</a>'s <a class="el" href="">AudioClip</a> into the lock-free ring buffer. Call from <a class="el" href="namespace_csound_1_1_unity.html">Unity</a>'s main thread (<code>Update</code>). </p>
+
+</div>
+</div>
 <a id="a5b9d25422160bcb81f811da6bc874e36" name="a5b9d25422160bcb81f811da6bc874e36"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5b9d25422160bcb81f811da6bc874e36">&#9670;&#160;</a></span>ReadFrames()</h2>
 
@@ -265,7 +295,7 @@ Properties</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reads up to <em>frameCount</em>  frames into <em>dest</em> . Interleaves mono mic signal across <em>destChannelCount</em>  channels. Must be safe to call from the audio thread (reads AudioClip data via GetData). Returns the number of frames written. </p>
+<p>Reads up to <em>frameCount</em>  frames from the lock-free ring buffer into <em>dest</em> , spreading mono samples across <em>destChannelCount</em> . Safe to call from the audio thread: never calls <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> main-thread APIs and never allocates. </p>
 
 </div>
 </div>

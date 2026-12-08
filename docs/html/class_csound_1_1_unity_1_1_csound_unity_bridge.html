@@ -349,6 +349,10 @@ Static Package Functions</h2></td></tr>
 <tr class="memitem:afc64e0ace66a4a832e46254ce2233e21" id="r_afc64e0ace66a4a832e46254ce2233e21"><td class="memItemLeft">static string&#160;</td><td class="memItemRight"><a class="el" href="#afc64e0ace66a4a832e46254ce2233e21">CharPtr2String</a> (IntPtr pString)</td></tr>
 <tr class="memdesc:afc64e0ace66a4a832e46254ce2233e21"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts the char* for an ascii "c" string represented by the provided IntPtr into a managed string. Usually used for values returning a const char * from a csound routine. Using this method avoids pInvoke's default automatic attempted deletion of the returned char[] when string is expressly given as a marshalling type.  <br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pac-attribs" class="groupheader"><a id="pac-attribs" name="pac-attribs"></a>
+Package Attributes</h2></td></tr>
+<tr class="memitem:adda48512d92ad9075bed9e1cd8d9647b" id="r_adda48512d92ad9075bed9e1cd8d9647b"><td class="memItemLeft">volatile int&#160;</td><td class="memItemRight"><a class="el" href="#adda48512d92ad9075bed9e1cd8d9647b">ResetGeneration</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-properties" class="groupheader"><a id="properties" name="properties"></a>
 Properties</h2></td></tr>
 <tr class="memitem:a9bdde8309ad596409151cdea59d8493e" id="r_a9bdde8309ad596409151cdea59d8493e"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a9bdde8309ad596409151cdea59d8493e">CompiledOk</a><code> [get]</code></td></tr>
@@ -3290,6 +3294,28 @@ Properties</h2></td></tr>
 
 <p>Mirrors the owning <code><a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html#ac6db1bbbecd12fbb8011385bbdc654b1" title="Suspends this instance: the output is silenced and Csound stops performing, so no DSP work is done at...">CsoundUnity.pauseProcessing</a></code> flag, for the same reason as <a class="el" href="#a421c6419c779bc35b291b814c73998b5">Muted</a>. When set, those paths skip <code>PerformKsmps</code> entirely and output silence. </p>
 <p>They must nonetheless keep invoking the spin-fill callback that refreshes this flag: it is the only thing that can clear it again, so skipping it would make the pause impossible to lift. </p>
+
+</div>
+</div>
+<a id="adda48512d92ad9075bed9e1cd8d9647b" name="adda48512d92ad9075bed9e1cd8d9647b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adda48512d92ad9075bed9e1cd8d9647b">&#9670;&#160;</a></span>ResetGeneration</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">volatile int Csound.Unity.CsoundUnityBridge.ResetGeneration</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

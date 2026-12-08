@@ -470,6 +470,9 @@ Static Public Attributes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pac-methods" class="groupheader"><a id="pac-methods" name="pac-methods"></a>
 Package Functions</h2></td></tr>
+<tr class="memitem:a2aed9c0a8d0474fc8749644132b9e354" id="r_a2aed9c0a8d0474fc8749644132b9e354"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2aed9c0a8d0474fc8749644132b9e354">SyncAudioInputRoutesSnapshot</a> ()</td></tr>
+<tr class="memdesc:a2aed9c0a8d0474fc8749644132b9e354"><td class="mdescLeft">&#160;</td><td class="mdescRight">Publishes an immutable copy of <a class="el" href="#a0558e4e9ce36fc68ed975b2ebac59f97">audioInputRoutes</a> for the audio thread and bumps the topology generation so per-route fade and snapshot state resets cleanly on the next audio block.  <br /></td></tr>
+<tr class="memitem:afabee260615ddeee5f877a302532d003" id="r_afabee260615ddeee5f877a302532d003"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afabee260615ddeee5f877a302532d003">RequestAudioChannelSnapshots</a> ()</td></tr>
 <tr class="memitem:a3730ee1e06687d14a6f60a023eba4702" id="r_a3730ee1e06687d14a6f60a023eba4702"><td class="memItemLeft"><a class="el" href="class_csound_1_1_unity_1_1_csound_shared_buffer.html">CsoundSharedBuffer</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3730ee1e06687d14a6f60a023eba4702">GetPublishedAudioChannel</a> (string channelName)</td></tr>
 <tr class="memdesc:a3730ee1e06687d14a6f60a023eba4702"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the published snapshot buffer for <em>channelName</em> , or <code>null</code> if this instance has never published that channel.  <br /></td></tr>
 <tr class="memitem:a2b7379455e1924168d7880b6409ca431" id="r_a2b7379455e1924168d7880b6409ca431"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a2b7379455e1924168d7880b6409ca431">TryApplyPreset</a> (<a class="el" href="class_csound_1_1_unity_1_1_csound_unity_preset.html">CsoundUnityPreset</a> preset)</td></tr>
@@ -2137,7 +2140,7 @@ Events</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A reader, or <code>null</code> for an empty name. Call it once and keep the reader: each one carries its own position in the stream, so two readers on the same channel both receive every block. </dd></dl>
-<p>This is the supported way to take audio out of a channel. Reading <a class="el" href="#a08303b8dc58a01ccabd322308678eee1">namedAudioChannelDataDict</a> instead reaches the live working array, which another thread may be half-way through writing. </p>
+<p>This is the supported way to take audio out of a channel. Reading <a class="el" href="#a08303b8dc58a01ccabd322308678eee1">namedAudioChannelDataDict</a> instead reaches the live working array, which another thread may be half-way through writing. If this is the first reader, completed blocks become available as audio is rendered after the request. </p>
 
 </div>
 </div>
@@ -4142,6 +4145,31 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
 
 </div>
 </div>
+<a id="afabee260615ddeee5f877a302532d003" name="afabee260615ddeee5f877a302532d003"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afabee260615ddeee5f877a302532d003">&#9670;&#160;</a></span>RequestAudioChannelSnapshots()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Csound.Unity.CsoundUnity.RequestAudioChannelSnapshots </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ae00d7e82699668c05f937d7db3160913" name="ae00d7e82699668c05f937d7db3160913"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae00d7e82699668c05f937d7db3160913">&#9670;&#160;</a></span>ResetDspLoadStatistics()</h2>
 
@@ -5435,6 +5463,33 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
 </div><div class="memdoc">
 
 <p>Stops an in-progress morph started by <a class="el" href="#a8857f29ce87e10a746365876e4537bfc">MorphToPreset</a>. Channel values remain at whatever point the morph reached when stopped. </p>
+
+</div>
+</div>
+<a id="a2aed9c0a8d0474fc8749644132b9e354" name="a2aed9c0a8d0474fc8749644132b9e354"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2aed9c0a8d0474fc8749644132b9e354">&#9670;&#160;</a></span>SyncAudioInputRoutesSnapshot()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Csound.Unity.CsoundUnity.SyncAudioInputRoutesSnapshot </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Publishes an immutable copy of <a class="el" href="#a0558e4e9ce36fc68ed975b2ebac59f97">audioInputRoutes</a> for the audio thread and bumps the topology generation so per-route fade and snapshot state resets cleanly on the next audio block. </p>
 
 </div>
 </div>

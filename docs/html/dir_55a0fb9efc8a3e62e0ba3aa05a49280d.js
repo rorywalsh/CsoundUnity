@@ -41,5 +41,6 @@ var dir_55a0fb9efc8a3e62e0ba3aa05a49280d =
     [ "CsoundUnityPreset.cs", "_csound_unity_preset_8cs.html", "_csound_unity_preset_8cs" ],
     [ "CsoundWebGL.cs", "_csound_web_g_l_8cs.html", null ],
     [ "CsoundWorker.cs", "_csound_worker_8cs.html", "_csound_worker_8cs" ],
+    [ "MacroControl.cs", "_macro_control_8cs.html", "_macro_control_8cs" ],
     [ "SpoutRenderer.cs", "_spout_renderer_8cs.html", "_spout_renderer_8cs" ]
 ];

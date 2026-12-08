@@ -132,6 +132,7 @@ var annotated_dup =
         [ "CsoundWorker", "class_csound_1_1_unity_1_1_csound_worker.html", "class_csound_1_1_unity_1_1_csound_worker" ],
         [ "EnvironmentSettings", "class_csound_1_1_unity_1_1_environment_settings.html", "class_csound_1_1_unity_1_1_environment_settings" ],
         [ "INativeAudioInputProvider", "interface_csound_1_1_unity_1_1_i_native_audio_input_provider.html", "interface_csound_1_1_unity_1_1_i_native_audio_input_provider" ],
+        [ "MacroControl", "class_csound_1_1_unity_1_1_macro_control.html", "class_csound_1_1_unity_1_1_macro_control" ],
         [ "SpoutRenderer", "struct_csound_1_1_unity_1_1_spout_renderer.html", "struct_csound_1_1_unity_1_1_spout_renderer" ]
       ] ]
     ] ]

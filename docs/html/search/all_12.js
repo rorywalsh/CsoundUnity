@@ -242,6 +242,7 @@ var searchData=
   ['swarmnextnotetime_239',['swarmNextNoteTime',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_playable_behaviour_1_1_scheduler_checkpoint.html#a55a741c5c028dbf6ee424d05f4c69d2d',1,'Csound::Unity::Timelines::CsoundUnityScorePlayableBehaviour::SchedulerCheckpoint']]],
   ['swarmnotedurationvariation_240',['swarmNoteDurationVariation',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_playable_behaviour.html#af0d09c4dd91ce6f420c85ccd45853f0d',1,'Csound::Unity::Timelines::CsoundUnityScorePlayableBehaviour']]],
   ['swarmpitchspread_241',['swarmPitchSpread',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_playable_behaviour.html#ab04df779241bb0870b4c9f6e89efa307',1,'Csound::Unity::Timelines::CsoundUnityScorePlayableBehaviour']]],
-  ['syncnamedaudiochanneldata_242',['SyncNamedAudioChannelData',['../class_csound_1_1_unity_1_1_csound_unity_child.html#a24167f51edbb7843bceb4e4fb30fdc68',1,'Csound::Unity::CsoundUnityChild']]],
-  ['systemdefaultdeviceindex_243',['SystemDefaultDeviceIndex',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#ae01a9bb01f7e0c717a901f0c88507882',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]]
+  ['syncaudioinputroutessnapshot_242',['SyncAudioInputRoutesSnapshot',['../class_csound_1_1_unity_1_1_csound_unity.html#a2aed9c0a8d0474fc8749644132b9e354',1,'Csound::Unity::CsoundUnity']]],
+  ['syncnamedaudiochanneldata_243',['SyncNamedAudioChannelData',['../class_csound_1_1_unity_1_1_csound_unity_child.html#a24167f51edbb7843bceb4e4fb30fdc68',1,'Csound::Unity::CsoundUnityChild']]],
+  ['systemdefaultdeviceindex_244',['SystemDefaultDeviceIndex',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#ae01a9bb01f7e0c717a901f0c88507882',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]]
 ];

@@ -120,6 +120,7 @@ var hierarchy =
       [ "Csound.Unity.Timelines.CsoundUnityChannelPlayableClip", "class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_channel_playable_clip.html", null ],
       [ "Csound.Unity.Timelines.CsoundUnityScorePlayableClip", "class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_playable_clip.html", null ]
     ] ],
+    [ "Csound.Unity.MacroControl", "class_csound_1_1_unity_1_1_macro_control.html", null ],
     [ "Csound.Unity.MIDI.Internal.MidiPacketSplitter", "class_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_packet_splitter.html", null ],
     [ "MonoBehaviour", null, [
       [ "Csound.Unity.CsoundUnity", "class_csound_1_1_unity_1_1_csound_unity.html", null ],

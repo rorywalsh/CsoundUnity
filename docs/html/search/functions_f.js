@@ -120,5 +120,6 @@ var searchData=
   ['stoprecording_117',['StopRecording',['../class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_output_recorder.html#a85170a8c573d5044e8b36381469b9d78',1,'Csound::Unity::Utilities::MonoBehaviours::AudioOutputRecorder']]],
   ['stretchfill_118',['StretchFill',['../class_csound_1_1_unity_1_1_timelines_1_1_sequencer_u_i_base.html#a27fbdb2989ea8d00a521be705be09f31',1,'Csound::Unity::Timelines::SequencerUIBase']]],
   ['supportssamplerate_119',['SupportsSampleRate',['../struct_csound_1_1_unity_1_1_native_audio_input_1_1_audio_input_device.html#a3841b3c1ab24bd2f08b24b49a4800fdb',1,'Csound::Unity::NativeAudioInput::AudioInputDevice']]],
-  ['syncnamedaudiochanneldata_120',['SyncNamedAudioChannelData',['../class_csound_1_1_unity_1_1_csound_unity_child.html#a24167f51edbb7843bceb4e4fb30fdc68',1,'Csound::Unity::CsoundUnityChild']]]
+  ['syncaudioinputroutessnapshot_120',['SyncAudioInputRoutesSnapshot',['../class_csound_1_1_unity_1_1_csound_unity.html#a2aed9c0a8d0474fc8749644132b9e354',1,'Csound::Unity::CsoundUnity']]],
+  ['syncnamedaudiochanneldata_121',['SyncNamedAudioChannelData',['../class_csound_1_1_unity_1_1_csound_unity_child.html#a24167f51edbb7843bceb4e4fb30fdc68',1,'Csound::Unity::CsoundUnityChild']]]
 ];

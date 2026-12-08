@@ -58,8 +58,9 @@ var searchData=
   ['outputchannels_55',['OutputChannels',['../class_csound_1_1_unity_1_1_csound_unity.html#a5c31c1677240fd70511ed52c94aceca3',1,'Csound.Unity.CsoundUnity.OutputChannels'],['../class_csound_1_1_unity_1_1_csound_unity_child.html#ad247f4827fd695103cd245e3b4cb042c',1,'Csound.Unity.CsoundUnityChild.OutputChannels']]],
   ['outputfolder_56',['outputFolder',['../class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_output_recorder.html#a782b9b42bbfb3cba5e7753352e58ae4f',1,'Csound::Unity::Utilities::MonoBehaviours::AudioOutputRecorder']]],
   ['outputgain_57',['OutputGain',['../class_csound_1_1_unity_1_1_csound_unity_bridge.html#a222a6e727952b1754c7cf9289551803b',1,'Csound::Unity::CsoundUnityBridge']]],
-  ['outypes_58',['outypes',['../class_csound_1_1_unity_1_1_csound_unity_bridge_1_1_opcode_argument_types.html#a92bafd5d4609d6bd18660d78a2034fe3',1,'Csound::Unity::CsoundUnityBridge::OpcodeArgumentTypes']]],
-  ['overlap_59',['Overlap',['../struct_csound_1_1_unity_1_1_csound_pvs_channel_info.html#ae0ac2585ad14e76142d06cc77951995a',1,'Csound::Unity::CsoundPvsChannelInfo']]],
-  ['overridesamplingrate_60',['overrideSamplingRate',['../class_csound_1_1_unity_1_1_csound_unity.html#a36b67511c60dff0c637f214204efdfd4',1,'Csound::Unity::CsoundUnity']]],
-  ['overruncount_61',['OverrunCount',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#a38ea91bb9f04a637e3ba3ecda3500111',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]]
+  ['outputsegmentcallback_58',['OutputSegmentCallback',['../class_csound_1_1_unity_1_1_csound_bridge_registry.html#a15c82e778750632bf1d13a4bc018712d',1,'Csound::Unity::CsoundBridgeRegistry']]],
+  ['outypes_59',['outypes',['../class_csound_1_1_unity_1_1_csound_unity_bridge_1_1_opcode_argument_types.html#a92bafd5d4609d6bd18660d78a2034fe3',1,'Csound::Unity::CsoundUnityBridge::OpcodeArgumentTypes']]],
+  ['overlap_60',['Overlap',['../struct_csound_1_1_unity_1_1_csound_pvs_channel_info.html#ae0ac2585ad14e76142d06cc77951995a',1,'Csound::Unity::CsoundPvsChannelInfo']]],
+  ['overridesamplingrate_61',['overrideSamplingRate',['../class_csound_1_1_unity_1_1_csound_unity.html#a36b67511c60dff0c637f214204efdfd4',1,'Csound::Unity::CsoundUnity']]],
+  ['overruncount_62',['OverrunCount',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#a38ea91bb9f04a637e3ba3ecda3500111',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]]
 ];

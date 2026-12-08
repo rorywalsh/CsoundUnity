@@ -126,7 +126,7 @@ Static Package Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Shared static registry of <a class="el" href="class_csound_1_1_unity_1_1_csound_child_entry.html">CsoundChildEntry</a> objects for the <a class="el" href="class_csound_1_1_unity_1_1_csound_unity_child.html">CsoundUnityChild</a> IAudioGenerator path. </p>
-<p>Mirrors the design of <a class="el" href="class_csound_1_1_unity_1_1_csound_bridge_registry.html">CsoundBridgeRegistry</a>: each child stores only an integer ID in its unmanaged <a class="el" href="struct_csound_1_1_unity_1_1_csound_child_realtime.html">CsoundChildRealtime</a> struct and looks up the managed entry at audio-thread time. </p>
+<p>Mirrors the design of <a class="el" href="class_csound_1_1_unity_1_1_csound_bridge_registry.html">CsoundBridgeRegistry</a>: each child stores only an integer ID in its unmanaged <a class="el" href="struct_csound_1_1_unity_1_1_csound_child_realtime.html">CsoundChildRealtime</a> struct and looks up the managed entry at audio-thread time using a lock-free copy-on-write array swap. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a1599c4601a13dee6de93e906921b51b4" name="a1599c4601a13dee6de93e906921b51b4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1599c4601a13dee6de93e906921b51b4">&#9670;&#160;</a></span>GetEntry()</h2>

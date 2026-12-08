@@ -115,21 +115,23 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_csound_1
 <p>Shared static registry of Csound bridges for the IAudioGenerator path.  
  <a href="#details">More...</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pac-methods" class="groupheader"><a id="pac-methods" name="pac-methods"></a>
+Package Functions</h2></td></tr>
+<tr class="memitem:a15c82e778750632bf1d13a4bc018712d" id="r_a15c82e778750632bf1d13a4bc018712d"><td class="memItemLeft">delegate void&#160;</td><td class="memItemRight"><a class="el" href="#a15c82e778750632bf1d13a4bc018712d">OutputSegmentCallback</a> (int frameOffset, int periodOffset, int count, int blockFrames, bool newPeriod)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pac-static-methods" class="groupheader"><a id="pac-static-methods" name="pac-static-methods"></a>
 Static Package Functions</h2></td></tr>
 <tr class="memitem:a9d3533ad540e57c54eee35d041b211e1" id="r_a9d3533ad540e57c54eee35d041b211e1"><td class="memItemLeft">static int&#160;</td><td class="memItemRight"><a class="el" href="#a9d3533ad540e57c54eee35d041b211e1">Register</a> (<a class="el" href="class_csound_1_1_unity_1_1_csound_unity_bridge.html">CsoundUnityBridge</a> bridge)</td></tr>
-<tr class="memdesc:a9d3533ad540e57c54eee35d041b211e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers a bridge (and an optional command queue) and returns the stable integer ID that <a class="el" href="struct_csound_1_1_unity_1_1_csound_realtime.html#a87bd7116336b61c65a827cb56dbb09b0">CsoundRealtime.InstanceId</a> and <a class="el" href="struct_csound_1_1_unity_1_1_csound_control.html#a4f6d6e60049b97a7c70d57866c7c9f17">CsoundControl.InstanceId</a> must store.  <br /></td></tr>
+<tr class="memdesc:a9d3533ad540e57c54eee35d041b211e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers a bridge and returns the stable integer ID that <a class="el" href="struct_csound_1_1_unity_1_1_csound_realtime.html#a87bd7116336b61c65a827cb56dbb09b0">CsoundRealtime.InstanceId</a> and <a class="el" href="struct_csound_1_1_unity_1_1_csound_control.html#a4f6d6e60049b97a7c70d57866c7c9f17">CsoundControl.InstanceId</a> store. Thread-safe against concurrent audio-thread reads from already-running instances.  <br /></td></tr>
 <tr class="memitem:a9abb79179beb40111beb15fc4ab4059e" id="r_a9abb79179beb40111beb15fc4ab4059e"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a9abb79179beb40111beb15fc4ab4059e">Unregister</a> (int id)</td></tr>
-<tr class="memdesc:a9abb79179beb40111beb15fc4ab4059e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Nulls out the slot at <em>id</em>  so that any in-flight audio-thread call to <a class="el" href="#ad58df069cfbe6ecb3ad6d709e10c1761">GetBridge</a> returns <code>null</code> (→ silence) after teardown. Does <b>not</b> shrink the lists; IDs remain stable.  <br /></td></tr>
-<tr class="memitem:a81fa31869effdd09e570d6630fc73f77" id="r_a81fa31869effdd09e570d6630fc73f77"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a81fa31869effdd09e570d6630fc73f77">RegisterSpinFillCallback</a> (int id, System.Action&lt; int &gt; callback)</td></tr>
-<tr class="memdesc:a81fa31869effdd09e570d6630fc73f77"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers an action to be called <b>before</b> each <code>PerformKsmps</code> for instance <em>id</em> . The int argument is the buffer-frame offset at which the new ksmps block begins.  <br /></td></tr>
+<tr class="memdesc:a9abb79179beb40111beb15fc4ab4059e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Nulls out the slot at <em>id</em>  so that any in-flight audio-thread call to <a class="el" href="#ad58df069cfbe6ecb3ad6d709e10c1761">GetBridge</a> returns <code>null</code> (→ silence) after teardown. Does <b>not</b> shrink the array; IDs remain stable.  <br /></td></tr>
+<tr class="memitem:a86e0f3650dc5b9e841369795d6cd333d" id="r_a86e0f3650dc5b9e841369795d6cd333d"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a86e0f3650dc5b9e841369795d6cd333d">RegisterSpinFillCallback</a> (int id, Action&lt; int &gt; callback)</td></tr>
+<tr class="memdesc:a86e0f3650dc5b9e841369795d6cd333d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers an action to be called <b>before</b> each <code>PerformKsmps</code> for instance <em>id</em> . The int argument is the buffer-frame offset at which the new ksmps block begins.  <br /></td></tr>
 <tr class="memitem:a876485d9a8cf9de5a49a0e61b40c9cf8" id="r_a876485d9a8cf9de5a49a0e61b40c9cf8"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a876485d9a8cf9de5a49a0e61b40c9cf8">InvokeSpinFillCallback</a> (int id, int bufferFrameOffset)</td></tr>
 <tr class="memdesc:a876485d9a8cf9de5a49a0e61b40c9cf8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invoked by <a class="el" href="struct_csound_1_1_unity_1_1_csound_realtime.html">CsoundRealtime</a> on the audio thread immediately before each <code>PerformKsmps</code>.  <br /></td></tr>
-<tr class="memitem:a2a8de01d4abc0a9bd83b674e625b64df" id="r_a2a8de01d4abc0a9bd83b674e625b64df"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a2a8de01d4abc0a9bd83b674e625b64df">RegisterKsmpsCallback</a> (int id, System.Action&lt; int &gt; callback)</td></tr>
-<tr class="memdesc:a2a8de01d4abc0a9bd83b674e625b64df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers an action to be called after each <code>PerformKsmps</code> for instance <em>id</em> . The int argument is the buffer-frame offset at which the new ksmps block begins.  <br /></td></tr>
-<tr class="memitem:a73f76631c0c887ef1f15200433a0a73a" id="r_a73f76631c0c887ef1f15200433a0a73a"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a73f76631c0c887ef1f15200433a0a73a">InvokeKsmpsCallback</a> (int id, int bufferFrameOffset)</td></tr>
-<tr class="memdesc:a73f76631c0c887ef1f15200433a0a73a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invoked by <a class="el" href="struct_csound_1_1_unity_1_1_csound_realtime.html">CsoundRealtime</a> on the audio thread after each successful <code>PerformKsmps</code>.  <br /></td></tr>
-<tr class="memitem:a315e0664ac0988c66d0b333ed5e3e6bc" id="r_a315e0664ac0988c66d0b333ed5e3e6bc"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a315e0664ac0988c66d0b333ed5e3e6bc">RegisterPerformanceFinishedCallback</a> (int id, System.Action callback)</td></tr>
+<tr class="memitem:a8426bb49dce4485fa9db82f5a36504fd" id="r_a8426bb49dce4485fa9db82f5a36504fd"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a8426bb49dce4485fa9db82f5a36504fd">RegisterOutputCallback</a> (int id, <a class="el" href="#a15c82e778750632bf1d13a4bc018712d">OutputSegmentCallback</a> callback)</td></tr>
+<tr class="memitem:aa02549519518a0fe889a1a83ce7b0e95" id="r_aa02549519518a0fe889a1a83ce7b0e95"><td class="memItemLeft">static <a class="el" href="#a15c82e778750632bf1d13a4bc018712d">OutputSegmentCallback</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa02549519518a0fe889a1a83ce7b0e95">GetOutputCallback</a> (int id)</td></tr>
+<tr class="memitem:a7c0d335a4a116b69ea4bb5cea3ad4e3d" id="r_a7c0d335a4a116b69ea4bb5cea3ad4e3d"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a7c0d335a4a116b69ea4bb5cea3ad4e3d">RegisterPerformanceFinishedCallback</a> (int id, Action callback)</td></tr>
 <tr class="memitem:a28a63fe0810ca293945b057270ba414a" id="r_a28a63fe0810ca293945b057270ba414a"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a28a63fe0810ca293945b057270ba414a">InvokePerformanceFinishedCallback</a> (int id)</td></tr>
 <tr class="memitem:ad58df069cfbe6ecb3ad6d709e10c1761" id="r_ad58df069cfbe6ecb3ad6d709e10c1761"><td class="memItemLeft">static <a class="el" href="class_csound_1_1_unity_1_1_csound_unity_bridge.html">CsoundUnityBridge</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad58df069cfbe6ecb3ad6d709e10c1761">GetBridge</a> (int id)</td></tr>
 <tr class="memdesc:ad58df069cfbe6ecb3ad6d709e10c1761"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the bridge at <em>id</em> , or <code>null</code> if not found.  <br /></td></tr>
@@ -137,7 +139,7 @@ Static Package Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Shared static registry of Csound bridges for the IAudioGenerator path. </p>
 <p><a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html">CsoundUnity</a> registers its bridge here, on the <a class="el" href="namespace_csound_1_1_unity.html#a3c464381227b9e55c51724ba8d42693ea381401015b75425e963b7f6c3133668c">AudioPath.IAudioGenerator</a> and <a class="el" href="namespace_csound_1_1_unity.html#a3c464381227b9e55c51724ba8d42693ea20e95b9e1eca8e60841512403b34c321">AudioPath.RootOutput</a> paths, so that the fully <b>unmanaged</b> <a class="el" href="struct_csound_1_1_unity_1_1_csound_realtime.html">CsoundRealtime</a> and <a class="el" href="struct_csound_1_1_unity_1_1_csound_root_realtime.html">CsoundRootRealtime</a> structs can resolve it by integer index on the audio thread, without holding any managed references themselves. </p>
-<p>Slots are never removed from the lists — they are nulled on unregister — so IDs stay stable for as long as the lists do. That is one Play session: <a class="el" href="">ResetForNewPlaySession</a> clears them at each start, because with domain reload disabled the statics outlive a session and would otherwise carry dead slots into the next one. </p>
+<p>Slots are never removed from the backing array — they are nulled on unregister — so IDs stay stable for as long as the Play session lasts. Array growth uses copy-on-write reference swaps under <a class="el" href="">_writeLock</a> so audio-thread lookups remain completely lock-free even when new instances initialize mid-session. <a class="el" href="">ResetForNewPlaySession</a> clears the array on each Play start when domain reload is disabled. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="ad58df069cfbe6ecb3ad6d709e10c1761" name="ad58df069cfbe6ecb3ad6d709e10c1761"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad58df069cfbe6ecb3ad6d709e10c1761">&#9670;&#160;</a></span>GetBridge()</h2>
@@ -166,8 +168,8 @@ Static Package Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a73f76631c0c887ef1f15200433a0a73a" name="a73f76631c0c887ef1f15200433a0a73a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a73f76631c0c887ef1f15200433a0a73a">&#9670;&#160;</a></span>InvokeKsmpsCallback()</h2>
+<a id="aa02549519518a0fe889a1a83ce7b0e95" name="aa02549519518a0fe889a1a83ce7b0e95"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa02549519518a0fe889a1a83ce7b0e95">&#9670;&#160;</a></span>GetOutputCallback()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -176,14 +178,10 @@ Static Package Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void Csound.Unity.CsoundBridgeRegistry.InvokeKsmpsCallback </td>
+          <td class="memname"><a class="el" href="#a15c82e778750632bf1d13a4bc018712d">OutputSegmentCallback</a> Csound.Unity.CsoundBridgeRegistry.GetOutputCallback </td>
           <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>bufferFrameOffset</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -192,8 +190,6 @@ Static Package Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Invoked by <a class="el" href="struct_csound_1_1_unity_1_1_csound_realtime.html">CsoundRealtime</a> on the audio thread after each successful <code>PerformKsmps</code>. </p>
 
 </div>
 </div>
@@ -253,6 +249,50 @@ Static Package Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a15c82e778750632bf1d13a4bc018712d" name="a15c82e778750632bf1d13a4bc018712d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a15c82e778750632bf1d13a4bc018712d">&#9670;&#160;</a></span>OutputSegmentCallback()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">delegate void Csound.Unity.CsoundBridgeRegistry.OutputSegmentCallback </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>frameOffset</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>periodOffset</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>blockFrames</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>newPeriod</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a9d3533ad540e57c54eee35d041b211e1" name="a9d3533ad540e57c54eee35d041b211e1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9d3533ad540e57c54eee35d041b211e1">&#9670;&#160;</a></span>Register()</h2>
 
@@ -276,13 +316,12 @@ Static Package Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Registers a bridge (and an optional command queue) and returns the stable integer ID that <a class="el" href="struct_csound_1_1_unity_1_1_csound_realtime.html#a87bd7116336b61c65a827cb56dbb09b0">CsoundRealtime.InstanceId</a> and <a class="el" href="struct_csound_1_1_unity_1_1_csound_control.html#a4f6d6e60049b97a7c70d57866c7c9f17">CsoundControl.InstanceId</a> must store. </p>
-<p>Always called on the main thread, before the audio system starts producing frames — no additional synchronisation is needed. </p>
+<p>Registers a bridge and returns the stable integer ID that <a class="el" href="struct_csound_1_1_unity_1_1_csound_realtime.html#a87bd7116336b61c65a827cb56dbb09b0">CsoundRealtime.InstanceId</a> and <a class="el" href="struct_csound_1_1_unity_1_1_csound_control.html#a4f6d6e60049b97a7c70d57866c7c9f17">CsoundControl.InstanceId</a> store. Thread-safe against concurrent audio-thread reads from already-running instances. </p>
 
 </div>
 </div>
-<a id="a2a8de01d4abc0a9bd83b674e625b64df" name="a2a8de01d4abc0a9bd83b674e625b64df"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2a8de01d4abc0a9bd83b674e625b64df">&#9670;&#160;</a></span>RegisterKsmpsCallback()</h2>
+<a id="a8426bb49dce4485fa9db82f5a36504fd" name="a8426bb49dce4485fa9db82f5a36504fd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8426bb49dce4485fa9db82f5a36504fd">&#9670;&#160;</a></span>RegisterOutputCallback()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -291,14 +330,14 @@ Static Package Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void Csound.Unity.CsoundBridgeRegistry.RegisterKsmpsCallback </td>
+          <td class="memname">void Csound.Unity.CsoundBridgeRegistry.RegisterOutputCallback </td>
           <td>(</td>
           <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">System.Action&lt; int &gt;</td>          <td class="paramname"><span class="paramname"><em>callback</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="#a15c82e778750632bf1d13a4bc018712d">OutputSegmentCallback</a></td>          <td class="paramname"><span class="paramname"><em>callback</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -308,12 +347,10 @@ Static Package Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Registers an action to be called after each <code>PerformKsmps</code> for instance <em>id</em> . The int argument is the buffer-frame offset at which the new ksmps block begins. </p>
-
 </div>
 </div>
-<a id="a315e0664ac0988c66d0b333ed5e3e6bc" name="a315e0664ac0988c66d0b333ed5e3e6bc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a315e0664ac0988c66d0b333ed5e3e6bc">&#9670;&#160;</a></span>RegisterPerformanceFinishedCallback()</h2>
+<a id="a7c0d335a4a116b69ea4bb5cea3ad4e3d" name="a7c0d335a4a116b69ea4bb5cea3ad4e3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c0d335a4a116b69ea4bb5cea3ad4e3d">&#9670;&#160;</a></span>RegisterPerformanceFinishedCallback()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -329,7 +366,7 @@ Static Package Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">System.Action</td>          <td class="paramname"><span class="paramname"><em>callback</em></span>&#160;)</td>
+          <td class="paramtype">Action</td>          <td class="paramname"><span class="paramname"><em>callback</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -341,8 +378,8 @@ Static Package Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a81fa31869effdd09e570d6630fc73f77" name="a81fa31869effdd09e570d6630fc73f77"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a81fa31869effdd09e570d6630fc73f77">&#9670;&#160;</a></span>RegisterSpinFillCallback()</h2>
+<a id="a86e0f3650dc5b9e841369795d6cd333d" name="a86e0f3650dc5b9e841369795d6cd333d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a86e0f3650dc5b9e841369795d6cd333d">&#9670;&#160;</a></span>RegisterSpinFillCallback()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -358,7 +395,7 @@ Static Package Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">System.Action&lt; int &gt;</td>          <td class="paramname"><span class="paramname"><em>callback</em></span>&#160;)</td>
+          <td class="paramtype">Action&lt; int &gt;</td>          <td class="paramname"><span class="paramname"><em>callback</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -395,7 +432,7 @@ Static Package Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Nulls out the slot at <em>id</em>  so that any in-flight audio-thread call to <a class="el" href="#ad58df069cfbe6ecb3ad6d709e10c1761">GetBridge</a> returns <code>null</code> (→ silence) after teardown. Does <b>not</b> shrink the lists; IDs remain stable. </p>
+<p>Nulls out the slot at <em>id</em>  so that any in-flight audio-thread call to <a class="el" href="#ad58df069cfbe6ecb3ad6d709e10c1761">GetBridge</a> returns <code>null</code> (→ silence) after teardown. Does <b>not</b> shrink the array; IDs remain stable. </p>
 
 </div>
 </div>
