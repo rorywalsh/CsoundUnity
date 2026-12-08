@@ -435,7 +435,14 @@ namespace Csound.Unity.NativeAudioInput
         private volatile int  _shortReads;
         private volatile int  _framesMissing;
         private long          _framesConsumed;
-        private bool          _primed;
+        private volatile bool _primed;
+
+        // Audio-thread teardown gate: FillSpinBuffer increments _audioInFlight before checking
+        // _audioGateOpen, and Close() waits until _audioInFlight reaches 0 before calling cni_close().
+        private volatile bool _audioGateOpen;
+        private int           _audioInFlight;
+        private Coroutine     _checkCaptureCoroutine;
+        private Coroutine     _adaptCushionCoroutine;
 
         /// <summary>True while bringing an overfull ring back down to the cushion, across as many
         /// callbacks as that takes.</summary>
@@ -535,6 +542,14 @@ namespace Csound.Unity.NativeAudioInput
             if (!_isInitialized)
                 OnCsoundInitialized();
         }
+
+#if UNITY_ANDROID
+        private void Update()
+        {
+            if (_usingFallback && _fallback != null)
+                _fallback.PumpFromMainThread();
+        }
+#endif
 
         private void OnDestroy()
         {
@@ -752,13 +767,16 @@ namespace Csound.Unity.NativeAudioInput
                 _trimCeiling    = _primeFrames + _bandUnit * 2;
                 InputLatencyFrames = NativeAudioInputBridge.cni_get_input_latency_frames();
                 State = NativeInputState.Running;
+                _audioGateOpen = true;
                 // Register as the spin buffer provider — audio thread will call FillSpinBuffer.
                 _csound.nativeAudioInputProvider = this;
                 Debug.Log($"[CsoundUnityNativeAudioInput] Native input opened: device {_device}, " +
                           $"{_channelCount}ch, {EffectiveSampleRate:F0} Hz, latency {InputLatencyMs:F1} ms.");
                 WarnIfSampleRatesDiffer();
-                StartCoroutine(CheckCaptureStarted());
-                StartCoroutine(AdaptCushionWhileStarving());
+                if (_checkCaptureCoroutine != null) StopCoroutine(_checkCaptureCoroutine);
+                if (_adaptCushionCoroutine != null) StopCoroutine(_adaptCushionCoroutine);
+                _checkCaptureCoroutine = StartCoroutine(CheckCaptureStarted());
+                _adaptCushionCoroutine = StartCoroutine(AdaptCushionWhileStarving());
                 return;
             }
 
@@ -784,6 +802,7 @@ namespace Csound.Unity.NativeAudioInput
                 _usingFallback     = true;
                 InputLatencyFrames = (int)(_sampleRate * 0.05f); // ~50 ms estimate
                 State              = NativeInputState.Fallback;
+                _audioGateOpen     = true;
                 _csound.nativeAudioInputProvider = this;
                 Debug.Log("[CsoundUnityNativeAudioInput] Using Unity Microphone fallback.");
                 return;
@@ -802,9 +821,22 @@ namespace Csound.Unity.NativeAudioInput
         public void Close()
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
-            // Unregister from ProcessBlock first so no more FillSpinBuffer calls arrive.
+            if (_checkCaptureCoroutine != null) { StopCoroutine(_checkCaptureCoroutine); _checkCaptureCoroutine = null; }
+            if (_adaptCushionCoroutine != null) { StopCoroutine(_adaptCushionCoroutine); _adaptCushionCoroutine = null; }
+
+            // Close the gate and unregister from ProcessBlock first so no new FillSpinBuffer calls enter,
+            // then wait for any in-flight audio-thread call to exit before tearing down native state.
+            _audioGateOpen = false;
             if (_csound)
                 _csound.nativeAudioInputProvider = null;
+
+            var deadline = System.Diagnostics.Stopwatch.GetTimestamp() + (System.Diagnostics.Stopwatch.Frequency / 5); // 200 ms
+            var spin = new System.Threading.SpinWait();
+            while (System.Threading.Volatile.Read(ref _audioInFlight) > 0 &&
+                   System.Diagnostics.Stopwatch.GetTimestamp() < deadline)
+            {
+                spin.SpinOnce();
+            }
 
             // No device, no device rate. The native layer puts a rate it changed back on close, so
             // holding the old value here would only misreport the next open.
@@ -846,6 +878,24 @@ namespace Csound.Unity.NativeAudioInput
         /// <param name="ksmpsLen">How many frames Csound is about to read.</param>
         /// <param name="nchnlsInput">The csd's number of input channels.</param>
         public void FillSpinBuffer(int ksmpsLen, uint nchnlsInput)
+        {
+            System.Threading.Interlocked.Increment(ref _audioInFlight);
+            if (!_audioGateOpen)
+            {
+                System.Threading.Interlocked.Decrement(ref _audioInFlight);
+                return;
+            }
+            try
+            {
+                FillSpinBufferCore(ksmpsLen, nchnlsInput);
+            }
+            finally
+            {
+                System.Threading.Interlocked.Decrement(ref _audioInFlight);
+            }
+        }
+
+        private void FillSpinBufferCore(int ksmpsLen, uint nchnlsInput)
         {
             _fillCalls++;
             if (ksmpsLen <= 0) return;

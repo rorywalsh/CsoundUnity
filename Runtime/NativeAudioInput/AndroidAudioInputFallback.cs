@@ -18,6 +18,7 @@ THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #if !UNITY_WEBGL || UNITY_EDITOR
 
 using System;
+using System.Threading;
 using UnityEngine;
 
 namespace Csound.Unity.NativeAudioInput
@@ -26,16 +27,29 @@ namespace Csound.Unity.NativeAudioInput
     /// Fallback audio input for Android devices that cannot use AAudio (API &lt; 26).
     /// Uses Unity's <see cref="Microphone"/> API, which works on all Android versions
     /// but has higher latency than AAudio.
+    /// <para>
+    /// Unity's <see cref="Microphone.GetPosition"/> and <see cref="AudioClip.GetData"/> are
+    /// main-thread-only APIs, so <see cref="PumpFromMainThread"/> drains captured samples on
+    /// <c>Update</c> into a lock-free SPSC ring buffer that <see cref="ReadFrames"/> consumes
+    /// safely on the audio thread.
+    /// </para>
     /// </summary>
     internal class AndroidAudioInputFallback : IDisposable
     {
         private AudioClip _clip;
-        private int       _readPosition;
+        private int       _clipReadPosition;
+        private int       _clipChannels = 1;
         private int       _sampleRate;
         private float[]   _stagingBuffer;
         private string    _deviceName;
 
         private const int ClipDurationSeconds = 2; // ring clip duration
+        private const int RingCapacity        = 16384; // power of two (~340 ms at 48 kHz)
+        private const int RingMask            = RingCapacity - 1;
+
+        private readonly float[] _ring = new float[RingCapacity];
+        private int _ringWrite;
+        private int _ringRead;
 
         /// <summary>Device name shown in the status UI.</summary>
         public string DeviceName => _deviceName ?? "Default Microphone (Fallback)";
@@ -65,57 +79,92 @@ namespace Csound.Unity.NativeAudioInput
                 return false;
             }
 
-            // Wait until recording has started (position > 0).
-            int timeout = 1000; // ms
-            while (Microphone.GetPosition(deviceName) == 0 && timeout > 0)
-            {
-                System.Threading.Thread.Sleep(1);
-                timeout--;
-            }
-
-            _readPosition = Microphone.GetPosition(deviceName);
+            _clipChannels = Mathf.Max(1, _clip.channels);
+            _clipReadPosition = Microphone.GetPosition(deviceName);
+            Volatile.Write(ref _ringWrite, 0);
+            Volatile.Write(ref _ringRead, 0);
             Debug.Log($"[NativeAudioInput] Fallback microphone started: '{DeviceName}', " +
-                      $"{_sampleRate} Hz mono.");
+                      $"{_sampleRate} Hz ({_clipChannels}ch).");
             return true;
         }
 
         /// <summary>
-        /// Reads up to <paramref name="frameCount"/> frames into <paramref name="dest"/>.
-        /// Interleaves mono mic signal across <paramref name="destChannelCount"/> channels.
-        /// Must be safe to call from the audio thread (reads AudioClip data via GetData).
-        /// Returns the number of frames written.
+        /// Copies newly recorded samples from Unity's <see cref="AudioClip"/> into the lock-free
+        /// ring buffer. Call from Unity's main thread (<c>Update</c>).
+        /// </summary>
+        public void PumpFromMainThread()
+        {
+            if (_clip == null) return;
+
+            int clipSamples = _clip.samples;
+            if (clipSamples <= 0) return;
+
+            int writePos = Microphone.GetPosition(_deviceName);
+            if (writePos < 0) return;
+
+            int available = (writePos - _clipReadPosition + clipSamples) % clipSamples;
+            if (available <= 0) return;
+
+            int maxCopy = Math.Min(available, RingCapacity - 1);
+            int neededSamples = maxCopy * _clipChannels;
+            if (_stagingBuffer == null || _stagingBuffer.Length < neededSamples)
+                _stagingBuffer = new float[neededSamples];
+
+            // AudioClip.GetData wraps around the end of the clip automatically.
+            _clip.GetData(_stagingBuffer, _clipReadPosition);
+            _clipReadPosition = (_clipReadPosition + maxCopy) % clipSamples;
+
+            int ringWrite = _ringWrite;
+            int ringRead  = Volatile.Read(ref _ringRead);
+            int free      = (RingCapacity - 1) - (ringWrite - ringRead);
+            if (free < maxCopy)
+            {
+                // Drop oldest unread frames so the audio thread stays close to live input.
+                int skip = maxCopy - free;
+                Volatile.Write(ref _ringRead, ringRead + skip);
+            }
+
+            for (int f = 0; f < maxCopy; f++)
+            {
+                _ring[ringWrite & RingMask] = _stagingBuffer[f * _clipChannels];
+                ringWrite++;
+            }
+
+            Volatile.Write(ref _ringWrite, ringWrite);
+        }
+
+        /// <summary>
+        /// Reads up to <paramref name="frameCount"/> frames from the lock-free ring buffer into
+        /// <paramref name="dest"/>, spreading mono samples across <paramref name="destChannelCount"/>.
+        /// Safe to call from the audio thread: never calls Unity main-thread APIs and never allocates.
         /// </summary>
         public int ReadFrames(float[] dest, int frameCount, int destChannelCount)
         {
-            if (_clip == null || dest == null) return 0;
+            if (dest == null || frameCount <= 0 || destChannelCount <= 0) return 0;
 
-            // Resize staging buffer if needed (avoid alloc on audio thread after first call).
-            int needed = frameCount;
-            if (_stagingBuffer == null || _stagingBuffer.Length < needed)
-                _stagingBuffer = new float[needed];
+            int ringWrite = Volatile.Read(ref _ringWrite);
+            int ringRead  = Volatile.Read(ref _ringRead);
+            int available = ringWrite - ringRead;
+            if (available < 0) available = 0;
 
-            int writePos   = Microphone.GetPosition(_deviceName);
-            int available  = (writePos - _readPosition + _clip.samples) % _clip.samples;
-            int toRead     = Mathf.Min(frameCount, available);
-
+            int toRead = available < frameCount ? available : frameCount;
             if (toRead <= 0)
             {
                 Array.Clear(dest, 0, frameCount * destChannelCount);
                 return 0;
             }
 
-            _clip.GetData(_stagingBuffer, _readPosition);
-            _readPosition = (_readPosition + toRead) % _clip.samples;
-
-            // Spread mono mic across all requested output channels.
             for (int f = 0; f < toRead; f++)
             {
-                float s = _stagingBuffer[f];
+                float s = _ring[ringRead & RingMask];
+                ringRead++;
+                int baseIdx = f * destChannelCount;
                 for (int ch = 0; ch < destChannelCount; ch++)
-                    dest[f * destChannelCount + ch] = s;
+                    dest[baseIdx + ch] = s;
             }
 
-            // Zero-fill frames we couldn't supply.
+            Volatile.Write(ref _ringRead, ringRead);
+
             if (toRead < frameCount)
                 Array.Clear(dest, toRead * destChannelCount, (frameCount - toRead) * destChannelCount);
 
@@ -129,8 +178,10 @@ namespace Csound.Unity.NativeAudioInput
                 Microphone.End(_deviceName);
                 _clip = null;
             }
-            _readPosition  = 0;
-            _stagingBuffer = null;
+            _clipReadPosition = 0;
+            _stagingBuffer    = null;
+            Volatile.Write(ref _ringWrite, 0);
+            Volatile.Write(ref _ringRead, 0);
         }
 
         public void Dispose() => Close();
