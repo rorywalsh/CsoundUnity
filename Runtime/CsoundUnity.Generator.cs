@@ -138,6 +138,7 @@ namespace Csound.Unity
         /// <see cref="_audioPath"/> is <see cref="AudioPath.RootOutput"/>.
         /// </summary>
         private RootOutputInstance _rootOutputInstance;
+        private Coroutine _playDelayCoroutine;
 
         #endregion
         #region GeneratorInstance.ICapabilities
@@ -283,7 +284,7 @@ namespace Csound.Unity
             // Always defer Play() through the coroutine — the mandatory one-frame
             // yield prevents startup clicks caused by audioSource.Play() being called
             // in the same frame as bridge registration.
-            StartCoroutine(PlayAfterDelay(_generatorStartupDelay));
+            _playDelayCoroutine = StartCoroutine(PlayAfterDelay(_generatorStartupDelay));
 
             Debug.Log($"[CsoundUnity] IAudioGenerator path active — generatorInstanceId={_generatorInstanceId}" +
                       (_generatorStartupDelay > 0f ? $", startup delay={_generatorStartupDelay:F3}s" : ""));
@@ -302,12 +303,19 @@ namespace Csound.Unity
             yield return null;
             if (delay > 0f)
                 yield return new UnityEngine.WaitForSeconds(delay);
+            _playDelayCoroutine = null;
             if (audioSource && _generatorInstanceId >= 0)
                 audioSource.Play();
         }
 
         private void TeardownGenerator()
         {
+            if (_playDelayCoroutine != null)
+            {
+                StopCoroutine(_playDelayCoroutine);
+                _playDelayCoroutine = null;
+            }
+
             if (_generatorInstanceId >= 0)
             {
                 CsoundBridgeRegistry.Unregister(_generatorInstanceId);
@@ -389,7 +397,11 @@ namespace Csound.Unity
             // RootOutput output paths read spout without ever consulting CsoundUnity, so this is
             // how they learn about them. Both call this callback once per ksmps — and they keep
             // calling it while paused, which is what makes the pause liftable.
-            if (csound == null) return;
+            if (csound == null)
+            {
+                if (_measureDspLoad) _dspSw.Stop();
+                return;
+            }
 
             // The callback keeps firing while disabled, so re-enabling lifts the pause. See IsPaused
             // for why a disabled component counts as paused on these two paths.
@@ -406,6 +418,7 @@ namespace Csound.Unity
                 // lasts, and resuming would play back a backlog.
                 nativeAudioInputProvider?.FillSpinBuffer(
                     (int)csound.GetKsmps(), csound.GetNchnlsInput());
+                if (_measureDspLoad) _dspSw.Stop();
                 return;
             }
 
@@ -452,6 +465,11 @@ namespace Csound.Unity
                 }
             }
             if (newPeriod) UpdateAvailableAudioChannels();
+            if (newPeriod || frameOffset == 0)
+            {
+                ResolveSpoutDestinations();
+                ResolveAudioChannels();
+            }
 
             bool silent = IsSilenced;
             bool captureMonitor = _audioPath == AudioPath.RootOutput && updateOutputBuffer;
@@ -461,19 +479,19 @@ namespace Csound.Unity
 
             if (!silent)
             {
-                foreach (var name in availableAudioChannels)
+                for (int c = 0; c < _resolvedAudioChannelCount; c++)
                 {
-                    if (!namedAudioChannelTempBufferDict.TryGetValue(name, out var temp)) continue;
-                    if (newPeriod) GetAudioChannel(name, temp);
-                    if (!namedAudioChannelDataDict.TryGetValue(name, out var dest)) continue;
-                    int length = System.Math.Min(count, System.Math.Min(temp.Length - periodOffset, dest.Length - frameOffset));
-                    if (length > 0) System.Array.Copy(temp, periodOffset, dest, frameOffset, length);
+                    var ch = _resolvedAudioChannels[c];
+                    if (newPeriod) GetAudioChannel(ch.Name, ch.TempBuf);
+                    if (ch.DataBuf == null) continue;
+                    int length = System.Math.Min(count, System.Math.Min(ch.TempBuf.Length - periodOffset, ch.DataBuf.Length - frameOffset));
+                    if (length > 0) System.Array.Copy(ch.TempBuf, periodOffset, ch.DataBuf, frameOffset, length);
                 }
 
                 var inv0dbfs = AudioPathShared.Inv0dbfs(zerdbfs);
                 for (int ch = 0; ch < channels; ch++)
                 {
-                    namedAudioChannelDataDict.TryGetValue(_spoutChannelNames[ch], out var dest);
+                    var dest = _spoutDestinations[ch];
                     int liveCount = dest == null ? 0 : System.Math.Min(count, dest.Length - frameOffset);
                     if (!captureMonitor)
                     {

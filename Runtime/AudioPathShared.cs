@@ -79,6 +79,28 @@ namespace Csound.Unity
         }
 
         /// <summary>
+        /// Precomputes the inverse normalization denominator for <see cref="BlendOutputPrecomputed"/>
+        /// once per audio block so the per-sample loop avoids a float division.
+        /// </summary>
+        internal static float BlendInvNorm(float blend, int carrierChannels)
+        {
+            if (blend <= 0f) return 1f;
+
+            var carrier = carrierChannels > 0 ? carrierChannels : 1;
+            return 1f / ((1f - blend) + blend * carrier);
+        }
+
+        /// <summary>
+        /// Hot-path variant of <see cref="BlendOutput"/> that multiplies by a block-precomputed
+        /// <paramref name="invNorm"/> from <see cref="BlendInvNorm"/> instead of dividing per sample.
+        /// </summary>
+        internal static float BlendOutputPrecomputed(float bed, float mix, float blend, float invNorm)
+        {
+            if (blend <= 0f) return bed;
+            return ((1f - blend) * bed + blend * mix) * invNorm;
+        }
+
+        /// <summary>
         /// What to divide a bed by on the paths Unity pans itself, where the same signal in several
         /// channels is not free: Unity maps a generator's channels one to one when nothing is
         /// spatialized, and <b>sums</b> them when something is, so a mono bed written into every

@@ -1179,6 +1179,18 @@ namespace Csound.Unity
         /// </summary>
         private string[] _spoutChannelNames = System.Array.Empty<string>();
         private MYFLT[][] _spoutDestinations = System.Array.Empty<MYFLT[]>();
+
+        private struct ResolvedAudioChannel
+        {
+            public string Name;
+            public MYFLT[] DataBuf;
+            public MYFLT[] TempBuf;
+        }
+
+        private ResolvedAudioChannel[] _resolvedAudioChannels = System.Array.Empty<ResolvedAudioChannel>();
+        private int _resolvedAudioChannelCount;
+        private int _knownAudioChannelCount;
+        private int _knownResolvedCapacity;
         [HideInInspector][SerializeField] private List<string> _audioChannelsToAdd = new List<string>();
         [HideInInspector][SerializeField] private List<string> _audioChannelsToRemove = new List<string>();
         /// <summary>
@@ -1220,15 +1232,18 @@ namespace Csound.Unity
             public readonly MYFLT[] DataBuffer;
             public readonly MYFLT[] TempBuffer;
             public readonly int NewBufferSize;
+            public readonly ResolvedAudioChannel[] ResolvedBuffer;
 
             public AudioChannelCommand(AudioChannelCommandKind kind, string name,
-                MYFLT[] dataBuffer = null, MYFLT[] tempBuffer = null, int newBufferSize = 0)
+                MYFLT[] dataBuffer = null, MYFLT[] tempBuffer = null, int newBufferSize = 0,
+                ResolvedAudioChannel[] resolvedBuffer = null)
             {
                 Kind = kind;
                 Name = name;
                 DataBuffer = dataBuffer;
                 TempBuffer = tempBuffer;
                 NewBufferSize = newBufferSize;
+                ResolvedBuffer = resolvedBuffer;
             }
         }
 
@@ -1249,6 +1264,8 @@ namespace Csound.Unity
         private uint _ksmps = 32;
         private uint ksmpsIndex = 0;
         private bool _ksmpsBlockSizeWarned = false;
+        private volatile int _pendingKsmpsWarnKsmps;
+        private volatile int _pendingKsmpsWarnFrames;
 
         /// <summary>
         /// Counts output frames produced since the last <c>Init()</c>.
@@ -1312,6 +1329,17 @@ namespace Csound.Unity
             if (audioSource != null) _spatialBlend = Mathf.Clamp01(audioSource.spatialBlend);
             if (audioInputRoutes != null && audioInputRoutes.Count != _activeRoutes.Length)
                 SyncAudioInputRoutesSnapshot();
+
+            var pendingKsmps = _pendingKsmpsWarnKsmps;
+            if (pendingKsmps > 0)
+            {
+                var pendingFrames = _pendingKsmpsWarnFrames;
+                _pendingKsmpsWarnKsmps  = 0;
+                _pendingKsmpsWarnFrames = 0;
+                Debug.LogWarning($"[CsoundUnity] ksmps ({pendingKsmps}) exceeds the DSP callback block size ({pendingFrames} frames). " +
+                                 $"PerformKsmps will fire less than once per callback — audio output will be incorrect. " +
+                                 $"Use a ksmps value well below {pendingFrames} (ideally a power of 2, e.g. {pendingFrames / 4} or {pendingFrames / 8}).");
+            }
 
             if (csound == null) return;
             csound.LoudThreshold = LoudLimit;
@@ -1647,7 +1675,7 @@ namespace Csound.Unity
         /// </summary>
         private const int SpinFadeSamples = 4800;
         private float zerdbfs = 1;
-        private bool compiledOk = false;
+        private volatile bool compiledOk = false;
         private volatile bool performanceFinished;
         private AudioSource audioSource;
         private Coroutine LoggingCoroutine;
@@ -1895,6 +1923,16 @@ namespace Csound.Unity
                     namedAudioChannelDataDict.Add(audioChannel, new MYFLT[bufferSize]);
                     namedAudioChannelTempBufferDict.Add(audioChannel, new MYFLT[Mathf.Max(1, ksmps)]);
                 }
+
+                // Pre-size the audio-thread snapshot array on the main thread with headroom so
+                // ResolveAudioChannels does not allocate during steady-state playback.
+                int resolvedCapacity = Mathf.Max(availableAudioChannels.Count, 8);
+                if (_resolvedAudioChannels.Length < resolvedCapacity)
+                {
+                    _resolvedAudioChannels = new ResolvedAudioChannel[resolvedCapacity];
+                }
+                _knownAudioChannelCount = availableAudioChannels.Count;
+                _knownResolvedCapacity = _resolvedAudioChannels.Length;
 
                 // This coroutine prints the Csound output to the Unity console
                 LoggingCoroutine = StartCoroutine(Logging(.01f));
@@ -2546,6 +2584,11 @@ namespace Csound.Unity
             finally
             {
                 System.Array.Clear(_spoutDestinations, 0, _spoutDestinations.Length);
+                if (_resolvedAudioChannelCount > 0)
+                {
+                    System.Array.Clear(_resolvedAudioChannels, 0, _resolvedAudioChannelCount);
+                    _resolvedAudioChannelCount = 0;
+                }
                 bridge.ExitAudio();
             }
         }
@@ -2579,6 +2622,7 @@ namespace Csound.Unity
 
                 UpdateAvailableAudioChannels();
                 ResolveSpoutDestinations();
+                ResolveAudioChannels();
 
                 var nchnls = (int)GetNchnls();
                 if (nchnls == 0) nchnls = numChannels;
@@ -2591,7 +2635,7 @@ namespace Csound.Unity
                 var loudLimit = LoudLimit;
                 var loudPeak  = 0f;
 
-                // Warn once if ksmps is larger than the actual DSP callback block.
+                // Warn once (from Update on the main thread) if ksmps exceeds the DSP callback block.
                 // When ksmps > frames, PerformKsmps fires less than once per callback:
                 // the same spout block is replayed across multiple callbacks, causing
                 // audible artefacts (pitch/timing errors).
@@ -2602,14 +2646,15 @@ namespace Csound.Unity
                 // below the callback block size reported here.
                 if (!_ksmpsBlockSizeWarned && ksmpsLen > (uint)frames)
                 {
-                    _ksmpsBlockSizeWarned = true;
-                    Debug.LogWarning($"[CsoundUnity] ksmps ({ksmpsLen}) exceeds the DSP callback block size ({frames} frames). " +
-                                     $"PerformKsmps will fire less than once per callback — audio output will be incorrect. " +
-                                     $"Use a ksmps value well below {frames} (ideally a power of 2, e.g. {frames / 4} or {frames / 8}).");
+                    _ksmpsBlockSizeWarned   = true;
+                    _pendingKsmpsWarnFrames = frames;
+                    _pendingKsmpsWarnKsmps  = (int)ksmpsLen;
                 }
 
                 // Read once per block, not per frame: it only changes when the component does.
                 var startupFadeFrames = StartupFadeFrames;
+                var blend             = _usingCarrierClip && !processClipAudio ? _spatialBlend : 0f;
+                var invBlendNorm      = AudioPathShared.BlendInvNorm(blend, _carrierChannels);
 
                 // Ensure the clip staging buffer is sized before any per-sample write.
                 // The ksmps-boundary resize alone is not enough: ksmpsIndex starts at 0
@@ -2632,79 +2677,85 @@ namespace Csound.Unity
 
                 for (int i = 0, frame = 0; i < samples.Length; i += numChannels, frame++, ksmpsIndex++)
                 {
+                    // Guard against calling Csound while quitting or stopping mid-block.
+                    // Silence the unwritten tail rather than abandoning it: everything after i
+                    // still holds the carrier clip (1.0), which would emit a full-scale click.
+                    if (_quitting || !initialized || csound == null)
+                    {
+                        if (_usingCarrierClip && i < samples.Length)
+                            System.Array.Clear(samples, i, samples.Length - i);
+                        return;
+                    }
+
+                    // Note this is gated on ShouldPerform, not IsSilenced: muting silences the
+                    // output but Csound keeps running, so the score stays in time.
+                    // Runs once per frame (ksmpsIndex only advances per frame, never per channel).
+                    if (ShouldPerform && ksmpsLen > 0 && ksmpsIndex >= ksmpsLen)
+                    {
+                        // Clear spin once per ksmps block so all contributors start from zero
+                        // and mix additively without stale data from the previous block.
+                        // Only paid when spin is actually in use (routes, clip audio, or recently cleared).
+                        var routes = _activeRoutes;
+                        var spinInUse = processClipAudio
+                                        || (routes != null && routes.Length > 0)
+                                        || _spinNeedsClearing
+                                        || nativeAudioInputProvider != null;
+                        if (spinInUse)
+                        {
+                            ClearSpin();
+
+                            // Flush clip audio from the previous period's staging buffer.
+                            if (processClipAudio)
+                                FlushClipSpinBuffer(numChannels);
+
+                            // Add audio from input routes (uses AddInputSample — additive).
+                            ApplyAudioInputRoutes(frame, numChannels);
+
+                            // Feed native microphone samples into spin (CoreAudio / AAudio).
+                            nativeAudioInputProvider?.FillSpinBuffer(
+                                (int)ksmpsLen, csound.GetNchnlsInput());
+                        }
+
+                        var res = PerformKsmps();
+                        // > 0, not != 0: a freed bridge answers DestroyedSentinel, and reading
+                        // that as a score end latches performanceFinished. See
+                        // CsoundUnityBridge.PerformKsmps's <returns>.
+                        performanceFinished = res > 0;
+                        ksmpsIndex = 0;
+
+                        for (int c = 0; c < _resolvedAudioChannelCount; c++)
+                        {
+                            var ch = _resolvedAudioChannels[c];
+                            GetAudioChannel(ch.Name, ch.TempBuf);
+                        }
+
+                        var listener = OnCsoundPerformKsmps;
+                        listener?.Invoke();
+                        if (spinInUse || listener != null)
+                        {
+                            ResolveSpoutDestinations();
+                            ResolveAudioChannels();
+                        }
+
+                        if (_quitting || !initialized || csound == null)
+                        {
+                            if (_usingCarrierClip && i < samples.Length)
+                                System.Array.Clear(samples, i, samples.Length - i);
+                            return;
+                        }
+                    }
+
                     // Startup fade-in: ramps 0→1 over startupFadeFrames to mask transients caused
                     // by chained sources not yet having filled their buffers. Off when 0.
                     var startupFade = AudioPathShared.NextFade(startupFadeFrames, ref _startupFadeIndex);
 
-                    // The orchestra as one signal, for a spatialized instance. Filled on the first
-                    // channel of this frame, which is also where PerformKsmps has just run, and only
-                    // when the blend asks for it.
-                    var spatialMix      = 0f;
-                    var spatialMixReady = false;
+                    var silenced   = IsSilenced;
+                    var spatialMix = (!silenced && blend > 0f)
+                        ? SpatialMixFrame((int)ksmpsIndex, nchnls) * inv0dbfs
+                        : 0f;
 
                     for (uint channel = 0; channel < numChannels; channel++)
                     {
-                        // necessary to avoid calling csound functions when quitting or stopping while reading this block of samples
-                        // always remember OnAudioFilterRead runs on a different thread
-                        if (_quitting || !initialized || csound == null)
-                        {
-                            // Silence the tail, do not abandon it. Everything before this index is real
-                            // Csound output and must be kept; everything after still holds the carrier
-                            // clip, i.e. 1.0, so returning here left the rest of the block at full
-                            // scale. That step is the click heard at every teardown. Allocation-free,
-                            // which is the only kind of call allowed here.
-                            var written = i + (int)channel;
-                            if (_usingCarrierClip && written < samples.Length)
-                                System.Array.Clear(samples, written, samples.Length - written);
-                            return;
-                        }
-
-                        // Note this is gated on ShouldPerform, not IsSilenced: muting silences the
-                        // output but Csound keeps running, so the score stays in time.
-                        if (ShouldPerform && ksmpsLen > 0 && ksmpsIndex >= ksmpsLen)
-                        {
-                            // Clear spin once per ksmps block so all contributors start from zero
-                            // and mix additively without stale data from the previous block.
-                            // Only paid when spin is actually in use (routes, clip audio, or recently cleared).
-                            var routes = _activeRoutes;
-                            var spinInUse = processClipAudio
-                                            || (routes != null && routes.Length > 0)
-                                            || _spinNeedsClearing
-                                            || nativeAudioInputProvider != null;
-                            if (spinInUse)
-                            {
-                                ClearSpin();
-
-                                // Flush clip audio from the previous period's staging buffer.
-                                if (processClipAudio)
-                                    FlushClipSpinBuffer(numChannels);
-
-                                // Add audio from input routes (uses AddInputSample — additive).
-                                ApplyAudioInputRoutes(frame, numChannels);
-
-                                // Feed native microphone samples into spin (CoreAudio / AAudio).
-                                nativeAudioInputProvider?.FillSpinBuffer(
-                                    (int)ksmpsLen, csound.GetNchnlsInput());
-                            }
-
-                            var res = PerformKsmps();
-                            // > 0, not != 0: a freed bridge answers DestroyedSentinel, and reading
-                            // that as a score end latches performanceFinished. See
-                            // CsoundUnityBridge.PerformKsmps's <returns>.
-                            performanceFinished = res > 0;
-                            ksmpsIndex = 0;
-
-                            foreach (var chanName in availableAudioChannels)
-                            {
-                                if (namedAudioChannelTempBufferDict.TryGetValue(chanName, out var tempBuffer))
-                                    GetAudioChannel(chanName, tempBuffer);
-                            }
-
-                            var listener = OnCsoundPerformKsmps;
-                            listener?.Invoke();
-                            if (spinInUse || listener != null) ResolveSpoutDestinations();
-                        }
-
                         // Stage the incoming clip sample before the output write below overwrites
                         // it. Muting silences the output, not the input, so this keeps running
                         // while muted — hence ShouldPerform rather than IsSilenced.
@@ -2716,7 +2767,7 @@ namespace Csound.Unity
                                 samples[i + channel] * zerdbfs;
                         }
 
-                        if (IsSilenced)
+                        if (silenced)
                         {
                             // Muted, paused, or the score ended naturally — in the last case
                             // MonitorPerformanceEnd fires OnCsoundPerformanceFinished and
@@ -2732,18 +2783,7 @@ namespace Csound.Unity
                                 ? 0f
                                 : (float)GetOutputSample((int)ksmpsIndex, bedChannel) * inv0dbfs;
 
-                            // Spatialized, and the carrier is ours to read: the whole orchestra goes
-                            // to the point Unity placed this instance at. Without it a stereo
-                            // orchestra behind the listener reaches the surrounds with its right
-                            // channel alone, and its left is never heard. See BlendOutput.
-                            var blend = _usingCarrierClip && !processClipAudio ? _spatialBlend : 0f;
-                            if (blend > 0f && !spatialMixReady)
-                            {
-                                spatialMix      = SpatialMixFrame((int)ksmpsIndex, nchnls) * inv0dbfs;
-                                spatialMixReady = true;
-                            }
-
-                            output = AudioPathShared.BlendOutput(output, spatialMix, blend, _carrierChannels)
+                            output = AudioPathShared.BlendOutputPrecomputed(output, spatialMix, blend, invBlendNorm)
                                      * startupFade;
 
                             // multiply Csound output by the sample value to maintain spatialization set by Unity.
@@ -2756,7 +2796,7 @@ namespace Csound.Unity
 
                     // Capture ALL Csound output channels (up to nchnls) into the full-channel buffer
                     // for visualisations and future audio routing. Only when needed and performance is running.
-                    if (updateOutputBuffer && !IsSilenced && _csoundOutBuffer != null)
+                    if (updateOutputBuffer && !silenced && _csoundOutBuffer != null)
                     {
                         for (int ch = 0; ch < nchnls; ch++)
                             _csoundOutBuffer[frame * nchnls + ch] = (float)GetOutputSample((int)ksmpsIndex, ch) * inv0dbfs;
@@ -2765,7 +2805,7 @@ namespace Csound.Unity
                     // Auto-populate spout named channels (main_out_0, main_out_1, ...) so that any
                     // CsoundUnity instance can be used as an audio source in AudioInputRoutes
                     // without modifying the CSD to add chnset lines.
-                    if (!IsSilenced && _spoutChannelNames.Length > 0)
+                    if (!silenced && _spoutChannelNames.Length > 0)
                     {
                         for (int ch = 0; ch < _spoutChannelNames.Length; ch++)
                         {
@@ -2781,16 +2821,13 @@ namespace Csound.Unity
                     // buffer bounds. Also guard ksmpsIndex against the temp buffer length in case
                     // GetKsmps() is not yet available, or the buffer has not been refreshed after
                     // PerformKsmps.
-                    if (!IsSilenced)
+                    if (!silenced)
                     {
-                        foreach (var chanName in availableAudioChannels)
+                        for (int c = 0; c < _resolvedAudioChannelCount; c++)
                         {
-                            if (!namedAudioChannelDataDict.TryGetValue(chanName, out var dataBuf) ||
-                                !namedAudioChannelTempBufferDict.TryGetValue(chanName, out var tempBuf))
-                                continue;
-
-                            if (ksmpsIndex < (uint)tempBuf.Length && frame < dataBuf.Length)
-                                dataBuf[frame] = tempBuf[ksmpsIndex];
+                            var ch = _resolvedAudioChannels[c];
+                            if (ch.DataBuf != null && ksmpsIndex < (uint)ch.TempBuf.Length && frame < ch.DataBuf.Length)
+                                ch.DataBuf[frame] = ch.TempBuf[ksmpsIndex];
                         }
                     }
                 }
@@ -3177,13 +3214,14 @@ namespace Csound.Unity
 
             this._channels.Clear();
             this._availableAudioChannels.Clear();
+            _knownAudioChannelCount = 0;
 
             this.namedAudioChannelDataDict.Clear();
             this.namedAudioChannelTempBufferDict.Clear();
             this._publishedAudioChannels.Clear();
         }
 
-        private bool _quitting = false;
+        private volatile bool _quitting = false;
 
         /// <summary>
         /// True once the application has begun shutting down, for every instance at once. Read by
@@ -3410,10 +3448,12 @@ namespace Csound.Unity
         /// </summary>
         private void ResetRunState()
         {
-            performanceFinished  = false;
-            ksmpsIndex           = 0;
-            _startupFadeIndex    = 0;
-            _ksmpsBlockSizeWarned = false;
+            performanceFinished     = false;
+            ksmpsIndex              = 0;
+            _startupFadeIndex       = 0;
+            _ksmpsBlockSizeWarned   = false;
+            _pendingKsmpsWarnKsmps  = 0;
+            _pendingKsmpsWarnFrames = 0;
 
             // Here because both ends of a run reach it — Awake before Init, Stop after the teardown —
             // so HasCompiled never reports the last compilation of an instance whose csound is already

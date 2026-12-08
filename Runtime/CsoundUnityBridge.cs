@@ -1247,18 +1247,43 @@ namespace Csound.Unity
         {
             if (audio == null) throw new ArgumentNullException(nameof(audio));
 #if !UNITY_WEBGL || UNITY_EDITOR
-            var bufsiz = GetKsmps();
-            var buffer = Marshal.AllocHGlobal(sizeof(MYFLT) * (int)bufsiz);
+            var handle = csound;
+            if (_closing || handle == IntPtr.Zero) return;
+            var bufsiz = (int)GetKsmps();
+            if (bufsiz <= 0) return;
+
+            if (audio.Length >= bufsiz)
+            {
+                unsafe
+                {
+                    fixed (MYFLT* samples = audio)
+                        CsoundLib.NativeMethods.csoundSetAudioChannel(handle, name, (IntPtr)samples);
+                }
+                return;
+            }
+
+            if (bufsiz <= 512)
+            {
+                unsafe
+                {
+                    MYFLT* samples = stackalloc MYFLT[bufsiz];
+                    for (var i = 0; i < audio.Length; i++) samples[i] = audio[i];
+                    for (var i = audio.Length; i < bufsiz; i++) samples[i] = 0;
+                    CsoundLib.NativeMethods.csoundSetAudioChannel(handle, name, (IntPtr)samples);
+                }
+                return;
+            }
+
+            var buffer = Marshal.AllocHGlobal(sizeof(MYFLT) * bufsiz);
             try
             {
-                var copied = (int)Math.Min(audio.Length, bufsiz);
-                Marshal.Copy(audio, 0, buffer, copied);
+                Marshal.Copy(audio, 0, buffer, audio.Length);
                 unsafe
                 {
                     var samples = (MYFLT*)buffer.ToPointer();
-                    for (var i = copied; i < bufsiz; i++) samples[i] = 0;
+                    for (var i = audio.Length; i < bufsiz; i++) samples[i] = 0;
                 }
-                CsoundLib.NativeMethods.csoundSetAudioChannel(csound, name, buffer);
+                CsoundLib.NativeMethods.csoundSetAudioChannel(handle, name, buffer);
             }
             finally { Marshal.FreeHGlobal(buffer); }
 #endif
@@ -1367,14 +1392,16 @@ namespace Csound.Unity
         public MYFLT GetTable(int table, int index)
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
-            var len = CsoundLib.NativeMethods.csoundGetTable(csound, out IntPtr tablePtr, table);
-            // index < 0 included: without it the copy below reads one element in front of the
+            var handle = csound;
+            if (_closing || handle == IntPtr.Zero) return 0;
+            var len = CsoundLib.NativeMethods.csoundGetTable(handle, out IntPtr tablePtr, table);
+            // index < 0 included: without it the read below accesses one element in front of the
             // table's samples, which is not ours to read and is not the 0 this method documents.
             if (len < 0 || index < 0 || index >= len || tablePtr == IntPtr.Zero) return 0;
-            var elemSize = Marshal.SizeOf(typeof(MYFLT));
-            var arr = new MYFLT[1];
-            Marshal.Copy(tablePtr + index * elemSize, arr, 0, 1);
-            return arr[0];
+            unsafe
+            {
+                return ((MYFLT*)tablePtr.ToPointer())[index];
+            }
 #else
         return 0;
 #endif
@@ -1389,11 +1416,14 @@ namespace Csound.Unity
         public void SetTable(int table, int index, MYFLT value)
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
-            var len = CsoundLib.NativeMethods.csoundGetTable(csound, out IntPtr tablePtr, table);
+            var handle = csound;
+            if (_closing || handle == IntPtr.Zero) return;
+            var len = CsoundLib.NativeMethods.csoundGetTable(handle, out IntPtr tablePtr, table);
             if (len < 0 || index < 0 || index >= len || tablePtr == IntPtr.Zero) return;
-            var elemSize = Marshal.SizeOf(typeof(MYFLT));
-            var arr = new MYFLT[] { value };
-            Marshal.Copy(arr, 0, tablePtr + index * elemSize, 1);
+            unsafe
+            {
+                ((MYFLT*)tablePtr.ToPointer())[index] = value;
+            }
 #endif
         }
 

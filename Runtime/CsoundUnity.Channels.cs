@@ -282,6 +282,37 @@ namespace Csound.Unity
                 namedAudioChannelDataDict.TryGetValue(_spoutChannelNames[ch], out _spoutDestinations[ch]);
         }
 
+        // Snapshot named audio channel buffer references once per block (and after k-period
+        // listeners) so per-sample and per-ksmps loops index a flat array with zero dict lookups.
+        private void ResolveAudioChannels()
+        {
+            int count = availableAudioChannels.Count;
+            if (_resolvedAudioChannels.Length < count)
+            {
+                // Degenerate fallback: Init and AddAudioChannel pre-size this array on the main
+                // thread, so this branch is only reached if availableAudioChannels is mutated directly.
+                int nextCapacity = Mathf.Max(count, Mathf.Max(8, _resolvedAudioChannels.Length * 2));
+                _resolvedAudioChannels = new ResolvedAudioChannel[nextCapacity];
+            }
+
+            int resolved = 0;
+            for (int i = 0; i < count; i++)
+            {
+                var name = availableAudioChannels[i];
+                if (string.IsNullOrEmpty(name)) continue;
+                if (!namedAudioChannelTempBufferDict.TryGetValue(name, out var tempBuf) || tempBuf == null)
+                    continue;
+                namedAudioChannelDataDict.TryGetValue(name, out var dataBuf);
+                _resolvedAudioChannels[resolved++] = new ResolvedAudioChannel
+                {
+                    Name    = name,
+                    DataBuf = dataBuf,
+                    TempBuf = tempBuf
+                };
+            }
+            _resolvedAudioChannelCount = resolved;
+        }
+
         private void UpdateAvailableAudioChannels()
         {
             while (_pendingAudioChannelCommands.TryDequeue(out var cmd))
@@ -291,8 +322,14 @@ namespace Csound.Unity
                     case AudioChannelCommandKind.Add:
                         if (string.IsNullOrWhiteSpace(cmd.Name) || namedAudioChannelDataDict.ContainsKey(cmd.Name))
                             break;
+                        if (cmd.ResolvedBuffer != null && cmd.ResolvedBuffer.Length > _resolvedAudioChannels.Length)
+                        {
+                            _resolvedAudioChannels = cmd.ResolvedBuffer;
+                        }
                         if (!_availableAudioChannels.Contains(cmd.Name))
+                        {
                             _availableAudioChannels.Add(cmd.Name);
+                        }
                         var dataBuf = cmd.DataBuffer != null && cmd.DataBuffer.Length == bufferSize
                             ? cmd.DataBuffer
                             : new MYFLT[Mathf.Max(1, bufferSize)];
@@ -338,8 +375,15 @@ namespace Csound.Unity
 
             var dataBuf = new MYFLT[Mathf.Max(1, bufferSize)];
             var tempBuf = new MYFLT[Mathf.Max(1, (int)_ksmps)];
+            _knownAudioChannelCount++;
+            ResolvedAudioChannel[] resolvedBuf = null;
+            if (_knownAudioChannelCount > _knownResolvedCapacity)
+            {
+                _knownResolvedCapacity = Mathf.Max(_knownAudioChannelCount, Mathf.Max(8, _knownResolvedCapacity * 2));
+                resolvedBuf = new ResolvedAudioChannel[_knownResolvedCapacity];
+            }
             _pendingAudioChannelCommands.Enqueue(
-                new AudioChannelCommand(AudioChannelCommandKind.Add, channel, dataBuf, tempBuf));
+                new AudioChannelCommand(AudioChannelCommandKind.Add, channel, dataBuf, tempBuf, resolvedBuffer: resolvedBuf));
         }
 
 

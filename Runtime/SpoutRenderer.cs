@@ -142,8 +142,12 @@ namespace Csound.Unity
 
                 // A mono orchestra is written into every channel, and where Unity pans what we write
                 // that costs the width of the output as soon as the source is spatialized.
+                var chCount   = buffer.channelCount;
                 var invSpread = 1f / AudioPathShared.SpreadDivisor(
-                    nchnls, buffer.channelCount, pannedByUnity ? bridge.SpatialBlend : 0f);
+                    nchnls, chCount, pannedByUnity ? bridge.SpatialBlend : 0f);
+                var baseGain  = inv0dbfs * invSpread;
+                var blockGain = baseGain * outputGain;
+                var activeChannels = System.Math.Min(chCount, nchnls);
 
                 for (var f = 0; f < totalFrames;)
                 {
@@ -161,6 +165,7 @@ namespace Csound.Unity
                         // applied a block late — and spout still holds the last performed block, so
                         // those samples replay at full level. Audible as one buffer repeating.
                         outputGain = bridge.OutputGain;
+                        blockGain  = baseGain * outputGain;
 
                         if (!bridge.Paused) result = bridge.PerformKsmps();
                         _ksmpsIndex = 0;
@@ -173,25 +178,37 @@ namespace Csound.Unity
                         _performanceFinished = true;
                         CsoundBridgeRegistry.InvokePerformanceFinishedCallback(instanceId);
                         for (var ff = f; ff < totalFrames; ff++)
-                            for (var ch = 0; ch < buffer.channelCount; ch++)
+                            for (var ch = 0; ch < chCount; ch++)
                                 buffer[ch, ff] = 0f;
                         return;
                     }
 
                     int end = f + count;
-                    for (; f < end; f++, _ksmpsIndex++)
+                    if (nchnls == 1)
                     {
-                        var fade = AudioPathShared.NextFade(startupFadeFrames, ref _startupFadeIndex);
-
-                        for (var ch = 0; ch < buffer.channelCount; ch++)
+                        for (; f < end; f++, _ksmpsIndex++)
                         {
-                            var csoundCh = AudioPathShared.BedChannel(ch, nchnls);
-                            buffer[ch, f] = csoundCh < 0
-                                ? 0f
-                                : AudioPathShared.GuardSample(
-                                    (float)bridge.GetSpoutSample(_ksmpsIndex, csoundCh)
-                                        * inv0dbfs * fade * outputGain * invSpread,
+                            var frameGain = blockGain * AudioPathShared.NextFade(startupFadeFrames, ref _startupFadeIndex);
+                            var sample = AudioPathShared.GuardSample(
+                                (float)bridge.GetSpoutSample(_ksmpsIndex, 0) * frameGain,
+                                loudLimit, ref loudPeak);
+                            for (var ch = 0; ch < chCount; ch++)
+                                buffer[ch, f] = sample;
+                        }
+                    }
+                    else
+                    {
+                        for (; f < end; f++, _ksmpsIndex++)
+                        {
+                            var frameGain = blockGain * AudioPathShared.NextFade(startupFadeFrames, ref _startupFadeIndex);
+                            for (var ch = 0; ch < activeChannels; ch++)
+                            {
+                                buffer[ch, f] = AudioPathShared.GuardSample(
+                                    (float)bridge.GetSpoutSample(_ksmpsIndex, ch) * frameGain,
                                     loudLimit, ref loudPeak);
+                            }
+                            for (var ch = activeChannels; ch < chCount; ch++)
+                                buffer[ch, f] = 0f;
                         }
                     }
                 }
