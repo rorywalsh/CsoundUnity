@@ -15,7 +15,6 @@ ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using RU = Csound.Unity.Utilities.RemapUtils;
@@ -61,12 +60,13 @@ namespace Csound.Unity.Utilities.Components.UI
         private Slider _slider;
         private CsoundChannelController _channelController;
         private bool _isInitialized = false;
+        private float _lastValue = float.NaN;
 
         #endregion
 
         #region Unity messages
 
-        IEnumerator Start()
+        void Start()
         {
             _slider = GetComponent<Slider>();
             _slider.interactable = false;
@@ -77,22 +77,21 @@ namespace Csound.Unity.Utilities.Components.UI
             if (_csound == null)
             {
                 Debug.LogError($"CsoundUnityMeter {name}: no CsoundUnity found. Assign it in the inspector.");
-                yield break;
+                return;
             }
 
             _csound.OnCsoundInitialized += OnCsoundInitialized;
-            _csound.OnCsoundStopped += OnCsoundStopped;
+            _csound.OnCsoundStopped     += OnCsoundStopped;
 
-            yield return new WaitUntil(() => _csound.IsInitialized);
-
-            Init();
+            if (_csound.IsInitialized)
+                Init();
         }
 
         private void OnDestroy()
         {
             if (_csound == null) return;
             _csound.OnCsoundInitialized -= OnCsoundInitialized;
-            _csound.OnCsoundStopped -= OnCsoundStopped;
+            _csound.OnCsoundStopped     -= OnCsoundStopped;
         }
 
         private void Update()
@@ -100,6 +99,9 @@ namespace Csound.Unity.Utilities.Components.UI
             if (!_isInitialized) return;
 
             var val = (float)_csound.GetChannel(_channel);
+            if (!float.IsNaN(_lastValue) && Mathf.Approximately(val, _lastValue)) return;
+            _lastValue = val;
+
             _slider.SetValueWithoutNotify(
                 RU.RemapTo0to1(val, _channelController.min, _channelController.max, _channelController.skew));
 
@@ -113,6 +115,9 @@ namespace Csound.Unity.Utilities.Components.UI
 
         private void Init()
         {
+            _isInitialized = false;
+            _lastValue     = float.NaN;
+
             _channelController = _csound.GetChannelController(_channel);
             if (_channelController == null)
             {

@@ -15,7 +15,6 @@ ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -61,7 +60,7 @@ namespace Csound.Unity.Utilities.Components.UI
 
         #region Unity messages
 
-        IEnumerator Start()
+        void Start()
         {
             if (_csound == null)
                 _csound = GetComponentInParent<CsoundUnity>();
@@ -69,14 +68,13 @@ namespace Csound.Unity.Utilities.Components.UI
             if (_csound == null)
             {
                 Debug.LogError($"CsoundUnityLabel {name}: no CsoundUnity found. Assign it in the inspector.");
-                yield break;
+                return;
             }
 
             _csound.OnCsoundInitialized += OnCsoundInitialized;
 
-            yield return new WaitUntil(() => _csound.IsInitialized);
-
-            Init();
+            if (_csound.IsInitialized)
+                Init();
         }
 
         private void OnDestroy()

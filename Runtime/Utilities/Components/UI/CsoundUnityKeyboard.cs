@@ -15,7 +15,6 @@ ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -110,27 +109,30 @@ namespace Csound.Unity.Utilities.Components.UI
         /// White keys: A S D F G H J → C D E F G A B
         /// Black keys: W E   T Y U   → C# D#   F# G# A#
         /// </summary>
-        private static readonly Dictionary<KeyCode, int> KeyToSemitone = new Dictionary<KeyCode, int>()
+        private static readonly (KeyCode Key, int Semitone)[] KeyBindings =
         {
-            { KeyCode.A,  0 },  // C
-            { KeyCode.W,  1 },  // C#
-            { KeyCode.S,  2 },  // D
-            { KeyCode.E,  3 },  // D#
-            { KeyCode.D,  4 },  // E
-            { KeyCode.F,  5 },  // F
-            { KeyCode.T,  6 },  // F#
-            { KeyCode.G,  7 },  // G
-            { KeyCode.Y,  8 },  // G#
-            { KeyCode.H,  9 },  // A
-            { KeyCode.U, 10 },  // A#
-            { KeyCode.J, 11 },  // B
+            (KeyCode.A,  0),  // C
+            (KeyCode.W,  1),  // C#
+            (KeyCode.S,  2),  // D
+            (KeyCode.E,  3),  // D#
+            (KeyCode.D,  4),  // E
+            (KeyCode.F,  5),  // F
+            (KeyCode.T,  6),  // F#
+            (KeyCode.G,  7),  // G
+            (KeyCode.Y,  8),  // G#
+            (KeyCode.H,  9),  // A
+            (KeyCode.U, 10),  // A#
+            (KeyCode.J, 11),  // B
         };
 
         /// <summary>Tracks which physical keys are currently held to avoid repeat events.</summary>
         private readonly HashSet<KeyCode> _heldKeys = new HashSet<KeyCode>();
 
-        /// <summary>Tracks which MIDI note numbers are currently sounding (for all-notes-off on stop).</summary>
-        private readonly HashSet<int> _activeNotes = new HashSet<int>();
+        /// <summary>
+        /// Tracks currently sounding MIDI notes mapped to the MIDI channel they were triggered on,
+        /// so changing <see cref="MidiChannel"/> while notes are held never leaves stuck notes.
+        /// </summary>
+        private readonly Dictionary<int, int> _activeNoteChannels = new Dictionary<int, int>();
 
         private bool _isInitialized = false;
 
@@ -138,7 +140,7 @@ namespace Csound.Unity.Utilities.Components.UI
 
         #region Unity messages
 
-        IEnumerator Start()
+        void Start()
         {
             if (!_csound)
                 _csound = GetComponentInParent<CsoundUnity>();
@@ -146,19 +148,19 @@ namespace Csound.Unity.Utilities.Components.UI
             if (!_csound)
             {
                 Debug.LogError($"CsoundUnityKeyboard {name}: no CsoundUnity found. Assign it in the inspector.");
-                yield break;
+                return;
             }
 
             _csound.OnCsoundInitialized += OnCsoundInitialized;
-            _csound.OnCsoundStopped += OnCsoundStopped;
+            _csound.OnCsoundStopped     += OnCsoundStopped;
 
-            yield return new WaitUntil(() => _csound.IsInitialized);
-
-            _isInitialized = true;
+            if (_csound.IsInitialized)
+                _isInitialized = true;
         }
 
         private void Update()
         {
+#if ENABLE_LEGACY_INPUT_MANAGER || !ENABLE_INPUT_SYSTEM
             if (!_isInitialized || !_usePhysicalKeyboard) return;
 
             // Octave shift
@@ -169,22 +171,21 @@ namespace Csound.Unity.Utilities.Components.UI
             }
 
             // Note keys
-            foreach (var kvp in KeyToSemitone)
+            for (var i = 0; i < KeyBindings.Length; i++)
             {
-                var key = kvp.Key;
-                var semitone = kvp.Value;
+                var key = KeyBindings[i].Key;
+                var semitone = KeyBindings[i].Semitone;
 
-                if (Input.GetKeyDown(key) && !_heldKeys.Contains(key))
+                if (Input.GetKeyDown(key) && _heldKeys.Add(key))
                 {
-                    _heldKeys.Add(key);
                     NoteOn(SemitoneToMidi(semitone));
                 }
-                else if (Input.GetKeyUp(key) && _heldKeys.Contains(key))
+                else if (Input.GetKeyUp(key) && _heldKeys.Remove(key))
                 {
-                    _heldKeys.Remove(key);
                     NoteOff(SemitoneToMidi(semitone));
                 }
             }
+#endif
         }
 
         private void OnDestroy()
@@ -209,7 +210,9 @@ namespace Csound.Unity.Utilities.Components.UI
         {
             if (!_isInitialized) return;
             midiNote = Mathf.Clamp(midiNote, 0, 127);
-            _activeNotes.Add(midiNote);
+            if (_activeNoteChannels.TryGetValue(midiNote, out var prevChannel) && prevChannel != _midiChannel)
+                _csound.SendMidiNoteOff(prevChannel, midiNote);
+            _activeNoteChannels[midiNote] = _midiChannel;
             _csound.SendMidiNoteOn(_midiChannel, midiNote, _velocity);
         }
 
@@ -222,8 +225,13 @@ namespace Csound.Unity.Utilities.Components.UI
         {
             if (!_isInitialized) return;
             midiNote = Mathf.Clamp(midiNote, 0, 127);
-            _activeNotes.Remove(midiNote);
-            _csound.SendMidiNoteOff(_midiChannel, midiNote);
+            var channel = _midiChannel;
+            if (_activeNoteChannels.TryGetValue(midiNote, out var activeChannel))
+            {
+                channel = activeChannel;
+                _activeNoteChannels.Remove(midiNote);
+            }
+            _csound.SendMidiNoteOff(channel, midiNote);
         }
 
         /// <summary>
@@ -241,9 +249,9 @@ namespace Csound.Unity.Utilities.Components.UI
         public void AllNotesOff()
         {
             if (_csound == null || !_isInitialized) return;
-            foreach (var note in _activeNotes)
-                _csound.SendMidiNoteOff(_midiChannel, note);
-            _activeNotes.Clear();
+            foreach (var kvp in _activeNoteChannels)
+                _csound.SendMidiNoteOff(kvp.Value, kvp.Key);
+            _activeNoteChannels.Clear();
             _heldKeys.Clear();
         }
 

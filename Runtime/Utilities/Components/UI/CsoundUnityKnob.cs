@@ -15,7 +15,6 @@ ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -95,6 +94,7 @@ namespace Csound.Unity.Utilities.Components.UI
                 _channelController.value = Mathf.Clamp(value, _channelController.min, _channelController.max);
                 _targetNorm = RU.RemapTo0to1(_channelController.value, _channelController.min, _channelController.max, _channelController.skew);
                 _currentNorm = _targetNorm;
+                _velocity = 0f;
                 ApplyRotation(_currentNorm);
                 if (_valueText != null) _valueText.text = $"{_channelController.value:F2}";
                 _csound.SetChannel(_channel, _channelController.value);
@@ -117,7 +117,7 @@ namespace Csound.Unity.Utilities.Components.UI
 
         #region Unity messages
 
-        private IEnumerator Start()
+        private void Start()
         {
             if (_csound == null)
             {
@@ -125,31 +125,39 @@ namespace Csound.Unity.Utilities.Components.UI
                 if (_csound == null)
                 {
                     Debug.LogError($"CsoundUnityKnob {name}: no CsoundUnity found. Please assign it in the inspector.");
-                    yield break;
+                    return;
                 }
             }
 
             _csound.OnCsoundInitialized += OnCsoundInitialized;
-            _csound.OnChannelsUpdated += OnChannelsUpdated;
+            _csound.OnChannelsUpdated   += OnChannelsUpdated;
             _csound.OnCsoundStopped     += OnCsoundStopped;
 
-            yield return new WaitUntil(() => _csound.IsInitialized);
-
-            InitKnob();
+            if (_csound.IsInitialized)
+                InitKnob();
         }
 
         private void OnDestroy()
         {
             if (_csound == null) return;
             _csound.OnCsoundInitialized -= OnCsoundInitialized;
-            _csound.OnChannelsUpdated -= OnChannelsUpdated;
+            _csound.OnChannelsUpdated   -= OnChannelsUpdated;
             _csound.OnCsoundStopped     -= OnCsoundStopped;
         }
 
         private void Update()
         {
             if (!_isInitialized || _smoothingTime <= 0f) return;
+            if (Mathf.Abs(_currentNorm - _targetNorm) < 1e-5f && Mathf.Abs(_velocity) < 1e-5f)
+                return;
+
             _currentNorm = Mathf.SmoothDamp(_currentNorm, _targetNorm, ref _velocity, _smoothingTime);
+            if (Mathf.Abs(_currentNorm - _targetNorm) < 1e-5f && Mathf.Abs(_velocity) < 1e-5f)
+            {
+                _currentNorm = _targetNorm;
+                _velocity    = 0f;
+            }
+
             var value = RU.RemapFrom0to1(_currentNorm, _channelController.min, _channelController.max, _channelController.skew);
             ApplyRotation(_currentNorm);
             if (_valueText != null) _valueText.text = $"{value:F2}";

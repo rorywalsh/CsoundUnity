@@ -15,7 +15,6 @@ ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -155,6 +154,8 @@ namespace Csound.Unity.Utilities.Components.UI
             {
                 if (!_isInitialized) return;
                 _channelValue = value;
+                _targetValue  = value;
+                _velocity     = Vector2.zero;
                 _normalizedPos = new Vector2(
                     Mathf.InverseLerp(_xMin, _xMax, value.x),
                     Mathf.InverseLerp(_yMin, _yMax, value.y));
@@ -181,7 +182,7 @@ namespace Csound.Unity.Utilities.Components.UI
 
         #region Unity messages
 
-        IEnumerator Start()
+        void Start()
         {
             _rect = GetComponent<RectTransform>();
 
@@ -191,31 +192,39 @@ namespace Csound.Unity.Utilities.Components.UI
                 if (_csound == null)
                 {
                     Debug.LogError($"CsoundUnityXYPad {name} cannot work without CsoundUnity! Please assign it in the inspector.");
-                    yield break;
+                    return;
                 }
             }
 
             _csound.OnCsoundInitialized += OnCsoundInitialized;
-            _csound.OnChannelsUpdated += OnChannelsUpdated;
-            _csound.OnCsoundStopped += OnCsoundStopped;
+            _csound.OnChannelsUpdated   += OnChannelsUpdated;
+            _csound.OnCsoundStopped     += OnCsoundStopped;
 
-            yield return new WaitUntil(() => _csound.IsInitialized);
-
-            InitXYPad();
+            if (_csound.IsInitialized)
+                InitXYPad();
         }
 
         private void OnDestroy()
         {
             if (_csound == null) return;
             _csound.OnCsoundInitialized -= OnCsoundInitialized;
-            _csound.OnChannelsUpdated -= OnChannelsUpdated;
-            _csound.OnCsoundStopped -= OnCsoundStopped;
+            _csound.OnChannelsUpdated   -= OnChannelsUpdated;
+            _csound.OnCsoundStopped     -= OnCsoundStopped;
         }
 
         private void Update()
         {
-            if (!_isInitialized || _smoothingTime <= 0) return;
+            if (!_isInitialized || _smoothingTime <= 0f) return;
+            if ((_channelValue - _targetValue).sqrMagnitude < 1e-10f && _velocity.sqrMagnitude < 1e-10f)
+                return;
+
             _channelValue = Vector2.SmoothDamp(_channelValue, _targetValue, ref _velocity, _smoothingTime);
+            if ((_channelValue - _targetValue).sqrMagnitude < 1e-10f && _velocity.sqrMagnitude < 1e-10f)
+            {
+                _channelValue = _targetValue;
+                _velocity     = Vector2.zero;
+            }
+
             _normalizedPos = new Vector2(
                 Mathf.InverseLerp(_xMin, _xMax, _channelValue.x),
                 Mathf.InverseLerp(_yMin, _yMax, _channelValue.y));
@@ -323,6 +332,7 @@ namespace Csound.Unity.Utilities.Components.UI
                 _rect, eventData.position, eventData.pressEventCamera, out Vector2 local);
 
             var rect = _rect.rect;
+            if (rect.width <= 0f || rect.height <= 0f) return;
             float nx = Mathf.Clamp01((local.x - rect.xMin) / rect.width);
             float ny = Mathf.Clamp01((local.y - rect.yMin) / rect.height);
 

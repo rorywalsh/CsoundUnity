@@ -15,7 +15,6 @@ ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -63,13 +62,13 @@ namespace Csound.Unity.Utilities.Components.UI
 
         #region Unity messages
 
-        IEnumerator Start()
+        void Start()
         {
             _toggle = GetComponent<Toggle>();
             if (_toggle == null)
             {
                 Debug.LogError($"CsoundUnityToggle {name} cannot work without a Toggle component");
-                yield break;
+                return;
             }
             if (_csound == null)
             {
@@ -77,17 +76,16 @@ namespace Csound.Unity.Utilities.Components.UI
                 if (_csound == null)
                 {
                     Debug.LogError($"CsoundUnityToggle {name} cannot work without CsoundUnity! Please assign it in the inspector");
-                    yield break;
+                    return;
                 }
             }
 
             _csound.OnCsoundInitialized += OnCsoundInitialized;
-            _csound.OnChannelsUpdated += OnChannelsUpdated;
-            _csound.OnCsoundStopped += OnCsoundStopped;
+            _csound.OnChannelsUpdated   += OnChannelsUpdated;
+            _csound.OnCsoundStopped     += OnCsoundStopped;
 
-            yield return new WaitUntil(() => _csound.IsInitialized);
-
-            InitToggle();
+            if (_csound.IsInitialized)
+                InitToggle();
         }
 
         private void OnDestroy()

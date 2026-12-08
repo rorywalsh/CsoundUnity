@@ -16,7 +16,6 @@ THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
 using System;
-using System.Collections;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -136,7 +135,7 @@ namespace Csound.Unity.Utilities.Components.UI
 
         #region Unity messages
 
-        IEnumerator Start()
+        void Start()
         {
             if (!_valueText)
                 _valueText = GetComponentInChildren<Text>();
@@ -147,7 +146,7 @@ namespace Csound.Unity.Utilities.Components.UI
             if (!_csound)
             {
                 Debug.LogError($"CsoundUnityNSlider {name}: no CsoundUnity found. Assign it in the inspector.");
-                yield break;
+                return;
             }
 
             if (_inputField)
@@ -157,12 +156,11 @@ namespace Csound.Unity.Utilities.Components.UI
             }
 
             _csound.OnCsoundInitialized += OnCsoundInitialized;
-            _csound.OnChannelsUpdated += OnChannelsUpdated;
-            _csound.OnCsoundStopped += OnCsoundStopped;
+            _csound.OnChannelsUpdated   += OnChannelsUpdated;
+            _csound.OnCsoundStopped     += OnCsoundStopped;
 
-            yield return new WaitUntil(() => _csound.IsInitialized);
-
-            Init();
+            if (_csound.IsInitialized)
+                Init();
         }
 
         private void Update()

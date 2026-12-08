@@ -15,7 +15,6 @@ ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -75,13 +74,13 @@ namespace Csound.Unity.Utilities.Components.UI
 
         #region Unity messages
 
-        IEnumerator Start()
+        void Start()
         {
             _button = GetComponent<Button>();
             if (!_button)
             {
                 Debug.LogError($"CsoundUnityButton {name} cannot work without a Button! Please add a UnityEngine.UI.Button component to this GameObject");
-                yield break;
+                return;
             }
             if (_csound == null)
             {
@@ -89,21 +88,22 @@ namespace Csound.Unity.Utilities.Components.UI
                 if (_csound == null)
                 {
                     Debug.LogError($"CsoundUnityButton {name} cannot work without CsoundUnity! Please assign it in the inspector");
-                    yield break;
+                    return;
                 }
             }
 
             _csound.OnCsoundInitialized += OnCsoundInitialized;
+            _csound.OnCsoundStopped     += OnCsoundStopped;
 
-            yield return new WaitUntil(() => _csound.IsInitialized);
-
-            InitButton();
+            if (_csound.IsInitialized)
+                InitButton();
         }
 
         private void OnDestroy()
         {
             if (_csound == null) return;
             _csound.OnCsoundInitialized -= OnCsoundInitialized;
+            _csound.OnCsoundStopped     -= OnCsoundStopped;
         }
 
         #endregion Unity messages
@@ -111,6 +111,12 @@ namespace Csound.Unity.Utilities.Components.UI
         #region Private helpers
 
         private void OnCsoundInitialized() => InitButton();
+
+        private void OnCsoundStopped()
+        {
+            if (_button != null) _button.onClick.RemoveListener(OnButtonClick);
+            _isInitialized = false;
+        }
 
         private void InitButton()
         {

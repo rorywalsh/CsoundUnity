@@ -15,7 +15,6 @@ ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -139,8 +138,9 @@ namespace Csound.Unity.Utilities.Components.UI
             set
             {
                 if (!_isInitialized) return;
-                _minValue  = Mathf.Clamp(value, _absMin, _maxValue);
-                _targetMin = _minValue;
+                _minValue    = Mathf.Clamp(value, _absMin, _maxValue);
+                _targetMin   = _minValue;
+                _velocityMin = 0f;
                 UpdateUI();
                 SendChannels();
             }
@@ -157,8 +157,9 @@ namespace Csound.Unity.Utilities.Components.UI
             set
             {
                 if (!_isInitialized) return;
-                _maxValue  = Mathf.Clamp(value, _minValue, _absMax);
-                _targetMax = _maxValue;
+                _maxValue    = Mathf.Clamp(value, _minValue, _absMax);
+                _targetMax   = _maxValue;
+                _velocityMax = 0f;
                 UpdateUI();
                 SendChannels();
             }
@@ -203,7 +204,7 @@ namespace Csound.Unity.Utilities.Components.UI
 
         #region Unity messages
 
-        private IEnumerator Start()
+        private void Start()
         {
             _rect = GetComponent<RectTransform>();
 
@@ -213,32 +214,47 @@ namespace Csound.Unity.Utilities.Components.UI
                 if (_csound == null)
                 {
                     Debug.LogError($"CsoundUnityRangeSlider {name}: no CsoundUnity found. Please assign it in the inspector.");
-                    yield break;
+                    return;
                 }
             }
 
             _csound.OnCsoundInitialized += OnCsoundInitialized;
-            _csound.OnChannelsUpdated += OnChannelsUpdated;
+            _csound.OnChannelsUpdated   += OnChannelsUpdated;
             _csound.OnCsoundStopped     += OnCsoundStopped;
 
-            yield return new WaitUntil(() => _csound.IsInitialized);
-
-            InitRangeSlider();
+            if (_csound.IsInitialized)
+                InitRangeSlider();
         }
 
         private void OnDestroy()
         {
             if (_csound == null) return;
             _csound.OnCsoundInitialized -= OnCsoundInitialized;
-            _csound.OnChannelsUpdated -= OnChannelsUpdated;
+            _csound.OnChannelsUpdated   -= OnChannelsUpdated;
             _csound.OnCsoundStopped     -= OnCsoundStopped;
         }
 
         private void Update()
         {
             if (!_isInitialized || _smoothingTime <= 0f) return;
+            var minSettled = Mathf.Abs(_minValue - _targetMin) < 1e-5f && Mathf.Abs(_velocityMin) < 1e-5f;
+            var maxSettled = Mathf.Abs(_maxValue - _targetMax) < 1e-5f && Mathf.Abs(_velocityMax) < 1e-5f;
+            if (minSettled && maxSettled) return;
+
             _minValue = Mathf.SmoothDamp(_minValue, _targetMin, ref _velocityMin, _smoothingTime);
             _maxValue = Mathf.SmoothDamp(_maxValue, _targetMax, ref _velocityMax, _smoothingTime);
+
+            if (Mathf.Abs(_minValue - _targetMin) < 1e-5f && Mathf.Abs(_velocityMin) < 1e-5f)
+            {
+                _minValue    = _targetMin;
+                _velocityMin = 0f;
+            }
+            if (Mathf.Abs(_maxValue - _targetMax) < 1e-5f && Mathf.Abs(_velocityMax) < 1e-5f)
+            {
+                _maxValue    = _targetMax;
+                _velocityMax = 0f;
+            }
+
             UpdateUI();
             SendChannels();
         }
@@ -251,9 +267,9 @@ namespace Csound.Unity.Utilities.Components.UI
             _activeHandle = PickHandle(eventData);
             if (_activeHandle == ActiveHandle.Both)
             {
-                // Record anchor point for pan delta calculation
+                // Record anchor point in the same Area space used by PanFromPointer.
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                    _rect, eventData.position, eventData.pressEventCamera, out Vector2 startLocal);
+                    Area, eventData.position, eventData.pressEventCamera, out Vector2 startLocal);
                 _panStartLocal = _vertical ? startLocal.y : startLocal.x;
                 _panStartMin   = _minValue;
                 _panStartMax   = _maxValue;

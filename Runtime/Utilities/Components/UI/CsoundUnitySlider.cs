@@ -15,7 +15,6 @@ ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using RU = Csound.Unity.Utilities.RemapUtils;
@@ -70,16 +69,19 @@ namespace Csound.Unity.Utilities.Components.UI
         /// </summary>
         public float ChannelValue
         {
-            get { return _channelController.value; }
+            get => _channelController != null ? _channelController.value : 0f;
             set
             {
+                if (!_isInitialized || _channelController == null) return;
                 _channelController.value = value;
-                UpdateSlider(RU.RemapTo0to1(value, _channelController.min, _channelController.max, _channelController.skew));
+                var norm = RU.RemapTo0to1(value, _channelController.min, _channelController.max, _channelController.skew);
+                if (_slider != null) _slider.SetValueWithoutNotify(norm);
+                UpdateSlider(norm);
             }
         }
 
         /// <summary>True once Csound is initialised and this component has bound to its channel.</summary>
-        public bool IsInitialized => _csound.IsInitialized && _isInitialized;
+        public bool IsInitialized => _csound != null && _csound.IsInitialized && _isInitialized;
 
         #endregion Properties
 
@@ -96,13 +98,13 @@ namespace Csound.Unity.Utilities.Components.UI
 
         #region Unity messages
 
-        IEnumerator Start()
+        void Start()
         {
             _slider = GetComponent<Slider>();
             if (_slider == null)
             {
                 Debug.LogError($"No slider found in {name}. Please add a UnityEngine.UI.Slider component to this GameObject");
-                yield break;
+                return;
             }
             if (_csound == null)
             {
@@ -110,31 +112,38 @@ namespace Csound.Unity.Utilities.Components.UI
                 if (_csound == null)
                 {
                     Debug.LogError($"CsoundUnitySlider {name} cannot work without CsoundUnity! Please assign it in the inspector");
-                    yield break;
+                    return;
                 }
             }
 
             _csound.OnCsoundInitialized += OnCsoundInitialized;
-            _csound.OnChannelsUpdated += OnChannelsUpdated;
-            _csound.OnCsoundStopped += OnCsoundStopped;
+            _csound.OnChannelsUpdated   += OnChannelsUpdated;
+            _csound.OnCsoundStopped     += OnCsoundStopped;
 
-            yield return new WaitUntil(() => _csound.IsInitialized);
-
-            InitSlider();
+            if (_csound.IsInitialized)
+                InitSlider();
         }
 
         private void OnDestroy()
         {
             if (_csound == null) return;
             _csound.OnCsoundInitialized -= OnCsoundInitialized;
-            _csound.OnChannelsUpdated -= OnChannelsUpdated;
-            _csound.OnCsoundStopped -= OnCsoundStopped;
+            _csound.OnChannelsUpdated   -= OnChannelsUpdated;
+            _csound.OnCsoundStopped     -= OnCsoundStopped;
         }
 
         private void Update()
         {
-            if (!_isInitialized || _smoothingTime <= 0) return;
+            if (!_isInitialized || _smoothingTime <= 0f) return;
+            if (Mathf.Abs(_currentValue - _targetValue) < 1e-5f && Mathf.Abs(_velocity) < 1e-5f)
+                return;
+
             _currentValue = Mathf.SmoothDamp(_currentValue, _targetValue, ref _velocity, _smoothingTime);
+            if (Mathf.Abs(_currentValue - _targetValue) < 1e-5f && Mathf.Abs(_velocity) < 1e-5f)
+            {
+                _currentValue = _targetValue;
+                _velocity     = 0f;
+            }
             _csound.SetChannel(_channel, _currentValue);
         }
 
@@ -170,8 +179,10 @@ namespace Csound.Unity.Utilities.Components.UI
                 return;
             }
 
-            _labelText.text = string.IsNullOrWhiteSpace(_channelController.text) ? $"{_channel}" : $"{_channelController.text}\n({_channel})";
-            _valueText.text = $"{_channelController.value}";
+            if (_labelText != null)
+                _labelText.text = string.IsNullOrWhiteSpace(_channelController.text) ? $"{_channel}" : $"{_channelController.text}\n({_channel})";
+            if (_valueText != null)
+                _valueText.text = $"{_channelController.value}";
             _slider.value = RU.RemapTo0to1(_channelController.value, _channelController.min, _channelController.max, _channelController.skew);
 
             _targetValue = _channelController.value;
@@ -193,10 +204,15 @@ namespace Csound.Unity.Utilities.Components.UI
                 remapped = Mathf.Clamp(remapped, _channelController.min, _channelController.max);
                 _slider.SetValueWithoutNotify(RU.RemapTo0to1(remapped, _channelController.min, _channelController.max, _channelController.skew));
             }
-            _valueText.text = $"{remapped:F2}";
+            if (_valueText != null)
+                _valueText.text = $"{remapped:F2}";
             _targetValue = remapped;
-            if (_smoothingTime <= 0)
+            if (_smoothingTime <= 0f)
+            {
+                _currentValue = remapped;
+                _velocity     = 0f;
                 _csound.SetChannel(_channel, remapped);
+            }
         }
 
         #endregion Private helpers

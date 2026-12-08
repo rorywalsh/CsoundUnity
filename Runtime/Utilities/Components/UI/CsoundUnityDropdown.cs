@@ -15,7 +15,6 @@ ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -69,13 +68,13 @@ namespace Csound.Unity.Utilities.Components.UI
 
         #region Unity messages
 
-        IEnumerator Start()
+        void Start()
         {
             _dropdown = GetComponent<Dropdown>();
             if (_dropdown == null)
             {
                 Debug.LogError($"CsoundUnityDropdown {name} cannot work without a Dropdown component");
-                yield break;
+                return;
             }
             if (_csound == null)
             {
@@ -83,7 +82,7 @@ namespace Csound.Unity.Utilities.Components.UI
                 if (_csound == null)
                 {
                     Debug.LogError($"CsoundUnityDropdown {name} cannot work without CsoundUnity! Please assign it in the inspector");
-                    yield break;
+                    return;
                 }
             }
 
@@ -91,9 +90,8 @@ namespace Csound.Unity.Utilities.Components.UI
             _csound.OnChannelsUpdated += OnChannelsUpdated;
             _csound.OnCsoundStopped += OnCsoundStopped;
 
-            yield return new WaitUntil(() => _csound.IsInitialized);
-
-            InitDropdown();
+            if (_csound.IsInitialized)
+                InitDropdown();
         }
 
         private void OnDestroy()
