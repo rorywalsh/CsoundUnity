@@ -47,5 +47,16 @@ namespace Csound.Unity.Tests
             var time = _worker.GetCurrentTimeSamples();
             Assert.IsTrue(SpinWait.SpinUntil(() => _worker.GetCurrentTimeSamples() > time, 2000));
         }
+
+        [Test]
+        public void ScheduleInstrument_preserves_full_pfield_values_on_empty_template()
+        {
+            const string instr = "instr 77\nchnset p4, \"p0_sched_val\"\nendin\n";
+            Assert.AreEqual(0, _worker.CompileOrc(instr));
+            Assert.AreEqual(0, _worker.ScheduleInstrument(77, 0f, 0.25f, "440"));
+            Assert.IsTrue(
+                SpinWait.SpinUntil(() => Math.Abs(_worker.GetChannel("p0_sched_val") - 440.0) < 1e-4, 2000),
+                $"Expected channel p0_sched_val == 440, got {_worker.GetChannel("p0_sched_val")}");
+        }
     }
 }

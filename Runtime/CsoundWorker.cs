@@ -54,11 +54,11 @@ namespace Csound.Unity
             "instr 9999\n" +
             "endin\n" +
             "</CsInstruments>\n" +
-            "</CsoundSynthesizer>" +
             "<CsScore>\n" +
             "f0 z\n" +
             "i9999 0 z\n" +
-            "</CsScore>";
+            "</CsScore>\n" +
+            "</CsoundSynthesizer>";
 
         private static string _saveFileInstrTemplate =
             "instr {0}\n" +
@@ -99,7 +99,7 @@ namespace Csound.Unity
                 return;
             }
 
-            SetMessageCallback(RawMessageCallback);
+            SetMessageCallback(s_rawMessageCallback);
 
             var ret = NativeMethods.csoundCompileCSD(csound, _csdEmptyTemplate, mode: 1, async: 0);
             var startResult = NativeMethods.csoundStart(csound);
@@ -164,17 +164,22 @@ namespace Csound.Unity
 
             Debug.Log("Disposing");
 
+            // Join the performance thread BEFORE freeing callback GCHandles so native Csound
+            // cannot invoke a freed callback while still inside csoundPerformKsmps.
+            if (performance != null)
+            {
+                Debug.Log("Joining CsoundWorker thread");
+                if (!performance.Join(millisecondsTimeout: 3000))
+                    Debug.LogWarning("[CsoundWorker] Performance thread did not exit within 3 s — proceeding with destroy anyway.");
+                performance = null;
+            }
+
             if (m_callbacks != null)
             {
                 foreach (GCHandle gch in m_callbacks.Values) gch.Free();
                 m_callbacks.Clear();
                 m_callbacks = null;
             }
-
-            Debug.Log("Joining CsoundWorker thread");
-            if (!performance.Join(millisecondsTimeout: 3000))
-                Debug.LogWarning("[CsoundWorker] Performance thread did not exit within 3 s — proceeding with destroy anyway.");
-            performance = null;
 
             m_disposed = true;
             Debug.Log("CsoundWorker Disposed");
@@ -487,9 +492,8 @@ namespace Csound.Unity
         /// <returns>0 when Csound accepted the event.</returns>
         public int ScheduleInstrument(int instrNumber, float start, float duration, params string[] pfields)
         {
-            var pp = pfields.Length > 0 ? string.Join(", ", pfields) : string.Empty;
-            pp = string.IsNullOrWhiteSpace(pp) || pp.Length == 0 ? pp : pp.Substring(0, pp.Length - 1);
-            var msg = pp.Length > 0 ? $"schedule {instrNumber}, {start}, {duration}, {pp}" :
+            var pp = pfields != null && pfields.Length > 0 ? string.Join(", ", pfields) : string.Empty;
+            var msg = !string.IsNullOrWhiteSpace(pp) ? $"schedule {instrNumber}, {start}, {duration}, {pp}" :
                 $"schedule {instrNumber}, {start}, {duration}";
             Debug.Log($"scheduling instrument, msg: {msg}");
             return CompileOrc(msg);
@@ -547,7 +551,10 @@ namespace Csound.Unity
             }
         }
 
-        private void RawMessageCallback(IntPtr csound, Int32 attr, string message)
+        private static readonly MessageStrCallbackProxy s_rawMessageCallback = RawMessageCallback;
+
+        [AOT.MonoPInvokeCallback(typeof(MessageStrCallbackProxy))]
+        private static void RawMessageCallback(IntPtr csound, Int32 attr, string message)
         {
             Debug.Log($"[CSOUNDWORKER] {message} {attr}");
         }
