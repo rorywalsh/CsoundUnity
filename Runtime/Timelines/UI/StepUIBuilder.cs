@@ -126,6 +126,19 @@ public class StepUIBuilder : SequencerUIBase
     [HideInInspector][SerializeField] private Slider       _midiSlider;
     [HideInInspector][SerializeField] private Text         _midiNoteLabel;
 
+    [HideInInspector][SerializeField] private Dropdown _rndScaleDropdown;
+    [HideInInspector][SerializeField] private Dropdown _rndRootDropdown;
+    [HideInInspector][SerializeField] private Text     _rndOctMinLabel;
+    [HideInInspector][SerializeField] private Button   _rndOctMinDecBtn;
+    [HideInInspector][SerializeField] private Button   _rndOctMinIncBtn;
+    [HideInInspector][SerializeField] private Text     _rndOctMaxLabel;
+    [HideInInspector][SerializeField] private Button   _rndOctMaxDecBtn;
+    [HideInInspector][SerializeField] private Button   _rndOctMaxIncBtn;
+    [HideInInspector][SerializeField] private Toggle   _rndPitchOnlyToggle;
+    [HideInInspector][SerializeField] private Slider   _rndFillSlider;
+    [HideInInspector][SerializeField] private Slider   _rndVelMinSlider;
+    [HideInInspector][SerializeField] private Slider   _rndVelMaxSlider;
+
 
     private List<CsoundUnityScorePlayableBehaviour.SequencerStep[]> _originalSteps;
 
@@ -189,6 +202,17 @@ public class StepUIBuilder : SequencerUIBase
         if (_restoreButton      != null) _restoreButton.onClick.RemoveAllListeners();
         if (_rndToggleButton    != null) _rndToggleButton.onClick.RemoveAllListeners();
 
+        if (_rndScaleDropdown   != null) _rndScaleDropdown.onValueChanged.RemoveAllListeners();
+        if (_rndRootDropdown    != null) _rndRootDropdown.onValueChanged.RemoveAllListeners();
+        if (_rndOctMinDecBtn    != null) _rndOctMinDecBtn.onClick.RemoveAllListeners();
+        if (_rndOctMinIncBtn    != null) _rndOctMinIncBtn.onClick.RemoveAllListeners();
+        if (_rndOctMaxDecBtn    != null) _rndOctMaxDecBtn.onClick.RemoveAllListeners();
+        if (_rndOctMaxIncBtn    != null) _rndOctMaxIncBtn.onClick.RemoveAllListeners();
+        if (_rndPitchOnlyToggle != null) _rndPitchOnlyToggle.onValueChanged.RemoveAllListeners();
+        if (_rndFillSlider      != null) _rndFillSlider.onValueChanged.RemoveAllListeners();
+        if (_rndVelMinSlider    != null) _rndVelMinSlider.onValueChanged.RemoveAllListeners();
+        if (_rndVelMaxSlider    != null) _rndVelMaxSlider.onValueChanged.RemoveAllListeners();
+
         if (_laneUIs == null) return;
         foreach (var ui in _laneUIs)
         {
@@ -232,6 +256,8 @@ public class StepUIBuilder : SequencerUIBase
                     _rndOctMin, _rndOctMax, _rndFill, _rndVelMin, _rndVelMax, _rndPitchOnly);
                 RefreshAll();
             });
+
+        WireRandomizeControls();
 
         _allBehaviours = controller.ScoreBehaviours
             .Where(x => x.scoreInfo.mode == CsoundUnityScorePlayableBehaviour.ScoreMode.Step)
@@ -505,14 +531,14 @@ public class StepUIBuilder : SequencerUIBase
         var row1 = MakeRow("RndRow1").transform;
 
         RndLabel(row1, "Scale");
-        var scaleDd = CreateDropdown(row1, new List<string>(CsoundUnityTimelineController.RandomizeScaleNames),
-            _rndScaleIndex, idx => _rndScaleIndex = idx);
-        AddLE(scaleDd.gameObject, minW: 90f, prefW: 90f);
+        _rndScaleDropdown = CreateDropdown(row1, new List<string>(CsoundUnityTimelineController.RandomizeScaleNames),
+            _rndScaleIndex, null, "ScaleDropdown");
+        AddLE(_rndScaleDropdown.gameObject, minW: 90f, prefW: 90f);
 
         RndLabel(row1, "Root");
-        var rootDd = CreateDropdown(row1, new List<string>(CsoundUnityTimelineController.RandomizeRootNames),
-            _rndRootNote, idx => _rndRootNote = idx);
-        AddLE(rootDd.gameObject, minW: 52f, prefW: 52f);
+        _rndRootDropdown = CreateDropdown(row1, new List<string>(CsoundUnityTimelineController.RandomizeRootNames),
+            _rndRootNote, null, "RootDropdown");
+        AddLE(_rndRootDropdown.gameObject, minW: 52f, prefW: 52f);
 
         var octGrp = new GameObject("OctGroup");
         octGrp.transform.SetParent(row1, false);
@@ -527,36 +553,32 @@ public class StepUIBuilder : SequencerUIBase
         var octLblT = CreateUIText(octGrp.transform, "Oct", 10, TextAnchor.MiddleLeft);
         octLblT.color = dim; AddLE(octLblT.gameObject, minW: 22f, prefW: 22f);
 
-        var octMinValGO  = CreateButton(octGrp.transform, _rndOctMin.ToString(), 11, null, "OctMinVal");
+        var octMinValGO = CreateButton(octGrp.transform, _rndOctMin.ToString(), 11, null, "OctMinVal");
         AddLE(octMinValGO, minW: 22f, prefW: 22f);
-        var octMinValLbl = octMinValGO.GetComponentInChildren<Text>();
+        _rndOctMinLabel = octMinValGO.GetComponentInChildren<Text>();
 
-        var omDec = CreateButton(octGrp.transform, "−", 10, () =>
-            { _rndOctMin = Mathf.Clamp(_rndOctMin - 1, 0, 8); _rndOctMax = Mathf.Max(_rndOctMin, _rndOctMax);
-              if (octMinValLbl) octMinValLbl.text = _rndOctMin.ToString(); }, "OctMinDec");
+        var omDec = CreateButton(octGrp.transform, "−", 10, null, "OctMinDec");
         AddLE(omDec, minW: 18f, prefW: 18f);
+        _rndOctMinDecBtn = omDec.GetComponent<Button>();
 
-        var omInc = CreateButton(octGrp.transform, "+", 10, () =>
-            { _rndOctMin = Mathf.Clamp(_rndOctMin + 1, 0, 8); _rndOctMax = Mathf.Max(_rndOctMin, _rndOctMax);
-              if (octMinValLbl) octMinValLbl.text = _rndOctMin.ToString(); }, "OctMinInc");
+        var omInc = CreateButton(octGrp.transform, "+", 10, null, "OctMinInc");
         AddLE(omInc, minW: 18f, prefW: 18f);
+        _rndOctMinIncBtn = omInc.GetComponent<Button>();
 
         var dashT = CreateUIText(octGrp.transform, "–", 10, TextAnchor.MiddleCenter);
         dashT.color = dim; AddLE(dashT.gameObject, minW: 8f, prefW: 8f);
 
-        var octMaxValGO  = CreateButton(octGrp.transform, _rndOctMax.ToString(), 11, null, "OctMaxVal");
+        var octMaxValGO = CreateButton(octGrp.transform, _rndOctMax.ToString(), 11, null, "OctMaxVal");
         AddLE(octMaxValGO, minW: 22f, prefW: 22f);
-        var octMaxValLbl = octMaxValGO.GetComponentInChildren<Text>();
+        _rndOctMaxLabel = octMaxValGO.GetComponentInChildren<Text>();
 
-        var oxDec = CreateButton(octGrp.transform, "−", 10, () =>
-            { _rndOctMax = Mathf.Clamp(Mathf.Max(_rndOctMax - 1, _rndOctMin), 0, 8);
-              if (octMaxValLbl) octMaxValLbl.text = _rndOctMax.ToString(); }, "OctMaxDec");
+        var oxDec = CreateButton(octGrp.transform, "−", 10, null, "OctMaxDec");
         AddLE(oxDec, minW: 18f, prefW: 18f);
+        _rndOctMaxDecBtn = oxDec.GetComponent<Button>();
 
-        var oxInc = CreateButton(octGrp.transform, "+", 10, () =>
-            { _rndOctMax = Mathf.Clamp(_rndOctMax + 1, 0, 8);
-              if (octMaxValLbl) octMaxValLbl.text = _rndOctMax.ToString(); }, "OctMaxInc");
+        var oxInc = CreateButton(octGrp.transform, "+", 10, null, "OctMaxInc");
         AddLE(oxInc, minW: 18f, prefW: 18f);
+        _rndOctMaxIncBtn = oxInc.GetComponent<Button>();
 
         var sp1 = new GameObject("Sp"); sp1.transform.SetParent(row1, false);
         sp1.AddComponent<RectTransform>(); AddLE(sp1, flexW: 1f);
@@ -575,44 +597,35 @@ public class StepUIBuilder : SequencerUIBase
         poHLG.childControlHeight     = true;
         AddLE(poGrp, minW: 108f, prefW: 108f);
 
-        var poToggle = CreateCheckToggle(poGrp.transform, _rndPitchOnly, isOn => _rndPitchOnly = isOn);
-        AddLE(poToggle.gameObject, minW: 20f, prefW: 20f);
+        _rndPitchOnlyToggle = CreateCheckToggle(poGrp.transform, _rndPitchOnly, null, "PitchOnlyToggle");
+        AddLE(_rndPitchOnlyToggle.gameObject, minW: 20f, prefW: 20f);
         var poLbl = CreateUIText(poGrp.transform, "Pitches only", 10, TextAnchor.MiddleLeft);
         poLbl.color = dim; AddLE(poLbl.gameObject, minW: 80f, prefW: 80f);
 
         RndLabel(row2, "Fill");
 
         var fillSliderGO = new GameObject("FillSlider"); fillSliderGO.transform.SetParent(row2, false);
-        var fillSlider   = fillSliderGO.AddComponent<Slider>();
+        _rndFillSlider   = fillSliderGO.AddComponent<Slider>();
         AddLE(fillSliderGO, minW: 50f, flexW: 2f);
-        BuildSliderVisuals(fillSlider, new Color(0.5f, 0.5f, 0.7f));
-        fillSlider.minValue = 0f; fillSlider.maxValue = 1f; fillSlider.value = _rndFill;
-        fillSlider.onValueChanged.AddListener(v => _rndFill = v);
+        BuildSliderVisuals(_rndFillSlider, new Color(0.5f, 0.5f, 0.7f));
+        _rndFillSlider.minValue = 0f; _rndFillSlider.maxValue = 1f; _rndFillSlider.value = _rndFill;
 
         RndLabel(row2, "Vel");
 
-        Slider velMaxSlider = null;
-
         var velMinGO     = new GameObject("VelMinSlider"); velMinGO.transform.SetParent(row2, false);
-        var velMinSlider = velMinGO.AddComponent<Slider>();
+        _rndVelMinSlider = velMinGO.AddComponent<Slider>();
         AddLE(velMinGO, minW: 40f, flexW: 1f);
-        BuildSliderVisuals(velMinSlider, new Color(0.4f, 0.6f, 0.4f));
-        velMinSlider.minValue = 0f; velMinSlider.maxValue = 1f; velMinSlider.value = _rndVelMin;
-        velMinSlider.onValueChanged.AddListener(v =>
-        {
-            _rndVelMin = v;
-            if (_rndVelMax < v && velMaxSlider != null) { _rndVelMax = v; velMaxSlider.SetValueWithoutNotify(v); }
-        });
+        BuildSliderVisuals(_rndVelMinSlider, new Color(0.4f, 0.6f, 0.4f));
+        _rndVelMinSlider.minValue = 0f; _rndVelMinSlider.maxValue = 1f; _rndVelMinSlider.value = _rndVelMin;
 
         var dashT2 = CreateUIText(row2, "–", 10, TextAnchor.MiddleCenter);
         dashT2.color = dim; AddLE(dashT2.gameObject, minW: 8f, prefW: 8f);
 
-        var velMaxGO = new GameObject("VelMaxSlider"); velMaxGO.transform.SetParent(row2, false);
-        velMaxSlider = velMaxGO.AddComponent<Slider>();
+        var velMaxGO     = new GameObject("VelMaxSlider"); velMaxGO.transform.SetParent(row2, false);
+        _rndVelMaxSlider = velMaxGO.AddComponent<Slider>();
         AddLE(velMaxGO, minW: 40f, flexW: 1f);
-        BuildSliderVisuals(velMaxSlider, new Color(0.4f, 0.6f, 0.4f));
-        velMaxSlider.minValue = 0f; velMaxSlider.maxValue = 1f; velMaxSlider.value = _rndVelMax;
-        velMaxSlider.onValueChanged.AddListener(v => _rndVelMax = Mathf.Max(v, _rndVelMin));
+        BuildSliderVisuals(_rndVelMaxSlider, new Color(0.4f, 0.6f, 0.4f));
+        _rndVelMaxSlider.minValue = 0f; _rndVelMaxSlider.maxValue = 1f; _rndVelMaxSlider.value = _rndVelMax;
 
         var rndBtnGO = CreateButton(row2, "Randomize!", 11, null, "RandomizeBtn");
         AddLE(rndBtnGO, minW: 80f, prefW: 80f);
@@ -620,6 +633,110 @@ public class StepUIBuilder : SequencerUIBase
         _randomizeButton = rndBtnGO.GetComponent<Button>();
 
         return bg;
+    }
+
+    /// <summary>
+    /// Binds (or re-binds) all Randomizer controls at runtime so UI hierarchies pre-generated in
+    /// Edit Mode keep working in Play Mode after Unity discards non-persistent event listeners.
+    /// </summary>
+    private void WireRandomizeControls()
+    {
+        // Backwards compatibility for hierarchies generated before these refs were serialized.
+        if (_rndSection != null)
+        {
+            var t = _rndSection.transform;
+            if (_rndScaleDropdown == null || _rndRootDropdown == null)
+            {
+                var row1 = t.Find("RndRow1");
+                if (row1 != null)
+                {
+                    var dds = row1.GetComponentsInChildren<Dropdown>(true);
+                    if (_rndScaleDropdown == null && dds.Length > 0) _rndScaleDropdown = dds[0];
+                    if (_rndRootDropdown  == null && dds.Length > 1) _rndRootDropdown  = dds[1];
+                }
+            }
+            if (_rndOctMinLabel     == null) _rndOctMinLabel     = t.Find("RndRow1/OctGroup/OctMinVal")?.GetComponentInChildren<Text>();
+            if (_rndOctMinDecBtn    == null) _rndOctMinDecBtn    = t.Find("RndRow1/OctGroup/OctMinDec")?.GetComponent<Button>();
+            if (_rndOctMinIncBtn    == null) _rndOctMinIncBtn    = t.Find("RndRow1/OctGroup/OctMinInc")?.GetComponent<Button>();
+            if (_rndOctMaxLabel     == null) _rndOctMaxLabel     = t.Find("RndRow1/OctGroup/OctMaxVal")?.GetComponentInChildren<Text>();
+            if (_rndOctMaxDecBtn    == null) _rndOctMaxDecBtn    = t.Find("RndRow1/OctGroup/OctMaxDec")?.GetComponent<Button>();
+            if (_rndOctMaxIncBtn    == null) _rndOctMaxIncBtn    = t.Find("RndRow1/OctGroup/OctMaxInc")?.GetComponent<Button>();
+            if (_rndPitchOnlyToggle == null) _rndPitchOnlyToggle = t.Find("RndRow2/PitchOnlyGrp")?.GetComponentInChildren<Toggle>(true);
+            if (_rndFillSlider      == null) _rndFillSlider      = t.Find("RndRow2/FillSlider")?.GetComponent<Slider>();
+            if (_rndVelMinSlider    == null) _rndVelMinSlider    = t.Find("RndRow2/VelMinSlider")?.GetComponent<Slider>();
+            if (_rndVelMaxSlider    == null) _rndVelMaxSlider    = t.Find("RndRow2/VelMaxSlider")?.GetComponent<Slider>();
+        }
+
+        if (_rndScaleDropdown != null)
+        {
+            _rndScaleDropdown.SetValueWithoutNotify(_rndScaleIndex);
+            _rndScaleDropdown.onValueChanged.AddListener(idx => _rndScaleIndex = idx);
+        }
+        if (_rndRootDropdown != null)
+        {
+            _rndRootDropdown.SetValueWithoutNotify(_rndRootNote);
+            _rndRootDropdown.onValueChanged.AddListener(idx => _rndRootNote = idx);
+        }
+        if (_rndOctMinLabel != null) _rndOctMinLabel.text = _rndOctMin.ToString();
+        if (_rndOctMaxLabel != null) _rndOctMaxLabel.text = _rndOctMax.ToString();
+
+        if (_rndOctMinDecBtn != null)
+            _rndOctMinDecBtn.onClick.AddListener(() =>
+            {
+                _rndOctMin = Mathf.Clamp(_rndOctMin - 1, 0, 8);
+                _rndOctMax = Mathf.Max(_rndOctMin, _rndOctMax);
+                if (_rndOctMinLabel != null) _rndOctMinLabel.text = _rndOctMin.ToString();
+                if (_rndOctMaxLabel != null) _rndOctMaxLabel.text = _rndOctMax.ToString();
+            });
+        if (_rndOctMinIncBtn != null)
+            _rndOctMinIncBtn.onClick.AddListener(() =>
+            {
+                _rndOctMin = Mathf.Clamp(_rndOctMin + 1, 0, 8);
+                _rndOctMax = Mathf.Max(_rndOctMin, _rndOctMax);
+                if (_rndOctMinLabel != null) _rndOctMinLabel.text = _rndOctMin.ToString();
+                if (_rndOctMaxLabel != null) _rndOctMaxLabel.text = _rndOctMax.ToString();
+            });
+        if (_rndOctMaxDecBtn != null)
+            _rndOctMaxDecBtn.onClick.AddListener(() =>
+            {
+                _rndOctMax = Mathf.Clamp(Mathf.Max(_rndOctMax - 1, _rndOctMin), 0, 8);
+                if (_rndOctMaxLabel != null) _rndOctMaxLabel.text = _rndOctMax.ToString();
+            });
+        if (_rndOctMaxIncBtn != null)
+            _rndOctMaxIncBtn.onClick.AddListener(() =>
+            {
+                _rndOctMax = Mathf.Clamp(_rndOctMax + 1, 0, 8);
+                if (_rndOctMaxLabel != null) _rndOctMaxLabel.text = _rndOctMax.ToString();
+            });
+
+        if (_rndPitchOnlyToggle != null)
+        {
+            _rndPitchOnlyToggle.SetIsOnWithoutNotify(_rndPitchOnly);
+            _rndPitchOnlyToggle.onValueChanged.AddListener(isOn => _rndPitchOnly = isOn);
+        }
+        if (_rndFillSlider != null)
+        {
+            _rndFillSlider.SetValueWithoutNotify(_rndFill);
+            _rndFillSlider.onValueChanged.AddListener(v => _rndFill = v);
+        }
+        if (_rndVelMinSlider != null)
+        {
+            _rndVelMinSlider.SetValueWithoutNotify(_rndVelMin);
+            _rndVelMinSlider.onValueChanged.AddListener(v =>
+            {
+                _rndVelMin = v;
+                if (_rndVelMax < v && _rndVelMaxSlider != null)
+                {
+                    _rndVelMax = v;
+                    _rndVelMaxSlider.SetValueWithoutNotify(v);
+                }
+            });
+        }
+        if (_rndVelMaxSlider != null)
+        {
+            _rndVelMaxSlider.SetValueWithoutNotify(_rndVelMax);
+            _rndVelMaxSlider.onValueChanged.AddListener(v => _rndVelMax = Mathf.Max(v, _rndVelMin));
+        }
     }
 
     private void BuildPopup(Transform canvasRoot)
@@ -710,9 +827,21 @@ public class StepUIBuilder : SequencerUIBase
     public override void ClearUI()
     {
         base.ClearUI();
-        _laneUIs       = null;
-        _midiSlider    = null;
-        _midiNoteLabel = null;
+        _laneUIs            = null;
+        _midiSlider         = null;
+        _midiNoteLabel      = null;
+        _rndScaleDropdown   = null;
+        _rndRootDropdown    = null;
+        _rndOctMinLabel     = null;
+        _rndOctMinDecBtn    = null;
+        _rndOctMinIncBtn    = null;
+        _rndOctMaxLabel     = null;
+        _rndOctMaxDecBtn    = null;
+        _rndOctMaxIncBtn    = null;
+        _rndPitchOnlyToggle = null;
+        _rndFillSlider      = null;
+        _rndVelMinSlider    = null;
+        _rndVelMaxSlider    = null;
     }
 
     #endregion

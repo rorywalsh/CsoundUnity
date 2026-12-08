@@ -166,6 +166,10 @@ public abstract class SequencerUIBase : MonoBehaviour
     /// <summary>The step the popup is editing, or -1 while it is closed.</summary>
     protected int _popupStep           = -1;
 
+    private float _lastDisplayedBpm = float.NaN;
+    private bool  _lastSharedTempo;
+    private bool  _lastCanEditTempo;
+
     #endregion
 
     #region Abstract interface
@@ -235,6 +239,7 @@ public abstract class SequencerUIBase : MonoBehaviour
     /// <param name="behaviour">The behaviour the controls follow.</param>
     protected void BindTempoControl(CsoundUnityScorePlayableBehaviour behaviour)
     {
+        _lastDisplayedBpm = float.NaN;
         RefreshTempoControl(behaviour);
         if (_bpmSlider != null) _bpmSlider.onValueChanged.AddListener(behaviour.SetTempoControlBpm);
     }
@@ -243,16 +248,29 @@ public abstract class SequencerUIBase : MonoBehaviour
     /// <param name="behaviour">The behaviour the controls follow.</param>
     protected void RefreshTempoControl(CsoundUnityScorePlayableBehaviour behaviour)
     {
-        if (behaviour != null)
+        if (behaviour == null) return;
+
+        var bpm     = behaviour.TempoControlBpm;
+        var shared  = behaviour.IsFollowingSharedTempo;
+        var canEdit = behaviour.CanEditTempo;
+
+        if (!float.IsNaN(_lastDisplayedBpm)
+            && Mathf.Approximately(bpm, _lastDisplayedBpm)
+            && shared == _lastSharedTempo
+            && canEdit == _lastCanEditTempo)
+            return;
+
+        _lastDisplayedBpm = bpm;
+        _lastSharedTempo  = shared;
+        _lastCanEditTempo = canEdit;
+
+        if (_bpmSlider != null)
         {
-            if (_bpmSlider != null)
-            {
-                _bpmSlider.SetValueWithoutNotify(behaviour.TempoControlBpm);
-                _bpmSlider.interactable = behaviour.CanEditTempo;
-            }
-            if (_bpmLabel != null)
-                _bpmLabel.text = $"{(behaviour.IsFollowingSharedTempo ? "Master BPM" : "BPM")}  {behaviour.TempoControlBpm:F0}";
+            _bpmSlider.SetValueWithoutNotify(bpm);
+            _bpmSlider.interactable = canEdit;
         }
+        if (_bpmLabel != null)
+            _bpmLabel.text = $"{(shared ? "Master BPM" : "BPM")}  {bpm:F0}";
     }
 
     /// <summary>
@@ -512,9 +530,17 @@ public abstract class SequencerUIBase : MonoBehaviour
         for (int i = 0; i < _chipBorders.Length && i < _allBehaviours.Count; i++)
         {
             if (_chipBorders[i] != null)
-                _chipBorders[i].color = i == _clipIndex ? selectedBorder : unselBorder;
+            {
+                var borderColor = i == _clipIndex ? selectedBorder : unselBorder;
+                if (_chipBorders[i].color != borderColor)
+                    _chipBorders[i].color = borderColor;
+            }
             if (_chipFills[i] != null)
-                _chipFills[i].color = i == playingIdx ? playingColor : idleColor;
+            {
+                var fillColor = i == playingIdx ? playingColor : idleColor;
+                if (_chipFills[i].color != fillColor)
+                    _chipFills[i].color = fillColor;
+            }
         }
     }
 
@@ -577,9 +603,34 @@ public abstract class SequencerUIBase : MonoBehaviour
         ClearListeners();
         ClosePopup();
 
+        // When container is null, CreateSequencerPanel created a dedicated root Canvas holding
+        // _generatedRoot, _popup, and _overlay. Remove that Canvas too so regenerating UI doesn't
+        // leak empty Canvas GameObjects in the scene.
+        GameObject orphanCanvas = null;
+        if (container == null && _generatedRoot != null)
+        {
+            var parent = _generatedRoot.transform.parent;
+            if (parent != null && parent.GetComponent<Canvas>() != null)
+            {
+                var onlyOurs = true;
+                for (int i = 0; i < parent.childCount; i++)
+                {
+                    var child = parent.GetChild(i).gameObject;
+                    if (child != _generatedRoot && child != _popup && child != _overlay)
+                    {
+                        onlyOurs = false;
+                        break;
+                    }
+                }
+                if (onlyOurs) orphanCanvas = parent.gameObject;
+            }
+        }
+
         if (_popup         != null) { DestroyGO(_popup);         _popup         = null; }
         if (_overlay       != null) { DestroyGO(_overlay);       _overlay       = null; }
         if (_generatedRoot != null) { DestroyGO(_generatedRoot); _generatedRoot = null; }
+        if (orphanCanvas   != null) { DestroyGO(orphanCanvas); }
+        _lastDisplayedBpm = float.NaN;
 
         _bpmSlider       = null; _bpmLabel          = null;
         _randomizeButton = null; _rndSection        = null; _rndToggleButton    = null;
