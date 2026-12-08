@@ -44,6 +44,9 @@ namespace Csound.Unity
                                                           string filesToLoad, string initialChannels,
                                                           int callback);
 
+            [DllImport(DLLVersion)]
+            internal static extern void csoundStop(int instanceId, int callback);
+
             #endregion Instantiation
 
             [DllImport(DLLVersion)]

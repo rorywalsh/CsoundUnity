@@ -286,7 +286,9 @@ var csoundModule = {
     },
 
     csoundSetChannel: async function (uniqueId, channelPtr, value) {
-        CsoundRef.instances[uniqueId].setControlChannel(UTF8ToString(channelPtr), value);
+        const cs = CsoundRef.instances[uniqueId];
+        if (!cs) return;
+        cs.setControlChannel(UTF8ToString(channelPtr), value);
     },
 
     csoundStop: async function(uniqueId, callback) {
@@ -312,7 +314,7 @@ var csoundModule = {
         delete CsoundRef.contexts[uniqueId];
         delete CsoundRef.rtInput[uniqueId];
         delete CsoundRef.started[uniqueId];
-        Module['dynCall_vi'](callback, uniqueId);
+        if (callback) Module['dynCall_vi'](callback, uniqueId);
     },
 
     csoundReset: async function(uniqueId) {
@@ -486,35 +488,56 @@ var csoundModule = {
     },
 
     csoundGetTable: async function(uniqueId, tableId, callback) {
-        var table = await CsoundRef.instances[uniqueId].getTable(tableId);
-        console.log("table len: "+ table.length + ": " + table + "\nBYTES_PER_ELEMENT: " + table.BYTES_PER_ELEMENT);
-        var buf = _malloc(table.length * table.BYTES_PER_ELEMENT);
-        Module.HEAPF64.set(table, buf >> 3);
-        Module['dynCall_viii'](callback, uniqueId, table.length, buf);
+        const cs = CsoundRef.instances[uniqueId];
+        if (!cs) {
+            Module['dynCall_viii'](callback, uniqueId, 0, 0);
+            return;
+        }
+        var table = await cs.getTable(tableId);
+        if (!table || !table.length) {
+            Module['dynCall_viii'](callback, uniqueId, 0, 0);
+            return;
+        }
+        var buf = _malloc(table.length * 8);
+        try {
+            Module.HEAPF64.set(table, buf >> 3);
+            Module['dynCall_viii'](callback, uniqueId, table.length, buf);
+        } finally {
+            _free(buf);
+        }
     },
 
     csoundSetOption: async function(uniqueId, option, callback) {
+        const cs = CsoundRef.instances[uniqueId];
+        if (!cs) {
+            Module['dynCall_vii'](callback, uniqueId, -1);
+            return;
+        }
         var opt = UTF8ToString(option);
-        var res = await CsoundRef.instances[uniqueId].setOption(opt);
+        var res = await cs.setOption(opt);
         Module['dynCall_vii'](callback, uniqueId, res);
     },
 
     csoundInputMessage: async function(uniqueId, scoreEvent) {
+        const cs = CsoundRef.instances[uniqueId];
+        if (!cs) return -1;
         var event = UTF8ToString(scoreEvent);
-        var res = await CsoundRef.instances[uniqueId].inputMessage(event);
-        return res;
+        return await cs.inputMessage(event);
     },
 
     csoundCompileOrc: async function(uniqueId, orchestra) {
+        const cs = CsoundRef.instances[uniqueId];
+        if (!cs) return -1;
         var orc = UTF8ToString(orchestra);
-        var res = await CsoundRef.instances[uniqueId].compileOrc(orc);
-        return res;
+        return await cs.compileOrc(orc);
     },
 
     csoundSetStringChannel: async function(uniqueId, channel, value) {
+        const cs = CsoundRef.instances[uniqueId];
+        if (!cs) return;
         var name = UTF8ToString(channel);
         var val  = UTF8ToString(value);
-        await CsoundRef.instances[uniqueId].setStringChannel(name, val);
+        await cs.setStringChannel(name, val);
     },
 
     /// Whether this instance's audio is actually running. A page that has had no user gesture

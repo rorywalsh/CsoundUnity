@@ -153,9 +153,7 @@ namespace Csound.Unity.NativeAudioInput
                 _csound.InstanceId,
                 deviceId ?? string.Empty,
                 ch,
-                Marshal.GetFunctionPointerForDelegate(
-                    (CsoundWebGL.CsoundAudioInputCallback)OnAudioInputResult
-                ).ToInt32());
+                Marshal.GetFunctionPointerForDelegate(s_onAudioInputResult).ToInt32());
 #else
             Debug.LogWarning("[WebGLAudioInput] Only supported on the WebGL platform. " +
                              "On desktop / mobile, use CsoundUnityNativeAudioInput.");
@@ -166,7 +164,9 @@ namespace Csound.Unity.NativeAudioInput
         public void Close()
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
-            if (!IsOpen || !_csound) return;
+            if (!_csound) return;
+            _pendingInstances.Remove(_csound.InstanceId);
+            if (!IsOpen) return;
             CsoundWebGL.NativeMethods.csoundAudioInputDisable(_csound.InstanceId);
             IsOpen = false;
 #endif
@@ -177,6 +177,8 @@ namespace Csound.Unity.NativeAudioInput
 #if UNITY_WEBGL && !UNITY_EDITOR
 
         #region Static callback (AOT-safe)
+
+        private static readonly CsoundWebGL.CsoundAudioInputCallback s_onAudioInputResult = OnAudioInputResult;
 
         // Keyed by CsoundUnity instance id so multiple instances don't collide.
         private static readonly Dictionary<int, WebGLAudioInput> _pendingInstances =
@@ -189,7 +191,13 @@ namespace Csound.Unity.NativeAudioInput
         [AOT.MonoPInvokeCallback(typeof(CsoundWebGL.CsoundAudioInputCallback))]
         private static void OnAudioInputResult(int instanceId, int success)
         {
-            if (!_pendingInstances.TryGetValue(instanceId, out var inst)) return;
+            if (!_pendingInstances.TryGetValue(instanceId, out var inst) || inst == null)
+            {
+                _pendingInstances.Remove(instanceId);
+                if (success != 0)
+                    CsoundWebGL.NativeMethods.csoundAudioInputDisable(instanceId);
+                return;
+            }
             _pendingInstances.Remove(instanceId);
             inst.IsOpen = success != 0;
             if (success != 0)

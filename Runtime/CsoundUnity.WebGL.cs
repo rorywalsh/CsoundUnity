@@ -119,6 +119,13 @@ namespace Csound.Unity
         OnCsoundInitialized?.Invoke();
     }
 
+    private void CleanupWebGL()
+    {
+        CsoundUnityBridge.OnCsoundWebGLInitialized -= OnWebGLBridgeInitialized;
+        _cachedRolloffCurve = null;
+        _hasSentSpatialChannels = false;
+    }
+
 #endif
 
         #endregion WEBGL_INIT
@@ -174,6 +181,12 @@ namespace Csound.Unity
         }
     }
     
+    private AnimationCurve _cachedRolloffCurve;
+    private bool _hasSentSpatialChannels;
+    private float _lastWebGLRolloff;
+    private float _lastWebGLAzimuth;
+    private float _lastWebGLElevation;
+
     private void Update()
     {
         if (!IsInitialized || !_webGLSpatialization) return;
@@ -183,15 +196,17 @@ namespace Csound.Unity
         // RootOutput — do not exist in a WebGL player either. OnAudioFilterRead is the only
         // path here and reads StartupFadeFrames off this component directly.
 
+        var listener = ActiveAudioListener;
+        if (listener == null || audioSource == null) return;
 
-        // Calculate distance between the AudioListener and the AudioSource
-        var distance = Vector3.Distance(ActiveAudioListener.transform.position, transform.position);
+        var listenerTransform = listener.transform;
+        var listenerPos = listenerTransform.position;
+        var sourcePos = transform.position;
 
-        // Get the vector from the AudioListener to the AudioSource
-        var direction = transform.position - ActiveAudioListener.transform.position;
-
-        // Calculate the local direction vector relative to the AudioListener
-        var localDirection = ActiveAudioListener.transform.InverseTransformDirection(direction);
+        // Calculate distance and local direction relative to the AudioListener
+        var direction = sourcePos - listenerPos;
+        var distance = direction.magnitude;
+        var localDirection = listenerTransform.InverseTransformDirection(direction);
 
         // Calculate the azimuth
         var azimuth = Mathf.Atan2(localDirection.x, localDirection.z) * Mathf.Rad2Deg;
@@ -201,14 +216,28 @@ namespace Csound.Unity
         var elevation =
             Mathf.Atan2(localDirection.y, new Vector2(localDirection.x, localDirection.z).magnitude) * Mathf.Rad2Deg;
 
-        var rolloffCurve = audioSource.GetCustomCurve(AudioSourceCurveType.CustomRolloff);
-        var normalized = (distance / (audioSource.maxDistance - audioSource.minDistance));
-        normalized = Mathf.Clamp01(normalized);
-        var rolloff = rolloffCurve.Evaluate(normalized);
-    
-        SetChannel("rolloff", rolloff);
-        SetChannel("azimuth", azimuth);
-        SetChannel("elevation", elevation);
+        if (_cachedRolloffCurve == null)
+            _cachedRolloffCurve = audioSource.GetCustomCurve(AudioSourceCurveType.CustomRolloff);
+
+        var span = audioSource.maxDistance - audioSource.minDistance;
+        var normalized = span > 1e-5f
+            ? Mathf.Clamp01((distance - audioSource.minDistance) / span)
+            : (distance <= audioSource.minDistance ? 0f : 1f);
+        var rolloff = _cachedRolloffCurve != null ? _cachedRolloffCurve.Evaluate(normalized) : 1f - normalized;
+
+        if (!_hasSentSpatialChannels ||
+            !Mathf.Approximately(rolloff, _lastWebGLRolloff) ||
+            !Mathf.Approximately(azimuth, _lastWebGLAzimuth) ||
+            !Mathf.Approximately(elevation, _lastWebGLElevation))
+        {
+            _hasSentSpatialChannels = true;
+            _lastWebGLRolloff = rolloff;
+            _lastWebGLAzimuth = azimuth;
+            _lastWebGLElevation = elevation;
+            SetChannel("rolloff", rolloff);
+            SetChannel("azimuth", azimuth);
+            SetChannel("elevation", elevation);
+        }
     }
 #endif
         #endregion WEBGL
