@@ -2487,7 +2487,17 @@ namespace Csound.Unity
             if (string.IsNullOrWhiteSpace(m_currentPresetLoadFolder.stringValue))
             {
                 _csoundUnityPresetAssetsGUIDs = AssetDatabase.FindAssets("t:CsoundUnityPreset");
-                allJsonPaths = Directory.GetFiles(Application.dataPath, "*.json", SearchOption.AllDirectories);
+                // Query Unity's in-memory asset index instead of scanning every directory under Assets/
+                // with Directory.GetFiles(..., AllDirectories).
+                var textGuids = AssetDatabase.FindAssets("t:TextAsset", new[] { "Assets" });
+                var jsonList  = new List<string>();
+                for (int i = 0; i < textGuids.Length; i++)
+                {
+                    var assetPath = AssetDatabase.GUIDToAssetPath(textGuids[i]);
+                    if (!assetPath.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) continue;
+                    jsonList.Add(Path.GetFullPath(assetPath));
+                }
+                allJsonPaths = jsonList.ToArray();
             }
             else
             {
