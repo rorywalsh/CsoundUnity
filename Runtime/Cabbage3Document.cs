@@ -70,7 +70,7 @@ namespace Csound.Unity
 
         /// <summary>
         /// The interaction that writes this channel: "valueChanged" when absent, or one of the
-        /// mouse events. Declared <c>@event</c> because <c>event</c> is a C# keyword and the
+        /// mouse events. Declared <c>&#64;event</c> because <c>event</c> is a C# keyword and the
         /// identifier is still literally named "event", which is what JsonUtility matches.
         /// </summary>
         public string @event;

@@ -71,7 +71,7 @@ Alternatively, subscribe to the `OnCsoundInitialized` event — see [Lifecycle A
 | IAudioGenerator audio path (Unity 6+) | [IAudioGenerator](iaudiogenerator.md) |
 | RootOutput audio path (Unity 6+) | [RootOutput](root_output.md) |
 | Native low-latency audio input (macOS, iOS, Android, Windows) | [Native Audio Input](native_audio_input.md) |
-| MIDI input (CoreMIDI, AAudio MIDI, WinMM) | [MIDI Input](midi.md) |
+| MIDI input (CoreMIDI, WinMM, android.media.midi, Web MIDI) | [MIDI Input](midi.md) |
 | UI components (Slider, Button, Toggle, XYPad, Keyboard, Meter, …) | [UI Components](ui_components.md) |
 | Audio Input Routing and the Route Graph editor | [Audio Input Routing](audio_input_routing.md) |
 | Timeline integration (score events, channel automation) | [Timelines](timelines.md) |

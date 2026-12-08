@@ -107,7 +107,7 @@ if (csound.IsInitialized)
 }
 ```
 
-These snippets assume `using UnityEngine;` and `using System;` in your script. Calls made
+These snippets assume `using UnityEngine;`, `using System;`, and `using Csound.Unity;` in your script. Calls made
 before Csound initializes are dropped. Use [the lifecycle API](lifecycle.md) if you need to send
 initial values as soon as an instance becomes ready.
 
@@ -124,9 +124,9 @@ clip based on the surface the vehicle hits.
 
 Send the recording to Csound when the sound calls for processing you want to implement there,
 such as turning the impact into a granular texture or layering it with synthesized resonance.
-You can still choose the clip in C#. Use [Process Audio Clip](loading_external_files.md#2-audiosource-clip--csound-spin-buffer-processclipaudio)
+You can still choose the clip in C#. Use [Process Audio Clip](loading_external_files.md#2-audiosource-clip-to-csound-spin-buffer-processclipaudio)
 to process playback from a Unity AudioSource on the default audio path, or copy the clip into
-a [Csound table](loading_external_files.md#1-audioclip--in-memory-function-table) for random
+a [Csound table](loading_external_files.md#1-audioclip-to-in-memory-function-table) for random
 access to its samples.
 
 To play an audio file from disk inside Csound, use
@@ -147,7 +147,7 @@ the browser.
 - **Voice lifetime.** A score event starts a note with its own duration. `SendScoreEvent` returns
   no playback handle. For a held note you need to stop individually, give it a unique fractional
   instrument number and send a matching negative number to turn it off. See
-  [Starting and stopping instruments](controlling_csound_from_unity.md#starting--stopping-instruments).
+  [Starting and stopping instruments](controlling_csound_from_unity.md#starting-and-stopping-instruments).
   For a worked example, open **Miscellaneous → MultiTouch XY Synth**. Its script uses a fractional
   instrument number to start and release a note for each touch. It also passes the touch ID as
   `p4`, which the instrument uses to read that touch’s X and Y channels. The notes share one

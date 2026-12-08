@@ -218,8 +218,8 @@ In the above example there's no binaural 3d processing when isWebGL is set to fa
 
 - `SetChannel(string channel, MYFLT value)`
 - `GetChannel(string channel, Action<MYFLT> callback)`
-- `InputMessage(string scoreEvent)` — send a score event (e.g. `"i 1 0 1"`)
-- `SendMidiMessage(byte status, byte data1, byte data2)` — send a raw MIDI message to the Csound WASM instance
+- `SendScoreEvent(string scoreEvent)` — send a score event (e.g. `"i 1 0 1"`)
+- `SendMidiMessage(byte[] data)` — send a raw MIDI message to the Csound WASM instance (along with the convenience helpers `SendMidiNoteOn`, `SendMidiNoteOff`, `SendMidiControlChange`, and `SendMidiProgramChange`)
 
 #### GetChannel
 

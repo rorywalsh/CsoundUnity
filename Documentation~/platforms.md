@@ -53,9 +53,11 @@ See [Native Audio Input](native_audio_input.md) for the full setup guide.
 
 ---
 
-### iOS — Microphone permission ###
+### iOS and visionOS — Microphone permission & static linking ###
 
 NativeAudioInput requires microphone access. Add `NSMicrophoneUsageDescription` to your `Info.plist` before submitting to the App Store. CsoundUnity requests the permission automatically on first use.
+
+Csound and `libsndfile` (both **LGPL 2.1**) are currently shipped as **static** archives (`.a`) on iOS and visionOS. If you distribute a commercial app on those platforms, review the static-linking relink requirements in [Third party notices](third_party_notices.md).
 
 ---
 

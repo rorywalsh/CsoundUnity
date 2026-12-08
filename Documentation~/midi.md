@@ -137,10 +137,11 @@ arrive on the main thread.
 
 ### Sending MIDI from Unity ###
 
-You can also send MIDI messages programmatically from C# using `CsoundUnity.MidiNoteOn`, `MidiNoteOff`, and `MidiControlChange`:
+You can also send MIDI messages programmatically from C# using `CsoundUnity.SendMidiNoteOn`, `SendMidiNoteOff`, `SendMidiControlChange`, and `SendMidiProgramChange`:
 
 ```csharp
-csound.MidiNoteOn(channel: 1, note: 60, velocity: 100);
-csound.MidiNoteOff(channel: 1, note: 60, velocity: 0);
-csound.MidiControlChange(channel: 1, controller: 7, value: 100);
+csound.SendMidiNoteOn(channel: 1, note: 60, velocity: 100);
+csound.SendMidiNoteOff(channel: 1, note: 60, velocity: 0);
+csound.SendMidiControlChange(channel: 1, controller: 7, value: 100);
+csound.SendMidiProgramChange(channel: 1, program: 0);
 ```

@@ -59,7 +59,7 @@ sound from [C#](controlling_csound_from_unity.md) or [Timeline](timelines.md). T
   * [Quick Start](quick_start.md) — from nothing to a sound you can change, in one page
   * [Coming from Unity](coming_from_unity.md) — for Unity developers meeting Csound for the first time
   * [Coming from Csound](coming_from_csound.md) — for Csound users meeting a game engine for the first time
-  * [Coming from Wwise or FMOD](coming_from_middleware.md): for sound designers who already ship games with middleware
+  * [Coming from Wwise or FMOD](coming_from_middleware.md) — for sound designers who already ship games with middleware
   * [The essentials](getting_started.md)
     + [Namespaces](getting_started.md#namespace)
     + [Waiting for initialisation](getting_started.md#waiting-for-initialisation)
@@ -69,7 +69,7 @@ sound from [C#](controlling_csound_from_unity.md) or [Timeline](timelines.md). T
 
   * [From Unity scripts](controlling_csound_from_unity.md)
     + [Csound's channel system](controlling_csound_from_unity.md#csounds-channel-system)
-    + [Starting / Stopping Instruments](controlling_csound_from_unity.md#starting--stopping-instruments)
+    + [Starting and stopping instruments](controlling_csound_from_unity.md#starting-and-stopping-instruments)
     + [Lifecycle API](lifecycle.md)
   * [From the Unity Editor](controlling_csound_from_the_unity_editor.md)
     + [The Settings foldout](inspector_settings.md)
@@ -89,6 +89,7 @@ sound from [C#](controlling_csound_from_unity.md) or [Timeline](timelines.md). T
   * [Native Audio Input](native_audio_input.md)
   * [MIDI Input](midi.md)
   * [Procedural Doppler](doppler.md)
+  * [Audio Output Recorder](audio_output_recorder.md)
 
 ### Files and environment ###
 
@@ -112,6 +113,7 @@ sound from [C#](controlling_csound_from_unity.md) or [Timeline](timelines.md). T
     + [Sample categories](samples.md#sample-categories)
     + [Input System compatibility](samples.md#input-system-compatibility)
   * [Migration guide: 3.x → 4.0](migration_3_to_4.md)
+  * [Third party notices](third_party_notices.md)
 
 ### API Reference ###
 

@@ -148,8 +148,8 @@ writing code.
 
 ### Where to go next ###
 
-* [Coming from Unity](coming_from_unity.md) or [Coming from Csound](coming_from_csound.md), depending
-  on which half is unfamiliar
+* [Coming from Unity](coming_from_unity.md), [Coming from Csound](coming_from_csound.md), or
+  [Coming from Wwise or FMOD](coming_from_middleware.md), depending on your background
 * [The essentials](getting_started.md) — namespaces, initialisation, what 4.0 adds
 * [Controlling Csound from Unity scripts](controlling_csound_from_unity.md) — channels, score events,
   starting and stopping instruments

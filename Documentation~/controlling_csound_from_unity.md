@@ -308,12 +308,11 @@ To send audio from one Csound instance into another, you do not need this: use
 
 ---
 
-<a name="starting---stopping-instruments"></a>
-### Starting / Stopping Instruments ###
+### Starting and stopping instruments ###
 
-You can start an instrument to play at any time by sending a Csound Score event to CsoundUnity using the **CsoundUnity.SendScoreEvent(string scoreEvent)** method. These events follow the usual syntax of a **[Csound Score file](http://www.csounds.com/manual/html/ScoreTop.html)**.
+You can start an instrument to play at any time by sending a Csound Score event to CsoundUnity using the **CsoundUnity.SendScoreEvent(string scoreEvent)** method. These events follow the usual syntax of a **[Csound Score file](https://csound.com/docs/manual/ScoreTop.html)**.
 
-```csound
+```csharp
 // C# code
 // this will play instrument #1 instantly for 10 seconds
 csoundUnity.SendScoreEvent("i1 0 10");
@@ -321,7 +320,7 @@ csoundUnity.SendScoreEvent("i1 0 10");
 
 You can specify the time to wait before starting the instrument:
 
-```csound
+```csharp
 // C# code
 // start instrument #1 after 5 seconds, for 10 seconds
 csoundUnity.SendScoreEvent("i1 5 10");
@@ -329,7 +328,7 @@ csoundUnity.SendScoreEvent("i1 5 10");
 
 You can also stop a running instrument, but only if it has been started with indefinite duration (so it will keep running until you stop it), setting the duration parameter to -1:
 
-```csound
+```csharp
 // C# code
 // instantly start instrument #1 with an indefinite duration
 csoundUnity.SendScoreEvent("i1 0 -1");
@@ -337,7 +336,7 @@ csoundUnity.SendScoreEvent("i1 0 -1");
 
 To stop an instrument, put a "-" in front of the number to make it negative:
 
-```csound
+```csharp
 // C# code
 // instantly stop instrument #1
 csoundUnity.SendScoreEvent("i-1 0 -1");

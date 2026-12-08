@@ -63,8 +63,10 @@ paused, where nothing would consume it.
 
 ### What it sends outward ###
 
-Two settings that do not change what this instance plays, and cost something per block or per frame.
-Both are off until something is listening.
+Two settings that do not change what this instance plays directly, and cost something per block or
+per frame. **Update Output Buffer** defaults to off; **WebGL Spatialization** defaults to on (and
+only runs in WebGL builds — turn it off if your csd does not read `azimuth`, `elevation`, or
+`rolloff`, or uses those names for its own channels).
 
 | Setting | What it does |
 |---|---|

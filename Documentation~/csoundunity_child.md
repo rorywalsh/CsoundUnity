@@ -70,13 +70,13 @@ endin
 You can also create the CsoundUnity children with code, for more advanced setups.
 You can get the available audio channels from CsoundUnity with:
 
-```csound
-//C# code
+```csharp
+// C# code
 var audioChannels = csoundUnity.availableAudioChannels;
 ```
 
 To be able to initialize a child, you should call `CsoundUnityChild.Init(CsoundUnity csound, AudioChannels audioChannels)`, to set the reference to the CsoundUnity instance that has available audio channels, and to define the channel setup to use (MONO or STEREO).
-Then you must specify the audio channel you want to use with `SetAudioChannel(int channel, int audioChannel)`: the channel parameter is the LEFT (0) or RIGHT (1) channel, the audioChannel parameter is the index of the *CsoundUnity.availableAudioChannel* you want to use.
+Then you must specify the audio channel you want to use with `SetAudioChannel(int channel, int audioChannel)`: the channel parameter is the LEFT (0) or RIGHT (1) channel, the audioChannel parameter is the index of the *CsoundUnity.availableAudioChannels* you want to use.
 See the example that follows:
 
 ```csharp

@@ -25,7 +25,7 @@ are listed here for that reason.
 | Android | `Runtime/Android/{arch}/libcsoundandroid.so` | dynamic |
 | iOS | `Runtime/iOS/libCsoundLib-device.a`, `Runtime/iOS/libCsoundLib.a` | **static** |
 | visionOS | `Runtime/visionOS/libcsound.a`, `Runtime/visionOS/libcsound-simulator.a` | **static** |
-| WebGL | Csound WASM, fetched at runtime from `@csound/browser` | — |
+| WebGL | `Runtime/WebGL/csound.jspre` (bundled `@csound/browser` WASM) | bundled |
 
 ## Libraries linked inside the binaries
 
@@ -117,11 +117,6 @@ executable.
 your binary, so the only way to let someone relink is to hand them what they would need: your object
 files, or your source. LGPL 2.1 §6 is explicit about it. Projects in this position generally either
 provide object files on request, or open their source, or move to a dynamic build.
-
-> **TODO** — the clean fix is to ship Csound and libsndfile as embedded **dynamic** frameworks on
-> iOS and visionOS, allowed since iOS 8. That settles it once for every user, instead of leaving
-> each of them to deal with it. Until then it belongs in the platform documentation too, not only
-> here.
 
 Nothing here is legal advice. If you are shipping commercially on iOS, the static linking question
 is worth ten minutes of someone qualified.
