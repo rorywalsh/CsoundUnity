@@ -246,6 +246,142 @@ i 1 0 3600
             }
         }
 
+        [Test]
+        public void CsdParse_form_size_does_not_collide_with_fontSize()
+        {
+            const string csd = @"<Cabbage>
+form caption(""Synth"") fontSize(14) size(640, 480)
+</Cabbage>";
+
+            var channels = CsoundUnity.ParseCsdString(csd);
+            Assert.IsNotNull(channels);
+            Assert.AreEqual(1, channels.Count);
+            Assert.AreEqual("form", channels[0].type);
+            Assert.AreEqual(640, channels[0].width);
+            Assert.AreEqual(480, channels[0].height);
+        }
+
+        [Test]
+        public void CsdParse_malformed_attributes_and_non_numeric_values_do_not_throw()
+        {
+            const string csd = @"<Cabbage>
+form caption(""Broken"") size(400, 300
+rslider bounds(0, 0, 50, 50) channel(""badRange"") range(0, notnum, 0.5) value(abc)
+rslider bounds(0, 0, 50, 50) channel(""unclosed"") range(0, 1, 0.5
+xypad bounds(0, 0, 100, 100) channel(""x"", ""y"") rangeX(0, bad, 0.5) rangeY(0, 1, 0.5
+hrange bounds(0, 0, 100, 20) channel(""lo"", ""hi"") range(0, 10, bad:5
+encoder bounds(0, 0, 50, 50) channel(""enc"") increment(1 value(2
+</Cabbage>";
+
+            List<CsoundChannelController> channels = null;
+            Assert.DoesNotThrow(() => channels = CsoundUnity.ParseCsdString(csd));
+            Assert.IsNotNull(channels);
+            Assert.AreEqual(6, channels.Count);
+        }
+
+        [Test]
+        public void CsdParse_attribute_inside_quotes_does_not_hijack_real_attribute()
+        {
+            const string csd = @"<Cabbage>
+hslider bounds(10, 20, 80, 30) channel(""cutoff"") text(""Use range(10, 20) here"") range(100, 5000, 1200)
+</Cabbage>";
+
+            var channels = CsoundUnity.ParseCsdString(csd);
+            Assert.IsNotNull(channels);
+            Assert.AreEqual(1, channels.Count);
+            Assert.AreEqual(100f, channels[0].min, 1e-5f);
+            Assert.AreEqual(5000f, channels[0].max, 1e-5f);
+            Assert.AreEqual(1200f, channels[0].value, 1e-5f);
+        }
+
+        [Test]
+        public void CsdParse_audio_channels_strip_inline_comments_and_handle_crlf()
+        {
+            const string csd = "<CsInstruments>\r\n" +
+                               "instr 1\r\n" +
+                               "  aOut oscili 1, 440\r\n" +
+                               "  chnset aOut, \"left\" ; main left output\r\n" +
+                               "  chnset aOut, \"right\" // main right output\r\n" +
+                               "  ; chnset aOut, \"commentedOut\"\r\n" +
+                               "  my_chnset aOut, \"notAnOpcode\"\r\n" +
+                               "endin\r\n" +
+                               "</CsInstruments>\r\n";
+
+            var found = CsoundUnity.ParseCsdStringForAudioChannels(csd);
+            CollectionAssert.AreEqual(new[] { "left", "right" }, found);
+        }
+
+        [Test]
+        public void SavePresetAsJSON_handles_trailing_directory_separator()
+        {
+            var dir = Path.Combine(Path.GetTempPath(), $"csoundunity_preset_dir_{Guid.NewGuid():N}");
+            Directory.CreateDirectory(dir);
+            try
+            {
+                var controllers = new List<CsoundChannelController>
+                {
+                    new CsoundChannelController { type = "hslider", channel = "gain", min = 0f, max = 1f, value = 0.75f }
+                };
+
+                var dirWithSlash = dir + Path.DirectorySeparatorChar;
+                CsoundUnity.SavePresetAsJSON(controllers, "test.csd", "myPreset", dirWithSlash, overwriteIfExisting: true);
+
+                var expectedFile = Path.Combine(dir, "myPreset.json");
+                Assert.IsTrue(File.Exists(expectedFile), $"Expected JSON preset at {expectedFile}");
+                var json = File.ReadAllText(expectedFile);
+                StringAssert.Contains("\"channel\": \"gain\"", json);
+            }
+            finally
+            {
+                if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            }
+        }
+
+        [Test]
+        public void BlendPresets_cached_lookup_and_nearest_corner_discrete_blend()
+        {
+            var go = new GameObject("BlendPresetsTest");
+            CsoundUnityPreset pA = null, pB = null, pC = null, pD = null;
+            try
+            {
+                var cu = go.AddComponent<CsoundUnity>();
+                cu.channels.Clear();
+                cu.channels.Add(new CsoundChannelController { type = "hslider", channel = "cutoff", min = 0f, max = 100f, value = 0f });
+                cu.channels.Add(new CsoundChannelController { type = "checkbox", channel = "bypass", min = 0f, max = 1f, value = 0f });
+
+                CsoundUnityPreset MakeCorner(string name, float cutoff, float bypass) =>
+                    CsoundUnity.CreatePreset(name, "synth.csd", new List<CsoundChannelController>
+                    {
+                        new CsoundChannelController { type = "hslider", channel = "cutoff", min = 0f, max = 100f, value = cutoff },
+                        new CsoundChannelController { type = "checkbox", channel = "bypass", min = 0f, max = 1f, value = bypass }
+                    });
+
+                pA = MakeCorner("A", 0f, 0f);
+                pB = MakeCorner("B", 100f, 1f);
+                pC = MakeCorner("C", 40f, 0f);
+                pD = MakeCorner("D", 80f, 1f);
+
+                // Center (0.5, 0.5): average of (0, 100, 40, 80) = 55; tie goes to A (bypass = 0)
+                cu.BlendPresets(pA, pB, pC, pD, new Vector2(0.5f, 0.5f), CsoundUnity.DiscreteBlendMode.NearestCorner);
+                Assert.AreEqual(55f, cu.GetChannelController("cutoff").value, 1e-4f);
+                Assert.AreEqual(0f, cu.GetChannelController("bypass").value, 1e-4f);
+
+                // Near B (0.9, 0.1): nearest corner is B (bypass = 1)
+                cu.BlendPresets(pA, pB, pC, pD, new Vector2(0.9f, 0.1f), CsoundUnity.DiscreteBlendMode.NearestCorner);
+                // wA=0.09, wB=0.81, wC=0.01, wD=0.09 -> 0*0.09 + 100*0.81 + 40*0.01 + 80*0.09 = 88.6
+                Assert.AreEqual(88.6f, cu.GetChannelController("cutoff").value, 1e-4f);
+                Assert.AreEqual(1f, cu.GetChannelController("bypass").value, 1e-4f);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+                if (pA != null) UnityEngine.Object.DestroyImmediate(pA);
+                if (pB != null) UnityEngine.Object.DestroyImmediate(pB);
+                if (pC != null) UnityEngine.Object.DestroyImmediate(pC);
+                if (pD != null) UnityEngine.Object.DestroyImmediate(pD);
+            }
+        }
+
         private static short ReadBigEndianInt16(byte[] b, int offset) =>
             (short)((b[offset] << 8) | b[offset + 1]);
 
