@@ -17,7 +17,9 @@
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": [],
+    "defineConstraints": [
+        "USE_TIMELINES"
+    ],
     "versionDefines": [
         {
             "name": "com.unity.timeline",
