@@ -289,13 +289,21 @@ IEnumerator Start()
 }
 ```
 
-**React to events:**
+**React to events (works on native and WebGL):**
 
 ```csharp
-void Start()
+void OnEnable()
 {
     csound = GetComponent<CsoundUnity>();
     csound.OnCsoundInitialized += StartInstrument;
+    if (csound.IsInitialized)
+        StartInstrument();
+}
+
+void OnDisable()
+{
+    if (csound != null)
+        csound.OnCsoundInitialized -= StartInstrument;
 }
 
 void StartInstrument()

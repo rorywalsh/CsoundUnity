@@ -431,7 +431,7 @@ in the scene is the one that plays.
 - **Preset**, a dropdown of the built-in patterns. See [Sequencer presets](#sequencer-presets).
 - **Reset**, which puts back what the clip holds, throwing away what the panel changed.
 - **Restore**, which appears only when there is something to put back: see
-  [the autosave](#the-autosave).
+  [the recovered timeline state](#the-recovered-timeline-state).
 
 The panel edits the copy of the clip the graph is running, never the clip asset, so what you build
 with it is gone when play mode ends unless you save it. That is what

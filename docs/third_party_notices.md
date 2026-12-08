@@ -23,9 +23,9 @@ are listed here for that reason.
 | Windows | `Runtime/Win64/csound64.dll` | dynamic |
 | macOS | `Runtime/macOS/CsoundLib64.bundle` | dynamic |
 | Android | `Runtime/Android/{arch}/libcsoundandroid.so` | dynamic |
-| iOS | `Runtime/iOS/CsoundiOS.xcframework` | **static** |
-| visionOS | `Runtime/visionOS/libcsound.a` | **static** |
-| WebGL | Csound WASM, fetched at runtime from `@csound/browser` | — |
+| iOS | `Runtime/iOS/libCsoundLib-device.a`, `Runtime/iOS/libCsoundLib.a` | **static** |
+| visionOS | `Runtime/visionOS/libcsound.a`, `Runtime/visionOS/libcsound-simulator.a` | **static** |
+| WebGL | `Runtime/WebGL/csound.jspre` (bundled `@csound/browser` WASM) | bundled |
 
 ## Libraries linked inside the binaries
 
@@ -81,15 +81,16 @@ Csound only *references* libsndfile, which ships as its own file.
 ## libsndfile, shipped separately as well
 
 - **Licence:** LGPL 2.1
-- `Runtime/iOS/libSndfileiOS.xcframework` (**static**), `Runtime/visionOS/libsndfile.a` (**static**)
+- `Runtime/iOS/libsndfile-device.a`, `Runtime/iOS/libsndfile.a`, `Runtime/visionOS/libsndfile.a`, and `Runtime/visionOS/libsndfile-simulator.a` (**static**)
 
-iOS and visionOS ship the same file, so the LGPL obligation on both rests on it rather than on
-the Csound binary.
+iOS and visionOS each distribute libsndfile separately from Csound, with a device archive and
+a simulator archive built for that platform.
 
 ## CsoundUnity native plugins
 
 `CsoundNativeInput` (`Win64/CsoundNativeInput.dll`, `macOS/CsoundNativeInput.bundle`,
-`Android/{arch}/libcsnativeinput.so`, `iOS/libCsoundNativeInput.a`) and
+`Android/{arch}/libcsnativeinput.so`, `iOS/libCsoundNativeInput.a`,
+`visionOS/libCsoundNativeInput.a` and the Apple `-simulator.a` variants) and
 `Plugins/Android/CsoundUnityMidi.aar` are part of CsoundUnity, MIT licensed like the rest.
 
 - **Source:** https://github.com/giovannibedetti/CsoundUnityNativeTools
@@ -116,11 +117,6 @@ executable.
 your binary, so the only way to let someone relink is to hand them what they would need: your object
 files, or your source. LGPL 2.1 §6 is explicit about it. Projects in this position generally either
 provide object files on request, or open their source, or move to a dynamic build.
-
-> **TODO** — the clean fix is to ship Csound and libsndfile as embedded **dynamic** frameworks on
-> iOS and visionOS, allowed since iOS 8. That settles it once for every user, instead of leaving
-> each of them to deal with it. Until then it belongs in the platform documentation too, not only
-> here.
 
 Nothing here is legal advice. If you are shipping commercially on iOS, the static linking question
 is worth ten minutes of someone qualified.
@@ -168,7 +164,7 @@ or write your own. The licence terms are stated in full at the top of each file.
 | `Samplers/Dr B. Samplers/Resources/CAB-RCB-flooper.csd`, `CAB-RCB-mincer.csd`, and the 20 recordings in `Resources/sounds/` | “Sound design and presets by Dr. Richard Boulanger and his students at Berklee”, ported by Giovanni Bedetti, 2023 | CC BY 4.0 | credit the author |
 | the `Engines` sample: `drive_engines.csd` and the five `m_scene_*.udo` files | Jeanette C. — http://juliencoder.de/, https://youtube.com/@jeanette_c3896 and https://github.com/jeanette-c; `m_scene_boat_engine.udo` is heavily based on `engine.csd` by Oeyvind Brandtsegg, and `m_scene_engine.udo` follows a model described by Andy Farnell in *Designing Sound*, after a Csound implementation by Rory Walsh | CC BY 4.0 | credit Jeanette C. and her channel, and Oeyvind Brandtsegg for the boat engine |
 | `Samplers/Process Audio Clip/Resources/Guitar3.wav` | Cabbage — https://github.com/rorywalsh/cabbage | GPL 3.0 | from Cabbage's `Examples/Widgets/`; licence text in that sample's folder |
-| `fox.wav` — in `Presets/Voice Changer`, `WebGL/TestWebGL`, `GranularSynthesis/Partikkel/Resources` and `Samplers/Process Audio Clip/Resources` | the Csound project | LGPL 2.1+ | from Csound's own `tests/commandline/`, and in CsoundQt's `SourceMaterials`; licence text in the package root |
+| `fox.wav` — in `Presets/Voice Changer`, `WebGL/TestWebGL`, `GranularSynthesis/Partikkel/Resources` and `Samplers/Process Audio Clip/Resources` (also used by Signal Scanner) | the Csound project | LGPL 2.1+ | from Csound's own `tests/commandline/`, and in CsoundQt's `SourceMaterials`; licence text in the package root and in `Samplers/Process Audio Clip` |
 | `Collisions/Bouncing Ball/BouncingBall.csd` | Marijana Janevska, James Anderson and Joachim Heintz — Incontri, Institute for contemporary music at the HMTM Hannover — after a model described by Andy Farnell in *Designing Sound* | CC BY 4.0 | credit the authors and link to https://github.com/incontri-hannover/ICSC2022 |
 
 

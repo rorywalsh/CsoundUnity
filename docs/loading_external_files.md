@@ -170,7 +170,7 @@ callback overload reads it through `UnityWebRequest`. See
 Putting it all together — the four ways to make a file available to
 Csound at runtime:
 
-### 1. AudioClip → in-memory function table
+### 1. AudioClip to in-memory function table
 
 Audio only. The AudioClip is decoded by Unity's asset pipeline, the
 samples are extracted with `AudioSamplesUtils.GetSamples`, and pushed
@@ -197,7 +197,7 @@ long the table lasts. See **Avoiding the transposition** below.
 
 Sample: **Samplers / AudioClip Reader**.
 
-### 2. AudioSource clip → Csound spin buffer (`processClipAudio`)
+### 2. AudioSource clip to Csound spin buffer (`processClipAudio`)
 
 Audio only, **OnAudioFilterRead path only** (not available with
 IAudioGenerator — see [IAudioGenerator](iaudiogenerator.md)). The

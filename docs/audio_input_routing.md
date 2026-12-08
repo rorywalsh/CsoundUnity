@@ -4,7 +4,7 @@
 
 Audio Input Routing lets you feed the audio output of one `CsoundUnity` instance directly into the spin buffer of another. This allows you to chain Csound instruments together — for example, routing an oscillator bank into a reverb or effects processor — without leaving the Csound/Unity audio graph.
 
-Routes work with both **OnAudioFilterRead** and **IAudioGenerator** audio paths.
+Routes work with all three native audio paths: **OnAudioFilterRead**, **IAudioGenerator**, and **RootOutput**.
 
 > **Not WebGL.** A route is applied on the per block path, and Unity never calls that path in a
 > browser: there Csound plays into the browser's own audio graph. A scene built for WebGL keeps its
@@ -160,7 +160,7 @@ bool wouldCycle = dest.WouldCreateCircle(source);
 
 ### Example: reverb send ###
 
-**Oscillators.csd** (source) exports audio on `main_out_0` and `main_out_1`:
+**Oscillators.csd** (source) writes to its main output — CsoundUnity publishes `main_out_0` and `main_out_1` automatically from `outs`:
 
 ```csound
 <CsInstruments>
@@ -170,8 +170,6 @@ nchnls = 2
 instr Osc
     aL oscili 0.3, 440
     aR oscili 0.3, 660
-    chnset aL, "main_out_0"
-    chnset aR, "main_out_1"
     outs aL, aR
 endin
 </CsInstruments>
