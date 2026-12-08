@@ -90,6 +90,13 @@ namespace Csound.Unity
         private CsoundUnity _csound;
         private float _autoTime;
         private Vector2 _rwVelocity;
+        private bool _hasBlended;
+        private Vector2 _lastPosition;
+        private CsoundUnityPreset _lastBottomLeft;
+        private CsoundUnityPreset _lastBottomRight;
+        private CsoundUnityPreset _lastTopLeft;
+        private CsoundUnityPreset _lastTopRight;
+        private CsoundUnity.DiscreteBlendMode _lastDiscreteBlendMode;
 
         #endregion Fields
 
@@ -100,15 +107,46 @@ namespace Csound.Unity
             _csound = GetComponent<CsoundUnity>();
         }
 
+        void OnEnable()
+        {
+            _hasBlended = false;
+        }
+
         void Update()
         {
-            if (!_csound.IsInitialized) return;
+            if (!_csound.IsInitialized)
+            {
+                _hasBlended = false;
+                return;
+            }
 
             if (automate)
                 position = ComputeAutomation();
 
-            if (AllPresetsSet())
-                _csound.BlendPresets(bottomLeft, bottomRight, topLeft, topRight, position, discreteBlendMode);
+            if (!AllPresetsSet())
+            {
+                _hasBlended = false;
+                return;
+            }
+
+            if (_hasBlended &&
+                position == _lastPosition &&
+                ReferenceEquals(bottomLeft, _lastBottomLeft) &&
+                ReferenceEquals(bottomRight, _lastBottomRight) &&
+                ReferenceEquals(topLeft, _lastTopLeft) &&
+                ReferenceEquals(topRight, _lastTopRight) &&
+                discreteBlendMode == _lastDiscreteBlendMode)
+                return;
+
+            _hasBlended = true;
+            _lastPosition = position;
+            _lastBottomLeft = bottomLeft;
+            _lastBottomRight = bottomRight;
+            _lastTopLeft = topLeft;
+            _lastTopRight = topRight;
+            _lastDiscreteBlendMode = discreteBlendMode;
+
+            _csound.BlendPresets(bottomLeft, bottomRight, topLeft, topRight, position, discreteBlendMode);
         }
 
         #endregion Unity messages

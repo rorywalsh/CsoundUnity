@@ -92,6 +92,7 @@ namespace Csound.Unity
             }
             catch (ArgumentException ex)
             {
+                DestroyTemporaryPreset(preset);
                 Debug.LogError($"Couldn't set Preset {presetName}, {ex.Message}");
                 return null;
             }
@@ -267,7 +268,14 @@ namespace Csound.Unity
             // handed the preset the caller's live controllers, so anything still holding that preset
             // kept editing it with every later channel write.
             var preset = CreatePreset(presetName, csoundFileName, channels);
-            SavePresetAsJSON(preset, path, overwriteIfExisting);
+            try
+            {
+                SavePresetAsJSON(preset, path, overwriteIfExisting);
+            }
+            finally
+            {
+                DestroyTemporaryPreset(preset);
+            }
         }
 
         /// <summary>
@@ -280,7 +288,14 @@ namespace Csound.Unity
         public void SavePresetAsJSON(string presetName, string path = null, bool overwriteIfExisting = false)
         {
             var preset = CreatePreset(presetName, this.csoundFileName, this.channels);
-            SavePresetAsJSON(preset, path, overwriteIfExisting);
+            try
+            {
+                SavePresetAsJSON(preset, path, overwriteIfExisting);
+            }
+            finally
+            {
+                DestroyTemporaryPreset(preset);
+            }
         }
 
         /// <summary>
@@ -347,11 +362,17 @@ namespace Csound.Unity
             if (preset == null || TryApplyPreset(preset))
                 return preset;
 
+            DestroyTemporaryPreset(preset);
+            return null;
+        }
+
+        private static void DestroyTemporaryPreset(CsoundUnityPreset preset)
+        {
+            if (preset == null) return;
             if (Application.isPlaying)
                 Destroy(preset);
             else
                 DestroyImmediate(preset);
-            return null;
         }
 
         /// <summary>
@@ -708,7 +729,8 @@ namespace Csound.Unity
             path = string.IsNullOrWhiteSpace(path) ?
                 Application.persistentDataPath
                 : path;
-            if (!char.IsSeparator(path[path.Length - 1]))
+            var lastChar = path[path.Length - 1];
+            if (lastChar != Path.DirectorySeparatorChar && lastChar != Path.AltDirectorySeparatorChar)
             {
                 path = $"{path}/";
             }
@@ -933,6 +955,8 @@ namespace Csound.Unity
             CsoundUnityPreset c, CsoundUnityPreset d, Vector2 position,
             DiscreteBlendMode discreteMode = DiscreteBlendMode.Ignore)
         {
+            if (a == null || a.channels == null) return;
+
             var x = Mathf.Clamp01(position.x);
             var y = Mathf.Clamp01(position.y);
             var wA = (1 - x) * (1 - y);
@@ -940,7 +964,17 @@ namespace Csound.Unity
             var wC = (1 - x) * y;
             var wD = x       * y;
 
-            WarnChannelsMissingFromFirstPreset(a, b, c, d);
+            RefreshBlendCache(a, b, c, d);
+
+            CsoundUnityPreset nearestPreset = a;
+            Dictionary<string, CsoundChannelController> nearestMap = null;
+            if (discreteMode == DiscreteBlendMode.NearestCorner)
+            {
+                var maxWeight = wA;
+                if (wB > maxWeight) { maxWeight = wB; nearestPreset = b; nearestMap = _blendMapB; }
+                if (wC > maxWeight) { maxWeight = wC; nearestPreset = c; nearestMap = _blendMapC; }
+                if (wD > maxWeight) { nearestPreset = d; nearestMap = _blendMapD; }
+            }
 
             foreach (var chA in a.channels)
             {
@@ -948,12 +982,9 @@ namespace Csound.Unity
 
                 if (isDiscrete && discreteMode == DiscreteBlendMode.NearestCorner)
                 {
-                    float[] weights   = { wA, wB, wC, wD };
-                    CsoundUnityPreset[] presets = { a, b, c, d };
-                    var maxIdx = 0;
-                    for (var i = 1; i < 4; i++)
-                        if (weights[i] > weights[maxIdx]) maxIdx = i;
-                    var val = GetPresetChannelValue(presets[maxIdx], chA.channel, chA.value);
+                    var val = ReferenceEquals(nearestPreset, a)
+                        ? chA.value
+                        : GetPresetChannelValue(nearestPreset, nearestMap, chA.channel, chA.value);
                     SetChannel(chA.channel, chA.ToCsoundValue(val));
                 }
                 else if (chA.IsContinuous)
@@ -1030,9 +1061,9 @@ namespace Csound.Unity
         {
             var channelName = yAxis ? chA.channelY : chA.channel;
             var vA = yAxis ? chA.value2 : chA.value;
-            var vB = GetPresetChannelValue(b, chA.channel, vA, yAxis);
-            var vC = GetPresetChannelValue(c, chA.channel, vA, yAxis);
-            var vD = GetPresetChannelValue(d, chA.channel, vA, yAxis);
+            var vB = GetPresetChannelValue(b, _blendMapB, chA.channel, vA, yAxis);
+            var vC = GetPresetChannelValue(c, _blendMapC, chA.channel, vA, yAxis);
+            var vD = GetPresetChannelValue(d, _blendMapD, chA.channel, vA, yAxis);
 
             float min, max, skew;
             var skewed = yAxis
@@ -1055,11 +1086,18 @@ namespace Csound.Unity
         }
 
 
-        /// <summary>Last four presets scanned, so the scan below runs on change and not per frame.</summary>
+        /// <summary>Last four presets (and their channel lists/counts) indexed for O(1) BlendPresets lookups.</summary>
         private CsoundUnityPreset _lastBlendA, _lastBlendB, _lastBlendC, _lastBlendD;
+        private List<CsoundChannelController> _lastBlendListA, _lastBlendListB, _lastBlendListC, _lastBlendListD;
+        private int _lastBlendCountA, _lastBlendCountB, _lastBlendCountC, _lastBlendCountD;
+        private readonly HashSet<string> _blendNamesA = new HashSet<string>();
+        private readonly Dictionary<string, CsoundChannelController> _blendMapB = new Dictionary<string, CsoundChannelController>();
+        private readonly Dictionary<string, CsoundChannelController> _blendMapC = new Dictionary<string, CsoundChannelController>();
+        private readonly Dictionary<string, CsoundChannelController> _blendMapD = new Dictionary<string, CsoundChannelController>();
 
         /// <summary>
-        /// Reports channels that the other three presets declare but the first one does not.
+        /// Refreshes the cached per-corner channel lookup tables and reports channels that the
+        /// other three presets declare but the first one does not.
         /// <para>
         /// <see cref="BlendPresets"/> walks the first preset's channels, so anything missing from
         /// it is not blended at all — not blended wrongly, simply absent, which is why it is easy
@@ -1068,41 +1106,85 @@ namespace Csound.Unity
         /// warning.
         /// </para>
         /// <para>
-        /// The scan is O(channels) and BlendPresets runs every frame, so it only re-runs when the
-        /// set of four presets actually changes.
+        /// Re-indexing and warning checks run only when the set of four presets (or their channel
+        /// lists) actually changes, so steady-state blending is O(channels) with zero allocations.
         /// </para>
         /// </summary>
-        private void WarnChannelsMissingFromFirstPreset(CsoundUnityPreset a, CsoundUnityPreset b,
+        private void RefreshBlendCache(CsoundUnityPreset a, CsoundUnityPreset b,
             CsoundUnityPreset c, CsoundUnityPreset d)
         {
-            if (ReferenceEquals(a, _lastBlendA) && ReferenceEquals(b, _lastBlendB) &&
-                ReferenceEquals(c, _lastBlendC) && ReferenceEquals(d, _lastBlendD)) return;
+            var listA = a?.channels; var countA = listA?.Count ?? 0;
+            var listB = b?.channels; var countB = listB?.Count ?? 0;
+            var listC = c?.channels; var countC = listC?.Count ?? 0;
+            var listD = d?.channels; var countD = listD?.Count ?? 0;
 
-            _lastBlendA = a; _lastBlendB = b; _lastBlendC = c; _lastBlendD = d;
+            if (ReferenceEquals(a, _lastBlendA) && ReferenceEquals(listA, _lastBlendListA) && countA == _lastBlendCountA &&
+                ReferenceEquals(b, _lastBlendB) && ReferenceEquals(listB, _lastBlendListB) && countB == _lastBlendCountB &&
+                ReferenceEquals(c, _lastBlendC) && ReferenceEquals(listC, _lastBlendListC) && countC == _lastBlendCountC &&
+                ReferenceEquals(d, _lastBlendD) && ReferenceEquals(listD, _lastBlendListD) && countD == _lastBlendCountD)
+                return;
 
-            if (a?.channels == null) return;
+            _lastBlendA = a; _lastBlendListA = listA; _lastBlendCountA = countA;
+            _lastBlendB = b; _lastBlendListB = listB; _lastBlendCountB = countB;
+            _lastBlendC = c; _lastBlendListC = listC; _lastBlendCountC = countC;
+            _lastBlendD = d; _lastBlendListD = listD; _lastBlendCountD = countD;
 
-            foreach (var other in new[] { b, c, d })
+            _blendNamesA.Clear();
+            if (listA != null)
             {
-                if (other?.channels == null) continue;
-
-                foreach (var ch in other.channels)
+                for (var i = 0; i < listA.Count; i++)
                 {
-                    if (string.IsNullOrWhiteSpace(ch.channel)) continue;
-                    if (a.channels.Exists(x => x.channel == ch.channel)) continue;
-
-                    // Keyed by the first preset and the channel, not by which of the other three
-                    // happens to declare it: the problem is one — A is missing it — and all
-                    // three would otherwise report the same thing. Swapping A in play mode still
-                    // re-warns, which is the case the rescan exists for.
-                    if (!_warnedMissingPresetChannels.Add($"!first/{a.presetName}/{ch.channel}"))
-                        continue;
-
-                    Debug.LogWarning($"[CsoundUnity] Preset \"{other.presetName}\" declares channel " +
-                                     $"\"{ch.channel}\", but the first preset of the blend " +
-                                     $"(\"{a.presetName}\") does not, so that channel takes no part in " +
-                                     $"the blend at all. Reported once per first preset and channel.");
+                    var name = listA[i]?.channel;
+                    if (!string.IsNullOrWhiteSpace(name))
+                        _blendNamesA.Add(name);
                 }
+            }
+
+            PopulateBlendMap(_blendMapB, listB);
+            PopulateBlendMap(_blendMapC, listC);
+            PopulateBlendMap(_blendMapD, listD);
+
+            if (listA == null) return;
+
+            WarnMissingFromFirstPreset(a, b);
+            WarnMissingFromFirstPreset(a, c);
+            WarnMissingFromFirstPreset(a, d);
+        }
+
+        private static void PopulateBlendMap(Dictionary<string, CsoundChannelController> map,
+            List<CsoundChannelController> list)
+        {
+            map.Clear();
+            if (list == null) return;
+            for (var i = 0; i < list.Count; i++)
+            {
+                var ch = list[i];
+                if (ch != null && ch.channel != null && !map.ContainsKey(ch.channel))
+                    map[ch.channel] = ch;
+            }
+        }
+
+        private void WarnMissingFromFirstPreset(CsoundUnityPreset a, CsoundUnityPreset other)
+        {
+            if (other?.channels == null) return;
+
+            for (var i = 0; i < other.channels.Count; i++)
+            {
+                var ch = other.channels[i];
+                if (ch == null || string.IsNullOrWhiteSpace(ch.channel)) continue;
+                if (_blendNamesA.Contains(ch.channel)) continue;
+
+                // Keyed by the first preset and the channel, not by which of the other three
+                // happens to declare it: the problem is one — A is missing it — and all
+                // three would otherwise report the same thing. Swapping A in play mode still
+                // re-warns, which is the case the rescan exists for.
+                if (!_warnedMissingPresetChannels.Add($"!first/{a.presetName}/{ch.channel}"))
+                    continue;
+
+                Debug.LogWarning($"[CsoundUnity] Preset \"{other.presetName}\" declares channel " +
+                                 $"\"{ch.channel}\", but the first preset of the blend " +
+                                 $"(\"{a.presetName}\") does not, so that channel takes no part in " +
+                                 $"the blend at all. Reported once per first preset and channel.");
             }
         }
 
@@ -1120,15 +1202,16 @@ namespace Csound.Unity
         /// that corner of it is just anchored to the wrong value.
         /// </summary>
         /// <param name="preset">The corner preset to read from.</param>
+        /// <param name="map">Cached channel map for <paramref name="preset"/>.</param>
         /// <param name="channel">The channel name, which is the widget's own name on both axes.</param>
         /// <param name="fallback">Returned when the preset has no channel by that name.</param>
         /// <param name="secondValue">Read the Y value of a two-value widget instead of the X one.</param>
-        private float GetPresetChannelValue(CsoundUnityPreset preset, string channel, float fallback,
+        private float GetPresetChannelValue(CsoundUnityPreset preset,
+            Dictionary<string, CsoundChannelController> map, string channel, float fallback,
             bool secondValue = false)
         {
-            if (preset?.channels != null)
-                foreach (var ch in preset.channels)
-                    if (ch.channel == channel) return secondValue ? ch.value2 : ch.value;
+            if (channel != null && map != null && map.TryGetValue(channel, out var ch))
+                return secondValue ? ch.value2 : ch.value;
 
             if (_warnedMissingPresetChannels.Add($"{preset?.presetName}/{channel}"))
                 Debug.LogWarning($"[CsoundUnity] Preset \"{preset?.presetName}\" has no channel " +
@@ -1178,8 +1261,15 @@ namespace Csound.Unity
 
             // The whole list goes on the clipboard, form and all, so it stays interchangeable
             // with a saved .json preset. Only the restorable ones are worth counting out loud.
-            GUIUtility.systemCopyBuffer =
-                CreatePreset($"{name} channels", csoundFileName, channels).ToJson();
+            var snapshot = CreatePreset($"{name} channels", csoundFileName, channels);
+            try
+            {
+                GUIUtility.systemCopyBuffer = snapshot.ToJson();
+            }
+            finally
+            {
+                DestroyTemporaryPreset(snapshot);
+            }
 
             Debug.Log($"[CsoundUnity] Copied {channels.FindAll(IsRestorable).Count} "
                     + $"channel(s) to the clipboard.");
@@ -1206,51 +1296,57 @@ namespace Csound.Unity
             }
 
             var preset = CreatePreset(string.Empty, json);
-
-            // CreatePreset only complains about malformed json. Valid json that is not a preset
-            // deserialises into an empty one, which would otherwise apply nothing in silence.
-            if (preset == null || preset.channels == null || preset.channels.Count == 0)
+            try
             {
-                Debug.LogError("[CsoundUnity] The clipboard does not hold CsoundUnity channels. " +
-                               "Expected the JSON a preset is saved in.");
-                return false;
+                // CreatePreset only complains about malformed json. Valid json that is not a preset
+                // deserialises into an empty one, which would otherwise apply nothing in silence.
+                if (preset == null || preset.channels == null || preset.channels.Count == 0)
+                {
+                    Debug.LogError("[CsoundUnity] The clipboard does not hold CsoundUnity channels. " +
+                                   "Expected the JSON a preset is saved in.");
+                    return false;
+                }
+
+                var unknown = new List<string>();
+                var applied = 0;
+
+                foreach (var ch in preset.channels)
+                {
+                    if (!IsRestorable(ch)) continue;
+
+                    // GetChannelController resolves against the live csd, and repairs the name index
+                    // if a domain reload emptied it.
+                    if (GetChannelController(ch.channel) == null) { unknown.Add(ch.channel); continue; }
+
+                    SetChannel(ch);
+                    applied++;
+                }
+
+                var from = string.IsNullOrEmpty(preset.csoundFileName) ||
+                           preset.csoundFileName == csoundFileName
+                    ? string.Empty
+                    : $" (copied from \"{preset.csoundFileName}\")";
+                var skipped = unknown.Count > 0
+                    ? $" {unknown.Count} not in this csd: {string.Join(", ", unknown)}." : string.Empty;
+
+                if (applied == 0)
+                    Debug.LogError($"[CsoundUnity] Nothing pasted{from}.{skipped}");
+                else if (unknown.Count > 0)
+                    Debug.LogWarning($"[CsoundUnity] Pasted {applied} channel(s){from}.{skipped}");
+                else
+                    Debug.Log($"[CsoundUnity] Pasted {applied} channel(s){from}.");
+
+                // Same case as applying a preset: channels written from outside the UI, so the
+                // components have to re-read. This has its own loop and does not go through
+                // SetChannels, hence the second call site.
+                if (applied > 0) OnChannelsUpdated?.Invoke();
+
+                return applied > 0;
             }
-
-            var unknown = new List<string>();
-            var applied = 0;
-
-            foreach (var ch in preset.channels)
+            finally
             {
-                if (!IsRestorable(ch)) continue;
-
-                // GetChannelController resolves against the live csd, and repairs the name index
-                // if a domain reload emptied it.
-                if (GetChannelController(ch.channel) == null) { unknown.Add(ch.channel); continue; }
-
-                SetChannel(ch);
-                applied++;
+                DestroyTemporaryPreset(preset);
             }
-
-            var from = string.IsNullOrEmpty(preset.csoundFileName) ||
-                       preset.csoundFileName == csoundFileName
-                ? string.Empty
-                : $" (copied from \"{preset.csoundFileName}\")";
-            var skipped = unknown.Count > 0
-                ? $" {unknown.Count} not in this csd: {string.Join(", ", unknown)}." : string.Empty;
-
-            if (applied == 0)
-                Debug.LogError($"[CsoundUnity] Nothing pasted{from}.{skipped}");
-            else if (unknown.Count > 0)
-                Debug.LogWarning($"[CsoundUnity] Pasted {applied} channel(s){from}.{skipped}");
-            else
-                Debug.Log($"[CsoundUnity] Pasted {applied} channel(s){from}.");
-
-            // Same case as applying a preset: channels written from outside the UI, so the
-            // components have to re-read. This has its own loop and does not go through
-            // SetChannels, hence the second call site.
-            if (applied > 0) OnChannelsUpdated?.Invoke();
-
-            return applied > 0;
         }
 
         #endregion CLIPBOARD
