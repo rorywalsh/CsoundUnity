@@ -35,7 +35,9 @@ var csoundModule = {
         rtInput: {},     // id -> true when Csound opens the microphone itself at start()
         awaitingGesture: {}, // id -> true while start() waits for the page's first gesture
         started: {},     // id -> true once cs.start() has resolved
-        inputStreams: {} // id -> { stream: MediaStream, source: MediaStreamAudioSourceNode }
+        inputStreams: {}, // id -> { stream: MediaStream, source: MediaStreamAudioSourceNode }
+        cancelled: {},    // id -> true if csoundStop arrived while csoundInitialize was in flight
+        cancelGesture: {} // id -> fn() that detaches gesture listeners and resolves the wait early
     },
 
     csoundInitialize: async function (id, flags, csdTextPtr, filesToLoadTextPtr, initialChannelsPtr, callback) {
@@ -65,7 +67,7 @@ var csoundModule = {
         // born suspended. resume() has to be called from inside the gesture handler, and it can
         // still be refused, so the listeners stay on until the state actually changes — which is
         // also watched directly, for the case where something else resumes the context for us.
-        function contextRunning(ctx) {
+        function contextRunning(ctx, instanceId) {
             if (!ctx || ctx.state === "running") return Promise.resolve();
 
             console.log("[CsoundUnity] the browser allows no audio yet: Csound will start on the " +
@@ -73,10 +75,23 @@ var csoundModule = {
 
             return new Promise(function (resolve) {
                 const gestures = ["pointerdown", "touchend", "keydown"];
-                const done = function () {
+                let settled = false;
+                const detach = function () {
                     gestures.forEach(g => document.removeEventListener(g, onGesture, true));
                     ctx.removeEventListener("statechange", onState);
+                    delete CsoundRef.cancelGesture[instanceId];
+                };
+                const done = function () {
+                    if (settled) return;
+                    settled = true;
+                    detach();
                     console.log("[CsoundUnity] audio context running, starting Csound");
+                    resolve();
+                };
+                const cancel = function () {
+                    if (settled) return;
+                    settled = true;
+                    detach();
                     resolve();
                 };
                 const onState = function () { if (ctx.state === "running") done(); };
@@ -85,10 +100,18 @@ var csoundModule = {
                         () => { if (ctx.state === "running") done(); },
                         e  => console.warn("[CsoundUnity] could not resume the audio context: " + e));
                 };
+                CsoundRef.cancelGesture[instanceId] = cancel;
                 ctx.addEventListener("statechange", onState);
                 gestures.forEach(g => document.addEventListener(g, onGesture, true));
             });
         };
+
+        async function abortCancelled(cs) {
+            delete CsoundRef.cancelled[id];
+            if (!cs) return;
+            try { cs.cleanup && (await cs.cleanup()); } catch (e) {}
+            try { cs.destroy && (await cs.destroy()); } catch (e) {}
+        }
 
         // Csound 7 variation options (useSPN removed — ScriptProcessorNode dropped in Csound 7)
         const csoundVariations = [
@@ -101,21 +124,25 @@ var csoundModule = {
             console.log("[CsoundUnity] id already exists! aborting Csound creation with id " + id);
             return;
         }
+        delete CsoundRef.cancelled[id];
 
         const variation = csoundVariations[Math.min(flags, csoundVariations.length - 1)];
         const csdText = UTF8ToString(csdTextPtr);
         const filesToLoad = UTF8ToString(filesToLoadTextPtr);
-        const filesArray = filesToLoad.split(":");
+        const filesArray = filesToLoad ? filesToLoad.split("\n") : [];
         const initialChannels = UTF8ToString(initialChannelsPtr);
 
         console.log(`[CsoundUnity] starting Csound 7 id=${id} variation="${variation.name}"`);
         const cs = await Csound(variation);
+        if (CsoundRef.cancelled[id]) { await abortCancelled(cs); return; }
 
         for (const element of filesArray) {
             if (!element) continue;
+            if (CsoundRef.cancelled[id]) { await abortCancelled(cs); return; }
             const name = element.substring(element.lastIndexOf('/') + 1);
             await copyUrlToLocal(cs, element, "./" + name);
         }
+        if (CsoundRef.cancelled[id]) { await abortCancelled(cs); return; }
 
         // A csd that names no output renders to Csound's dummy interface and a virtual test.wav
         // that nobody can hear, so -odac is the default here. Only a default: an option set
@@ -192,12 +219,14 @@ var csoundModule = {
         // for a click", which lasts until there is one.
         if (csContext && csContext.state !== "running") CsoundRef.awaitingGesture[id] = true;
         try {
-            await contextRunning(csContext);
+            await contextRunning(csContext, id);
         } finally {
             delete CsoundRef.awaitingGesture[id];
         }
+        if (CsoundRef.cancelled[id]) { await abortCancelled(cs); return; }
 
         const csNode = await cs.start();
+        if (CsoundRef.cancelled[id]) { await abortCancelled(cs); return; }
 
         CsoundRef.constants[id] = {
             sr: await cs.getSr(),
@@ -209,6 +238,12 @@ var csoundModule = {
             version: await cs.getVersion()
         };
         console.log(`[CsoundUnity] Csound version: ${CsoundRef.constants[id].version}`);
+
+        if (CsoundRef.cancelled[id]) {
+            delete CsoundRef.constants[id];
+            await abortCancelled(cs);
+            return;
+        }
 
         // Keyed by the id C# passed in, which is this instance's identity for the rest of the
         // page's life: the bridge that asked for the instance recognises the callback by comparing
@@ -292,8 +327,16 @@ var csoundModule = {
     },
 
     csoundStop: async function(uniqueId, callback) {
+        if (CsoundRef.cancelGesture[uniqueId]) {
+            CsoundRef.cancelGesture[uniqueId]();
+        }
         const cs = CsoundRef.instances[uniqueId];
-        if (!cs) return;
+        if (!cs) {
+            CsoundRef.cancelled[uniqueId] = true;
+            if (callback) Module['dynCall_vi'](callback, uniqueId);
+            return;
+        }
+        delete CsoundRef.cancelled[uniqueId];
 
         // Disconnect microphone if open
         const inEntry = CsoundRef.inputStreams[uniqueId];
@@ -349,8 +392,10 @@ var csoundModule = {
         const methodName     = UTF8ToString(methodNamePtr);
         try {
             const access = await navigator.requestMIDIAccess();
+            if (CsoundRef.instances[uniqueId] !== cs) return;
             function connectInput(input) {
                 input.onmidimessage = function(evt) {
+                    if (CsoundRef.instances[uniqueId] !== cs) return;
                     const d  = evt.data;
                     const b0 = d[0] || 0;
                     const b1 = d.length > 1 ? d[1] : 0;
@@ -366,6 +411,7 @@ var csoundModule = {
             access.inputs.forEach(connectInput);
             // Auto-connect newly plugged-in devices
             access.onstatechange = function(e) {
+                if (CsoundRef.instances[uniqueId] !== cs) return;
                 if (e.port.type === "input" && e.port.state === "connected")
                     connectInput(e.port);
             };
@@ -457,8 +503,20 @@ var csoundModule = {
             }
         }
 
+        // Instance may have been stopped/destroyed while waiting for microphone permission.
+        if (CsoundRef.instances[uniqueId] !== cs) {
+            try { stream.getTracks().forEach(t => t.stop()); } catch (stopError) {}
+            Module['dynCall_vii'](callbackPtr, uniqueId, 0);
+            return;
+        }
+
         try {
             const audioCtx = await cs.getAudioContext();
+            if (CsoundRef.instances[uniqueId] !== cs) {
+                try { stream.getTracks().forEach(t => t.stop()); } catch (stopError) {}
+                Module['dynCall_vii'](callbackPtr, uniqueId, 0);
+                return;
+            }
             const source   = audioCtx.createMediaStreamSource(stream);
             // Upmix / downmix happens automatically inside the Web Audio graph.
             source.connect(node);

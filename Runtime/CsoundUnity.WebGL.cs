@@ -164,6 +164,9 @@ namespace Csound.Unity
 
 #if UNITY_WEBGL && !UNITY_EDITOR
     private static AudioListener _activeAudioListener;
+    private static float _nextListenerSearchTime = float.NegativeInfinity;
+    private const float ListenerSearchInterval = 1f;
+
     /// <summary>
     /// Returns the currently active and enabled <see cref="AudioListener"/> in the scene.
     /// Used on WebGL to compute spatialization parameters (azimuth, elevation, rolloff) each frame.
@@ -174,6 +177,11 @@ namespace Csound.Unity
         {
             if (_activeAudioListener
                 && _activeAudioListener.isActiveAndEnabled) return _activeAudioListener;
+
+            var now = Time.unscaledTime;
+            if (now < _nextListenerSearchTime) return null;
+            _nextListenerSearchTime = now + ListenerSearchInterval;
+
             var audioListeners = SceneObjectUtils.FindAll<AudioListener>();
             _activeAudioListener = Array.Find(audioListeners, audioListener => audioListener.enabled);
 
@@ -183,6 +191,11 @@ namespace Csound.Unity
     
     private AnimationCurve _cachedRolloffCurve;
     private bool _hasSentSpatialChannels;
+    private Vector3 _lastWebGLSourcePos;
+    private Vector3 _lastWebGLListenerPos;
+    private Quaternion _lastWebGLListenerRot;
+    private float _lastWebGLMinDist;
+    private float _lastWebGLMaxDist;
     private float _lastWebGLRolloff;
     private float _lastWebGLAzimuth;
     private float _lastWebGLElevation;
@@ -201,7 +214,24 @@ namespace Csound.Unity
 
         var listenerTransform = listener.transform;
         var listenerPos = listenerTransform.position;
+        var listenerRot = listenerTransform.rotation;
         var sourcePos = transform.position;
+        var minDist = audioSource.minDistance;
+        var maxDist = audioSource.maxDistance;
+
+        if (_hasSentSpatialChannels &&
+            sourcePos == _lastWebGLSourcePos &&
+            listenerPos == _lastWebGLListenerPos &&
+            listenerRot == _lastWebGLListenerRot &&
+            Mathf.Approximately(minDist, _lastWebGLMinDist) &&
+            Mathf.Approximately(maxDist, _lastWebGLMaxDist))
+            return;
+
+        _lastWebGLSourcePos = sourcePos;
+        _lastWebGLListenerPos = listenerPos;
+        _lastWebGLListenerRot = listenerRot;
+        _lastWebGLMinDist = minDist;
+        _lastWebGLMaxDist = maxDist;
 
         // Calculate distance and local direction relative to the AudioListener
         var direction = sourcePos - listenerPos;
@@ -219,10 +249,10 @@ namespace Csound.Unity
         if (_cachedRolloffCurve == null)
             _cachedRolloffCurve = audioSource.GetCustomCurve(AudioSourceCurveType.CustomRolloff);
 
-        var span = audioSource.maxDistance - audioSource.minDistance;
+        var span = maxDist - minDist;
         var normalized = span > 1e-5f
-            ? Mathf.Clamp01((distance - audioSource.minDistance) / span)
-            : (distance <= audioSource.minDistance ? 0f : 1f);
+            ? Mathf.Clamp01((distance - minDist) / span)
+            : (distance <= minDist ? 0f : 1f);
         var rolloff = _cachedRolloffCurve != null ? _cachedRolloffCurve.Evaluate(normalized) : 1f - normalized;
 
         if (!_hasSentSpatialChannels ||

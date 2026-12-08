@@ -615,7 +615,7 @@ namespace Csound.Unity
     public CsoundUnityBridge(string csdFile, List<string> assetsToLoad, string initialChannels = "")
     {
         CsoundUnityBridge.OnWebGLBridgeInitialized += OnInitialized;
-        var assetsPaths = string.Join(":", assetsToLoad);
+        var assetsPaths = assetsToLoad != null ? string.Join("\n", assetsToLoad) : string.Empty;
         this._assignedInstanceId = UniqueId;
         CsoundWebGL.NativeMethods.csoundInitialize(this._assignedInstanceId, WebGLVariation, csdFile, assetsPaths,
             initialChannels ?? string.Empty,
@@ -916,6 +916,7 @@ namespace Csound.Unity
             }
             finally { System.Threading.Monitor.Exit(_channelDataGate); }
 #else
+            CsoundUnityBridge.OnWebGLBridgeInitialized -= OnInitialized;
             compiledOk = false;
             _ksmpsCache = _nchnlsCached = _nchnlsInputCached = 0;
             _srCached = _krCached = _zerodbfsCached = 0;
