@@ -19,8 +19,10 @@ THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #if UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX || UNITY_IOS || UNITY_VISIONOS
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using UnityEngine;
 
 namespace Csound.Unity.MIDI.Internal
@@ -122,16 +124,15 @@ namespace Csound.Unity.MIDI.Internal
 
         private IntPtr _midiClient = IntPtr.Zero;
         private IntPtr _inputPort  = IntPtr.Zero;
+        private static readonly ConcurrentDictionary<IntPtr, CoreMidiReceiver> s_activeReceivers =
+            new ConcurrentDictionary<IntPtr, CoreMidiReceiver>();
+        private static long s_nextToken;
+        private static readonly bool s_padPacketsToFourBytes =
+            RuntimeInformation.ProcessArchitecture == Architecture.Arm64;
+
         private MIDIReadProc   _readProc;   // field keeps delegate alive (prevents GC)
         private MIDINotifyProc _notifyProc; // field keeps delegate alive (prevents GC)
-
-        /// <summary>
-        /// Handed to CoreMIDI as the port's refCon and given back to the static callback, which is
-        /// how it finds the receiver the packets belong to. A static field pointing at "the active
-        /// instance" before: with two receivers the last one constructed took every port's packets
-        /// and the other got none, so one CsoundUnity heard each note twice and the other never.
-        /// </summary>
-        private GCHandle _self;
+        private IntPtr         _token;      // key in s_activeReceivers; safe if a callback races Stop()
 
         /// <summary>kMIDIMsgSetupChanged: an endpoint appeared, went away or was renamed.</summary>
         private const int SetupChanged = 1;
@@ -150,6 +151,9 @@ namespace Csound.Unity.MIDI.Internal
         #endregion
         #region Public API
 
+        /// <summary>
+        /// Creates a CoreMIDI input receiver with optional substring device filters.
+        /// </summary>
         /// <param name="onMessage">
         /// Called on CoreMIDI's background thread with the raw MIDI bytes of
         /// each incoming message. Must be thread-safe.
@@ -180,7 +184,8 @@ namespace Csound.Unity.MIDI.Internal
         /// </summary>
         public void Start()
         {
-            _self       = GCHandle.Alloc(this);
+            _token      = new IntPtr(Interlocked.Increment(ref s_nextToken));
+            s_activeReceivers[_token] = this;
             _notifyProc = OnMidiNotifyStatic;
             _readProc   = OnMidiReadStatic;
 
@@ -190,22 +195,28 @@ namespace Csound.Unity.MIDI.Internal
             Debug.Log($"[CoreMIDI] Pre-warm source count: {prewarm}");
 
             var clientName = CFStringCreateWithCString(IntPtr.Zero, "CsoundUnity", 0x08000100);
-            var err = MIDIClientCreate(clientName, _notifyProc, GCHandle.ToIntPtr(_self), out _midiClient);
+            var err = MIDIClientCreate(clientName, _notifyProc, _token, out _midiClient);
             CFRelease(clientName);
 
             if (err != 0)
             {
                 Debug.LogError($"[CoreMIDI] MIDIClientCreate failed: {err}");
+                s_activeReceivers.TryRemove(_token, out _);
+                _token = IntPtr.Zero;
                 return;
             }
 
             var portName = CFStringCreateWithCString(IntPtr.Zero, "CsoundUnity Input", 0x08000100);
-            err = MIDIInputPortCreate(_midiClient, portName, _readProc, GCHandle.ToIntPtr(_self), out _inputPort);
+            err = MIDIInputPortCreate(_midiClient, portName, _readProc, _token, out _inputPort);
             CFRelease(portName);
 
             if (err != 0)
             {
                 Debug.LogError($"[CoreMIDI] MIDIInputPortCreate failed: {err}");
+                MIDIClientDispose(_midiClient);
+                _midiClient = IntPtr.Zero;
+                s_activeReceivers.TryRemove(_token, out _);
+                _token = IntPtr.Zero;
                 return;
             }
 
@@ -269,6 +280,12 @@ namespace Csound.Unity.MIDI.Internal
 
         public void Stop()
         {
+            if (_token != IntPtr.Zero)
+            {
+                s_activeReceivers.TryRemove(_token, out _);
+                _token = IntPtr.Zero;
+            }
+
             if (_inputPort != IntPtr.Zero)
             {
                 foreach (var source in _connected) MIDIPortDisconnectSource(_inputPort, source);
@@ -284,8 +301,6 @@ namespace Csound.Unity.MIDI.Internal
                 MIDIClientDispose(_midiClient);
                 _midiClient = IntPtr.Zero;
             }
-
-            if (_self.IsAllocated) _self.Free();
         }
 
         #endregion
@@ -343,9 +358,18 @@ namespace Csound.Unity.MIDI.Internal
         [AOT.MonoPInvokeCallback(typeof(MIDIReadProc))]
         private static void OnMidiReadStatic(IntPtr pktList, IntPtr readProcRefCon, IntPtr srcConnRefCon)
         {
-            if (readProcRefCon == IntPtr.Zero) return;
-            if (GCHandle.FromIntPtr(readProcRefCon).Target is CoreMidiReceiver receiver)
-                receiver.ParsePacketList(pktList);
+            if (pktList == IntPtr.Zero || readProcRefCon == IntPtr.Zero) return;
+
+            try
+            {
+                if (s_activeReceivers.TryGetValue(readProcRefCon, out var receiver))
+                    receiver.ParsePacketList(pktList);
+            }
+            catch (Exception ex)
+            {
+                // The stack unwinds into CoreMIDI from here, so nothing may leave this method.
+                Debug.LogError($"[CoreMIDI] MIDI read callback threw: {ex}");
+            }
         }
 
         /// <summary>
@@ -360,7 +384,7 @@ namespace Csound.Unity.MIDI.Internal
             try
             {
                 if (Marshal.ReadInt32(message) != SetupChanged) return;
-                if (GCHandle.FromIntPtr(refCon).Target is CoreMidiReceiver receiver)
+                if (s_activeReceivers.TryGetValue(refCon, out var receiver))
                     receiver.ConnectMatchingSources();
             }
             catch (Exception ex)
@@ -408,8 +432,7 @@ namespace Csound.Unity.MIDI.Internal
                 if (length > 0)
                 {
                     if (_packet == null || _packet.Length < length) _packet = new byte[length];
-                    for (var b = 0; b < length; b++)
-                        _packet[b] = Marshal.ReadByte(pktList, offset + b);
+                    Marshal.Copy(IntPtr.Add(pktList, offset), _packet, 0, length);
 
                     // A packet is a run of events sharing one timestamp, so it can hold several
                     // messages. Reading it as one threw the rest away, and a discarded note off
@@ -421,7 +444,8 @@ namespace Csound.Unity.MIDI.Internal
                 }
 
                 offset += length;
-                offset = (offset + 3) & ~3; // align to 4-byte boundary
+                if (s_padPacketsToFourBytes)
+                    offset = (offset + 3) & ~3; // ARM64 aligns each MIDIPacket to 4 bytes; x86_64 is packed
             }
         }
 

@@ -19,8 +19,10 @@ THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using UnityEngine;
 
 namespace Csound.Unity.MIDI.Internal
@@ -76,6 +78,7 @@ namespace Csound.Unity.MIDI.Internal
             public uint   dwSupport;
         }
 
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
         private delegate void MidiInProc(
             IntPtr hMidiIn, uint wMsg, IntPtr dwInstance, IntPtr dwParam1, IntPtr dwParam2);
 
@@ -97,12 +100,17 @@ namespace Csound.Unity.MIDI.Internal
         #endregion
         #region Fields
 
+        private static readonly ConcurrentDictionary<IntPtr, WindowsMidiReceiver> s_activeReceivers =
+            new ConcurrentDictionary<IntPtr, WindowsMidiReceiver>();
+        private static long s_nextToken;
+        // Static delegate kept alive while WinMM holds a function pointer to it (required for IL2CPP/AOT).
+        private static readonly MidiInProc s_midiInProc = OnMidiMessageStatic;
+
         private readonly Action<byte[]> _callback;
         private readonly string[]       _includeOnly;
         private readonly string[]       _exclude;
         private readonly List<IntPtr>   _openHandles = new List<IntPtr>();
-        // Keep the delegate alive while WinMM holds a function pointer to it.
-        private readonly MidiInProc     _midiInProc;
+        private IntPtr                  _token;
 
         #endregion
         #region Construction
@@ -121,7 +129,6 @@ namespace Csound.Unity.MIDI.Internal
             _callback    = callback ?? throw new ArgumentNullException(nameof(callback));
             _includeOnly = includeOnly ?? Array.Empty<string>();
             _exclude     = exclude     ?? Array.Empty<string>();
-            _midiInProc  = OnMidiMessage;
         }
 
         #endregion
@@ -137,6 +144,9 @@ namespace Csound.Unity.MIDI.Internal
                 Debug.LogWarning("[CsoundUnityMidiInput Win] No MIDI input devices found on this system.");
                 return;
             }
+
+            _token = new IntPtr(Interlocked.Increment(ref s_nextToken));
+            s_activeReceivers[_token] = this;
 
             var allNames = new System.Text.StringBuilder();
             for (uint i = 0; i < deviceCount; i++)
@@ -155,7 +165,7 @@ namespace Csound.Unity.MIDI.Internal
 
                 if (!ShouldUseDevice(caps.szPname)) continue;
 
-                res = midiInOpen(out IntPtr handle, i, _midiInProc, IntPtr.Zero, CALLBACK_FUNCTION);
+                res = midiInOpen(out IntPtr handle, i, s_midiInProc, _token, CALLBACK_FUNCTION);
                 if (res != MMSYSERR_NOERROR)
                 {
                     Debug.LogWarning($"[CsoundUnityMidiInput Win] midiInOpen failed for '{caps.szPname}' (code {res})");
@@ -173,10 +183,22 @@ namespace Csound.Unity.MIDI.Internal
                 _openHandles.Add(handle);
                 Debug.Log($"[CsoundUnityMidiInput Win] Opened MIDI source: '{caps.szPname}'");
             }
+
+            if (_openHandles.Count == 0 && _token != IntPtr.Zero)
+            {
+                s_activeReceivers.TryRemove(_token, out _);
+                _token = IntPtr.Zero;
+            }
         }
 
         public void Stop()
         {
+            if (_token != IntPtr.Zero)
+            {
+                s_activeReceivers.TryRemove(_token, out _);
+                _token = IntPtr.Zero;
+            }
+
             foreach (var handle in _openHandles)
             {
                 // Order matters: stop streaming → reset queued buffers → close handle.
@@ -215,11 +237,17 @@ namespace Csound.Unity.MIDI.Internal
         /// Wrapped in try/catch so a managed exception cannot escape into the
         /// unmanaged caller (which would terminate the process).
         /// </summary>
-        private void OnMidiMessage(IntPtr hMidiIn, uint wMsg,
-                                   IntPtr dwInstance, IntPtr dwParam1, IntPtr dwParam2)
+        [AOT.MonoPInvokeCallback(typeof(MidiInProc))]
+        private static void OnMidiMessageStatic(IntPtr hMidiIn, uint wMsg,
+                                                IntPtr dwInstance, IntPtr dwParam1, IntPtr dwParam2)
         {
-            if (wMsg != MIM_DATA) return;
+            if (wMsg != MIM_DATA || dwInstance == IntPtr.Zero) return;
+            if (s_activeReceivers.TryGetValue(dwInstance, out var receiver))
+                receiver.OnMidiMessage(dwParam1);
+        }
 
+        private void OnMidiMessage(IntPtr dwParam1)
+        {
             try
             {
                 // The short MIDI message is packed in the low three bytes of dwParam1:

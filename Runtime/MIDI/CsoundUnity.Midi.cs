@@ -35,18 +35,21 @@ namespace Csound.Unity
         /// </summary>
         private void WarnIfMidiNotRequested()
         {
-            if (_midiRequestChecked) return;
-            _midiRequestChecked = true;
+            if (System.Threading.Interlocked.Exchange(ref _midiRequestChecked, 1) != 0) return;
 
             if (CsdRequestsMidi(_csoundString)) return;
 
-            Debug.LogWarning($"[CsoundUnity] '{name}' ({CsdLabel}): this csd does not ask Csound for a " +
+            // Safe to call from background MIDI threads (CoreMIDI / WinMM): avoid UnityEngine.Object.name
+            // and avoid passing `this` as the log context, both of which require the main thread.
+            var label = _cachedObjectName ?? "CsoundUnity";
+            Debug.LogWarning($"[CsoundUnity] '{label}' ({CsdLabel}): this csd does not ask Csound for a " +
                              "MIDI device, so the message just sent will not reach it. Add -M to its " +
                              "<CsOptions> — \"-+rtmidi=null -M0\" is the usual line — and route " +
-                             "instruments with massign.", this);
+                             "instruments with massign.");
         }
 
-        private bool _midiRequestChecked;
+        private int _midiRequestChecked;
+        private string _cachedObjectName;
 
         /// <summary>
         /// Whether a csd asks Csound for a MIDI device. Comments are stripped before looking: a line
