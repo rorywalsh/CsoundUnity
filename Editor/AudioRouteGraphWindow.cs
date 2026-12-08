@@ -694,8 +694,8 @@ namespace Csound.Unity
 #if UNITY_6000_0_OR_NEWER
             var pathProp  = so.FindProperty("_audioPath");
             var pathLabel = pathProp != null
-                ? ((AudioPath)pathProp.intValue == AudioPath.IAudioGenerator ? "IAudioGenerator" : "OnAudioFilterRead")
-                : "OnAudioFilterRead";
+                ? ((AudioPath)pathProp.intValue).ToString()
+                : nameof(AudioPath.OnAudioFilterRead);
             PanelRow("Path", pathLabel);
 #endif
             #endregion

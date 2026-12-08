@@ -42,7 +42,9 @@ namespace Csound.Unity
         // Windows) always match the keys written by FindInstancesAndStartWatching.
         static Dictionary<string, List<CsoundUnity>> _pathsCsdListDict = new Dictionary<string, List<CsoundUnity>>();
         static Dictionary<string, DateTime> _lastFileChangeDict = new Dictionary<string, DateTime>();
+        static readonly object _watchLock = new object();
         static Queue<Action> _actionsQueue = new Queue<Action>();
+        static readonly List<Action> _pendingActions = new List<Action>();
         // Use EditorApplication.timeSinceStartup (double, editor-stable) instead
         // of Time.realtimeSinceStartup which resets to 0 on every domain reload.
         static double _lastUpdate;
@@ -96,9 +98,15 @@ namespace Csound.Unity
             {
                 fsw.EnableRaisingEvents = false;
                 fsw.Changed -= Watcher_Changed;
+                fsw.Created -= Watcher_Changed;
                 fsw.Dispose();
             }
             fswInstances.Clear();
+            lock (_watchLock)
+            {
+                _pathsCsdListDict.Clear();
+                _lastFileChangeDict.Clear();
+            }
             EditorApplication.hierarchyChanged -= OnHierarchyChanged;
             EditorApplication.update -= EditorUpdate;
             EditorApplication.quitting -= EditorQuitting;
@@ -139,21 +147,26 @@ namespace Csound.Unity
             var now = EditorApplication.timeSinceStartup;
             if (now <= _lastUpdate + _timeBetweenUpdates) return;
 
+            _pendingActions.Clear();
             lock (_actionsQueue)
             {
                 if (_quitting)
                     _actionsQueue.Clear();
-
-                if (_executeActions)
+                else if (_executeActions)
+                {
                     while (_actionsQueue.Count > 0)
                     {
                         var action = _actionsQueue.Dequeue();
-                        if (action == null)
-                            continue;
-                        action();
+                        if (action != null)
+                            _pendingActions.Add(action);
                     }
+                }
                 _lastUpdate = EditorApplication.timeSinceStartup;
             }
+
+            for (var i = 0; i < _pendingActions.Count; i++)
+                _pendingActions[i]();
+            _pendingActions.Clear();
         }
 
         static void OnHierarchyChanged()
@@ -165,9 +178,15 @@ namespace Csound.Unity
             {
                 fsw.EnableRaisingEvents = false;
                 fsw.Changed -= Watcher_Changed;
+                fsw.Created -= Watcher_Changed;
                 fsw.Dispose();
             }
             fswInstances.Clear();
+            lock (_watchLock)
+            {
+                _pathsCsdListDict.Clear();
+                _lastFileChangeDict.Clear();
+            }
             FindInstancesAndStartWatching();
         }
 
@@ -196,18 +215,24 @@ namespace Csound.Unity
             // Normalise the incoming path the same way keys are stored.
             var fileChanged = NormalisePath(e.FullPath);
 
-            if (!_lastFileChangeDict.ContainsKey(fileChanged)) return;
+            List<CsoundUnity> list;
+            lock (_watchLock)
+            {
+                if (!_lastFileChangeDict.TryGetValue(fileChanged, out var lastChange)) return;
 
-            var lastChange = _lastFileChangeDict[fileChanged];
-            // Debounce: 300 ms is enough to swallow the duplicate event that most
-            // OS/editor combos fire for a single save, without suppressing legitimate
-            // rapid saves (edit → save → edit → save within a second).
-            if (DateTime.Now.Subtract(lastChange).TotalMilliseconds < 300) return;
+                // Debounce: 300 ms is enough to swallow the duplicate event that most
+                // OS/editor combos fire for a single save, without suppressing legitimate
+                // rapid saves (edit → save → edit → save within a second).
+                if (DateTime.Now.Subtract(lastChange).TotalMilliseconds < 300) return;
 
-            _lastFileChangeDict[fileChanged] = DateTime.Now;
+                _lastFileChangeDict[fileChanged] = DateTime.Now;
+
+                if (!_pathsCsdListDict.TryGetValue(fileChanged, out var tracked) || tracked.Count == 0)
+                    return;
+                list = new List<CsoundUnity>(tracked);
+            }
 
             var result = TestCsoundForErrors(fileChanged);
-            var list = _pathsCsdListDict[fileChanged];
             for (var i = 0; i < list.Count; i++)
             {
                 var csound = list[i];
@@ -254,8 +279,9 @@ namespace Csound.Unity
             // Only the live scene instances: Resources.FindObjectsOfTypeAll also returns prefab
             // assets, which must be avoided.
             csoundInstances = SceneObjectUtils.FindAll<CsoundUnity>();
-            _pathsCsdListDict.Clear();
-            _lastFileChangeDict.Clear();
+            var newPaths = new Dictionary<string, List<CsoundUnity>>();
+            var newTimestamps = new Dictionary<string, DateTime>();
+            var pathsToWatch = new List<string>();
 
             foreach (var csd in csoundInstances)
             {
@@ -288,19 +314,27 @@ namespace Csound.Unity
                     }
                 }
 
-                if (_pathsCsdListDict.ContainsKey(filePath))
+                if (newPaths.TryGetValue(filePath, out var existing))
                 {
-                    _pathsCsdListDict[filePath].Add(csd);
-                    _lastFileChangeDict[filePath] = DateTime.Now;
+                    existing.Add(csd);
+                    newTimestamps[filePath] = DateTime.Now;
                 }
                 else
                 {
-                    var list = new List<CsoundUnity> { csd };
-                    _pathsCsdListDict.Add(filePath, list);
-                    _lastFileChangeDict.Add(filePath, DateTime.Now);
-                    StartWatching(filePath);
+                    newPaths.Add(filePath, new List<CsoundUnity> { csd });
+                    newTimestamps.Add(filePath, DateTime.Now);
+                    pathsToWatch.Add(filePath);
                 }
             }
+
+            lock (_watchLock)
+            {
+                _pathsCsdListDict = newPaths;
+                _lastFileChangeDict = newTimestamps;
+            }
+
+            for (var i = 0; i < pathsToWatch.Count; i++)
+                StartWatching(pathsToWatch[i]);
         }
 
         #endregion
@@ -338,7 +372,9 @@ namespace Csound.Unity
             //return csoundProcess.ExitCode;
             return 0;
 #elif UNITY_EDITOR_OSX
-        return 0;
+            return 0;
+#else
+            return 0;
 #endif
         }
 

@@ -137,6 +137,7 @@ namespace Csound.Unity
         // UI Layout section
         private bool _drawUILayout = false;
         private CsoundUnityUISettings _uiSettings;
+        private SerializedObject _uiSettingsSerializedObject;
         private const string UISettingsSessionKey = "CsoundUnityEditor.UISettingsPath";
         private const string UISettingsDefaultPath = "Assets/CsoundUnityUISettings.asset";
         /// <summary>Name of the GameObject Create UI builds the widgets into.</summary>
@@ -165,7 +166,8 @@ namespace Csound.Unity
         void OnEnable()
         {
             csoundUnity = (CsoundUnity)target;
-            EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
+            if (++s_playModeSubscribers == 1)
+                EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
             // Poll for background-scan results every editor frame.
             // This is the ONLY safe way to react to background-thread work:
             // modifying EditorApplication.update from a non-main thread is not
@@ -267,9 +269,13 @@ namespace Csound.Unity
         {
             CsoundFileWatcher.OnCsdChanged -= OnWatcherCsdChanged;
             _audioMonitor.Dispose();
-            EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
+            if (s_playModeSubscribers > 0 && --s_playModeSubscribers == 0)
+                EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
             EditorApplication.projectChanged -= OnProjectChanged;
             EditorApplication.update -= CheckForPendingScan;
+            EditorApplication.update -= WaitOneFrameToUpdatePresets;
+            EditorApplication.update -= UpdatePresets;
+            _uiSettingsSerializedObject = null;
             // Discard any in-flight scan results so ApplyPendingChannelScan
             // is not called on a destroyed editor instance.
             _pendingAudioChannels = null;
@@ -297,6 +303,7 @@ namespace Csound.Unity
         // is restored once the new objects are live (Entered*).
         //
         private static UnityEngine.Object[] s_savedSelection;
+        private static int s_playModeSubscribers;
 
         private static void OnPlayModeStateChanged(PlayModeStateChange state)
         {
@@ -2459,9 +2466,12 @@ namespace Csound.Unity
         private void UpdatePresets()
         {
             EditorApplication.update -= UpdatePresets;
+            if (target == null || serializedObject == null) return;
+            serializedObject.Update();
             UpdateAssignablePresets();
             m_currentPreset.objectReferenceValue = null;
             m_currentPresetName.stringValue = "";
+            serializedObject.ApplyModifiedProperties();
         }
 
         private void UpdateAssignablePresets()
@@ -2816,7 +2826,9 @@ namespace Csound.Unity
 
             EditorGUILayout.Space(4);
 
-            var so = new SerializedObject(_uiSettings);
+            if (_uiSettingsSerializedObject == null || _uiSettingsSerializedObject.targetObject != _uiSettings)
+                _uiSettingsSerializedObject = new SerializedObject(_uiSettings);
+            var so = _uiSettingsSerializedObject;
             so.Update();
             var mapProp = so.FindProperty("typePrefabMap");
 
@@ -2848,13 +2860,14 @@ namespace Csound.Unity
             }
 
             EditorGUILayout.Space(4);
-            so.FindProperty("fontScale").floatValue = EditorGUILayout.FloatField(
+            var fontScaleProp = so.FindProperty("fontScale");
+            fontScaleProp.floatValue = EditorGUILayout.FloatField(
                 new GUIContent("Font Scale",
                     "Multiplier applied to the font size of all Text components in the generated UI."),
-                _uiSettings.fontScale);
+                fontScaleProp.floatValue);
 
-            so.ApplyModifiedProperties();
-            EditorUtility.SetDirty(_uiSettings);
+            if (so.ApplyModifiedProperties())
+                EditorUtility.SetDirty(_uiSettings);
 
             EditorGUILayout.Space(6);
             var hasCsd  = m_channelControllers != null && m_channelControllers.arraySize > 0;

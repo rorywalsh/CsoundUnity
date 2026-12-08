@@ -194,14 +194,18 @@ namespace Csound.Unity
             }
 
             const float rowH = 80f;
+            bool isRepaint = Event.current.type == EventType.Repaint;
 
-            // Fill oscilloscope circular buffer every frame so it's ready when toggled on
-            EnsureOscBuffer(nCh);
-            for (int f = 0; f < framesInBuf; f++)
+            // Fill oscilloscope circular buffer once per visual frame (Repaint only, never on Layout/MouseMove)
+            if (isRepaint)
             {
-                for (int c = 0; c < nCh; c++)
-                    _oscBuffer[c][_oscWritePos] = buffer[f * nCh + c];
-                _oscWritePos = (_oscWritePos + 1) % OscBufSize;
+                EnsureOscBuffer(nCh);
+                for (int f = 0; f < framesInBuf; f++)
+                {
+                    for (int c = 0; c < nCh; c++)
+                        _oscBuffer[c][_oscWritePos] = buffer[f * nCh + c];
+                    _oscWritePos = (_oscWritePos + 1) % OscBufSize;
+                }
             }
 
             // Lissajous and Oscilloscope — each in its own column (square → zoom slider → selectors).
@@ -269,7 +273,7 @@ namespace Csound.Unity
                 GUILayout.FlexibleSpace();
                 EditorGUILayout.EndHorizontal();
 
-                if (ShowLissajous)
+                if (ShowLissajous && isRepaint)
                 {
                     EditorGUI.DrawRect(lissRect, BgCol);
                     var cx    = lissRect.x + lissRect.width  * 0.5f;
@@ -297,7 +301,7 @@ namespace Csound.Unity
                     Handles.EndGUI();
                 }
 
-                if (ShowOscilloscope)
+                if (ShowOscilloscope && isRepaint)
                 {
                     EditorGUI.DrawRect(oscRect, BgCol);
                     var cx = oscRect.x + oscRect.width  * 0.5f;
@@ -351,33 +355,47 @@ namespace Csound.Unity
                     GUILayout.Width(16f), GUILayout.Height(totalWaveH));
                 EditorGUILayout.EndHorizontal();
 
-                EditorGUI.DrawRect(rect, BgCol);
-                float segW = rect.width / framesInBuf;
-
-                for (int c = 0; c < nCh; c++)
+                if (isRepaint)
                 {
-                    var   chCol  = ChannelColor(c, nCh);
-                    float rowTop = rect.y + c * rowH;
-                    float midY   = rowTop + rowH * 0.5f;
+                    EditorGUI.DrawRect(rect, BgCol);
+                    float segW = rect.width / framesInBuf;
 
-                    EditorGUI.DrawRect(new Rect(rect.x, midY, rect.width, 1), DividerCol);
-
-                    for (int f = 0; f < framesInBuf; f++)
+                    for (int c = 0; c < nCh; c++)
                     {
-                        float sample = Mathf.Clamp(buffer[f * nCh + c] * _waveformZoom, -1f, 1f);
-                        float barH   = Mathf.Max(1f, Mathf.Abs(sample) * rowH * 0.5f);
-                        float barY   = sample >= 0f ? midY - barH : midY;
-                        EditorGUI.DrawRect(new Rect(rect.x + f * segW, barY, Mathf.Max(1f, segW), barH), chCol);
+                        var   chCol  = ChannelColor(c, nCh);
+                        float rowTop = rect.y + c * rowH;
+                        float midY   = rowTop + rowH * 0.5f;
+
+                        EditorGUI.DrawRect(new Rect(rect.x, midY, rect.width, 1), DividerCol);
+
+                        for (int f = 0; f < framesInBuf; f++)
+                        {
+                            float sample = Mathf.Clamp(buffer[f * nCh + c] * _waveformZoom, -1f, 1f);
+                            float barH   = Mathf.Max(1f, Mathf.Abs(sample) * rowH * 0.5f);
+                            float barY   = sample >= 0f ? midY - barH : midY;
+                            EditorGUI.DrawRect(new Rect(rect.x + f * segW, barY, Mathf.Max(1f, segW), barH), chCol);
+                        }
+
+                        string chLabel = nCh <= 2 ? (c == 0 ? "L" : "R") : $"Ch {c + 1}";
+                        var lStyle = new GUIStyle(EditorStyles.boldLabel)
+                            { normal = { textColor = chCol }, fontSize = 11 };
+                        GUI.Label(new Rect(rect.x + 4, rowTop + 2, 32, 16), chLabel, lStyle);
                     }
 
-                    string chLabel = nCh <= 2 ? (c == 0 ? "L" : "R") : $"Ch {c + 1}";
-                    var lStyle = new GUIStyle(EditorStyles.boldLabel)
-                        { normal = { textColor = chCol }, fontSize = 11 };
-                    GUI.Label(new Rect(rect.x + 4, rowTop + 2, 32, 16), chLabel, lStyle);
+                    // Bottom divider after last channel
+                    EditorGUI.DrawRect(new Rect(rect.x, rect.y + totalWaveH, rect.width, 1), DividerCol);
                 }
+            }
 
-                // Bottom divider after last channel
-                EditorGUI.DrawRect(new Rect(rect.x, rect.y + totalWaveH, rect.width, 1), DividerCol);
+            // Compute shared FFT once per Repaint when either Spectrum or Spectrogram is enabled.
+            float[][] sharedSpectra = null;
+            if (isRepaint && (ShowSpectrum || ShowSpectrogram))
+            {
+                EnsureFftCaches(fftSize, nCh);
+                FillFftCaches(buffer, nCh, fftSize);
+                sharedSpectra = new float[nCh][];
+                for (int c = 0; c < nCh; c++)
+                    sharedSpectra[c] = FFTUtils.CalculateSpectrum(_fftCaches[c]);
             }
 
             // Spectrum
@@ -396,12 +414,8 @@ namespace Csound.Unity
                 var displayRect = new Rect(rect.x, rect.y, rect.width, totalSpecH);
                 var labelRow    = new Rect(rect.x, rect.y + totalSpecH, rect.width, labelH);
 
-                EnsureFftCaches(fftSize, nCh);
-                FillFftCaches(buffer, nCh, fftSize);
-
-                // Compute spectrum for ch 0 first to check validity
-                var raw0 = FFTUtils.CalculateSpectrum(_fftCaches[0]);
-                if (raw0 != null && raw0.Length > 0)
+                var raw0 = sharedSpectra != null ? sharedSpectra[0] : null;
+                if (isRepaint && raw0 != null && raw0.Length > 0)
                 {
                     int bins = Mathf.Min(displayBins, raw0.Length);
                     EditorGUI.DrawRect(displayRect, BgCol);
@@ -414,17 +428,11 @@ namespace Csound.Unity
                         DrawDbGrid(displayRect, c * rowH, rowH, _spectrumDbRange);
                     }
 
-                    // Draw bars — reuse the already-computed raw0 for ch 0, compute rest
-                    float[][] rawSpectra = new float[nCh][];
-                    rawSpectra[0] = raw0;
-                    for (int c = 1; c < nCh; c++)
-                        rawSpectra[c] = FFTUtils.CalculateSpectrum(_fftCaches[c]);
-
                     for (int c = 0; c < nCh; c++)
                     {
                         var   chCol = ChannelColor(c, nCh);
                         float botY  = displayRect.y + (c + 1) * rowH;
-                        var   raw   = rawSpectra[c];
+                        var   raw   = sharedSpectra[c];
                         if (raw == null) continue;
 
                         for (int i = 0; i < bins && i < raw.Length; i++)
@@ -479,16 +487,8 @@ namespace Csound.Unity
                 var displayRect = new Rect(sgRect.x, sgRect.y, sgRect.width, totalSgH);
                 var labelRow    = new Rect(sgRect.x, sgRect.y + totalSgH, sgRect.width, labelH);
 
-                EnsureFftCaches(fftSize, nCh);
-                FillFftCaches(buffer, nCh, fftSize);
-
-                // Compute all spectra to check validity
-                float[][] rawSpectra = new float[nCh][];
-                for (int c = 0; c < nCh; c++)
-                    rawSpectra[c] = FFTUtils.CalculateSpectrum(_fftCaches[c]);
-
-                var raw0 = rawSpectra[0];
-                if (raw0 != null && raw0.Length > 0)
+                var raw0 = sharedSpectra != null ? sharedSpectra[0] : null;
+                if (isRepaint && raw0 != null && raw0.Length > 0)
                 {
                     int actualBins = raw0.Length;
                     int maxBin     = Mathf.Clamp(displayBins, 1, actualBins);
@@ -507,7 +507,7 @@ namespace Csound.Unity
                         for (int c = 0; c < nCh; c++)
                         {
                             _spectrogramTextures[c] = new Texture2D(SpectrogramWidth, SpectrogramTexHeight, TextureFormat.RGB24, false)
-                                { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+                                { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
                             _spectrogramPix[c] = new Color32[SpectrogramWidth * SpectrogramTexHeight];
                             _spectrogramTextures[c].SetPixels32(_spectrogramPix[c]);
                             _spectrogramTextures[c].Apply();
@@ -533,12 +533,7 @@ namespace Csound.Unity
                     if (_spectrogramFrameCounter >= SpectrogramUpdateRate)
                     {
                         _spectrogramFrameCounter = 0;
-                        // Build colData array: one float[] per channel
-                        var colData = new float[nCh][];
-                        colData[0]  = rawSpectra[0];   // already computed
-                        for (int c = 1; c < nCh; c++)
-                            colData[c] = rawSpectra[c];
-                        ScrollAndWriteSpectrogram(colData, actualBins);
+                        ScrollAndWriteSpectrogram(sharedSpectra, actualBins);
                     }
 
                     EditorGUI.DrawRect(displayRect, BgCol);

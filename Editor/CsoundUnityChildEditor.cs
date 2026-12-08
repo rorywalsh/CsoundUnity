@@ -80,12 +80,18 @@ namespace Csound.Unity
             // exception unwinds. The only casualty is the meter's request to repaint itself, and
             // only on the measure pass, which paints nothing anyway.
             try { DrawDefaultInspector(); }
-            catch { /* AudioFilterGUI: GUIView.current null on the measure pass — see above */ }
+            catch (System.NullReferenceException) { /* AudioFilterGUI: GUIView.current null on the measure pass — see above */ }
 
             if (m_csoundUnityGO.objectReferenceValue != null)
             {
                 var csdORV = (GameObject)m_csoundUnityGO.objectReferenceValue;
                 var csd = csdORV.GetComponent<CsoundUnity>();
+                if (csd == null)
+                {
+                    EditorGUILayout.HelpBox($"'{csdORV.name}' does not have a CsoundUnity component.", MessageType.Warning);
+                    serializedObject.ApplyModifiedProperties();
+                    return;
+                }
 
                 // reset if the Csound available channels differ from the ones saved here
                 if (!CheckListEquality(m_availableAudioChannels, csd.availableAudioChannels))
@@ -93,26 +99,15 @@ namespace Csound.Unity
                     Debug.Log("Csound Unity Child channel updated!");
                     m_selectedAudioChannelIndexByChan.ClearArray();
                     m_availableAudioChannels.ClearArray();
-                    var count = 0;
-                    foreach (var ac in csd.availableAudioChannels)
+                    var count = csd.availableAudioChannels != null ? csd.availableAudioChannels.Count : 0;
+                    m_availableAudioChannels.arraySize = count;
+                    m_selectedAudioChannelIndexByChan.arraySize = count;
+                    for (var i = 0; i < count; i++)
                     {
-                        m_availableAudioChannels.InsertArrayElementAtIndex(count);
-                        m_availableAudioChannels.GetArrayElementAtIndex(count).stringValue = ac;
-                        count++;
+                        m_availableAudioChannels.GetArrayElementAtIndex(i).stringValue = csd.availableAudioChannels[i];
+                        m_selectedAudioChannelIndexByChan.GetArrayElementAtIndex(i).intValue = 0;
                     }
-
-                    Debug.Log($"{csd.availableAudioChannels.Count} channels found in {csd.csoundFileName}!");
-                    m_selectedAudioChannelIndexByChan.arraySize = csd.availableAudioChannels.Count;
-                    for (var i = 0; i < csd.availableAudioChannels.Count; i++)
-                    {
-                        var chanName = m_availableAudioChannels.GetArrayElementAtIndex(i);
-                        chanName.stringValue = csd.availableAudioChannels[i];
-                        Debug.Log($"added serialized property chanName {chanName.stringValue} at pos {i}");
-                        m_selectedAudioChannelIndexByChan.InsertArrayElementAtIndex(i);
-                        var chanIndx = m_selectedAudioChannelIndexByChan.GetArrayElementAtIndex(i);
-                        chanIndx.intValue = 0;
-                        Debug.Log($"added serialized property chanIndx {chanIndx.intValue} at pos {i}");
-                    }
+                    Debug.Log($"{count} channels found in {csd.csoundFileName}!");
                 }
 
                 if (m_selectedAudioChannelIndexByChan.arraySize > 0 && m_availableAudioChannels.arraySize > 0)
@@ -124,7 +119,16 @@ namespace Csound.Unity
                     for (var o = 0; o < m_availableAudioChannels.arraySize; o++)
                         options[o] = m_availableAudioChannels.GetArrayElementAtIndex(o).stringValue;
 
-                    for (var c = 0; c < m_channels.intValue; c++)
+                    var channelCount = m_channels.intValue;
+                    if (m_selectedAudioChannelIndexByChan.arraySize < channelCount)
+                    {
+                        var oldSize = m_selectedAudioChannelIndexByChan.arraySize;
+                        m_selectedAudioChannelIndexByChan.arraySize = channelCount;
+                        for (var i = oldSize; i < channelCount; i++)
+                            m_selectedAudioChannelIndexByChan.GetArrayElementAtIndex(i).intValue = 0;
+                    }
+
+                    for (var c = 0; c < channelCount; c++)
                     {
                         EditorGUILayout.LabelField($"CHANNEL {c}");
                         m_selectedAudioChannelIndexByChan.GetArrayElementAtIndex(c).intValue =

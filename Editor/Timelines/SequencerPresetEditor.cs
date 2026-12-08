@@ -150,8 +150,10 @@ namespace Csound.Unity.Timelines
             // ── Lane rows ────────────────────────────────────────────────────
             for (int li = 0; li < lc; li++)
             {
-                if (isStep) DrawStepLane(li, m_lanes.GetArrayElementAtIndex(li));
-                else        DrawPatternLane(li, m_lanes.GetArrayElementAtIndex(li));
+                bool deleted = isStep
+                    ? DrawStepLane(li, m_lanes.GetArrayElementAtIndex(li))
+                    : DrawPatternLane(li, m_lanes.GetArrayElementAtIndex(li));
+                if (deleted) break;
             }
 
             EditorGUILayout.Space(4);
@@ -165,7 +167,7 @@ namespace Csound.Unity.Timelines
 
         #region Pattern lane
 
-        void DrawPatternLane(int li, SerializedProperty lp)
+        bool DrawPatternLane(int li, SerializedProperty lp)
         {
             var pLabel  = lp.FindPropertyRelative("label");
             var pInstrN = lp.FindPropertyRelative("instrN");
@@ -188,7 +190,7 @@ namespace Csound.Unity.Timelines
                 if (_patSelLane == li) { _patSelLane = -1; _patSelStep = -1; }
                 m_lanes.DeleteArrayElementAtIndex(li);
                 EditorGUILayout.EndHorizontal();
-                return;
+                return true;
             }
             EditorGUILayout.EndHorizontal();
 
@@ -262,13 +264,14 @@ namespace Csound.Unity.Timelines
             }
 
             EditorGUILayout.Space(2);
+            return false;
         }
 
         #endregion
 
         #region Step lane
 
-        void DrawStepLane(int li, SerializedProperty lp)
+        bool DrawStepLane(int li, SerializedProperty lp)
         {
             var pLabel   = lp.FindPropertyRelative("label");
             var pInstrN  = lp.FindPropertyRelative("instrN");
@@ -298,7 +301,7 @@ namespace Csound.Unity.Timelines
                 if (_stepSelLane == li) { _stepSelLane = _stepSelStep = -1; }
                 m_lanes.DeleteArrayElementAtIndex(li);
                 EditorGUILayout.EndHorizontal();
-                return;
+                return true;
             }
             EditorGUILayout.EndHorizontal();
 
@@ -374,6 +377,7 @@ namespace Csound.Unity.Timelines
             }
 
             EditorGUILayout.Space(2);
+            return false;
         }
 
         #endregion
