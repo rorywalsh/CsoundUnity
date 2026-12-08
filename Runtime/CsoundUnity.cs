@@ -1263,6 +1263,7 @@ namespace Csound.Unity
         private bool _awakeCompleted = false;
         private uint _ksmps = 32;
         private uint ksmpsIndex = 0;
+        private uint _pausedInputDrainIndex = 0;
         private bool _ksmpsBlockSizeWarned = false;
         private volatile int _pendingKsmpsWarnKsmps;
         private volatile int _pendingKsmpsWarnFrames;
@@ -2692,6 +2693,7 @@ namespace Csound.Unity
                     // Runs once per frame (ksmpsIndex only advances per frame, never per channel).
                     if (ShouldPerform && ksmpsLen > 0 && ksmpsIndex >= ksmpsLen)
                     {
+                        _pausedInputDrainIndex = 0;
                         // Clear spin once per ksmps block so all contributors start from zero
                         // and mix additively without stale data from the previous block.
                         // Only paid when spin is actually in use (routes, clip audio, or recently cleared).
@@ -2742,6 +2744,22 @@ namespace Csound.Unity
                             if (_usingCarrierClip && i < samples.Length)
                                 System.Array.Clear(samples, i, samples.Length - i);
                             return;
+                        }
+                    }
+                    else if (IsPaused && ksmpsLen > 0)
+                    {
+                        // Keep ksmpsIndex latched at ksmpsLen so resuming immediately triggers
+                        // PerformKsmps before reading spout, without risking uint overflow on
+                        // long pauses. Keep draining the native microphone ring on the ksmps
+                        // cadence so it does not overrun or build latency while paused (mirrors
+                        // OnSpinFillCallback on the IAudioGenerator / RootOutput paths).
+                        ksmpsIndex = ksmpsLen;
+                        var inputProvider = nativeAudioInputProvider;
+                        if (inputProvider != null && ++_pausedInputDrainIndex >= ksmpsLen)
+                        {
+                            _pausedInputDrainIndex = 0;
+                            inputProvider.FillSpinBuffer((int)ksmpsLen, csound.GetNchnlsInput());
+                            _spinNeedsClearing = true;
                         }
                     }
 
@@ -2942,7 +2960,7 @@ namespace Csound.Unity
         {
             //print Csound message to Unity console....
 #if !UNITY_WEBGL || UNITY_EDITOR
-            for (int i = 0; i < csound.GetCsoundMessageCount(); i++)
+            while (csound != null && csound.GetCsoundMessageCount() > 0)
                 print(csound.GetCsoundMessage());
 #endif
         }
@@ -3450,6 +3468,7 @@ namespace Csound.Unity
         {
             performanceFinished     = false;
             ksmpsIndex              = 0;
+            _pausedInputDrainIndex  = 0;
             _startupFadeIndex       = 0;
             _ksmpsBlockSizeWarned   = false;
             _pendingKsmpsWarnKsmps  = 0;
