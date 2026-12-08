@@ -52,8 +52,30 @@ namespace Csound.Unity.Timelines
         public PlayableDirector director;
 
         /// <summary>The assigned director, one on this GameObject, or a director found in the scene.</summary>
-        public PlayableDirector ResolvedDirector => director != null ? director :
-            GetComponent<PlayableDirector>() ?? SceneObjectUtils.FindAny<PlayableDirector>();
+        public PlayableDirector ResolvedDirector
+        {
+            get
+            {
+                if (director != null) return director;
+                if (_cachedDirector != null) return _cachedDirector;
+
+                _cachedDirector = GetComponent<PlayableDirector>();
+                if (_cachedDirector != null) return _cachedDirector;
+
+                if (Application.isPlaying)
+                {
+                    var now = Time.unscaledTime;
+                    if (now < _nextDirectorSearchTime) return null;
+                    _nextDirectorSearchTime = now + 1f;
+                }
+
+                _cachedDirector = SceneObjectUtils.FindAny<PlayableDirector>();
+                return _cachedDirector;
+            }
+        }
+
+        private PlayableDirector _cachedDirector;
+        private float _nextDirectorSearchTime;
 
         /// <summary>Allow opted-in Score clips to follow this controller's master BPM.</summary>
         [Tooltip("Clips with Follow Shared Tempo enabled use Master BPM instead of their local BPM.")]
@@ -130,10 +152,34 @@ namespace Csound.Unity.Timelines
             if (!float.IsNaN(value) && !float.IsInfinity(value)) referenceBpm = Mathf.Max(1f, value);
         }
 
+        private static readonly HashSet<CsoundUnityTimelineController> s_activeControllers =
+            new HashSet<CsoundUnityTimelineController>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ClearActiveControllers() => s_activeControllers.Clear();
+
         /// <summary>Find the controller before the graph's first evaluation can queue a cycle.</summary>
         internal static CsoundUnityTimelineController TempoControllerFor(PlayableDirector owner)
         {
             if (owner == null) return null;
+
+            // Fast path: controller sits on the same GameObject as the director.
+            var local = owner.GetComponent<CsoundUnityTimelineController>();
+            if (local != null && local.isActiveAndEnabled && local.ResolvedDirector == owner)
+                return local;
+
+            // Registry path: O(active controllers), avoids full-scene scan on every clip CreatePlayable.
+            if (s_activeControllers.Count > 0)
+            {
+                foreach (var controller in s_activeControllers)
+                {
+                    if (controller == null || !controller.isActiveAndEnabled) continue;
+                    if (controller.ResolvedDirector == owner) return controller;
+                }
+                return null;
+            }
+
+            // Fallback when queried before OnEnable (e.g. Edit Mode graph preview).
             foreach (var controller in SceneObjectUtils.FindAll<CsoundUnityTimelineController>())
             {
                 if (!controller.isActiveAndEnabled) continue;
@@ -209,10 +255,15 @@ namespace Csound.Unity.Timelines
 
         #region Unity Messages
 
-        private void OnEnable() => ConfigureTransport();
+        private void OnEnable()
+        {
+            s_activeControllers.Add(this);
+            ConfigureTransport();
+        }
 
         private void OnDisable()
         {
+            s_activeControllers.Remove(this);
             _playbackEvents?.Stop(CsoundUnityTimelineClipEndReason.ControllerDisabled);
             _transport.Release();
             _beatClock.Reset();
