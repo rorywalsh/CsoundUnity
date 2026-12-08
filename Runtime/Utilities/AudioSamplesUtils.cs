@@ -226,17 +226,24 @@ namespace Csound.Unity.Utilities
                     {
                         yield return null;
                     }
-                    var samples = ((AudioClip)req.asset).samples;
-                    if (samples == 0)
+                    var loadedClip = req.asset as AudioClip;
+                    if (loadedClip == null || loadedClip.samples == 0)
                     {
                         onSamplesLoaded?.Invoke(null);
                         yield break;
                     }
-                    onSamplesLoaded?.Invoke(GetSamples((AudioClip)req.asset, channelsToRead, writeChannelData));
+                    onSamplesLoaded?.Invoke(GetSamples(loadedClip, channelsToRead, writeChannelData));
                     break;
                 case SamplesOrigin.StreamingAssets:
                     var path = Path.Combine(Application.streamingAssetsPath, source);
                     yield return LoadingClip(path, (clip) =>
+                    {
+                        onSamplesLoaded?.Invoke(GetSamples(clip, channelsToRead, writeChannelData));
+                    });
+                    break;
+                case SamplesOrigin.PersistentDataPath:
+                    var persistentPath = Path.Combine(Application.persistentDataPath, source);
+                    yield return LoadingClip(persistentPath, (clip) =>
                     {
                         onSamplesLoaded?.Invoke(GetSamples(clip, channelsToRead, writeChannelData));
                     });
@@ -458,23 +465,23 @@ namespace Csound.Unity.Utilities
             var ext = Path.GetExtension(path);
             AudioType type;
 
-            switch (ext.ToLower())
+            switch (ext.ToLowerInvariant())
             {
-                case "mp3":
+                case ".mp3":
                     type = AudioType.MPEG;
                     break;
-                case "ogg":
+                case ".ogg":
                     type = AudioType.OGGVORBIS;
                     break;
-                case "aif":
-                case "aiff":
+                case ".aif":
+                case ".aiff":
                     type = AudioType.AIFF;
                     break;
-                case "aac":
-                case "m4a":
+                case ".aac":
+                case ".m4a":
                     type = AudioType.AUDIOQUEUE;
                     break;
-                case "wav":
+                case ".wav":
                     type = AudioType.WAV;
                     break;
                 default:
@@ -482,11 +489,14 @@ namespace Csound.Unity.Utilities
                     break;
             }
 
+            if (!path.Contains("://"))
+            {
 #if UNITY_ANDROID
-            path = "file://" + path;
-#elif UNITY_IPHONE
-            path = "file:///" + path;
+                path = "file://" + path;
+#elif UNITY_IPHONE || UNITY_IOS || UNITY_VISIONOS
+                path = "file:///" + path;
 #endif
+            }
 
             using (var req = UnityWebRequestMultimedia.GetAudioClip(path, type))
             {
@@ -514,6 +524,7 @@ namespace Csound.Unity.Utilities
                 if (clip == null)
                 {
                     Debug.LogError("The loaded clip is null!");
+                    onEnd?.Invoke(null);
                     yield break;
                 }
 

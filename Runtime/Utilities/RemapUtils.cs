@@ -81,7 +81,10 @@ namespace Csound.Unity.Utilities
                 if (skew >= 1f) return to2;
             }
 
-            var normalizedValue = (value - from1) / (to1 - from1);
+            var span = to1 - from1;
+            if (Mathf.Approximately(span, 0f)) return from2;
+
+            var normalizedValue = (value - from1) / span;
             var exponent = mode == SkewMode.Cabbage ? 1f / skew : Mathf.Log(skew) / Mathf.Log(0.5f);
             var factor = Mathf.Pow(normalizedValue, exponent);
             var retValue = Mathf.Lerp(from2, to2, factor);

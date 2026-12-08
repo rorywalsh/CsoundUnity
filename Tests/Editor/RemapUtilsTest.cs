@@ -117,5 +117,14 @@ namespace Csound.Unity.Tests
             Assert.AreEqual(100f, RemapUtils.Remap(0f, 0f, 1f, 100f, 0f), 1e-4f);
             Assert.AreEqual(0f, RemapUtils.Remap(1f, 0f, 1f, 100f, 0f), 1e-4f);
         }
+
+        [Test]
+        public void Zero_span_input_range_returns_output_start_instead_of_nan()
+        {
+            float r = RemapUtils.Remap(5f, 10f, 10f, 20f, 80f);
+            Assert.AreEqual(20f, r, 1e-4f);
+            Assert.IsFalse(float.IsNaN(r));
+            Assert.IsFalse(float.IsInfinity(r));
+        }
     }
 }
