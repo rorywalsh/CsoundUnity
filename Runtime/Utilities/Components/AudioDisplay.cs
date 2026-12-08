@@ -18,6 +18,12 @@ THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 using System;
 using UnityEngine;
 
+#if UNITY_EDITOR || UNITY_STANDALONE
+using MYFLT = System.Double;
+#elif UNITY_ANDROID || UNITY_IOS || UNITY_WEBGL || UNITY_VISIONOS
+using MYFLT = System.Single;
+#endif
+
 namespace Csound.Unity.Utilities.MonoBehaviours
 {
     /// <summary>
@@ -174,10 +180,19 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
         LineRenderer _lr;
         float[] _samples = new float[1024];
+        Vector3[] _positions = new Vector3[1024];
+        MYFLT[] _channelRawBuffer;
+        float[] _channelFloatBuffer;
         float[] _fftInputCache;
         float[] _fftResultCache;  // per-instance copy of the spectrum — avoids sharing FFTUtils' static buffer
         int _fftFrameCounter;
+        bool _hasDrawnFft;
         float _lastAppliedLineWidth = -1f;
+        Vector2 _lastDisplaySize;
+        Vector3 _lastOffset;
+        float _lastAmplification;
+        float _lastResponseExponent;
+        SpectrumWeighting _lastSpectrumWeighting;
 
         #endregion Private fields
 
@@ -249,6 +264,8 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
         void Update()
         {
+            var dataChanged = true;
+
             switch (_mode)
             {
                 case AudioDisplayMode.AudioListener:
@@ -266,8 +283,18 @@ namespace Csound.Unity.Utilities.MonoBehaviours
                     break;
 
                 case AudioDisplayMode.CsoundUnityAudioChannel:
-                    if (!_csoundUnity || string.IsNullOrEmpty(_csoundAudioChannel)) return;
-                    _samples = Utilities.AudioSamplesUtils.ConvertToFloat(_csoundUnity.GetAudioChannel(_csoundAudioChannel));
+                    if (!_csoundUnity || !_csoundUnity.IsInitialized || string.IsNullOrEmpty(_csoundAudioChannel)) return;
+                    var ksmps = (int)_csoundUnity.GetKsmps();
+                    if (ksmps <= 0) return;
+                    if (_channelRawBuffer == null || _channelRawBuffer.Length != ksmps)
+                    {
+                        _channelRawBuffer   = new MYFLT[ksmps];
+                        _channelFloatBuffer = new float[ksmps];
+                    }
+                    _csoundUnity.GetAudioChannel(_csoundAudioChannel, _channelRawBuffer);
+                    for (var i = 0; i < ksmps; i++)
+                        _channelFloatBuffer[i] = (float)_channelRawBuffer[i];
+                    _samples = _channelFloatBuffer;
                     break;
 
                 case AudioDisplayMode.RawSamples:
@@ -276,6 +303,7 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
                 case AudioDisplayMode.RawSamplesSpectrum:
                     if (_fftInputCache == null) break;
+                    dataChanged = false;
                     _fftFrameCounter++;
                     if (_fftFrameCounter >= _fftUpdateRate)
                     {
@@ -286,6 +314,7 @@ namespace Csound.Unity.Utilities.MonoBehaviours
                             if (_fftResultCache == null || _fftResultCache.Length != spectrum.Length)
                                 _fftResultCache = new float[spectrum.Length];
                             Array.Copy(spectrum, _fftResultCache, spectrum.Length);
+                            dataChanged = true;
                         }
                     }
                     if (_fftResultCache != null) _samples = _fftResultCache;
@@ -298,28 +327,50 @@ namespace Csound.Unity.Utilities.MonoBehaviours
             if (_lastAppliedLineWidth != _lineWidth) ApplyLineWidth();
 
             var count = _samples.Length;
-            if (_lr.positionCount != count)
-                _lr.positionCount = count;
+            var styleChanged = _displaySize != _lastDisplaySize
+                            || _offset != _lastOffset
+                            || _amplification != _lastAmplification
+                            || _responseExponent != _lastResponseExponent
+                            || _spectrumWeighting != _lastSpectrumWeighting
+                            || _lr.positionCount != count;
 
-            // Spectrum modes: Y in [0, displaySize.y]. Waveform modes: Y in [-displaySize.y/2, +displaySize.y/2].
-            bool isSpectrum = _mode == AudioDisplayMode.AudioListener
-                           || _mode == AudioDisplayMode.AudioSource
-                           || _mode == AudioDisplayMode.RawSamplesSpectrum;
-            bool quadraticTilt = isSpectrum && _spectrumWeighting == SpectrumWeighting.Quadratic;
-            // Apply gamma compression only to spectrum modes (would distort waveform shape).
-            bool applyGamma = isSpectrum && Mathf.Abs(_responseExponent - 1f) > 1e-4f;
-
-            float xStep   = count > 1 ? _displaySize.x / (count - 1) : 0f;
-            float halfH   = isSpectrum ? _displaySize.y : _displaySize.y * 0.5f;
-            float clampLo = isSpectrum ? 0f : -1f;
-
-            for (var i = 0; i < count; i++)
+            if (dataChanged || !_hasDrawnFft || styleChanged)
             {
-                float boost = quadraticTilt ? 1f + i * i : 1f;
-                float v     = _samples[i] * _amplification * boost;
-                if (applyGamma) v = Mathf.Pow(Mathf.Max(0f, v), _responseExponent);
-                float y     = Mathf.Clamp(v, clampLo, 1f) * halfH;
-                _lr.SetPosition(i, new Vector3(i * xStep, y, 0) + _offset);
+                if (_lr.positionCount != count)
+                    _lr.positionCount = count;
+
+                if (_positions == null || _positions.Length != count)
+                    _positions = new Vector3[count];
+
+                // Spectrum modes: Y in [0, displaySize.y]. Waveform modes: Y in [-displaySize.y/2, +displaySize.y/2].
+                bool isSpectrum = _mode == AudioDisplayMode.AudioListener
+                               || _mode == AudioDisplayMode.AudioSource
+                               || _mode == AudioDisplayMode.RawSamplesSpectrum;
+                bool quadraticTilt = isSpectrum && _spectrumWeighting == SpectrumWeighting.Quadratic;
+                // Apply gamma compression only to spectrum modes (would distort waveform shape).
+                bool applyGamma = isSpectrum && Mathf.Abs(_responseExponent - 1f) > 1e-4f;
+
+                float xStep   = count > 1 ? _displaySize.x / (count - 1) : 0f;
+                float halfH   = isSpectrum ? _displaySize.y : _displaySize.y * 0.5f;
+                float clampLo = isSpectrum ? 0f : -1f;
+
+                for (var i = 0; i < count; i++)
+                {
+                    float boost = quadraticTilt ? 1f + i * i : 1f;
+                    float v     = _samples[i] * _amplification * boost;
+                    if (applyGamma) v = Mathf.Pow(Mathf.Max(0f, v), _responseExponent);
+                    float y     = Mathf.Clamp(v, clampLo, 1f) * halfH;
+                    _positions[i] = new Vector3(i * xStep + _offset.x, y + _offset.y, _offset.z);
+                }
+
+                _lr.SetPositions(_positions);
+
+                _lastDisplaySize       = _displaySize;
+                _lastOffset            = _offset;
+                _lastAmplification     = _amplification;
+                _lastResponseExponent  = _responseExponent;
+                _lastSpectrumWeighting = _spectrumWeighting;
+                if (_mode == AudioDisplayMode.RawSamplesSpectrum) _hasDrawnFft = true;
             }
 
             OnDataUpdated?.Invoke(_samples);

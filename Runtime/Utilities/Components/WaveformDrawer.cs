@@ -51,6 +51,8 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
         private RectTransform _progressBarRT;
         private float _targetImageWidth;
+        private Texture2D _generatedTexture;
+        private float _lastProgressX = float.NaN;
 
         #endregion Fields
 
@@ -58,9 +60,15 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
         void Start()
         {
-            _targetImage.texture = DrawWaveformSpectrum(_clip, _waveformWidth, _waveformHeight, _waveformColor);
-            _progressBarRT = _progressBar.GetComponent<RectTransform>();
-            _targetImageWidth = _targetImage.GetComponent<RectTransform>().rect.width;
+            if (_targetImage != null && _clip != null)
+            {
+                _generatedTexture = DrawWaveformSpectrum(_clip, _waveformWidth, _waveformHeight, _waveformColor);
+                _targetImage.texture = _generatedTexture;
+                _targetImageWidth = _targetImage.GetComponent<RectTransform>().rect.width;
+            }
+            if (_progressBar != null)
+                _progressBarRT = _progressBar.GetComponent<RectTransform>();
+
             if (!_csound)
             {
                 _csound = GetComponent<CsoundUnity>();
@@ -74,9 +82,22 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
         void Update()
         {
-            if (_csound)
+            if (!_csound || !_csound.IsInitialized || !_progressBarRT) return;
+
+            var x = (float)_csound.GetChannel(_progressBarChannel) * _targetImageWidth;
+            if (float.IsNaN(_lastProgressX) || Mathf.Abs(x - _lastProgressX) > 1e-4f)
             {
-                _progressBarRT.anchoredPosition = new Vector2((float)_csound.GetChannel(_progressBarChannel) * _targetImageWidth, 0);
+                _lastProgressX = x;
+                _progressBarRT.anchoredPosition = new Vector2(x, 0f);
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (_generatedTexture != null)
+            {
+                Destroy(_generatedTexture);
+                _generatedTexture = null;
             }
         }
 
@@ -89,47 +110,54 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         /// <param name="width">Texture width in pixels, and the number of columns the clip is reduced to.</param>
         /// <param name="height">Texture height in pixels.</param>
         /// <param name="col">The colour to draw the waveform in.</param>
-        /// <returns>An RGBA32 <see cref="Texture2D"/> of the requested size.</returns>
+        /// <returns>An RGBA32 <see cref="Texture2D"/> of the requested size, or <c>null</c> if <paramref name="audio"/> is null or dimensions are invalid.</returns>
         public static Texture2D DrawWaveformSpectrum(AudioClip audio, int width, int height, Color col)
         {
-            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            var samples = new float[audio.samples];
-            var waveform = new float[width];
-            audio.GetData(samples, 0);
-            var blockSize = (audio.samples / width) + 1;
-            var blockIndex = 0;
+            if (audio == null || width <= 0 || height <= 0) return null;
 
-            for (var i = 0; i < audio.samples; i += blockSize)
-            {
-                var sum = 0f;
-                var actualBlockSize = Mathf.Min(blockSize, audio.samples - i); // Handle the last block if it's smaller
-                for (var s = 0; s < actualBlockSize; s++)
-                {
-                    sum += Mathf.Abs(samples[i + s]);
-                }
-                var avg = sum / actualBlockSize;
-                waveform[blockIndex] = avg;
-                blockIndex++;
-            }
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            var channels = Mathf.Max(1, audio.channels);
+            var totalFrames = audio.samples;
+            var samples = new float[totalFrames * channels];
+            audio.GetData(samples, 0);
+
+            var bgCol32   = (Color32)Color.black;
+            var waveCol32 = (Color32)col;
+            var pixels    = new Color32[width * height];
+            for (var i = 0; i < pixels.Length; i++)
+                pixels[i] = bgCol32;
+
+            var halfH = height / 2;
+            var scale = height * 0.75f;
 
             for (var x = 0; x < width; x++)
             {
-                for (var y = 0; y < height; y++)
+                var frameStart = (int)((long)x * totalFrames / width);
+                var frameEnd   = Mathf.Min(totalFrames, Mathf.Max(frameStart + 1, (int)((long)(x + 1) * totalFrames / width)));
+                var sum        = 0f;
+                var count      = 0;
+
+                for (var f = frameStart; f < frameEnd; f++)
                 {
-                    tex.SetPixel(x, y, Color.black);
+                    var baseIdx = f * channels;
+                    for (var ch = 0; ch < channels; ch++)
+                    {
+                        sum += Mathf.Abs(samples[baseIdx + ch]);
+                        count++;
+                    }
                 }
+
+                var avg = count > 0 ? sum / count : 0f;
+                var barHalf = (int)(avg * scale);
+                var yMin = Mathf.Max(0, halfH - barHalf);
+                var yMax = Mathf.Min(height - 1, halfH + barHalf);
+
+                for (var y = yMin; y <= yMax; y++)
+                    pixels[y * width + x] = waveCol32;
             }
 
-            for (var x = 0; x < waveform.Length; x++)
-            {
-                for (var y = 0; y <= waveform[x] * (height * .75f); y++)
-                {
-                    tex.SetPixel(x, (height / 2) + y, col);
-                    tex.SetPixel(x, (height / 2) - y, col);
-                }
-            }
-
-            tex.Apply();
+            tex.SetPixels32(pixels);
+            tex.Apply(false, false);
             return tex;
         }
 
