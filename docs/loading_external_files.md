@@ -361,6 +361,28 @@ to keep the chain consistent.
 
 ---
 
+## Include files in CsInstruments ##
+
+You can share Csound code such as User Defined Opcodes across multiple CSDs with standard `#include` directives inside `<CsInstruments>`:
+
+```csound
+<CsInstruments>
+#include "../Shared/ProceduralAudio.udo"
+
+instr 1
+    ...
+endin
+</CsInstruments>
+```
+
+When you assign or save a CSD in the Editor, CsoundUnity resolves each `#include` path (relative to the CSD directory, or in any `INCDIR` / `CS_UDO_DIR` folder configured on the component) and serializes the file's text inside the component (`IncludedFiles`). Before compiling, `BuildEffectiveCsdString()` expands those resolved includes in memory, so builds on every platform (including Android, iOS, visionOS, and WebGL) need no separate include files on disk, while the source `.csd` stays compatible with standalone Csound.
+
+- **Nested includes and cycles**: included files can `#include` other files; each resolved file is expanded once and circular references are guarded.
+- **Inspector and live reload**: when a CSD has resolved includes, the Inspector shows an **Includes (N)** foldout with **Select** and **Refresh** buttons, and [CsoundFileWatcher](csound_file_watcher.md) watches those files alongside the `.csd` so saving an included `.udo` updates the component automatically.
+- **Runtime fallback**: any `#include` that cannot be resolved in the Editor is left untouched so runtime `INCDIR` / `CS_UDO_DIR` lookups still apply. Calling `LoadCsdFromString()` clears serialized includes because the CSD no longer backs onto an Editor asset.
+
+---
+
 ## Writing a file back out ##
 
 Everything above is about getting a file **to** Csound. For the other direction there is

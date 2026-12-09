@@ -77,6 +77,8 @@ of the empty one. The inspector's channel scan follows the same setting, so a cs
 plugin opcode, say `oscinit` and `osclisten` which live in `libosc`, is parsed the same way it
 will run. Csound 7 also supports `CS_USER_PLUGINDIR` (for user plugin opcodes kept separate from
 the package directory) and `CS_UDO_DIR` (for `.udo` User Defined Opcode files included by name).
+For `#include` directives inside `<CsInstruments>`, CsoundUnity also resolves and embeds included
+files automatically at edit time: see [Loading external files](loading_external_files.md#include-files-in-csinstruments).
 
 The package ships no plugin of its own, so the folder you point at is yours to fill. Mind that a
 plugin may need a library next to it: `libosc` loads `liblo`, and looks for it along the path it was
