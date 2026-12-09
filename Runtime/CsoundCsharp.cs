@@ -52,10 +52,10 @@ namespace Csound.Unity.CsoundCSharp
 #endif
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        internal delegate void MessageCallbackProxy(IntPtr csound, Int32 attr, string format, IntPtr valist);
+        internal delegate void MessageCallbackProxy(IntPtr csound, Int32 attr, IntPtr format, IntPtr valist);
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        internal delegate void MessageStrCallbackProxy(IntPtr csound, Int32 attr, string message);
+        internal delegate void MessageStrCallbackProxy(IntPtr csound, Int32 attr, IntPtr message);
 
         // Csound API 7.0
         /// <summary>
@@ -63,6 +63,44 @@ namespace Csound.Unity.CsoundCSharp
         /// </summary>
         public class NativeMethods
         {
+            private const int Utf8StackLimit = 512;
+
+            // Encodes a managed string into a null-terminated UTF-8 byte sequence.
+            // Short strings stay on the caller's stack buffer to avoid heap allocations on hot paths;
+            // long strings fall back to a temporary byte[] pinned by the caller.
+            private static unsafe int TryEncodeUtf8(string value, byte* stackBuf, int stackCap, out byte[] heapBuf)
+            {
+                heapBuf = null;
+                if (value == null)
+                {
+                    return -1;
+                }
+
+                int maxBytes = System.Text.Encoding.UTF8.GetMaxByteCount(value.Length);
+                if (maxBytes < stackCap)
+                {
+                    int written = 0;
+                    if (value.Length > 0)
+                    {
+                        fixed (char* chars = value)
+                        {
+                            written = System.Text.Encoding.UTF8.GetBytes(chars, value.Length, stackBuf, stackCap - 1);
+                        }
+                    }
+                    stackBuf[written] = 0;
+                    return written;
+                }
+
+                int exactBytes = System.Text.Encoding.UTF8.GetByteCount(value);
+                heapBuf = new byte[exactBytes + 1];
+                if (exactBytes > 0)
+                {
+                    System.Text.Encoding.UTF8.GetBytes(value, 0, value.Length, heapBuf, 0);
+                }
+                heapBuf[exactBytes] = 0;
+                return exactBytes;
+            }
+
             #region Instantiation
 
             /// <summary>
@@ -75,12 +113,30 @@ namespace Csound.Unity.CsoundCSharp
             /// </summary>
             internal const int CSOUNDINIT_NO_ATEXIT = 2;
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
             internal static extern Int32 csoundInitialize([In] int flags);
 
             // opcodedir: directory for opcodes/plugins; pass null to use the default
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-            internal static extern IntPtr csoundCreate(IntPtr hostdata, [In] string opcodedir);
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundCreate")]
+            private static extern IntPtr csoundCreateRaw(IntPtr hostdata, [In] IntPtr opcodedir);
+
+            internal static unsafe IntPtr csoundCreate(IntPtr hostdata, string opcodedir)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(opcodedir, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    return csoundCreateRaw(hostdata, IntPtr.Zero);
+                }
+                if (heapBuf == null)
+                {
+                    return csoundCreateRaw(hostdata, (IntPtr)stackBuf);
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    return csoundCreateRaw(hostdata, (IntPtr)heapPtr);
+                }
+            }
 
             [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
             internal static extern void csoundDestroy([In] IntPtr csound);
@@ -90,20 +146,115 @@ namespace Csound.Unity.CsoundCSharp
 
             #region Performance
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-            internal static extern Int32 csoundCompile([In] IntPtr csound, [In] Int32 argc, [In] string[] argv);
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundCompile")]
+            private static extern Int32 csoundCompileRaw([In] IntPtr csound, [In] Int32 argc, [In] IntPtr[] argv);
+
+            internal static Int32 csoundCompile(IntPtr csound, Int32 argc, string[] argv)
+            {
+                if (argv == null || argc <= 0)
+                {
+                    return csoundCompileRaw(csound, 0, null);
+                }
+                int count = Math.Min(argc, argv.Length);
+                var ptrs = new IntPtr[count];
+                try
+                {
+                    for (int i = 0; i < count; i++)
+                    {
+                        var arg = argv[i];
+                        if (arg == null)
+                        {
+                            ptrs[i] = IntPtr.Zero;
+                            continue;
+                        }
+                        var bytes = System.Text.Encoding.UTF8.GetBytes(arg);
+                        var mem = Marshal.AllocHGlobal(bytes.Length + 1);
+                        if (bytes.Length > 0)
+                        {
+                            Marshal.Copy(bytes, 0, mem, bytes.Length);
+                        }
+                        Marshal.WriteByte(mem, bytes.Length, 0);
+                        ptrs[i] = mem;
+                    }
+                    return csoundCompileRaw(csound, count, ptrs);
+                }
+                finally
+                {
+                    for (int i = 0; i < count; i++)
+                    {
+                        if (ptrs[i] != IntPtr.Zero)
+                        {
+                            Marshal.FreeHGlobal(ptrs[i]);
+                        }
+                    }
+                }
+            }
 
             // async=0 for synchronous, async=1 for asynchronous
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern Int32 csoundCompileOrc([In] IntPtr csound, [In, MarshalAs(UnmanagedType.LPStr)] String orchStr, [In] Int32 async);
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundCompileOrc")]
+            private static extern Int32 csoundCompileOrcRaw([In] IntPtr csound, [In] IntPtr orchStr, [In] Int32 async);
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern MYFLT csoundEvalCode([In] IntPtr csound, [In, MarshalAs(UnmanagedType.LPStr)] String orchStr);
+            internal static unsafe Int32 csoundCompileOrc(IntPtr csound, string orchStr, Int32 async)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(orchStr, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    return csoundCompileOrcRaw(csound, IntPtr.Zero, async);
+                }
+                if (heapBuf == null)
+                {
+                    return csoundCompileOrcRaw(csound, (IntPtr)stackBuf, async);
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    return csoundCompileOrcRaw(csound, (IntPtr)heapPtr, async);
+                }
+            }
+
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundEvalCode")]
+            private static extern MYFLT csoundEvalCodeRaw([In] IntPtr csound, [In] IntPtr orchStr);
+
+            internal static unsafe MYFLT csoundEvalCode(IntPtr csound, string orchStr)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(orchStr, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    return csoundEvalCodeRaw(csound, IntPtr.Zero);
+                }
+                if (heapBuf == null)
+                {
+                    return csoundEvalCodeRaw(csound, (IntPtr)stackBuf);
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    return csoundEvalCodeRaw(csound, (IntPtr)heapPtr);
+                }
+            }
 
             // mode=0: compile from file, mode=1: compile from string
             // Csound 7: async=0 for synchronous compilation, async=1 to enqueue it.
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern Int32 csoundCompileCSD([In] IntPtr csound, [In, MarshalAs(UnmanagedType.LPStr)] String csd, [In] Int32 mode, [In] Int32 async);
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundCompileCSD")]
+            private static extern Int32 csoundCompileCSDRaw([In] IntPtr csound, [In] IntPtr csd, [In] Int32 mode, [In] Int32 async);
+
+            internal static unsafe Int32 csoundCompileCSD(IntPtr csound, string csd, Int32 mode, Int32 async)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(csd, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    return csoundCompileCSDRaw(csound, IntPtr.Zero, mode, async);
+                }
+                if (heapBuf == null)
+                {
+                    return csoundCompileCSDRaw(csound, (IntPtr)stackBuf, mode, async);
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    return csoundCompileCSDRaw(csound, (IntPtr)heapPtr, mode, async);
+                }
+            }
 
             [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
             internal static extern Int32 csoundStart([In] IntPtr csound);
@@ -162,8 +313,26 @@ namespace Csound.Unity.CsoundCSharp
             // New in Csound 7: error count
             // PUBLIC int csoundErrCnt (CSOUND *)
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-            internal static extern Int32 csoundSetOption([In] IntPtr csound, [In] string option);
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundSetOption")]
+            private static extern Int32 csoundSetOptionRaw([In] IntPtr csound, [In] IntPtr option);
+
+            internal static unsafe Int32 csoundSetOption(IntPtr csound, string option)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(option, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    return csoundSetOptionRaw(csound, IntPtr.Zero);
+                }
+                if (heapBuf == null)
+                {
+                    return csoundSetOptionRaw(csound, (IntPtr)stackBuf);
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    return csoundSetOptionRaw(csound, (IntPtr)heapPtr);
+                }
+            }
 
             // csoundGetParams in Csound 7 returns const OPARMS* (opaque struct, not CSOUND_PARAMS)
             // PUBLIC const OPARMS *csoundGetParams (CSOUND *csound)
@@ -176,13 +345,13 @@ namespace Csound.Unity.CsoundCSharp
 
             // PUBLIC MYFLT csoundSystemSr (CSOUND *csound, MYFLT val)
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
             internal static extern int csoundGetModule([In] IntPtr csound, int number, ref IntPtr name, ref IntPtr type);
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
             internal static extern Int32 csoundGetAudioDevList([In] IntPtr csound, [Out] IntPtr list, [In] Int32 isOutput);
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
             internal static extern Int32 csoundGetMIDIDevList([In] IntPtr csound, [Out] IntPtr list, [In] Int32 isOutput);
 
             [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
@@ -233,8 +402,8 @@ namespace Csound.Unity.CsoundCSharp
             /// Called by Csound to open MIDI input. Return 0 on success.
             /// int (*MidiInOpenCallback)(CSOUND *, void **userData, const char *devName)
             /// </summary>
-            [UnmanagedFunctionPointer(CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-            internal delegate int MidiInOpenCallbackProxy(IntPtr csound, ref IntPtr userData, string devName);
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            internal delegate int MidiInOpenCallbackProxy(IntPtr csound, ref IntPtr userData, IntPtr devName);
 
             /// <summary>
             /// Called every ksmps by Csound to read MIDI bytes from the host.
@@ -273,8 +442,26 @@ namespace Csound.Unity.CsoundCSharp
             #region Opcodes
 
 #if !UNITY_IOS || UNITY_VISIONOS
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern Int32 csoundLoadPlugins([In] IntPtr csound, [In, MarshalAs(UnmanagedType.LPStr)] String dir);
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundLoadPlugins")]
+            private static extern Int32 csoundLoadPluginsRaw([In] IntPtr csound, [In] IntPtr dir);
+
+            internal static unsafe Int32 csoundLoadPlugins(IntPtr csound, string dir)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(dir, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    return csoundLoadPluginsRaw(csound, IntPtr.Zero);
+                }
+                if (heapBuf == null)
+                {
+                    return csoundLoadPluginsRaw(csound, (IntPtr)stackBuf);
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    return csoundLoadPluginsRaw(csound, (IntPtr)heapPtr);
+                }
+            }
 #endif
 
             // PUBLIC int csoundAppendOpcode (CSOUND *, const char *opname, ...)
@@ -322,13 +509,13 @@ namespace Csound.Unity.CsoundCSharp
             // PUBLIC void csoundMessageS (CSOUND *, int attr, const char *format, ...)
             // PUBLIC void csoundMessageV (CSOUND *, int attr, const char *format, va_list args)
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
             internal static extern void csoundSetDefaultMessageCallback(MessageCallbackProxy processMessage);
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
             internal static extern void csoundSetMessageCallback([In] IntPtr csound, MessageCallbackProxy processMessage);
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
             internal static extern void csoundSetMessageStringCallback([In] IntPtr csound, MessageStrCallbackProxy processMessage);
 
             [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
@@ -354,16 +541,31 @@ namespace Csound.Unity.CsoundCSharp
             #region Channels, Control and Events
 
             // type parameter: channel type flags (CSOUND_CONTROL_CHANNEL etc.)
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern int csoundGetChannelPtr([In] IntPtr csound, out IntPtr pChannel, [In, MarshalAs(UnmanagedType.LPStr)] string name, [In] Int32 type);
+            internal static unsafe int csoundGetChannelPtr(IntPtr csound, out IntPtr pChannel, string name, Int32 type)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(name, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    return csoundGetChannelPtrUtf8(csound, out pChannel, IntPtr.Zero, type);
+                }
+                if (heapBuf == null)
+                {
+                    return csoundGetChannelPtrUtf8(csound, out pChannel, (IntPtr)stackBuf, type);
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    return csoundGetChannelPtrUtf8(csound, out pChannel, (IntPtr)heapPtr, type);
+                }
+            }
 
             // PUBLIC const char *csoundGetChannelVarTypeName (CSOUND *csound, const char *name)
             // PUBLIC const CS_TYPE *csoundGetChannelVarType (CSOUND *csound, const char *name)
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
             internal static extern Int32 csoundListChannels([In] IntPtr csound, [Out] out IntPtr ppChannels);
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
             internal static extern void csoundDeleteChannelList([In] IntPtr csound, [In] IntPtr ppChannels);
 
             // PUBLIC int csoundSetControlChannelHints (CSOUND *, const char *name, controlChannelHints_t hints)
@@ -372,36 +574,203 @@ namespace Csound.Unity.CsoundCSharp
             // PUBLIC void csoundLockChannel (CSOUND *csound, const char *channel)
             // PUBLIC void csoundUnlockChannel (CSOUND *csound, const char *channel)
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern MYFLT csoundGetControlChannel([In] IntPtr csound, [In] String name, out Int32 err);
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundGetControlChannel")]
+            private static extern MYFLT csoundGetControlChannelRaw([In] IntPtr csound, [In] IntPtr name, out Int32 err);
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern void csoundSetControlChannel([In] IntPtr csound, [In] String name, [In] MYFLT val);
+            internal static unsafe MYFLT csoundGetControlChannel(IntPtr csound, string name, out Int32 err)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(name, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    return csoundGetControlChannelRaw(csound, IntPtr.Zero, out err);
+                }
+                if (heapBuf == null)
+                {
+                    return csoundGetControlChannelRaw(csound, (IntPtr)stackBuf, out err);
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    return csoundGetControlChannelRaw(csound, (IntPtr)heapPtr, out err);
+                }
+            }
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern void csoundGetAudioChannel([In] IntPtr csound, [In, MarshalAs(UnmanagedType.LPStr)] string name, IntPtr samples);
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundSetControlChannel")]
+            private static extern void csoundSetControlChannelRaw([In] IntPtr csound, [In] IntPtr name, [In] MYFLT val);
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern void csoundSetAudioChannel([In] IntPtr csound, [In, MarshalAs(UnmanagedType.LPStr)] string name, IntPtr samples);
+            internal static unsafe void csoundSetControlChannel(IntPtr csound, string name, MYFLT val)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(name, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    csoundSetControlChannelRaw(csound, IntPtr.Zero, val);
+                    return;
+                }
+                if (heapBuf == null)
+                {
+                    csoundSetControlChannelRaw(csound, (IntPtr)stackBuf, val);
+                    return;
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    csoundSetControlChannelRaw(csound, (IntPtr)heapPtr, val);
+                }
+            }
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern void csoundGetStringChannel([In] IntPtr csound, [In, MarshalAs(UnmanagedType.LPStr)] string name, IntPtr str);
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundGetAudioChannel")]
+            private static extern void csoundGetAudioChannelRaw([In] IntPtr csound, [In] IntPtr name, IntPtr samples);
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern void csoundLockChannel(IntPtr csound, [MarshalAs(UnmanagedType.LPStr)] string name);
+            internal static unsafe void csoundGetAudioChannel(IntPtr csound, string name, IntPtr samples)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(name, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    csoundGetAudioChannelRaw(csound, IntPtr.Zero, samples);
+                    return;
+                }
+                if (heapBuf == null)
+                {
+                    csoundGetAudioChannelRaw(csound, (IntPtr)stackBuf, samples);
+                    return;
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    csoundGetAudioChannelRaw(csound, (IntPtr)heapPtr, samples);
+                }
+            }
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern void csoundUnlockChannel(IntPtr csound, [MarshalAs(UnmanagedType.LPStr)] string name);
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundSetAudioChannel")]
+            private static extern void csoundSetAudioChannelRaw([In] IntPtr csound, [In] IntPtr name, IntPtr samples);
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern void csoundSetStringChannel([In] IntPtr csound, [In] String name, [In] String value);
+            internal static unsafe void csoundSetAudioChannel(IntPtr csound, string name, IntPtr samples)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(name, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    csoundSetAudioChannelRaw(csound, IntPtr.Zero, samples);
+                    return;
+                }
+                if (heapBuf == null)
+                {
+                    csoundSetAudioChannelRaw(csound, (IntPtr)stackBuf, samples);
+                    return;
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    csoundSetAudioChannelRaw(csound, (IntPtr)heapPtr, samples);
+                }
+            }
+
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundGetStringChannel")]
+            private static extern void csoundGetStringChannelRaw([In] IntPtr csound, [In] IntPtr name, IntPtr str);
+
+            internal static unsafe void csoundGetStringChannel(IntPtr csound, string name, IntPtr str)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(name, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    csoundGetStringChannelRaw(csound, IntPtr.Zero, str);
+                    return;
+                }
+                if (heapBuf == null)
+                {
+                    csoundGetStringChannelRaw(csound, (IntPtr)stackBuf, str);
+                    return;
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    csoundGetStringChannelRaw(csound, (IntPtr)heapPtr, str);
+                }
+            }
+
+            internal static unsafe void csoundLockChannel(IntPtr csound, string name)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(name, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    csoundLockChannel(csound, IntPtr.Zero);
+                    return;
+                }
+                if (heapBuf == null)
+                {
+                    csoundLockChannel(csound, (IntPtr)stackBuf);
+                    return;
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    csoundLockChannel(csound, (IntPtr)heapPtr);
+                }
+            }
+
+            internal static unsafe void csoundUnlockChannel(IntPtr csound, string name)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(name, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    csoundUnlockChannel(csound, IntPtr.Zero);
+                    return;
+                }
+                if (heapBuf == null)
+                {
+                    csoundUnlockChannel(csound, (IntPtr)stackBuf);
+                    return;
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    csoundUnlockChannel(csound, (IntPtr)heapPtr);
+                }
+            }
+
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundSetStringChannel")]
+            private static extern void csoundSetStringChannelRaw([In] IntPtr csound, [In] IntPtr name, [In] IntPtr value);
+
+            internal static unsafe void csoundSetStringChannel(IntPtr csound, string name, string value)
+            {
+                byte* nameStack = stackalloc byte[Utf8StackLimit];
+                byte* valStack = stackalloc byte[Utf8StackLimit];
+                int nameLen = TryEncodeUtf8(name, nameStack, Utf8StackLimit, out var nameHeap);
+                int valLen = TryEncodeUtf8(value, valStack, Utf8StackLimit, out var valHeap);
+
+                fixed (byte* nameHeapPtr = nameHeap)
+                fixed (byte* valHeapPtr = valHeap)
+                {
+                    IntPtr namePtr = nameLen < 0 ? IntPtr.Zero : (nameHeap == null ? (IntPtr)nameStack : (IntPtr)nameHeapPtr);
+                    IntPtr valPtr = valLen < 0 ? IntPtr.Zero : (valHeap == null ? (IntPtr)valStack : (IntPtr)valHeapPtr);
+                    csoundSetStringChannelRaw(csound, namePtr, valPtr);
+                }
+            }
 
             [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundGetChannelPtr")]
             internal static extern int csoundGetChannelPtrUtf8(IntPtr csound, out IntPtr channel, IntPtr name, int type);
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
-            internal static extern IntPtr csoundInitArrayChannel(IntPtr csound, IntPtr name,
-                [MarshalAs(UnmanagedType.LPStr)] string type, int dimensions, [In] int[] sizes);
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundInitArrayChannel")]
+            private static extern IntPtr csoundInitArrayChannelRaw(IntPtr csound, IntPtr name,
+                IntPtr type, int dimensions, [In] int[] sizes);
+
+            internal static unsafe IntPtr csoundInitArrayChannel(IntPtr csound, IntPtr name,
+                string type, int dimensions, int[] sizes)
+            {
+                byte* stackBuf = stackalloc byte[32];
+                int len = TryEncodeUtf8(type, stackBuf, 32, out var heapBuf);
+                if (len < 0)
+                {
+                    return csoundInitArrayChannelRaw(csound, name, IntPtr.Zero, dimensions, sizes);
+                }
+                if (heapBuf == null)
+                {
+                    return csoundInitArrayChannelRaw(csound, name, (IntPtr)stackBuf, dimensions, sizes);
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    return csoundInitArrayChannelRaw(csound, name, (IntPtr)heapPtr, dimensions, sizes);
+                }
+            }
 
             [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl)]
             internal static extern IntPtr csoundArrayDataType(IntPtr array);
@@ -460,8 +829,28 @@ namespace Csound.Unity.CsoundCSharp
             // PUBLIC void csoundEvent (CSOUND *, int type, const MYFLT *params, int nparams, int async)
 
             // Replaces csoundInputMessage from Csound 6. async=0 synchronous, async=1 asynchronous
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern void csoundEventString([In] IntPtr csound, [In] String message, [In] Int32 async);
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundEventString")]
+            private static extern void csoundEventStringRaw([In] IntPtr csound, [In] IntPtr message, [In] Int32 async);
+
+            internal static unsafe void csoundEventString(IntPtr csound, string message, Int32 async)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(message, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    csoundEventStringRaw(csound, IntPtr.Zero, async);
+                    return;
+                }
+                if (heapBuf == null)
+                {
+                    csoundEventStringRaw(csound, (IntPtr)stackBuf, async);
+                    return;
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    csoundEventStringRaw(csound, (IntPtr)heapPtr, async);
+                }
+            }
 
             // New in Csound 7: get instrument number by name
             // PUBLIC int csoundGetInstrNumber (CSOUND *, const char *name)
@@ -535,11 +924,45 @@ namespace Csound.Unity.CsoundCSharp
 
             #region Miscellaneous
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern IntPtr csoundGetEnv([In] IntPtr csound, [In, MarshalAs(UnmanagedType.LPStr)] String key);
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundGetEnv")]
+            private static extern IntPtr csoundGetEnvRaw([In] IntPtr csound, [In] IntPtr key);
 
-            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-            internal static extern Int32 csoundSetGlobalEnv([In, MarshalAs(UnmanagedType.LPStr)] string name, [In, MarshalAs(UnmanagedType.LPStr)] string value);
+            internal static unsafe IntPtr csoundGetEnv(IntPtr csound, string key)
+            {
+                byte* stackBuf = stackalloc byte[Utf8StackLimit];
+                int len = TryEncodeUtf8(key, stackBuf, Utf8StackLimit, out var heapBuf);
+                if (len < 0)
+                {
+                    return csoundGetEnvRaw(csound, IntPtr.Zero);
+                }
+                if (heapBuf == null)
+                {
+                    return csoundGetEnvRaw(csound, (IntPtr)stackBuf);
+                }
+                fixed (byte* heapPtr = heapBuf)
+                {
+                    return csoundGetEnvRaw(csound, (IntPtr)heapPtr);
+                }
+            }
+
+            [DllImport(_dllVersion, CallingConvention = CallingConvention.Cdecl, EntryPoint = "csoundSetGlobalEnv")]
+            private static extern Int32 csoundSetGlobalEnvRaw([In] IntPtr name, [In] IntPtr value);
+
+            internal static unsafe Int32 csoundSetGlobalEnv(string name, string value)
+            {
+                byte* nameStack = stackalloc byte[Utf8StackLimit];
+                byte* valStack = stackalloc byte[Utf8StackLimit];
+                int nameLen = TryEncodeUtf8(name, nameStack, Utf8StackLimit, out var nameHeap);
+                int valLen = TryEncodeUtf8(value, valStack, Utf8StackLimit, out var valHeap);
+
+                fixed (byte* nameHeapPtr = nameHeap)
+                fixed (byte* valHeapPtr = valHeap)
+                {
+                    IntPtr namePtr = nameLen < 0 ? IntPtr.Zero : (nameHeap == null ? (IntPtr)nameStack : (IntPtr)nameHeapPtr);
+                    IntPtr valPtr = valLen < 0 ? IntPtr.Zero : (valHeap == null ? (IntPtr)valStack : (IntPtr)valHeapPtr);
+                    return csoundSetGlobalEnvRaw(namePtr, valPtr);
+                }
+            }
 
             // PUBLIC int csoundCreateGlobalVariable (CSOUND *, const char *name, size_t nbytes)
             // PUBLIC void * csoundQueryGlobalVariable (CSOUND *, const char *name)

@@ -554,9 +554,9 @@ namespace Csound.Unity
         private static readonly MessageStrCallbackProxy s_rawMessageCallback = RawMessageCallback;
 
         [AOT.MonoPInvokeCallback(typeof(MessageStrCallbackProxy))]
-        private static void RawMessageCallback(IntPtr csound, Int32 attr, string message)
+        private static void RawMessageCallback(IntPtr csound, Int32 attr, IntPtr message)
         {
-            Debug.Log($"[CSOUNDWORKER] {message} {attr}");
+            Debug.Log($"[CSOUNDWORKER] {CharPtr2String(message)} {attr}");
         }
 
         private void PrintMessages()

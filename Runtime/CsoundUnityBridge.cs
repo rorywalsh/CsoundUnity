@@ -498,9 +498,9 @@ namespace Csound.Unity
         /// The [MonoPInvokeCallback] attribute makes these safe for AOT compilation.
         /// </summary>
         [AOT.MonoPInvokeCallback(typeof(CsoundLib.NativeMethods.MidiInOpenCallbackProxy))]
-        private static int MidiInOpenCallback(IntPtr cs, ref IntPtr userData, string devName)
+        private static int MidiInOpenCallback(IntPtr cs, ref IntPtr userData, IntPtr devName)
         {
-            Debug.Log($"[CsoundUnity] MIDI subsystem ready (CsOptions device specifier: '{devName}'). Actual device routing is handled by CsoundUnityMidiInput.");
+            Debug.Log($"[CsoundUnity] MIDI subsystem ready (CsOptions device specifier: '{CharPtr2String(devName)}'). Actual device routing is handled by CsoundUnityMidiInput.");
             return 0;
         }
 
@@ -1922,7 +1922,7 @@ namespace Csound.Unity
         /// <summary>
         /// Private proxy class used during marshalling of actual ChannelInfo
         /// </summary>
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+        [StructLayout(LayoutKind.Sequential)]
         private class ChannelInfoProxy
         {
             public IntPtr name;
@@ -1933,7 +1933,7 @@ namespace Csound.Unity
         /// <summary>
         /// Private proxy class used during marshalling of Channel Hints for Krate channels.
         /// </summary>
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+        [StructLayout(LayoutKind.Sequential)]
         private struct ChannelHintsProxy
         {
             public ChannelHintsProxy(ChannelHints hints)
@@ -2124,15 +2124,22 @@ namespace Csound.Unity
         #region Helpers
 
         /// <summary>
-        /// Converts the char* for an ascii "c" string represented by the provided IntPtr
-        /// into a managed string.  Usually used for values returning a const char * from
-        /// a csound routine.
-        /// Using this method avoids pInvoke's default automatic attempted deletion
-        /// of the returned char[] when string is expressly given as a marshalling type.
+        /// Converts a null-terminated UTF-8 C string represented by <paramref name="pString"/>
+        /// into a managed string without freeing the native buffer.
         /// </summary>
-        internal static string CharPtr2String(IntPtr pString)
+        internal static unsafe string CharPtr2String(IntPtr pString)
         {
-            return pString != null && pString != IntPtr.Zero ? Marshal.PtrToStringAnsi(pString) : string.Empty;
+            if (pString == IntPtr.Zero)
+            {
+                return string.Empty;
+            }
+            var bytes = (byte*)pString;
+            var length = 0;
+            while (bytes[length] != 0)
+            {
+                length++;
+            }
+            return length == 0 ? string.Empty : System.Text.Encoding.UTF8.GetString(bytes, length);
         }
 
         #endregion Helpers

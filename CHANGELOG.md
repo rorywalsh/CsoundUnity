@@ -12,6 +12,7 @@
 - [Add] `#include` files (`.udo`, `.orc`, `.inc`) inside `<CsInstruments>` are resolved in the Editor, watched for changes, and expanded in memory so shared opcodes work across all platforms including Android and WebGL
 - [Fix] On WebGL, `Stop()` tears down the Csound instance and asset URLs with colons load intact
 - [Fix] CoreMIDI and WinMM input callbacks handle invalid packets, x86_64 alignment, and teardown safely
+- [Fix] Native Csound string marshaling uses UTF-8 across channels, orchestras, score events, and environment paths
 - [Fix] Native audio input synchronizes `Close()` with in-flight callbacks and drains input while paused
 - [Fix] `CsoundWorker` runs under IL2CPP and joins its performance thread before freeing native handles
 - [Fix] `LogCsoundMessages()` drains the full Csound message buffer and teardown synchronizes with the audio thread
