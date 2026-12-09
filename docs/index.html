@@ -6,6 +6,10 @@
     <title>CsoundUnity documentation</title>
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
     <meta name="description" content="Documentation for CsoundUnity, the Csound wrapper for the Unity game engine.">
+    <meta property="og:title" content="CsoundUnity v4 Documentation">
+    <meta property="og:description" content="Procedural audio middleware for Unity powered by Csound 7.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://rorywalsh.github.io/CsoundUnity/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
     <link rel="stylesheet" href="theme-simple-dark.css">
     <style>
@@ -88,11 +92,20 @@
             auto2top: true,
             loadSidebar: true,
             subMaxLevel: 0,
+            search: {
+                paths: 'auto',
+                placeholder: 'Search docs',
+                noData: 'No results',
+                depth: 3
+            },
             plugins: [window.csoundUnitySpotlights, window.csoundUnitySidebar]
         }
     </script>
     <!-- Docsify v4 -->
-    <script src="//cdn.jsdelivr.net/npm/docsify@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/docsify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docsify-copy-code@2/dist/docsify-copy-code.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-csharp.min.js"></script>
 </body>
 
 </html>

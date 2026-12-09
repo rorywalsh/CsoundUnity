@@ -223,32 +223,27 @@ In the above example there's no binaural 3d processing when isWebGL is set to fa
 
 #### GetChannel
 
-To retrieve a channel, on the WebGL platform you should use:
+To retrieve a channel on WebGL, use the callback overload:
 
 `CsoundUnity.GetChannel(string channel, Action<MYFLT> callback);`
 
-because the call is async and we need to wait for the javascript Promise to complete.
-It can be used in C# like this:  
+On WebGL the call is asynchronous because it waits for the browser Promise to resolve. The same overload works on every platform (on native platforms it invokes the callback immediately), so you do not need platform `#if` guards:
 
 ```csharp
 using Csound.Unity;
 
-float _testChannel;
+double _testChannel;
 
 void Update()
 {
-     if (!csound || !csound.IsInitialized) return;
-
-#if UNITY_WEBGL && !UNITY_EDITOR
-     csound.GetChannel("test", (value) => _testChannel = value);
-#else
-     _testChannel = (float)csound.GetChannel("test");
-#endif
-     Debug.Log($"test channel value: {_testChannel}");
+    if (!csound || !csound.IsInitialized) return;
+    csound.GetChannel("test", value => _testChannel = value);
 }
 ```
-  
-In this way the script supports every platform, since it only executes the async GetChannel method when running on the WebGL platform (ie on the browser, when running on the editor or other platforms it uses the default CsoundUnity implementation instead).
+
+#### Spatialization toggle
+
+By default, `WebGLSpatialization` is enabled and sends `azimuth`, `elevation`, and `rolloff` once per frame whenever the source or `AudioListener` moves. Turn **WebGL Spatialization** off in the Inspector Settings foldout (or set `csound.WebGLSpatialization = false`) if your CSD does not use those channels or uses those names for something else.
 
 
 

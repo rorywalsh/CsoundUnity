@@ -70,8 +70,7 @@ milliseconds across half a millisecond and then holds. Measured in the Doppler s
 swept the right total range but followed the geometry at only r = 0.58, with spikes past the expected
 shift and nothing in between, and it was audible as a warble while the sound crossed the scene.
 
-So the tap carries on by itself at the speed that came with the last value, and snaps to the next one
-when it arrives. That is what the `closing` channel is for, and why the age is capped: a component
+The snippet above is the minimal `delay`-only version. To remove the per-frame step warble, the Doppler sample carries the tap forward at the closing speed from the last update and snaps to the next value when it arrives. That is what the `closing` channel is for, and why the age is capped: a component
 that stops writing, because its object was disabled, would otherwise send the tap racing off.
 
 Ramping to each value over a frame instead (`lineto kDist, 0.04`) measures right too, r = 0.97 once

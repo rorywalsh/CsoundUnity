@@ -75,7 +75,8 @@ build on the machine of whoever happens to have Csound installed.
 Setting *OPCODE7DIR64* is what turns plugin loading back on, and the folder you name is used instead
 of the empty one. The inspector's channel scan follows the same setting, so a csd that needs a
 plugin opcode, say `oscinit` and `osclisten` which live in `libosc`, is parsed the same way it
-will run.
+will run. Csound 7 also supports `CS_USER_PLUGINDIR` (for user plugin opcodes kept separate from
+the package directory) and `CS_UDO_DIR` (for `.udo` User Defined Opcode files included by name).
 
 The package ships no plugin of its own, so the folder you point at is yours to fill. Mind that a
 plugin may need a library next to it: `libosc` loads `liblo`, and looks for it along the path it was

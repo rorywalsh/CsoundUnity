@@ -658,3 +658,50 @@ WebGL players return `UnsupportedPlatform` explicitly. Import **Basic** and open
 `PVS Channels/PvsChannels.unity` for a spectrum display and audible Csound → C# low-pass/gain →
 Csound round trip. Diagnostics' **API Smoke Test** verifies frame metadata, float copies, capacity
 failures, fixed-layout initialization, frame counters and a `pvsin`/`pvsout` echo.
+
+---
+
+## MacroControl
+
+`MacroControl` (`Csound.Unity.MacroControl`) maps a single bipolar control in `[-1, 1]` to several numeric CSD widget channels simultaneously. Each target moves relative to the value captured by `ResetFromChannels`, clamped to the widget's declared range.
+
+```csharp
+using Csound.Unity;
+
+var toneMacro = new MacroControl(
+    ("cutoff", 2400f),
+    ("resonance", 0.25f),
+    ("damp", -0.3f)
+);
+
+// Call after Csound initializes and whenever a preset is loaded:
+toneMacro.ResetFromChannels(csound);
+
+// Drive from a UI slider or gameplay parameter in [-1, 1]:
+if (toneMacro.Apply(csound, sliderValue))
+{
+    csound.NotifyChannelsUpdated();
+}
+```
+
+If another script or the Inspector edits one of the target channels directly, `Apply` detects the external change and re-anchors that target's baseline automatically. See the **Procedural Sound Effects / Energy Charge** sample for a complete usage example.
+
+---
+
+## CsoundWorker (offline rendering)
+
+`CsoundWorker` (`Csound.Unity.CsoundWorker`, unavailable on WebGL) runs an isolated Csound instance on its own background thread with `-n -d`, touching no audio device. Use it for offline rendering or CSD inspection work that must not contend with Unity's real-time audio thread.
+
+Create `new CsoundWorker()` on Unity's main thread (so it can read `AudioSettings.outputSampleRate`), run your operations, and call `Dispose()` (or `Destroy()`) when done so the performance thread is joined cleanly before native handles are freed. `CsoundWorker.Reset()` returns `false` because the worker owns its thread: dispose the worker and create a new one to compile a different orchestra.
+
+---
+
+## Utilities
+
+`Csound.Unity.Utilities` provides helper classes that complement `CsoundUnity`:
+
+- **`AudioSamplesUtils`**: decodes `AudioClip` data, loads WAV/AIFF files, and converts sample buffers.
+- **`MusicUtils`**: MIDI note, frequency, interval, scale, and chord conversions.
+- **`RemapUtils`**: linear and Cabbage-style skewed range remapping (`Remap`, `RemapTo0to1`, `RemapFrom0to1`).
+- **`WaveformDrawer`**: renders mono and multi-channel `AudioClip` waveforms to a `Texture2D`.
+- **`FFTUtils`**: radix-2 FFT helper for visualizers. **Main-thread only**: it reuses shared static scratch buffers internally and must not be called concurrently from background or audio threads.

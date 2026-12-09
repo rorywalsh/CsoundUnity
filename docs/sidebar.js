@@ -133,6 +133,31 @@
             return root;
         }
 
+        function ensureSectionsLoaded(nav, item, pagePath, isCurrent) {
+            const placeholder = item.querySelector(':scope > ul.sidebar-sections[data-page-path]');
+            if (!placeholder || placeholder.dataset.loading === 'true') return;
+            placeholder.dataset.loading = 'true';
+            placeholder.setAttribute('aria-busy', 'true');
+            const loading = placeholder.querySelector('li');
+            loadPage(pagePath).then(headings => {
+                if (!item.isConnected) return;
+                if (headings.length) placeholder.replaceWith(sectionTree(headings));
+                else placeholder.remove();
+                if (!directLists(item).length) {
+                    item.querySelector(':scope > button')?.remove();
+                    item.classList.remove('sidebar-branch');
+                }
+                decorate(nav);
+                select(nav, isCurrent);
+            }).catch(error => {
+                if (!item.isConnected) return;
+                if (loading) loading.textContent = 'Sections unavailable. Open the page to read it.';
+                placeholder.dataset.loading = 'false';
+                placeholder.removeAttribute('aria-busy');
+                console.warn('[Sidebar] Cannot load sections for ' + pagePath, error);
+            });
+        }
+
         hook.doneEach(function () {
             const nav = document.querySelector('.sidebar-nav');
             if (!nav) return;
@@ -145,30 +170,17 @@
             });
             for (const link of pageLinks) {
                 const item = link.parentElement;
+                const pagePath = link.hash.slice(1);
                 const placeholder = document.createElement('ul');
                 placeholder.className = 'sidebar-sections';
-                placeholder.setAttribute('aria-busy', 'true');
+                placeholder.dataset.pagePath = pagePath;
                 const loading = document.createElement('li');
                 loading.textContent = 'Loading sections…';
                 placeholder.append(loading);
                 item.append(placeholder);
-                const pagePath = link.hash.slice(1);
-                loadPage(pagePath).then(headings => {
-                    if (!item.isConnected) return;
-                    if (headings.length) placeholder.replaceWith(sectionTree(headings));
-                    else placeholder.remove();
-                    if (!directLists(item).length) {
-                        item.querySelector(':scope > button')?.remove();
-                        item.classList.remove('sidebar-branch');
-                    }
-                    decorate(nav);
-                    select(nav, pagePath === path);
-                }).catch(error => {
-                    if (!item.isConnected) return;
-                    loading.textContent = 'Sections unavailable. Open the page to read it.';
-                    placeholder.removeAttribute('aria-busy');
-                    console.warn('[Sidebar] Cannot load sections for ' + pagePath, error);
-                });
+                if (pagePath === path || expanded.get(link.getAttribute('href')) || pages.has(pagePath)) {
+                    ensureSectionsLoaded(nav, item, pagePath, pagePath === path);
+                }
             }
             decorate(nav);
             select(nav, changedPage || location.hash.includes('?id='));
@@ -187,7 +199,15 @@
                 event.preventDefault();
                 event.stopPropagation();
                 const item = button.closest('li');
-                setExpanded(item, button.getAttribute('aria-expanded') !== 'true');
+                const open = button.getAttribute('aria-expanded') !== 'true';
+                setExpanded(item, open);
+                if (open) {
+                    const nav = document.querySelector('.sidebar-nav');
+                    const placeholder = item.querySelector(':scope > ul.sidebar-sections[data-page-path]');
+                    if (nav && placeholder) {
+                        ensureSectionsLoaded(nav, item, placeholder.dataset.pagePath, false);
+                    }
+                }
             }, true);
             window.addEventListener('hashchange', () => {
                 const nav = document.querySelector('.sidebar-nav');
