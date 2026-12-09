@@ -2,7 +2,7 @@
 
 Once you have loaded a csound file into your CsoundUnity component, you are able to control parameters of your Csound code using GUI widgets generated in the inspector. 
 
-Each of these graphical components corrisponds with a Csound channel that can be used in the csound orchestra section to control various parameters of your sound. To reveal a channel in the editor, you must write [**Cabbage widget**](https://cabbageaudio.com/docs/cabbage_syntax/) code between ```<Cabbage> </Cabbage>``` xml tags at the top of your **Csound** files (.csd).
+Each of these graphical components corresponds with a Csound channel that can be used in the csound orchestra section to control various parameters of your sound. To reveal a channel in the editor, write [**Cabbage widget**](https://cabbageaudio.com/docs/cabbage_syntax/) declarations (classic Cabbage 2 syntax or Cabbage 3 JSON) between `<Cabbage> </Cabbage>` tags at the top of your **Csound** files (`.csd`).
 
 <img src="images/controlChannels.png" alt="The Control Channels foldout" width="900" height="817"/>
 
@@ -49,6 +49,21 @@ csd keeps Cabbage's word, everything you touch in Unity keeps ours.
 See [UI Components](ui_components.md) for detailed documentation on each component and its prefab.
 
 See [**Cabbage Widgets**](https://cabbageaudio.com/docs/cabbage_syntax/) for the full Cabbage syntax reference.
+
+### Cabbage 3 (JSON widgets)
+
+CsoundUnity 4.0 also reads **Cabbage 3** `<Cabbage>` sections formatted as a JSON array (or JSON object containing widget entries). Supported widget types map to the same Inspector and UI controls listed above. See the [**Cabbage 3 documentation**](https://cabbageaudio.com/docs/) for the full JSON widget reference.
+
+Key differences and caveats when working with Cabbage 3:
+- **Combobox indexing**: Cabbage 3 comboboxes count from `0` by default unless configured otherwise; `CsoundUnityDropdown` follows the channel's declared base index.
+- **Diagnostics**: unknown JSON keys, unsupported widget types, string channels, and pointer-event channels are reported once in the Unity Console when the CSD is loaded, while the orchestra itself continues to run normally.
+- **Converting Cabbage 2 to Cabbage 3**: Cabbage 3 can convert Cabbage 2 `.csd` files into Cabbage 3 JSON automatically, but its converter rewrites channel access to use `cabbageSet` and `cabbageGet`. Since CsoundUnity does not support `cabbage*` opcodes (see below), replace those calls with standard `chnset` and `chnget` in the orchestra after converting.
+
+See the **Basic / Cabbage 3** sample for a working JSON widget CSD.
+
+### Converting CsoundQT widgets
+
+If you have existing CsoundQt `.csd` files with `<bsbPanel>` widgets, use **CsoundUnity → Tools → Convert CsoundQt → Cabbage** to convert a single file or a folder of CSDs into `<Cabbage>` widget declarations.
 
 ### Cabbage-specific opcodes are not supported
 

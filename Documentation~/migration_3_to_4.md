@@ -280,6 +280,26 @@ Applying a preset writes the channel values, and the second value of an xypad or
 channel definition — type, range, skew, increment, a combobox's option list — stays the csd's, so a
 csd edited after the preset was saved keeps its own definition.
 
+### Presets: `csoundFileGUID` removed and `(GLOBAL)` suffix
+
+`CsoundUnityPreset.csoundFileGUID` and the fourth argument of `CreatePreset` have been removed: presets are now matched to a CSD by file name (`csoundFileName`). Global JSON presets are recognized by the `(GLOBAL)` suffix in their file name rather than by the word "global" anywhere in the path.
+
+### Audio output level and `Loud Volume Warning`
+
+`OnAudioFilterRead` output is 3 dB louder than in 3.x (matching `IAudioGenerator` and `RootOutput`), and mono `CsoundUnityChild` output matches the stereo level. When **Loud Volume Warning** triggers, samples above the threshold are clamped to the limit instead of silenced.
+
+### `CsoundReset()` and `CsoundStart()`
+
+`CsoundReset()` now returns `bool` (`false` if refused from an audio callback or on timeout) and leaves the engine stopped until you compile an orchestra and call `CsoundStart()`. `CompiledWithoutError()` and `HasCompiled` return `true` only while the instance holds a compiled engine.
+
+### UI widgets: meters and `CsoundUnityEncoder`
+
+The generic `meter` widget is replaced by orientation-specific `vmeter` and `hmeter` (`CsoundUnityMeter`). `CsoundUnityEncoder.Value` has been renamed to `ChannelValue`, `CsoundUnitySlider.Active` has been removed, and `CsoundUnityTimelineController.SetPatternBpm` has been replaced by `SetBpm`.
+
+### Desktop Csound plugins disabled by default
+
+On desktop and in the Editor, CsoundUnity points Csound's plugin lookup at an empty directory by default so a system-wide Csound installation cannot load mismatched plugins. Set `OPCODE7DIR64` (or `CS_USER_PLUGINDIR`) in the component's Environment Variables to load custom plugins. See [Environment Variables](environment_variables.md#loading-csound-plugins).
+
 ### Samples: Input System compatibility
 
 The v4 sample scenes use the **Legacy Input Manager** (`UnityEngine.Input`). If your project uses Unity's new Input System and the samples show input-related errors, the quickest fix is:

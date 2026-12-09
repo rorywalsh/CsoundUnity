@@ -178,7 +178,7 @@ csound.LoadCsdFromString(csd, startNow: false);
 csound.Initialize();
 ```
 
-> **Note:** if called before `Awake` has run (e.g. immediately after `AddComponent`), only the fields are populated; initialisation is deferred to `Awake` or a later `Initialize()` call, because `Init` depends on Awake-time state (DSP buffer size, AudioSource).
+> **Note:** if called before `Awake` has run (for example on an inactive GameObject or a prefab before activation), only the fields are populated; initialisation is deferred to `Awake` or a later `Initialize()` call, because `Init` depends on Awake-time state (DSP buffer size, AudioSource). Note that calling `AddComponent<CsoundUnity>()` on an already active GameObject runs `Awake()` synchronously before returning.
 
 ### LoadCsdFromPath() ###
 

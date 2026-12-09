@@ -87,6 +87,6 @@ most of the work in an upgrade:
 - **combobox channels** carry the value Cabbage uses, counting from 1. A csd that added 1 itself to
   work around the old behaviour now lands one option further along, and nothing reports it
 
-The native libraries are now **Csound 7**. The `CsoundUnity` API is unchanged by this, but twelve
-public methods of `CsoundUnityBridge` are gone with the C functions behind them — see
+The native libraries are now **Csound 7**. The `CsoundUnity` API is unchanged by this, but ten
+public methods of `CsoundUnityBridge` are gone with the C functions behind them: see
 [CsoundUnityBridge](migration_3_to_4.md#csoundunitybridge-api-changes) in the migration guide.

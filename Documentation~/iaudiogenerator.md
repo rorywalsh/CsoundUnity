@@ -71,7 +71,7 @@ The **Process Clip Audio** option (which feeds an `AudioSource` clip into Csound
 
 In `OnAudioFilterRead` mode, Unity passes the clip's decoded samples in the `data` array of the filter callback, where CsoundUnity can stage them into the spin buffer before each `PerformKsmps`. A generator gets no such array: it is asked to *produce* a block, not to filter one.
 
-The API does sketch a way round this. `AudioClip` declares `IAudioGenerator`, and a generator can pull another one synchronously with `RealtimeContext.Process()` — so in principle the clip could be rendered into a scratch buffer and staged into spin, in the same block. As of Unity 6000.3.10f1 that route is closed: every one of `AudioClip`'s `IAudioGenerator` members throws `NotImplementedException`. **TODO** — worth re-checking on later Unity 6 releases, since it would remove this limitation entirely.
+The API does sketch a way round this. `AudioClip` declares `IAudioGenerator`, and a generator can pull another one synchronously with `RealtimeContext.Process()`, so in principle the clip could be rendered into a scratch buffer and staged into spin in the same block. As of Unity 6000.3.10f1 that route is closed: every one of `AudioClip`'s `IAudioGenerator` members throws `NotImplementedException`.
 
 If `processClipAudio` is enabled **and** the `AudioSource` has a clip assigned, CsoundUnity will automatically fall back to `OnAudioFilterRead` and log a warning:
 

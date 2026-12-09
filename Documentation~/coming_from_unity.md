@@ -69,8 +69,9 @@ public class EngineSound : MonoBehaviour
 }
 ```
 
-The `IsInitialized` check is not optional: Csound compiles asynchronously, and calls made before it
-is ready are dropped. [The essentials](getting_started.md#waiting-for-initialisation) covers the
+The `IsInitialized` check is not optional: on WebGL Csound compiles asynchronously (and on native
+platforms initialization happens during `Awake` or when you call `Initialize()`), and calls made
+before it is ready are dropped. [The essentials](getting_started.md#waiting-for-initialisation) covers the
 patterns for this, and [Controlling Csound from Unity scripts](controlling_csound_from_unity.md) the
 rest of the API.
 
@@ -119,8 +120,8 @@ uses it.
 * [Quick Start](quick_start.md) — the same ideas as steps you can follow, ending on a sound you control
 * [The essentials](getting_started.md) — namespaces, initialisation, what 4.0 adds
 * [Samples](samples.md) — start with the Basic category and read the `.csd` alongside the scene
-* [Controlling Csound from the Unity Editor](controlling_csound_from_the_unity_editor.md) — what the
-  inspector exposes, and how to audition a sound without entering Play mode
+* [Controlling Csound from the Unity Editor](controlling_csound_from_the_unity_editor.md): what the
+  inspector exposes, Cabbage widgets, and how sample rates and `ksmps` work
 * [UI Components](ui_components.md) — sliders, buttons and keyboards bound to channels
 * [Audio Output Path](audio_output_path.md) — the three ways Csound's audio can reach Unity, and
   what each costs in latency

@@ -70,3 +70,9 @@ Exclusive mode reaches the lowest latency but prevents other apps from using the
 ### IAudioGenerator (Unity 6+) ###
 
 On Unity 6 and above, two further audio paths can be selected per component: **IAudioGenerator**, whose latency is one block and perfectly steady, and **RootOutput**, which does not use the AudioSource. The default stays `OnAudioFilterRead`. See [Audio Output Path](audio_output_path.md).
+
+---
+
+### IL2CPP and AOT ###
+
+CsoundUnity supports both Mono and **IL2CPP** scripting backends on desktop, mobile, and WebGL. Native callbacks invoked from Csound, CoreMIDI, WinMM, and WebGL (`csound.jslib`) use static methods marked with `[AOT.MonoPInvokeCallback]` so AOT compilation succeeds without runtime JIT code generation. If you extend the native bridge or register custom Csound callbacks from user code, keep your callback methods `static` and decorate them with `[AOT.MonoPInvokeCallback]`.

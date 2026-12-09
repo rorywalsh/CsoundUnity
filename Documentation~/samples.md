@@ -87,11 +87,11 @@ Needs the Timeline package.
 Microphone input analysis using Csound opcodes.
 
 **Native Audio Input**  
-Low latency multichannel input through the native plugins, one scene per platform.
+Low latency multichannel input through the native plugins in a single cross-platform scene.
 See [Native Audio Input](native_audio_input.md).
 
 **MIDI**  
-MIDI input from a hardware controller, per platform. See [MIDI](midi.md).
+MIDI input from a hardware controller across desktop, mobile, and WebGL. See [MIDI](midi.md).
 
 **Audio Routing**  
 Audio sent from one instance to another through named channels. `Basic Chain` is the

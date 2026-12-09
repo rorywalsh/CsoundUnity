@@ -214,7 +214,7 @@ exactly like a csd that is not reading its input.
 - ✅ Real-time, no upfront load — works for arbitrarily long clips
 - ✅ Uses Unity's existing AudioClip pipeline (compressed formats OK)
 - ❌ OAFR-only; mutually exclusive with IAudioGenerator
-- 🎵 Pitch shifts on `sr` mismatch (see below)
+- 🎵 Pitch shifts only if Csound's `sr` is overridden to differ from `AudioSettings.outputSampleRate` (Unity already resamples the clip to the output rate before `OnAudioFilterRead`)
 
 Sample: **Samplers / Process Clip Audio**.
 
