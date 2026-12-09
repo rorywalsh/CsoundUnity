@@ -9,6 +9,7 @@
 - [Add] A MIDI source connected after the scene starts is picked up, on macOS, iOS and visionOS
 - [Fix] A Cabbage 3 csd whose widget section is a JSON array, rather than an object, is read as Cabbage 3
 - [Add] `MacroControl` maps one slider to several Csound widget channels with per-channel offsets and ranges. Energy Charge demonstrates how to recapture the slider reference after loading a preset.
+- [Add] `#include` files (`.udo`, `.orc`, `.inc`) inside `<CsInstruments>` are resolved in the Editor, watched for changes, and expanded in memory so shared opcodes work across all platforms including Android and WebGL
 - [Fix] On WebGL, `Stop()` tears down the Csound instance and asset URLs with colons load intact
 - [Fix] CoreMIDI and WinMM input callbacks handle invalid packets, x86_64 alignment, and teardown safely
 - [Fix] Native audio input synchronizes `Close()` with in-flight callbacks and drains input while paused

@@ -10,6 +10,8 @@ You will see in the Unity Console messages like this:
 when this happens.
 This means that you don't need to drag the Csd Asset in CsoundUnity everytime you make a change on it in an external editor.
 
+The watcher also tracks files resolved from `#include` directives inside `<CsInstruments>` (such as shared `.udo` files): saving an included file re-resolves the includes and updates the component automatically. See [Loading external files](loading_external_files.md#include-files-in-csinstruments).
+
 ---
 
 ### What a save costs, and the switch for it ###
