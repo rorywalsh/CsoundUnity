@@ -80,6 +80,11 @@ namespace Csound.Unity
         [PostProcessBuild(2)]
         public static void RemoveReferencesToLibrariesLeftOut(BuildTarget target, string path)
         {
+            if (target != BuildTarget.iOS && !string.Equals(target.ToString(), "VisionOS", StringComparison.Ordinal))
+                return;
+            if (string.IsNullOrEmpty(path) || !Directory.Exists(path))
+                return;
+
             string projectPath = null;
             foreach (var directory in Directory.GetDirectories(path, "*.xcodeproj"))
             {

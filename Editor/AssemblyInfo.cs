@@ -23,3 +23,4 @@ using System.Runtime.CompilerServices;
 // makes, with the input module the project is set to: CsoundUnityUIMenu.EnsureEventSystem decides
 // that in one place, and a second copy of the decision would be the thing that drifts.
 [assembly: InternalsVisibleTo("com.csound.unity.timelines.editor")]
+[assembly: InternalsVisibleTo("com.csound.unity.tests.editor")]
