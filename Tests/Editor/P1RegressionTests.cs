@@ -18,6 +18,7 @@ THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Text;
 using Csound.Unity.Utilities;
 using Csound.Unity.Utilities.MonoBehaviours;
@@ -340,14 +341,41 @@ hslider bounds(10, 20, 80, 30) channel(""cutoff"") text(""Use range(10, 20) here
         [Test]
         public void BlendPresets_cached_lookup_and_nearest_corner_discrete_blend()
         {
+            const string csd = @"<CsoundSynthesizer>
+<CsOptions>
+-n -d
+</CsOptions>
+<CsInstruments>
+ksmps = 32
+nchnls = 1
+0dbfs = 1
+instr 1
+  kcut chnget ""cutoff""
+  kbyp chnget ""bypass""
+endin
+</CsInstruments>
+<CsScore>
+i 1 0 3600
+</CsScore>
+</CsoundSynthesizer>";
+
             var go = new GameObject("BlendPresetsTest");
+            CsoundUnity cu = null;
+            CsoundUnityBridge bridge = null;
             CsoundUnityPreset pA = null, pB = null, pC = null, pD = null;
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
             try
             {
-                var cu = go.AddComponent<CsoundUnity>();
+                bridge = new CsoundUnityBridge(csd, new List<EnvironmentSettings>(), 48000, 1500, 32);
+                Assert.IsTrue(bridge.CompiledOk);
+
+                cu = go.AddComponent<CsoundUnity>();
                 cu.channels.Clear();
                 cu.channels.Add(new CsoundChannelController { type = "hslider", channel = "cutoff", min = 0f, max = 100f, value = 0f });
                 cu.channels.Add(new CsoundChannelController { type = "checkbox", channel = "bypass", min = 0f, max = 1f, value = 0f });
+
+                typeof(CsoundUnity).GetField("csound", flags).SetValue(cu, bridge);
+                typeof(CsoundUnity).GetField("initialized", flags).SetValue(cu, true);
 
                 CsoundUnityPreset MakeCorner(string name, float cutoff, float bypass) =>
                     CsoundUnity.CreatePreset(name, "synth.csd", new List<CsoundChannelController>
@@ -365,20 +393,140 @@ hslider bounds(10, 20, 80, 30) channel(""cutoff"") text(""Use range(10, 20) here
                 cu.BlendPresets(pA, pB, pC, pD, new Vector2(0.5f, 0.5f), CsoundUnity.DiscreteBlendMode.NearestCorner);
                 Assert.AreEqual(55f, cu.GetChannelController("cutoff").value, 1e-4f);
                 Assert.AreEqual(0f, cu.GetChannelController("bypass").value, 1e-4f);
+                Assert.AreEqual(55.0, bridge.GetChannel("cutoff"), 1e-4);
+                Assert.AreEqual(0.0, bridge.GetChannel("bypass"), 1e-4);
 
                 // Near B (0.9, 0.1): nearest corner is B (bypass = 1)
                 cu.BlendPresets(pA, pB, pC, pD, new Vector2(0.9f, 0.1f), CsoundUnity.DiscreteBlendMode.NearestCorner);
                 // wA=0.09, wB=0.81, wC=0.01, wD=0.09 -> 0*0.09 + 100*0.81 + 40*0.01 + 80*0.09 = 88.6
                 Assert.AreEqual(88.6f, cu.GetChannelController("cutoff").value, 1e-4f);
                 Assert.AreEqual(1f, cu.GetChannelController("bypass").value, 1e-4f);
+                Assert.AreEqual(88.6, bridge.GetChannel("cutoff"), 1e-4);
+                Assert.AreEqual(1.0, bridge.GetChannel("bypass"), 1e-4);
             }
             finally
             {
+                if (cu != null)
+                {
+                    typeof(CsoundUnity).GetField("csound", flags).SetValue(cu, null);
+                    typeof(CsoundUnity).GetField("initialized", flags).SetValue(cu, false);
+                }
                 UnityEngine.Object.DestroyImmediate(go);
+                if (bridge != null)
+                {
+                    bridge.Destroy();
+                }
                 if (pA != null) UnityEngine.Object.DestroyImmediate(pA);
                 if (pB != null) UnityEngine.Object.DestroyImmediate(pB);
                 if (pC != null) UnityEngine.Object.DestroyImmediate(pC);
                 if (pD != null) UnityEngine.Object.DestroyImmediate(pD);
+            }
+        }
+
+        [Test]
+        public void Interop_UTF8_strings_roundtrip_across_channels_orc_and_env()
+        {
+            const string csd = @"<CsoundSynthesizer>
+<CsOptions>
+-n -d
+</CsOptions>
+<CsInstruments>
+; UTF-8 comment: cafe naive 日本語
+ksmps = 32
+nchnls = 1
+0dbfs = 1
+chn_S ""utf8_msg"", 3
+instr 1
+endin
+</CsInstruments>
+<CsScore>
+i 1 0 3600
+</CsScore>
+</CsoundSynthesizer>";
+
+            // Set global env before creating the Csound instance: csoundCreate copies the
+            // global environment table into the new instance.
+            const string envKey = "CSOUNDUNITY_UTF8_TEST";
+            const string envVal = "percorso_caffè_日本語";
+            Assert.AreEqual(0, Csound.Unity.CsoundCSharp.Csound.NativeMethods.csoundSetGlobalEnv(envKey, envVal));
+
+            CsoundUnityBridge bridge = null;
+            try
+            {
+                bridge = new CsoundUnityBridge(csd, new List<EnvironmentSettings>(), 48000, 1500, 32);
+                Assert.IsTrue(bridge.CompiledOk);
+
+                Assert.AreEqual(envVal, bridge.GetEnv(envKey));
+
+                const string expected = "café naïve 日本語 🎵";
+                bridge.SetStringChannel("utf8_msg", expected);
+                Assert.AreEqual(expected, bridge.GetStringChannel("utf8_msg"));
+
+                // CompileOrc with UTF-8 comment and string literal
+                int rc = bridge.CompileOrc("; orchestre café\ninstr 2\n  Sval = \"città\"\nendin\n");
+                Assert.AreEqual(0, rc);
+            }
+            finally
+            {
+                if (bridge != null)
+                {
+                    bridge.Destroy();
+                }
+                Csound.Unity.CsoundCSharp.Csound.NativeMethods.csoundSetGlobalEnv(envKey, null);
+            }
+        }
+
+        [Test]
+        public void MidiPacketSplitter_value_type_overload_matches_byte_array_overload()
+        {
+            // NoteOn (3 bytes) + RunningStatus NoteOn (2 data bytes) + RealTime Clock (1 byte)
+            // + ProgramChange (2 bytes) + 5-byte SysEx
+            var packet = new byte[]
+            {
+                0x90, 0x3C, 0x64,
+                0x40, 0x50,
+                0xF8,
+                0xC1, 0x07,
+                0xF0, 0x7E, 0x01, 0x02, 0xF7
+            };
+
+            byte rsArrays = 0;
+            var arrayMsgs = new List<byte[]>();
+            Csound.Unity.MIDI.Internal.MidiPacketSplitter.Split(packet, packet.Length, ref rsArrays, arrayMsgs);
+
+            byte rsValues = 0;
+            var valueMsgs = new List<Csound.Unity.MIDI.Internal.MidiMessage>();
+            Csound.Unity.MIDI.Internal.MidiPacketSplitter.Split(packet, packet.Length, ref rsValues, valueMsgs);
+
+            Assert.AreEqual(rsArrays, rsValues);
+            Assert.AreEqual(arrayMsgs.Count, valueMsgs.Count);
+            Assert.AreEqual(5, valueMsgs.Count);
+
+            for (int i = 0; i < arrayMsgs.Count; i++)
+            {
+                var expected = arrayMsgs[i];
+                var actual = valueMsgs[i];
+                Assert.AreEqual(expected.Length, actual.ByteLength);
+                if (expected.Length <= 3)
+                {
+                    Assert.IsNull(actual.SysEx, $"Short message {i} must not allocate SysEx array");
+                    if (expected.Length >= 1)
+                    {
+                        Assert.AreEqual(expected[0], actual.B0);
+                    }
+                    if (expected.Length >= 2)
+                    {
+                        Assert.AreEqual(expected[1], actual.B1);
+                    }
+                    if (expected.Length >= 3)
+                    {
+                        Assert.AreEqual(expected[2], actual.B2);
+                    }
+                }
+                else
+                {
+                    CollectionAssert.AreEqual(expected, actual.SysEx);
+                }
             }
         }
 
