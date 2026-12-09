@@ -354,6 +354,7 @@ namespace Csound.Unity
             DrawCaption();
 
             DropAreaGUI();
+            DrawIncludedFiles();
 
             EditorGUILayout.Space();
             DrawSettings();
@@ -762,6 +763,12 @@ namespace Csound.Unity
                         {
                             File.WriteAllText(fullPath, m_csoundString.stringValue);
                             AssetDatabase.ImportAsset(assetPath);
+                            if (csoundUnity != null)
+                            {
+                                csoundUnity.ResolveIncludesForFile(fullPath, m_csoundString.stringValue);
+                                EditorUtility.SetDirty(csoundUnity);
+                                serializedObject.Update();
+                            }
                             Debug.Log($"[CsoundUnity] csd saved: {assetPath}");
                         }
                         catch (System.Exception e)
@@ -771,6 +778,103 @@ namespace Csound.Unity
                     }
                 }
             }
+        }
+
+        private bool _drawIncludedFiles;
+
+        private void DrawIncludedFiles()
+        {
+            if (csoundUnity == null) return;
+            var includes = csoundUnity.IncludedFiles;
+            if (includes == null || includes.Count == 0) return;
+
+            EditorGUILayout.Space(4);
+            _drawIncludedFiles = EditorGUILayout.Foldout(_drawIncludedFiles,
+                new GUIContent($"Includes ({includes.Count})",
+                    "Files resolved from #include directives inside <CsInstruments> (.udo, .orc, .inc) " +
+                    "and serialized with this component so builds on all platforms (including Android " +
+                    "and WebGL) need no include files on disk."), true);
+
+            if (!_drawIncludedFiles) return;
+
+            var csdAssetPath = AssetDatabase.GUIDToAssetPath(m_csoundFileGUID.stringValue);
+            var csdFullDir = !string.IsNullOrEmpty(csdAssetPath)
+                ? Path.GetDirectoryName(Path.GetFullPath(csdAssetPath))
+                : null;
+
+            EditorGUI.indentLevel++;
+            for (var i = 0; i < includes.Count; i++)
+            {
+                var inc = includes[i];
+                var fullPath = CsoundUnity.ResolveProjectRelativeFullPath(inc.projectRelativePath);
+                var displayPath = GetRelativeDisplayPath(csdFullDir, fullPath, inc.includePath);
+                var tooltip = !string.IsNullOrEmpty(fullPath) ? fullPath : inc.includePath;
+
+                var assetPath = ResolveUnityAssetPath(inc.projectRelativePath, fullPath);
+                var assetObj = !string.IsNullOrEmpty(assetPath)
+                    ? AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(assetPath)
+                    : null;
+
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.LabelField(new GUIContent(displayPath, tooltip), EditorStyles.miniLabel);
+                using (new EditorGUI.DisabledScope(assetObj == null))
+                {
+                    if (GUILayout.Button(new GUIContent("Select", "Select this included file in the Project window."),
+                        EditorStyles.miniButton, GUILayout.Width(54)))
+                    {
+                        EditorGUIUtility.PingObject(assetObj);
+                        Selection.activeObject = assetObj;
+                    }
+                }
+                EditorGUILayout.EndHorizontal();
+            }
+
+            EditorGUILayout.Space(2);
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button("Refresh", EditorStyles.miniButton, GUILayout.Width(72)))
+            {
+                csoundUnity.SetCsd(csoundUnity.csoundFileGUID);
+                EditorUtility.SetDirty(csoundUnity);
+                serializedObject.Update();
+            }
+            EditorGUILayout.EndHorizontal();
+            EditorGUI.indentLevel--;
+        }
+
+        private static string GetRelativeDisplayPath(string csdFullDir, string incFullPath, string fallback)
+        {
+            if (string.IsNullOrEmpty(csdFullDir) || string.IsNullOrEmpty(incFullPath))
+                return fallback;
+            try
+            {
+                var baseDir = csdFullDir.TrimEnd('/', '\\') + Path.DirectorySeparatorChar;
+                var baseUri = new Uri(baseDir);
+                var targetUri = new Uri(incFullPath);
+                return Uri.UnescapeDataString(baseUri.MakeRelativeUri(targetUri).ToString()).Replace('\\', '/');
+            }
+            catch
+            {
+                return fallback;
+            }
+        }
+
+        private static string ResolveUnityAssetPath(string projectRelativePath, string fullPath)
+        {
+            if (!string.IsNullOrEmpty(projectRelativePath))
+            {
+                var norm = projectRelativePath.Replace('\\', '/');
+                if (norm.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase) ||
+                    norm.StartsWith("Packages/", StringComparison.OrdinalIgnoreCase))
+                    return norm;
+            }
+            if (!string.IsNullOrEmpty(fullPath))
+            {
+                var dataPath = Path.GetFullPath(Application.dataPath).Replace('\\', '/');
+                if (fullPath.StartsWith(dataPath + "/", StringComparison.OrdinalIgnoreCase))
+                    return "Assets/" + fullPath.Substring(dataPath.Length + 1);
+            }
+            return null;
         }
 
         private void DrawTestScore()

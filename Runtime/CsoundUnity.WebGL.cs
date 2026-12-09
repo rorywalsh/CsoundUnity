@@ -62,7 +62,7 @@ namespace Csound.Unity
         CsoundUnityBridge.OnCsoundWebGLInitialized += OnWebGLBridgeInitialized;
         // create CsoundUnityBridge and start initialization, we pass the csd and the list of the assets to be loaded, no environment settings as they won't work on Unity WebGL
         // creating a new CsoundUnityBridge instance increases the internal instanceId counter
-        csound = new CsoundUnityBridge(_csoundString, this.webGLAssetsList, InitialChannelsForWebGL());
+        csound = new CsoundUnityBridge(BuildEffectiveCsdString(), this.webGLAssetsList, InitialChannelsForWebGL());
         // save the instanceId grabbing the last generated instanceId
         this._instanceId = CsoundUnityBridge.LastInstanceId;
         Debug.Log($"[CsoundUnity] InitWebGL, CsoundUnityBridge.LastInstanceId: {CsoundUnityBridge.LastInstanceId}");

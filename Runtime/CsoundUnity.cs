@@ -1872,7 +1872,8 @@ namespace Csound.Unity
             // Create the Csound bridge. If no CSD is assigned, an empty string is passed so
             // the native instance is valid for API calls (GetEnv, etc.) even without a score.
             var noCsd = string.IsNullOrWhiteSpace(_csoundString);
-            csound = new CsoundUnityBridge(_csoundString ?? string.Empty, environmentSettings, audioRate, controlRate, ksmps);
+            var effectiveCsd = noCsd ? string.Empty : BuildEffectiveCsdString();
+            csound = new CsoundUnityBridge(effectiveCsd, environmentSettings, audioRate, controlRate, ksmps);
 
             // Main thread: the audio paths must not ask Unity for this themselves.
             _outputSampleRate = AudioSettings.outputSampleRate;
@@ -1907,9 +1908,9 @@ namespace Csound.Unity
                 // inspector open, or fresh sample import that never triggered SetCsd),
                 // parse the CSD string directly so named audio channels are available
                 // at runtime without requiring the inspector to be opened first.
-                if (_availableAudioChannels.Count == 0 && !string.IsNullOrWhiteSpace(_csoundString))
+                if (_availableAudioChannels.Count == 0 && !string.IsNullOrWhiteSpace(effectiveCsd))
                 {
-                    var parsed = ParseCsdStringForAudioChannels(_csoundString);
+                    var parsed = ParseCsdStringForAudioChannels(effectiveCsd);
                     if (parsed != null && parsed.Count > 0)
                     {
                         _availableAudioChannels.AddRange(parsed);
@@ -3229,6 +3230,7 @@ namespace Csound.Unity
             this._csoundFileName = null;
             this._csoundString = null;
             this._csoundFileGUID = string.Empty;
+            this._includedFiles?.Clear();
 
             this._channels.Clear();
             this._availableAudioChannels.Clear();

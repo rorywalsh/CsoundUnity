@@ -91,6 +91,7 @@ namespace Csound.Unity
             }
 
             this._csoundString = File.ReadAllText(csoundFilePath);
+            ResolveIncludesForFile(csoundFilePath, this._csoundString);
 
             var parsedChannels = ParseCsdFile(csoundFilePath);
             if (parsedChannels != null) this._channels = parsedChannels;
@@ -110,7 +111,7 @@ namespace Csound.Unity
             // same thing, and both have to leave the dictionary consistent.
             InvalidateChannelsIndex();
 
-            var parsedAudioChannels = ParseCsdFileForAudioChannels(csoundFilePath);
+            var parsedAudioChannels = ParseCsdStringForAudioChannels(BuildEffectiveCsdString());
             if (parsedAudioChannels != null) this._availableAudioChannels = parsedAudioChannels;
             else Debug.LogWarning($"[CsoundUnity] '{name}': could not read '{_csoundFileName}' while " +
                                   $"parsing its audio channels — keeping the ones already stored.");
@@ -182,6 +183,7 @@ namespace Csound.Unity
             }
 
             this._csoundString = csdContent;
+            this._includedFiles?.Clear();
 
             // Detach from any asset backing: the CSD now comes from a string, not a file.
             this._csoundFileGUID = string.Empty;

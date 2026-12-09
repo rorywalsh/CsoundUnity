@@ -262,6 +262,7 @@ namespace Csound.Unity
 
                             Debug.Log($"<color=green>[CsoundFileWatcher] Updating csd: {csound.csoundFileName} in GameObject: {csound.gameObject.name}</color>");
                             // file changed but guid stays the same
+                            var prevIncludeCount = csound.IncludedFiles.Count;
                             csound.SetCsd(csound.csoundFileGUID);
                             // Mark the object and scene dirty so Unity knows the
                             // serialized data changed and will save it with the scene.
@@ -269,6 +270,9 @@ namespace Csound.Unity
                             // Notify any open CsoundUnityEditor inspector so it can
                             // run its editor-only post-processing (channel scan, repaint).
                             OnCsdChanged?.Invoke(csound);
+                            // If #include directives changed, refresh watchers so new .udo files are tracked immediately.
+                            if (csound.IncludedFiles.Count != prevIncludeCount || fileChanged.EndsWith(".csd", StringComparison.OrdinalIgnoreCase))
+                                OnHierarchyChanged();
                         }
                     });
             }
@@ -302,10 +306,10 @@ namespace Csound.Unity
                 else
                 {
                     var csdString = File.ReadAllText(filePath);
-                    if (csd.csoundString == null || !csd.csoundString.Equals(csdString))
+                    if (csd.csoundString == null || !csd.csoundString.Equals(csdString) || csd.HasStaleIncludedFiles())
                     {
                         Debug.Log($"<color=green>[CsoundFileWatcher] Updating csd: {csd.csoundFileName} in GameObject: {csd.gameObject.name}</color>");
-                        // content changed but guid stays the same
+                        // content changed (csd or included .udo) while guid stays the same
                         csd.SetCsd(csd.csoundFileGUID);
                         // Mark dirty after the on-startup catch-up sync too.
                         EditorUtility.SetDirty(csd);
@@ -314,16 +318,13 @@ namespace Csound.Unity
                     }
                 }
 
-                if (newPaths.TryGetValue(filePath, out var existing))
+                RegisterWatchPath(filePath, csd, newPaths, newTimestamps, pathsToWatch);
+                var includes = csd.IncludedFiles;
+                for (var k = 0; k < includes.Count; k++)
                 {
-                    existing.Add(csd);
-                    newTimestamps[filePath] = DateTime.Now;
-                }
-                else
-                {
-                    newPaths.Add(filePath, new List<CsoundUnity> { csd });
-                    newTimestamps.Add(filePath, DateTime.Now);
-                    pathsToWatch.Add(filePath);
+                    var incPath = NormalisePath(CsoundUnity.ResolveProjectRelativeFullPath(includes[k].projectRelativePath));
+                    if (!string.IsNullOrEmpty(incPath) && File.Exists(incPath))
+                        RegisterWatchPath(incPath, csd, newPaths, newTimestamps, pathsToWatch);
                 }
             }
 
@@ -335,6 +336,27 @@ namespace Csound.Unity
 
             for (var i = 0; i < pathsToWatch.Count; i++)
                 StartWatching(pathsToWatch[i]);
+        }
+
+        private static void RegisterWatchPath(
+            string path,
+            CsoundUnity csd,
+            Dictionary<string, List<CsoundUnity>> newPaths,
+            Dictionary<string, DateTime> newTimestamps,
+            List<string> pathsToWatch)
+        {
+            if (newPaths.TryGetValue(path, out var existing))
+            {
+                if (!existing.Contains(csd))
+                    existing.Add(csd);
+                newTimestamps[path] = DateTime.Now;
+            }
+            else
+            {
+                newPaths.Add(path, new List<CsoundUnity> { csd });
+                newTimestamps.Add(path, DateTime.Now);
+                pathsToWatch.Add(path);
+            }
         }
 
         #endregion
