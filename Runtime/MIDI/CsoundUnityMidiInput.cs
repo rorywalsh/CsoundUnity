@@ -173,38 +173,44 @@ namespace Csound.Unity
         /// <summary>
         /// Parses a raw MIDI message, fires the appropriate C# event,
         /// and forwards the bytes to CsoundUnity.
-        /// Called on the platform MIDI thread — must be thread-safe.
+        /// Called on the platform MIDI thread: must be thread-safe.
         /// </summary>
-        private void HandleMidiMessage(byte[] msg)
+        private void HandleMidiMessage(MidiMessage msg)
         {
-            if (msg == null || msg.Length == 0) return;
+            var length = msg.ByteLength;
+            if (length <= 0)
+            {
+                return;
+            }
 
-            var status  = msg[0] & 0xF0;
-            var channel = (msg[0] & 0x0F) + 1; // 1-based
+            var b0 = msg.B0;
+            var b1 = msg.B1;
+            var b2 = msg.B2;
+            var status  = b0 & 0xF0;
+            var channel = (b0 & 0x0F) + 1; // 1-based
 
             switch (status)
             {
-                case 0x90 when msg.Length >= 3 && msg[2] > 0:
-                    NoteOn?.Invoke(channel, msg[1], msg[2]);
+                case 0x90 when length >= 3 && b2 > 0:
+                    NoteOn?.Invoke(channel, b1, b2);
                     break;
 
-                case 0x90 when msg.Length >= 3: // velocity 0 = Note Off
-                case 0x80 when msg.Length >= 3:
-                    NoteOff?.Invoke(channel, msg[1], msg.Length > 2 ? msg[2] : 0);
+                case 0x90 when length >= 3: // velocity 0 = Note Off
+                case 0x80 when length >= 3:
+                    NoteOff?.Invoke(channel, b1, length > 2 ? b2 : 0);
                     break;
 
-                case 0xB0 when msg.Length >= 3:
-                    ControlChange?.Invoke(channel, msg[1], msg[2]);
+                case 0xB0 when length >= 3:
+                    ControlChange?.Invoke(channel, b1, b2);
                     break;
 
-                case 0xC0 when msg.Length >= 2:
-                    ProgramChange?.Invoke(channel, msg[1]);
+                case 0xC0 when length >= 2:
+                    ProgramChange?.Invoke(channel, b1);
                     break;
             }
 
             // Not on a WebGL player: csound.jslib already handed these same bytes to Csound with
-            // cs.midiMessage before forwarding them here, and this call made every note and every CC
-            // arrive twice. There the forward exists only to raise the C# events above.
+            // cs.midiMessage before forwarding them here, so forwarding again would duplicate events.
 #if !UNITY_WEBGL || UNITY_EDITOR
             csoundUnity?.SendMidiMessage(msg);
 #endif
@@ -229,12 +235,31 @@ namespace Csound.Unity
         /// </summary>
         private void OnAndroidMidiMessage(string data)
         {
+            if (string.IsNullOrEmpty(data))
+            {
+                return;
+            }
             var parts = data.Split(',');
+            if (parts.Length <= 3)
+            {
+                byte b0 = parts.Length > 0 && int.TryParse(parts[0], out var v0) ? (byte)v0 : (byte)0;
+                byte b1 = parts.Length > 1 && int.TryParse(parts[1], out var v1) ? (byte)v1 : (byte)0;
+                byte b2 = parts.Length > 2 && int.TryParse(parts[2], out var v2) ? (byte)v2 : (byte)0;
+                MidiMessage shortMsg = parts.Length == 1
+                    ? new MidiMessage(b0)
+                    : (parts.Length == 2 ? new MidiMessage(b0, b1) : new MidiMessage(b0, b1, b2));
+                HandleMidiMessage(shortMsg);
+                return;
+            }
             var msg = new byte[parts.Length];
             for (var i = 0; i < parts.Length; i++)
+            {
                 if (int.TryParse(parts[i], out var b))
+                {
                     msg[i] = (byte)b;
-            HandleMidiMessage(msg);
+                }
+            }
+            HandleMidiMessage(new MidiMessage(msg));
         }
 #endif
 

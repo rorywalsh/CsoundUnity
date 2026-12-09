@@ -20,6 +20,79 @@ using System.Collections.Generic;
 namespace Csound.Unity.MIDI.Internal
 {
     /// <summary>
+    /// Value-type representation of a single MIDI message for lock-free queueing without
+    /// per-message managed heap allocations on short (1 to 3 byte) messages.
+    /// Longer SysEx payloads are carried in <see cref="SysEx"/>.
+    /// </summary>
+    internal readonly struct MidiMessage
+    {
+        public readonly byte B0;
+        public readonly byte B1;
+        public readonly byte B2;
+        public readonly byte Length;
+        public readonly byte[] SysEx;
+
+        public int ByteLength => SysEx != null ? SysEx.Length : Length;
+
+        public MidiMessage(byte b0)
+        {
+            B0 = b0;
+            B1 = 0;
+            B2 = 0;
+            Length = 1;
+            SysEx = null;
+        }
+
+        public MidiMessage(byte b0, byte b1)
+        {
+            B0 = b0;
+            B1 = b1;
+            B2 = 0;
+            Length = 2;
+            SysEx = null;
+        }
+
+        public MidiMessage(byte b0, byte b1, byte b2)
+        {
+            B0 = b0;
+            B1 = b1;
+            B2 = b2;
+            Length = 3;
+            SysEx = null;
+        }
+
+        public MidiMessage(byte[] data)
+        {
+            if (data == null || data.Length == 0)
+            {
+                B0 = 0;
+                B1 = 0;
+                B2 = 0;
+                Length = 0;
+                SysEx = null;
+                return;
+            }
+
+            if (data.Length <= 3)
+            {
+                B0 = data[0];
+                B1 = data.Length > 1 ? data[1] : (byte)0;
+                B2 = data.Length > 2 ? data[2] : (byte)0;
+                Length = (byte)data.Length;
+                SysEx = null;
+            }
+            else
+            {
+                B0 = data[0];
+                B1 = data[1];
+                B2 = data[2];
+                Length = 0;
+                SysEx = data;
+            }
+        }
+    }
+
+    /// <summary>
     /// Splits a run of MIDI bytes into the messages it holds.
     /// </summary>
     /// <remarks>
@@ -110,6 +183,132 @@ namespace Csound.Unity.MIDI.Internal
                 into.Add(message);
                 i += runningData;
             }
+        }
+
+        /// <summary>
+        /// Zero-allocation overload for short messages: appends every complete message in
+        /// <paramref name="packet"/> to <paramref name="into"/> as a value-type <see cref="MidiMessage"/>.
+        /// Only SysEx messages longer than 3 bytes allocate a managed array.
+        /// </summary>
+        internal static void Split(byte[] packet, int length, ref byte runningStatus, List<MidiMessage> into)
+        {
+            if (packet == null || into == null)
+            {
+                return;
+            }
+            if (length > packet.Length)
+            {
+                length = packet.Length;
+            }
+
+            var i = 0;
+            while (i < length)
+            {
+                var b = packet[i];
+
+                if (b >= RealTime)
+                {
+                    into.Add(new MidiMessage(b));
+                    i++;
+                    continue;
+                }
+
+                if (b == SysExStart)
+                {
+                    i = TakeSysEx(packet, length, i, into);
+                    runningStatus = 0;
+                    continue;
+                }
+
+                if (b >= StatusBit)
+                {
+                    runningStatus = b < SystemCommon ? b : (byte)0;
+
+                    var dataBytes = DataByteCount(b);
+                    if (i + 1 + dataBytes > length)
+                    {
+                        return;
+                    }
+
+                    if (dataBytes == 0)
+                    {
+                        into.Add(new MidiMessage(b));
+                    }
+                    else if (dataBytes == 1)
+                    {
+                        into.Add(new MidiMessage(b, packet[i + 1]));
+                    }
+                    else
+                    {
+                        into.Add(new MidiMessage(b, packet[i + 1], packet[i + 2]));
+                    }
+
+                    i += 1 + dataBytes;
+                    continue;
+                }
+
+                if (runningStatus == 0)
+                {
+                    i++;
+                    continue;
+                }
+
+                var runningData = DataByteCount(runningStatus);
+                if (i + runningData > length)
+                {
+                    return;
+                }
+
+                if (runningData == 0)
+                {
+                    into.Add(new MidiMessage(runningStatus));
+                }
+                else if (runningData == 1)
+                {
+                    into.Add(new MidiMessage(runningStatus, packet[i]));
+                }
+                else
+                {
+                    into.Add(new MidiMessage(runningStatus, packet[i], packet[i + 1]));
+                }
+
+                i += runningData;
+            }
+        }
+
+        private static int TakeSysEx(byte[] packet, int length, int start, List<MidiMessage> into)
+        {
+            var end = start + 1;
+            while (end < length && packet[end] != SysExEnd)
+            {
+                end++;
+            }
+            if (end < length)
+            {
+                end++;
+            }
+
+            var count = end - start;
+            if (count <= 3)
+            {
+                if (count == 1)
+                {
+                    into.Add(new MidiMessage(packet[start]));
+                }
+                else if (count == 2)
+                {
+                    into.Add(new MidiMessage(packet[start], packet[start + 1]));
+                }
+                else if (count == 3)
+                {
+                    into.Add(new MidiMessage(packet[start], packet[start + 1], packet[start + 2]));
+                }
+            }
+            else
+            {
+                into.Add(new MidiMessage(Take(packet, start, count)));
+            }
+            return end;
         }
 
         /// <summary>

@@ -89,7 +89,7 @@ namespace Csound.Unity
             byte b1     = (byte)Mathf.Clamp(note,     0, 127);
             byte b2     = (byte)Mathf.Clamp(velocity, 0, 127);
 #if !UNITY_WEBGL || UNITY_EDITOR
-            csound?.EnqueueMidiMessage(new byte[] { status, b1, b2 });
+            csound?.EnqueueMidiMessage(status, b1, b2);
 #elif UNITY_WEBGL
             CsoundWebGL.NativeMethods.csoundSendMidiMessage(_instanceId, status, b1, b2);
 #endif
@@ -110,7 +110,7 @@ namespace Csound.Unity
             byte b1     = (byte)Mathf.Clamp(note,     0, 127);
             byte b2     = (byte)Mathf.Clamp(velocity, 0, 127);
 #if !UNITY_WEBGL || UNITY_EDITOR
-            csound?.EnqueueMidiMessage(new byte[] { status, b1, b2 });
+            csound?.EnqueueMidiMessage(status, b1, b2);
 #elif UNITY_WEBGL
             CsoundWebGL.NativeMethods.csoundSendMidiMessage(_instanceId, status, b1, b2);
 #endif
@@ -131,7 +131,7 @@ namespace Csound.Unity
             byte b1     = (byte)Mathf.Clamp(controller, 0, 127);
             byte b2     = (byte)Mathf.Clamp(value,       0, 127);
 #if !UNITY_WEBGL || UNITY_EDITOR
-            csound?.EnqueueMidiMessage(new byte[] { status, b1, b2 });
+            csound?.EnqueueMidiMessage(status, b1, b2);
 #elif UNITY_WEBGL
             CsoundWebGL.NativeMethods.csoundSendMidiMessage(_instanceId, status, b1, b2);
 #endif
@@ -150,7 +150,7 @@ namespace Csound.Unity
             byte status = (byte)(0xC0 | Mathf.Clamp(channel - 1, 0, 15));
             byte b1     = (byte)Mathf.Clamp(program, 0, 127);
 #if !UNITY_WEBGL || UNITY_EDITOR
-            csound?.EnqueueMidiMessage(new byte[] { status, b1 });
+            csound?.EnqueueMidiMessage(status, b1);
 #elif UNITY_WEBGL
             CsoundWebGL.NativeMethods.csoundSendMidiMessage(_instanceId, status, b1, 0);
 #endif
@@ -173,6 +173,21 @@ namespace Csound.Unity
             byte b1 = data.Length > 1 ? data[1] : (byte)0;
             byte b2 = data.Length > 2 ? data[2] : (byte)0;
             CsoundWebGL.NativeMethods.csoundSendMidiMessage(_instanceId, b0, b1, b2);
+#endif
+        }
+
+        internal void SendMidiMessage(Csound.Unity.MIDI.Internal.MidiMessage message)
+        {
+            if (!IsInitialized || message.ByteLength <= 0)
+            {
+                return;
+            }
+            WarnIfMidiNotRequested();
+
+#if !UNITY_WEBGL || UNITY_EDITOR
+            csound?.EnqueueMidiMessage(message);
+#elif UNITY_WEBGL
+            CsoundWebGL.NativeMethods.csoundSendMidiMessage(_instanceId, message.B0, message.B1, message.B2);
 #endif
         }
     }

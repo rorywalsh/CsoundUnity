@@ -35,16 +35,16 @@ namespace Csound.Unity.MIDI.Internal
     /// </summary>
     internal class WebGLMidiReceiver : IMidiReceiver
     {
-        private readonly int           _instanceId;
-        private readonly string        _gameObjectName;
-        private readonly Action<byte[]> _callback;
+        private readonly int                 _instanceId;
+        private readonly string              _gameObjectName;
+        private readonly Action<MidiMessage> _callback;
 
         /// <param name="instanceId">The CsoundUnity WebGL instance id.</param>
         /// <param name="gameObjectName">Name of the Unity GameObject that owns
         ///   <see cref="CsoundUnityMidiInput"/>; used by <c>SendMessage</c> in JS.</param>
         /// <param name="callback">Invoked for each incoming MIDI message (same
         ///   signature as <see cref="CsoundUnityMidiInput.HandleMidiMessage"/>).</param>
-        internal WebGLMidiReceiver(int instanceId, string gameObjectName, Action<byte[]> callback)
+        internal WebGLMidiReceiver(int instanceId, string gameObjectName, Action<MidiMessage> callback)
         {
             _instanceId     = instanceId;
             _gameObjectName = gameObjectName;
@@ -69,12 +69,27 @@ namespace Csound.Unity.MIDI.Internal
         /// </summary>
         internal void HandleMessage(string data)
         {
-            if (string.IsNullOrEmpty(data)) return;
+            if (string.IsNullOrEmpty(data))
+            {
+                return;
+            }
             var parts = data.Split(',');
-            var msg   = new byte[parts.Length];
-            for (int i = 0; i < parts.Length; i++)
-                if (int.TryParse(parts[i], out var b))
-                    msg[i] = (byte)b;
+            byte b0 = parts.Length > 0 && int.TryParse(parts[0], out var v0) ? (byte)v0 : (byte)0;
+            byte b1 = parts.Length > 1 && int.TryParse(parts[1], out var v1) ? (byte)v1 : (byte)0;
+            byte b2 = parts.Length > 2 && int.TryParse(parts[2], out var v2) ? (byte)v2 : (byte)0;
+            MidiMessage msg;
+            if (parts.Length <= 1)
+            {
+                msg = new MidiMessage(b0);
+            }
+            else if (parts.Length == 2)
+            {
+                msg = new MidiMessage(b0, b1);
+            }
+            else
+            {
+                msg = new MidiMessage(b0, b1, b2);
+            }
             _callback?.Invoke(msg);
         }
     }

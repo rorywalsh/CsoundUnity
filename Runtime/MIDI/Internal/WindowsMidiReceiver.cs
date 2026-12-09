@@ -106,11 +106,11 @@ namespace Csound.Unity.MIDI.Internal
         // Static delegate kept alive while WinMM holds a function pointer to it (required for IL2CPP/AOT).
         private static readonly MidiInProc s_midiInProc = OnMidiMessageStatic;
 
-        private readonly Action<byte[]> _callback;
-        private readonly string[]       _includeOnly;
-        private readonly string[]       _exclude;
-        private readonly List<IntPtr>   _openHandles = new List<IntPtr>();
-        private IntPtr                  _token;
+        private readonly Action<MidiMessage> _callback;
+        private readonly string[]            _includeOnly;
+        private readonly string[]            _exclude;
+        private readonly List<IntPtr>        _openHandles = new List<IntPtr>();
+        private IntPtr                       _token;
 
         #endregion
         #region Construction
@@ -122,7 +122,7 @@ namespace Csound.Unity.MIDI.Internal
         /// any entry in <paramref name="exclude"/> are skipped. The defaults open
         /// every device the OS reports.
         /// </summary>
-        public WindowsMidiReceiver(Action<byte[]> callback,
+        public WindowsMidiReceiver(Action<MidiMessage> callback,
                                    string[] includeOnly = null,
                                    string[] exclude     = null)
         {
@@ -261,12 +261,12 @@ namespace Csound.Unity.MIDI.Internal
                 // messages are where it matters: an active sensing is one byte on its own, and many
                 // keyboards send one every 300 ms, so two bytes handed over with it would become
                 // data in whatever running status came before and play a note nobody asked for.
-                byte[] msg;
+                MidiMessage msg;
                 switch (MidiPacketSplitter.DataByteCount(status))
                 {
-                    case 0: msg = new byte[] { status }; break;
-                    case 1: msg = new byte[] { status, data1 }; break;
-                    default: msg = new byte[] { status, data1, data2 }; break;
+                    case 0: msg = new MidiMessage(status); break;
+                    case 1: msg = new MidiMessage(status, data1); break;
+                    default: msg = new MidiMessage(status, data1, data2); break;
                 }
 
                 _callback(msg);

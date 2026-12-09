@@ -143,17 +143,16 @@ namespace Csound.Unity
         /// MIDI: thread-safe queue of raw MIDI messages enqueued from any thread,
         /// drained on the audio thread by the MidiReadCallback every ksmps.
         /// </summary>
-        private readonly ConcurrentQueue<byte[]> _midiQueue = new ConcurrentQueue<byte[]>();
+        private readonly ConcurrentQueue<Csound.Unity.MIDI.Internal.MidiMessage> _midiQueue
+            = new ConcurrentQueue<Csound.Unity.MIDI.Internal.MidiMessage>();
 
         /// <summary>
         /// Queue per Csound instance, keyed by the instance handle, for the IL2CPP-compatible static
-        /// callbacks below. One shared static before, which every bridge repointed at its own queue:
-        /// with two instances both read callbacks drained that same queue, so a note-on and its
-        /// note-off could land on different ones and the note hung. A ConcurrentDictionary because
-        /// the lookup is on the audio thread, where its reads are lock-free and allocate nothing.
+        /// callbacks below. Each bridge routes incoming MIDI to its own queue, and audio-thread reads
+        /// stay lock-free without allocating.
         /// </summary>
-        private static readonly ConcurrentDictionary<IntPtr, ConcurrentQueue<byte[]>> s_midiQueues
-            = new ConcurrentDictionary<IntPtr, ConcurrentQueue<byte[]>>();
+        private static readonly ConcurrentDictionary<IntPtr, ConcurrentQueue<Csound.Unity.MIDI.Internal.MidiMessage>> s_midiQueues
+            = new ConcurrentDictionary<IntPtr, ConcurrentQueue<Csound.Unity.MIDI.Internal.MidiMessage>>();
 
         /// <summary>Kept alive as fields to prevent GC collection of the unmanaged callback delegates.</summary>
         private CsoundLib.NativeMethods.MidiInOpenCallbackProxy  _midiInOpenCallback;
@@ -521,27 +520,59 @@ namespace Csound.Unity
         private static int MidiReadCallback(IntPtr csound, IntPtr userData, IntPtr buf, int nBytes)
         {
             var written = 0;
-            if (!s_midiQueues.TryGetValue(csound, out var queue) || queue == null) return 0;
-
-            while (queue.TryPeek(out byte[] next))
+            if (!s_midiQueues.TryGetValue(csound, out var queue) || queue == null)
             {
-                if (next == null || next.Length == 0)
+                return 0;
+            }
+
+            while (queue.TryPeek(out var next))
+            {
+                var msgLen = next.ByteLength;
+                if (msgLen <= 0)
                 {
                     queue.TryDequeue(out _);
                     continue;
                 }
 
-                if (written + next.Length > nBytes)
+                if (written + msgLen > nBytes)
                 {
                     // Bigger than the whole buffer, so no later callback can take it either:
                     // dropping it is the only way the queue moves at all.
-                    if (written == 0 && next.Length > nBytes) { queue.TryDequeue(out _); continue; }
+                    if (written == 0 && msgLen > nBytes)
+                    {
+                        queue.TryDequeue(out _);
+                        continue;
+                    }
                     break;
                 }
 
-                if (!queue.TryDequeue(out byte[] msg) || msg == null) break;
-                for (int i = 0; i < msg.Length; i++, written++)
-                    Marshal.WriteByte(buf, written, msg[i]);
+                if (!queue.TryDequeue(out var msg))
+                {
+                    break;
+                }
+                if (msg.SysEx != null)
+                {
+                    var sysex = msg.SysEx;
+                    for (int i = 0; i < sysex.Length; i++, written++)
+                    {
+                        Marshal.WriteByte(buf, written, sysex[i]);
+                    }
+                }
+                else
+                {
+                    if (msg.Length >= 1)
+                    {
+                        Marshal.WriteByte(buf, written++, msg.B0);
+                    }
+                    if (msg.Length >= 2)
+                    {
+                        Marshal.WriteByte(buf, written++, msg.B1);
+                    }
+                    if (msg.Length >= 3)
+                    {
+                        Marshal.WriteByte(buf, written++, msg.B2);
+                    }
+                }
             }
             return written;
         }
@@ -556,10 +587,53 @@ namespace Csound.Unity
         /// Enqueues a raw MIDI message to be delivered to Csound on the next ksmps cycle.
         /// Can be called from any thread.
         /// </summary>
-        /// <param name="data">1–3 MIDI bytes (status [, data1 [, data2]])</param>
+        /// <param name="data">MIDI bytes (status [, data1 [, data2]] or SysEx).</param>
         public void EnqueueMidiMessage(byte[] data)
         {
-            _midiQueue.Enqueue(data);
+            if (data == null || data.Length == 0)
+            {
+                return;
+            }
+            _midiQueue.Enqueue(new Csound.Unity.MIDI.Internal.MidiMessage(data));
+        }
+
+        /// <summary>
+        /// Enqueues a 1-byte MIDI message without heap allocation. Can be called from any thread.
+        /// </summary>
+        /// <param name="status">MIDI status byte.</param>
+        public void EnqueueMidiMessage(byte status)
+        {
+            _midiQueue.Enqueue(new Csound.Unity.MIDI.Internal.MidiMessage(status));
+        }
+
+        /// <summary>
+        /// Enqueues a 2-byte MIDI message without heap allocation. Can be called from any thread.
+        /// </summary>
+        /// <param name="status">MIDI status byte.</param>
+        /// <param name="data1">First MIDI data byte.</param>
+        public void EnqueueMidiMessage(byte status, byte data1)
+        {
+            _midiQueue.Enqueue(new Csound.Unity.MIDI.Internal.MidiMessage(status, data1));
+        }
+
+        /// <summary>
+        /// Enqueues a 3-byte MIDI message without heap allocation. Can be called from any thread.
+        /// </summary>
+        /// <param name="status">MIDI status byte.</param>
+        /// <param name="data1">First MIDI data byte.</param>
+        /// <param name="data2">Second MIDI data byte.</param>
+        public void EnqueueMidiMessage(byte status, byte data1, byte data2)
+        {
+            _midiQueue.Enqueue(new Csound.Unity.MIDI.Internal.MidiMessage(status, data1, data2));
+        }
+
+        internal void EnqueueMidiMessage(Csound.Unity.MIDI.Internal.MidiMessage message)
+        {
+            if (message.ByteLength <= 0)
+            {
+                return;
+            }
+            _midiQueue.Enqueue(message);
         }
 
         #endregion MIDI

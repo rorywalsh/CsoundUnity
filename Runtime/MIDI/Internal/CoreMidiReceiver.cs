@@ -144,9 +144,9 @@ namespace Csound.Unity.MIDI.Internal
         private readonly HashSet<IntPtr> _connected = new HashSet<IntPtr>();
         private readonly HashSet<IntPtr> _declined  = new HashSet<IntPtr>();
 
-        private readonly Action<byte[]> _onMessage;
-        private readonly string[]       _includeOnly;
-        private readonly string[]       _excludeContaining;
+        private readonly Action<MidiMessage> _onMessage;
+        private readonly string[]            _includeOnly;
+        private readonly string[]            _excludeContaining;
 
         #endregion
         #region Public API
@@ -155,8 +155,8 @@ namespace Csound.Unity.MIDI.Internal
         /// Creates a CoreMIDI input receiver with optional substring device filters.
         /// </summary>
         /// <param name="onMessage">
-        /// Called on CoreMIDI's background thread with the raw MIDI bytes of
-        /// each incoming message. Must be thread-safe.
+        /// Called on CoreMIDI's background thread with each incoming MIDI message.
+        /// Must be thread-safe.
         /// </param>
         /// <param name="includeOnly">
         /// If non-empty, ONLY sources whose name contains at least one of these
@@ -169,7 +169,7 @@ namespace Csound.Unity.MIDI.Internal
         /// will be skipped. Ignored when <paramref name="includeOnly"/> is active.
         /// Common values: "IAC", "Bus", "Loopback".
         /// </param>
-        public CoreMidiReceiver(Action<byte[]> onMessage, string[] includeOnly = null, string[] excludeContaining = null)
+        public CoreMidiReceiver(Action<MidiMessage> onMessage, string[] includeOnly = null, string[] excludeContaining = null)
         {
             _onMessage         = onMessage;
             _includeOnly       = includeOnly;
@@ -399,7 +399,7 @@ namespace Csound.Unity.MIDI.Internal
 
         /// <summary>Reused across callbacks: this runs on CoreMIDI's own thread.</summary>
         private byte[] _packet;
-        private readonly List<byte[]> _messages = new List<byte[]>(8);
+        private readonly List<MidiMessage> _messages = new List<MidiMessage>(8);
 
         /// <summary>
         /// The status a data byte with none of its own belongs to. Kept across packets, because a
