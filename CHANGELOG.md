@@ -9,6 +9,21 @@
 - [Add] A MIDI source connected after the scene starts is picked up, on macOS, iOS and visionOS
 - [Fix] A Cabbage 3 csd whose widget section is a JSON array, rather than an object, is read as Cabbage 3
 - [Add] `MacroControl` maps one slider to several Csound widget channels with per-channel offsets and ranges. Energy Charge demonstrates how to recapture the slider reference after loading a preset.
+- [Fix] On WebGL, `Stop()` tears down the Csound instance and asset URLs with colons load intact
+- [Fix] CoreMIDI and WinMM input callbacks handle invalid packets, x86_64 alignment, and teardown safely
+- [Fix] Native audio input synchronizes `Close()` with in-flight callbacks and drains input while paused
+- [Fix] `CsoundWorker` runs under IL2CPP and joins its performance thread before freeing native handles
+- [Fix] `LogCsoundMessages()` drains the full Csound message buffer and teardown synchronizes with the audio thread
+- [Fix] `CsoundUnityChild` recovers across disable, re-enable, and late parent initialization
+- [Fix] `AudioOutputRecorder` streams WAV and AIFF files in chunks and synchronizes stop with the audio callback
+- [Fix] `WaveformDrawer` draws the full duration of stereo AudioClips
+- [Fix] `CsoundUnityDoppler` initializes when an AudioListener appears late
+- [Fix] Timelines format score events independently of the system locale and keep clip timing aligned
+- [Fix] Timelines assemblies compile only when `com.unity.timeline` is installed
+- [Fix] The CSD parser tolerates malformed attributes and strips inline comments on `chnset` audio channels
+- [Fix] JSON export and clipboard operations destroy temporary preset objects
+- [Fix] `CsoundFileWatcher` avoids reload race conditions
+- [Change] Inspectors, Audio Monitor, and Timelines editors reduce per-frame overhead and throttle Play Mode repaints
 
 ## [4.0.0-alpha.3] - 2026-11-28
 
