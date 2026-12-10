@@ -1180,13 +1180,21 @@ namespace Csound.Unity
         private string[] _spoutChannelNames = System.Array.Empty<string>();
         private MYFLT[][] _spoutDestinations = System.Array.Empty<MYFLT[]>();
 
-        private struct ResolvedAudioChannel
+        private readonly struct ResolvedAudioChannel
         {
-            public string Name;
-            public MYFLT[] DataBuf;
-            public MYFLT[] TempBuf;
+            public readonly string Name;
+            public readonly MYFLT[] DataBuf;
+            public readonly MYFLT[] TempBuf;
+
+            public ResolvedAudioChannel(string name, MYFLT[] dataBuf, MYFLT[] tempBuf)
+            {
+                Name = name;
+                DataBuf = dataBuf;
+                TempBuf = tempBuf;
+            }
         }
 
+        [System.NonSerialized]
         private ResolvedAudioChannel[] _resolvedAudioChannels = System.Array.Empty<ResolvedAudioChannel>();
         private int _resolvedAudioChannelCount;
         private int _knownAudioChannelCount;

@@ -303,12 +303,7 @@ namespace Csound.Unity
                 if (!namedAudioChannelTempBufferDict.TryGetValue(name, out var tempBuf) || tempBuf == null)
                     continue;
                 namedAudioChannelDataDict.TryGetValue(name, out var dataBuf);
-                _resolvedAudioChannels[resolved++] = new ResolvedAudioChannel
-                {
-                    Name    = name,
-                    DataBuf = dataBuf,
-                    TempBuf = tempBuf
-                };
+                _resolvedAudioChannels[resolved++] = new ResolvedAudioChannel(name, dataBuf, tempBuf);
             }
             _resolvedAudioChannelCount = resolved;
         }
