@@ -45,7 +45,7 @@ instr 1
     kIrregular randomi 0.64, 1.36, 12
     aPhase phasor (8 + 16 * kPull) * kIrregular
     aPulse = 19 * aPhase * (1 - aPhase) ^ 7
-    aNoise rand 1
+    aNoise noise 1, 0
     aGrain = aNoise * aPulse
     aLimb mode aGrain, 142, 4.8
     aGrip mode aGrain, 368, 6.2
@@ -79,7 +79,7 @@ instr 2
     iDopplerStart = iFlightDuration * limit(chnget:i("flightDopplerStart"), 1, 30) * 0.01
     iDopplerSweep = iFlightDuration * limit(chnget:i("flightDopplerSweep"), 5, 65) * 0.01
     p3 = max(max(p3, iFlightDuration), 0.028 + iReleaseDecay + 0.048)
-    aNoise rand 1
+    aNoise noise 1, 0
     aContact linseg 0, 0.0007, 1, 0.0032, 0.19, 0.0045, 0
     aStrike = aNoise * aContact
     aClick butterbp aStrike, 3200 + 520 * iPull, 3900
