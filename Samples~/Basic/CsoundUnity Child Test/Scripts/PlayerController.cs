@@ -5,9 +5,15 @@ namespace Csound.Unity.Samples.Basic.CsoundUnityChildTest
     public class PlayerController : MonoBehaviour
     {
         public int ballSpeed = 50;
+        private Rigidbody _rigidbody;
 #if !ENABLE_LEGACY_INPUT_MANAGER && ENABLE_INPUT_SYSTEM
         private static bool _inputWarningShown = false;
 #endif
+
+        private void Awake()
+        {
+            _rigidbody = GetComponent<Rigidbody>();
+        }
 
         void Update()
         {
@@ -15,7 +21,10 @@ namespace Csound.Unity.Samples.Basic.CsoundUnityChildTest
             var moveHorizontal = Input.GetAxis("Horizontal");
             var moveVertical = Input.GetAxis("Vertical");
             var movement = new Vector3(moveHorizontal, 0.0f, moveVertical);
-            GetComponent<Rigidbody>().AddForce(movement * ballSpeed * Time.deltaTime);
+            if (_rigidbody != null)
+            {
+                _rigidbody.AddForce(movement * ballSpeed * Time.deltaTime);
+            }
 #else
             if (!_inputWarningShown)
             {
@@ -42,6 +51,18 @@ namespace Csound.Unity.Samples.Basic.CsoundUnityChildTest
             }
         }
 
+        private static readonly GUIContent s_helpText = new GUIContent(
+#if ENABLE_LEGACY_INPUT_MANAGER || !ENABLE_INPUT_SYSTEM
+            "Move the ball with the arrow keys or WASD.\n\n" +
+            "Each sphere is a CsoundUnityChild playing one audio channel of the same CsoundUnity " +
+            "instance, and each has its own AudioSource: what you hear follows where the ball is."
+#else
+            "The ball does not move: this scene reads the legacy Input Manager, and the project " +
+            "is set to the Input System package. Project Settings > Player > Active Input Handling, " +
+            "then Both or Input Manager (Old)."
+#endif
+        );
+
         private void OnGUI()
         {
             var matrix = GUI.matrix;
@@ -50,24 +71,12 @@ namespace Csound.Unity.Samples.Basic.CsoundUnityChildTest
             const int w = 330;
             const int pad = 20;
 
-#if ENABLE_LEGACY_INPUT_MANAGER || !ENABLE_INPUT_SYSTEM
-            var text = new GUIContent(
-                "Move the ball with the arrow keys or WASD.\n\n" +
-                "Each sphere is a CsoundUnityChild playing one audio channel of the same CsoundUnity " +
-                "instance, and each has its own AudioSource: what you hear follows where the ball is.");
-#else
-            var text = new GUIContent(
-                "The ball does not move: this scene reads the legacy Input Manager, and the project " +
-                "is set to the Input System package. Project Settings > Player > Active Input Handling, " +
-                "then Both or Input Manager (Old).");
-#endif
-
             // Measured before the box is drawn: GUI.Box paints a background, so its height has to
             // be known first, and wrapped text is as tall as the width makes it.
-            var height = 26f + Wrapped.CalcHeight(text, w - pad * 2) + 10f;
+            var height = 26f + Wrapped.CalcHeight(s_helpText, w - pad * 2) + 10f;
 
             GUI.Box(new Rect(10, 10, w, height), "CsoundUnityChild");
-            GUI.Label(new Rect(pad, 36, w - pad * 2, height - 30f), text, Wrapped);
+            GUI.Label(new Rect(pad, 36, w - pad * 2, height - 30f), s_helpText, Wrapped);
 
             GUI.matrix = matrix;
         }
