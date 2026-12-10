@@ -410,7 +410,7 @@ namespace Csound.Unity
             // Outside the Unity 6 guard the other two messages sit in: the subscription is made on
             // every version, so it has to be dropped on every version.
             AudioSettings.OnAudioConfigurationChanged -= OnAudioConfigurationChanged;
-            if (!ReferenceEquals(csoundUnity, null))
+            if (csoundUnity != null)
                 csoundUnity.OnCsoundInitialized -= OnParentCsoundInitialized;
 #if UNITY_6000_0_OR_NEWER
             OnDestroyGenerator();
@@ -434,7 +434,7 @@ namespace Csound.Unity
 
             RebuildNamedAudioChannelData();
 
-            if (!ReferenceEquals(csoundUnity, null))
+            if (csoundUnity != null)
                 csoundUnity.OnCsoundInitialized -= OnParentCsoundInitialized;
 
             this.csoundUnity = csound;
@@ -504,7 +504,7 @@ namespace Csound.Unity
 
         private void SubscribeParentInitialized(CsoundUnity parent)
         {
-            if (ReferenceEquals(parent, null)) return;
+            if (parent == null) return;
             parent.OnCsoundInitialized -= OnParentCsoundInitialized;
             parent.OnCsoundInitialized += OnParentCsoundInitialized;
         }

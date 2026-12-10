@@ -49,7 +49,7 @@ namespace Csound.Unity.Utilities
         /// identifiers are kept intact in the lookup; older editors use their instance identifiers.</remarks>
         public static int GetRuntimeId(Object value)
         {
-            if (ReferenceEquals(value, null)) return 0;
+            if (value == null) return 0;
 #if UNITY_6000_6_OR_NEWER
             var entity = value.GetEntityId();
             lock (RuntimeIds)
