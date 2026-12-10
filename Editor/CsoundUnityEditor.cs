@@ -2414,7 +2414,10 @@ namespace Csound.Unity
             // Replace the static regex-based parser with a real Csound scan:
             // spin up a temporary Csound instance on a background thread, compile the
             // CSD, run one ksmps, and retrieve the actual channel list.
-            var csdString = csoundUnity.csoundString;
+            // The expanded text, not csoundString: the scan compiles this string on a worker
+            // thread with no notion of the csd folder, so an unexpanded #include cannot resolve
+            // and the channel list comes back incomplete.
+            var csdString = csoundUnity.BuildEffectiveCsdString();
             if (!string.IsNullOrEmpty(csdString))
             {
                 CsoundWorker.ScanCsdForChannels(csdString, channels =>
