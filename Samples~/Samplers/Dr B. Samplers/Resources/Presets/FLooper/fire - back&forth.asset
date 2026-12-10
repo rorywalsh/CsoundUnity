@@ -121,7 +121,7 @@ MonoBehaviour:
     caption: 
     min: 0
     max: 1
-    value: 0.22999999
+    value: 0.23
     skew: 1
     increment: 0.01
     options: []
@@ -141,7 +141,7 @@ MonoBehaviour:
     caption: 
     min: 0
     max: 1
-    value: 0.39999998
+    value: 0.85
     skew: 1
     increment: 0.01
     options: []
