@@ -102,6 +102,14 @@ namespace Csound.Unity
         public List<MYFLT[]> namedAudioChannelData = new List<MYFLT[]>();
 
         /// <summary>
+        /// Publish every finished DSP block to <see cref="OutputBuffer"/>, where the main thread
+        /// can read it. The inspector's Audio Monitor and any visualiser need it, and it costs one
+        /// copy per block, so it stays off until something asks for it. The parent component has
+        /// the same switch, with the same default.
+        /// </summary>
+        [HideInInspector] public bool updateOutputBuffer = false;
+
+        /// <summary>
         /// The most recently completed block this component put out, interleaved across the
         /// AudioSource's output channels.
         /// <para>
@@ -626,7 +634,7 @@ namespace Csound.Unity
         /// <param name="channels">Interleaved channel count.</param>
         internal void PublishOutput(float[] interleaved, int samples, int channels)
         {
-            if (interleaved == null || samples <= 0 || channels <= 0) return;
+            if (!updateOutputBuffer || interleaved == null || samples <= 0 || channels <= 0) return;
             _outputPublisher.Publish(interleaved, samples, channels);
         }
 

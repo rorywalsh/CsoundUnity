@@ -70,10 +70,34 @@ namespace Csound.Unity
 
         private float[][] _fftCaches;
         private float[][] _sharedSpectra;
+        private Vector3[] _lissPoints;
+        private Vector3[] _oscPoints;
+        private string[]  _cachedChannelNames;
+        private float     _cachedFreqValue = -1f;
+        private string    _cachedFreqLabel = string.Empty;
+        private int       _cachedDbFloor = -1;
+        private string    _cachedDbFloorLabel = string.Empty;
 
-        private static readonly float[] s_fixedHues       = { 120f, 210f, 0f, 45f, 270f, 180f };
-        private static readonly float[] s_spectrumNiceHz  = { 50f, 100f, 200f, 500f, 1000f, 2000f, 5000f, 10000f, 20000f };
-        private static readonly float[] s_spectrogramNiceHz = { 100f, 200f, 500f, 1000f, 2000f, 5000f, 10000f, 20000f };
+        private static readonly float[]  s_fixedHues           = { 120f, 210f, 0f, 45f, 270f, 180f };
+        private static readonly float[]  s_spectrumNiceHz      = { 50f, 100f, 200f, 500f, 1000f, 2000f, 5000f, 10000f, 20000f };
+        private static readonly string[] s_spectrumNiceLabels  = { "50", "100", "200", "500", "1k", "2k", "5k", "10k", "20k" };
+        private static readonly float[]  s_spectrogramNiceHz   = { 100f, 200f, 500f, 1000f, 2000f, 5000f, 10000f, 20000f };
+        private static readonly string[] s_spectrogramNiceLabels = { "100", "200", "500", "1k", "2k", "5k", "10k", "20k" };
+        private static readonly string[] s_dbGridLabels        = { "-20", "-40", "-60", "-80", "-100", "-120", "-140" };
+        private static readonly string[] s_channelShortLabels  =
+        {
+            "Ch 1", "Ch 2", "Ch 3", "Ch 4", "Ch 5", "Ch 6", "Ch 7", "Ch 8",
+            "Ch 9", "Ch 10", "Ch 11", "Ch 12", "Ch 13", "Ch 14", "Ch 15", "Ch 16"
+        };
+
+        private static string ChannelShortLabel(int c, int nCh)
+        {
+            if (nCh <= 2)
+            {
+                return c == 0 ? "L" : "R";
+            }
+            return c < s_channelShortLabels.Length ? s_channelShortLabels[c] : $"Ch {c + 1}";
+        }
 
         private static GUIStyle s_chLabelStyle;
         private static GUIStyle s_dbRangeStyle;
@@ -243,18 +267,22 @@ namespace Csound.Unity
                     _displayMaxHz = newMaxHz;
                     displayBins   = Mathf.Clamp(Mathf.RoundToInt(_displayMaxHz / binHz), 1, numBins);
                 }
-                string freqStr = _displayMaxHz >= 1000f
-                    ? $"{_displayMaxHz / 1000f:0.#} kHz"
-                    : $"{_displayMaxHz:0} Hz";
-                EditorGUILayout.LabelField(freqStr, GUILayout.Width(52));
+                if (!Mathf.Approximately(_displayMaxHz, _cachedFreqValue))
+                {
+                    _cachedFreqValue = _displayMaxHz;
+                    _cachedFreqLabel = _displayMaxHz >= 1000f
+                        ? $"{_displayMaxHz / 1000f:0.#} kHz"
+                        : $"{_displayMaxHz:0} Hz";
+                }
+                EditorGUILayout.LabelField(_cachedFreqLabel, GUILayout.Width(52));
                 EditorGUILayout.EndHorizontal();
             }
 
             const float rowH = 80f;
             bool isRepaint = Event.current.type == EventType.Repaint;
 
-            // Fill oscilloscope circular buffer once per visual frame (Repaint only, never on Layout/MouseMove)
-            if (isRepaint)
+            // Fill oscilloscope circular buffer once per visual frame only when Oscilloscope is enabled.
+            if (isRepaint && ShowOscilloscope)
             {
                 EnsureOscBuffer(nCh);
                 for (int f = 0; f < framesInBuf; f++)
@@ -277,7 +305,7 @@ namespace Csound.Unity
                 _lissYCh    = Mathf.Clamp(_lissYCh,    0, nCh - 1);
                 _oscChannel = Mathf.Clamp(_oscChannel,  0, nCh - 1);
 
-                var chNames = (ShowOscilloscope && nCh > 1) ? BuildChannelNames(nCh) : null;
+                var chNames = (ShowOscilloscope && nCh > 1) ? GetChannelNames(nCh) : null;
 
                 Rect lissRect = default, oscRect = default, trigArea = default;
 
@@ -339,23 +367,26 @@ namespace Csound.Unity
                     EditorGUI.DrawRect(new Rect(cx, lissRect.y, 1, lissRect.height), crossCol);
                     var halfW = lissRect.width  * 0.5f;
                     var halfH = lissRect.height * 0.5f;
-                    Handles.BeginGUI();
-                    Handles.color = new Color(1f, 0.75f, 0.1f);
-                    for (int i = nCh; i < buffer.Length; i += nCh)
+                    if (framesInBuf > 1)
                     {
-                        float x0 = buffer[i - nCh + _lissXCh];
-                        float y0 = buffer[i - nCh + _lissYCh];
-                        float x1 = buffer[i       + _lissXCh];
-                        float y1 = buffer[i       + _lissYCh];
-                        var p0 = new Vector3(
-                            Mathf.Clamp(cx + x0 * halfW * _lissajousZoom, lissRect.xMin, lissRect.xMax),
-                            Mathf.Clamp(cy - y0 * halfH * _lissajousZoom, lissRect.yMin, lissRect.yMax));
-                        var p1 = new Vector3(
-                            Mathf.Clamp(cx + x1 * halfW * _lissajousZoom, lissRect.xMin, lissRect.xMax),
-                            Mathf.Clamp(cy - y1 * halfH * _lissajousZoom, lissRect.yMin, lissRect.yMax));
-                        Handles.DrawLine(p0, p1);
+                        if (_lissPoints == null || _lissPoints.Length != framesInBuf)
+                        {
+                            _lissPoints = new Vector3[framesInBuf];
+                        }
+                        for (int f = 0; f < framesInBuf; f++)
+                        {
+                            int baseIdx = f * nCh;
+                            float xVal = buffer[baseIdx + _lissXCh];
+                            float yVal = buffer[baseIdx + _lissYCh];
+                            _lissPoints[f] = new Vector3(
+                                Mathf.Clamp(cx + xVal * halfW * _lissajousZoom, lissRect.xMin, lissRect.xMax),
+                                Mathf.Clamp(cy - yVal * halfH * _lissajousZoom, lissRect.yMin, lissRect.yMax));
+                        }
+                        Handles.BeginGUI();
+                        Handles.color = new Color(1f, 0.75f, 0.1f);
+                        Handles.DrawPolyLine(_lissPoints);
+                        Handles.EndGUI();
                     }
-                    Handles.EndGUI();
                 }
 
                 if (ShowOscilloscope && isRepaint)
@@ -380,21 +411,25 @@ namespace Csound.Unity
                         }
                     }
 
+                    if (_oscPoints == null || _oscPoints.Length != OscDisplaySize)
+                    {
+                        _oscPoints = new Vector3[OscDisplaySize];
+                    }
+
                     var segW = oscRect.width / OscDisplaySize;
+                    var halfOscH = oscRect.height * 0.5f;
                     Handles.BeginGUI();
                     for (int c = 0; c < nCh; c++)
                     {
                         Handles.color = ChannelColor(c, nCh);
-                        for (int i = 1; i < OscDisplaySize; i++)
+                        var chBuf = _oscBuffer[c];
+                        for (int i = 0; i < OscDisplaySize; i++)
                         {
-                            var   idx0 = (triggerPos + i - 1) % OscBufSize;
-                            var   idx1 = (triggerPos + i    ) % OscBufSize;
-                            float s0   = Mathf.Clamp(_oscBuffer[c][idx0] * _oscZoom, -1f, 1f);
-                            float s1   = Mathf.Clamp(_oscBuffer[c][idx1] * _oscZoom, -1f, 1f);
-                            var   p0   = new Vector3(oscRect.x + (i - 1) * segW, cy - s0 * oscRect.height * 0.5f);
-                            var   p1   = new Vector3(oscRect.x +  i      * segW, cy - s1 * oscRect.height * 0.5f);
-                            Handles.DrawLine(p0, p1);
+                            var idx = (triggerPos + i) % OscBufSize;
+                            float s = Mathf.Clamp(chBuf[idx] * _oscZoom, -1f, 1f);
+                            _oscPoints[i] = new Vector3(oscRect.x + i * segW, cy - s * halfOscH);
                         }
+                        Handles.DrawPolyLine(_oscPoints);
                     }
                     Handles.EndGUI();
                 }
@@ -415,25 +450,43 @@ namespace Csound.Unity
                 if (isRepaint)
                 {
                     EditorGUI.DrawRect(rect, BgCol);
-                    float segW = rect.width / framesInBuf;
+                    int cols = Mathf.Clamp(Mathf.FloorToInt(rect.width), 1, framesInBuf);
+                    float colW = rect.width / cols;
+                    float drawW = Mathf.Max(1f, colW);
+                    float halfRowH = rowH * 0.5f;
 
                     for (int c = 0; c < nCh; c++)
                     {
                         var   chCol  = ChannelColor(c, nCh);
                         float rowTop = rect.y + c * rowH;
-                        float midY   = rowTop + rowH * 0.5f;
+                        float midY   = rowTop + halfRowH;
 
                         EditorGUI.DrawRect(new Rect(rect.x, midY, rect.width, 1), DividerCol);
 
-                        for (int f = 0; f < framesInBuf; f++)
+                        for (int col = 0; col < cols; col++)
                         {
-                            float sample = Mathf.Clamp(buffer[f * nCh + c] * _waveformZoom, -1f, 1f);
-                            float barH   = Mathf.Max(1f, Mathf.Abs(sample) * rowH * 0.5f);
-                            float barY   = sample >= 0f ? midY - barH : midY;
-                            EditorGUI.DrawRect(new Rect(rect.x + f * segW, barY, Mathf.Max(1f, segW), barH), chCol);
+                            int startF = (int)((long)col * framesInBuf / cols);
+                            int endF   = (int)((long)(col + 1) * framesInBuf / cols);
+                            if (endF <= startF) endF = startF + 1;
+
+                            float minS = 0f;
+                            float maxS = 0f;
+                            for (int f = startF; f < endF; f++)
+                            {
+                                float s = buffer[f * nCh + c] * _waveformZoom;
+                                if (s < minS) minS = s;
+                                if (s > maxS) maxS = s;
+                            }
+                            minS = Mathf.Clamp(minS, -1f, 1f);
+                            maxS = Mathf.Clamp(maxS, -1f, 1f);
+
+                            float topY = midY - maxS * halfRowH;
+                            float botY = midY - minS * halfRowH;
+                            float barH = Mathf.Max(1f, botY - topY);
+                            EditorGUI.DrawRect(new Rect(rect.x + col * colW, topY, drawW, barH), chCol);
                         }
 
-                        string chLabel = nCh <= 2 ? (c == 0 ? "L" : "R") : $"Ch {c + 1}";
+                        string chLabel = ChannelShortLabel(c, nCh);
                         GUI.Label(new Rect(rect.x + 4, rowTop + 2, 32, 16), chLabel, ChannelLabelStyle(chCol));
                     }
 
@@ -449,9 +502,18 @@ namespace Csound.Unity
                 EnsureFftCaches(fftSize, nCh);
                 FillFftCaches(buffer, nCh, fftSize);
                 if (_sharedSpectra == null || _sharedSpectra.Length != nCh)
+                {
                     _sharedSpectra = new float[nCh][];
+                }
                 for (int c = 0; c < nCh; c++)
-                    _sharedSpectra[c] = FFTUtils.CalculateSpectrum(_fftCaches[c]);
+                {
+                    var spec = FFTUtils.CalculateSpectrum(_fftCaches[c]);
+                    if (_sharedSpectra[c] == null || _sharedSpectra[c].Length != spec.Length)
+                    {
+                        _sharedSpectra[c] = new float[spec.Length];
+                    }
+                    Array.Copy(spec, _sharedSpectra[c], spec.Length);
+                }
                 sharedSpectra = _sharedSpectra;
             }
 
@@ -504,15 +566,21 @@ namespace Csound.Unity
                             new Rect(displayRect.x, displayRect.y + (c + 1) * rowH, displayRect.width, 1), DividerCol);
 
                         // Channel label (top-left of each row)
-                        string chLabel = nCh <= 2 ? (c == 0 ? "L" : "R") : $"Ch {c + 1}";
+                        string chLabel = ChannelShortLabel(c, nCh);
                         GUI.Label(new Rect(displayRect.x + 4, displayRect.y + c * rowH + 2, 32, 16), chLabel, ChannelLabelStyle(chCol));
 
                         // dB range labels (top-right and floor-right of each row)
                         var dbStyle  = DbRangeStyle();
                         float dbW    = displayRect.width - 2f;
                         float rowTop = displayRect.y + c * rowH;
-                        GUI.Label(new Rect(displayRect.x, rowTop + 1,          dbW, 11), "0 dB",                              dbStyle);
-                        GUI.Label(new Rect(displayRect.x, rowTop + rowH - 11,  dbW, 11), $"\u2212{(int)_spectrumDbRange} dB", dbStyle);
+                        int dbFloorInt = (int)_spectrumDbRange;
+                        if (dbFloorInt != _cachedDbFloor)
+                        {
+                            _cachedDbFloor = dbFloorInt;
+                            _cachedDbFloorLabel = $"\u2212{dbFloorInt} dB";
+                        }
+                        GUI.Label(new Rect(displayRect.x, rowTop + 1,          dbW, 11), "0 dB",              dbStyle);
+                        GUI.Label(new Rect(displayRect.x, rowTop + rowH - 11,  dbW, 11), _cachedDbFloorLabel, dbStyle);
                     }
 
                     // Frequency labels below the display
@@ -598,7 +666,7 @@ namespace Csound.Unity
                             EditorGUI.DrawRect(new Rect(displayRect.x, rowTop + sgH, displayRect.width, 1), DividerCol);
 
                         // Channel label (top-left of each row)
-                        string chLabel = nCh <= 2 ? (c == 0 ? "L" : "R") : $"Ch {c + 1}";
+                        string chLabel = ChannelShortLabel(c, nCh);
                         GUI.Label(new Rect(displayRect.x + 4, rowTop + 2, 32, 16), chLabel, ChannelLabelStyle(ChannelColor(c, nCh)));
                     }
 
@@ -628,11 +696,18 @@ namespace Csound.Unity
 
         #region Internal helpers
 
-        private static string[] BuildChannelNames(int nCh)
+        private string[] GetChannelNames(int nCh)
         {
+            if (_cachedChannelNames != null && _cachedChannelNames.Length == nCh)
+            {
+                return _cachedChannelNames;
+            }
             var names = new string[nCh];
             for (var i = 0; i < nCh; i++)
-                names[i] = nCh == 2 ? (i == 0 ? "0 — L" : "1 — R") : $"Ch {i}";
+            {
+                names[i] = nCh == 2 ? (i == 0 ? "0 - L" : "1 - R") : $"Ch {i}";
+            }
+            _cachedChannelNames = names;
             return names;
         }
 
@@ -728,12 +803,14 @@ namespace Csound.Unity
             var gridCol = new Color(0.22f, 0.22f, 0.22f);
             var style   = DbGridStyle();
 
-            for (float db = -20f; db > -dbRange + 1f; db -= 20f)
+            int labelIdx = 0;
+            for (float db = -20f; db > -dbRange + 1f; db -= 20f, labelIdx++)
             {
                 float t = (db + dbRange) / dbRange;                          // 0=floor, 1=0dB
                 float y = rect.y + rowOffset + rowH * (1f - t);
                 EditorGUI.DrawRect(new Rect(rect.x, y, rect.width, 1f), gridCol);
-                GUI.Label(new Rect(rect.x + 2f, y - 10f, 38f, 11f), $"{(int)db}", style);
+                string lbl = labelIdx < s_dbGridLabels.Length ? s_dbGridLabels[labelIdx] : $"{(int)db}";
+                GUI.Label(new Rect(rect.x + 2f, y - 10f, 38f, 11f), lbl, style);
             }
         }
 
@@ -746,14 +823,14 @@ namespace Csound.Unity
             var tickCol = new Color(0.40f, 0.40f, 0.40f);
             float maxHz = displayBins * binHz;
 
-            foreach (float f in s_spectrumNiceHz)
+            for (int i = 0; i < s_spectrumNiceHz.Length; i++)
             {
+                float f = s_spectrumNiceHz[i];
                 if (f < binHz) continue;
                 if (f > maxHz) break;
-                float x   = labelRect.x + (f / binHz / displayBins) * labelRect.width;
-                string lbl = f >= 1000f ? $"{f / 1000f:0.#}k" : $"{f:0}";
+                float x = labelRect.x + (f / binHz / displayBins) * labelRect.width;
                 EditorGUI.DrawRect(new Rect(x, labelRect.y, 1f, 4f), tickCol);
-                GUI.Label(new Rect(x - 15f, labelRect.y + 3f, 30f, 14f), lbl, style);
+                GUI.Label(new Rect(x - 15f, labelRect.y + 3f, 30f, 14f), s_spectrumNiceLabels[i], style);
             }
         }
 
@@ -777,8 +854,9 @@ namespace Csound.Unity
             {
                 float rowTop = displayRect.y + ch * chRowH;
 
-                foreach (float f in s_spectrogramNiceHz)
+                for (int i = 0; i < s_spectrogramNiceHz.Length; i++)
                 {
+                    float f = s_spectrogramNiceHz[i];
                     if (f < minHz || f > maxHz) continue;
 
                     // Log-map frequency to texture row [0, SpectrogramTexHeight-1]
@@ -792,8 +870,7 @@ namespace Csound.Unity
                     EditorGUI.DrawRect(new Rect(tickX, guiY, 6f, 1f), tickCol);
 
                     // Label to the left of tick
-                    string lbl = f >= 1000f ? $"{f / 1000f:0.#}k" : $"{f:0}";
-                    GUI.Label(new Rect(tickX - 34f, guiY - 6f, 32f, 13f), lbl, style);
+                    GUI.Label(new Rect(tickX - 34f, guiY - 6f, 32f, 13f), s_spectrogramNiceLabels[i], style);
                 }
             }
         }

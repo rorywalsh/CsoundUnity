@@ -2831,10 +2831,12 @@ namespace Csound.Unity
         public override bool RequiresConstantRepaint()
         {
             if (target == null || !Application.isPlaying) return false;
-            if (csoundUnity != null && csoundUnity.updateOutputBuffer && _audioMonitor.RequiresConstantRepaint) return true;
             var now = EditorApplication.timeSinceStartup;
+            var interval = (csoundUnity != null && csoundUnity.updateOutputBuffer && _audioMonitor.RequiresConstantRepaint)
+                ? (1.0 / 30.0)
+                : 0.1;
             if (now < _nextLiveRepaint) return false;
-            _nextLiveRepaint = now + 0.1;
+            _nextLiveRepaint = now + interval;
             return true;
         }
 

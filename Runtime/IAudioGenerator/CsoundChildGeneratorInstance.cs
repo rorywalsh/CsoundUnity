@@ -137,7 +137,9 @@ namespace Csound.Unity
             // Filled alongside the output below rather than from the snapshots: what an observer
             // wants is the block as it leaves, with inv0dbfs and the fade already applied.
             var outputChannels = buffer.channelCount;
-            var scratch = hasChild ? child.GetOutputScratch(totalFrames * outputChannels) : null;
+            var scratch = hasChild && child.updateOutputBuffer
+                ? child.GetOutputScratch(totalFrames * outputChannels)
+                : null;
 
             // Read once per block rather than per frame: it is the component's setting, and it
             // can change while playing.

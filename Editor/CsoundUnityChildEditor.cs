@@ -34,8 +34,17 @@ namespace Csound.Unity
         SerializedProperty m_channels;
         SerializedProperty m_availableAudioChannels;
         SerializedProperty m_bufferSize;
+        SerializedProperty m_updateOutputBuffer;
+
+        private static readonly EditorToggle ShowUnityAudioMeters = new EditorToggle("CsoundUnity.ShowUnityAudioMeters");
+        private static readonly string[] s_channelLabels = { "CHANNEL 0", "CHANNEL 1" };
+        private static GUIStyle s_errorLabelStyle;
 
         private readonly AudioMonitorGUI _audioMonitor = new AudioMonitorGUI();
+        private double _nextLiveRepaint;
+        private string[] _cachedChannelOptions = System.Array.Empty<string>();
+        private int _cachedBufferSize = -1;
+        private string _cachedBufferSizeLabel = "Buffer Size: 0";
 
         #endregion
 
@@ -48,6 +57,7 @@ namespace Csound.Unity
             m_channels = serializedObject.FindProperty("AudioChannelsSetting");
             m_availableAudioChannels = serializedObject.FindProperty("availableAudioChannels");
             m_bufferSize = serializedObject.FindProperty("bufferSize");
+            m_updateOutputBuffer = serializedObject.FindProperty("updateOutputBuffer");
         }
 
         private void OnDisable()
@@ -63,24 +73,18 @@ namespace Csound.Unity
         {
             serializedObject.Update();
 
-            // DrawDefaultInspector also renders the VU meter and DSP time box that Unity draws
-            // for any MonoBehaviour with OnAudioFilterRead — we want those, so we keep calling it
-            // and swallow the exception it ends with, exactly as CsoundUnityEditor does.
-            //
-            // AudioFilterGUI.DrawAudioFilterGUI finishes with GUIView.current.Repaint(), which is
-            // its last statement and the one dereference in the method that can be null. It is
-            // null whenever the IMGUI callback runs outside a view, which on 6000.3 means the
-            // layout measure pass (IMGUIContainer.DoMeasure, reached from EditorElementUpdater
-            // while the inspector rebuilds its elements) — so this throws in bursts, not on the
-            // repaints that actually paint the meter.
-            //
-            // Catching is safe because by then the meter has been drawn in full: the VU bars, the
-            // ms box and the matching EndVertical/EndHorizontal all come before that call, and
-            // DoDrawDefaultInspector's LocalizationGroup is disposed by its own finally as the
-            // exception unwinds. The only casualty is the meter's request to repaint itself, and
-            // only on the measure pass, which paints nothing anyway.
-            try { DrawDefaultInspector(); }
-            catch (System.NullReferenceException) { /* AudioFilterGUI: GUIView.current null on the measure pass — see above */ }
+            // Unity's built-in AudioFilterGUI requests another repaint while drawing its meters,
+            // which can cause audio dropouts in Play Mode. Keep DrawDefaultInspector in Edit Mode
+            // or when ShowUnityAudioMeters is enabled, and draw plain serialized properties otherwise.
+            if (!Application.isPlaying || ShowUnityAudioMeters.Value)
+            {
+                try { DrawDefaultInspector(); }
+                catch (System.NullReferenceException) { /* AudioFilterGUI can run without a current GUIView during layout. */ }
+            }
+            else
+            {
+                DrawPropertiesWithoutMeters();
+            }
 
             if (m_csoundUnityGO.objectReferenceValue != null)
             {
@@ -113,11 +117,17 @@ namespace Csound.Unity
                 if (m_selectedAudioChannelIndexByChan.arraySize > 0 && m_availableAudioChannels.arraySize > 0)
                 {
                     if (Application.isPlaying)
-                        EditorGUILayout.LabelField("Buffer Size: " + m_bufferSize.intValue + "");
+                    {
+                        var bufSize = m_bufferSize.intValue;
+                        if (bufSize != _cachedBufferSize)
+                        {
+                            _cachedBufferSize = bufSize;
+                            _cachedBufferSizeLabel = "Buffer Size: " + bufSize;
+                        }
+                        EditorGUILayout.LabelField(_cachedBufferSizeLabel);
+                    }
 
-                    var options = new string[m_availableAudioChannels.arraySize];
-                    for (var o = 0; o < m_availableAudioChannels.arraySize; o++)
-                        options[o] = m_availableAudioChannels.GetArrayElementAtIndex(o).stringValue;
+                    RefreshChannelOptions();
 
                     var channelCount = m_channels.intValue;
                     if (m_selectedAudioChannelIndexByChan.arraySize < channelCount)
@@ -125,39 +135,107 @@ namespace Csound.Unity
                         var oldSize = m_selectedAudioChannelIndexByChan.arraySize;
                         m_selectedAudioChannelIndexByChan.arraySize = channelCount;
                         for (var i = oldSize; i < channelCount; i++)
+                        {
                             m_selectedAudioChannelIndexByChan.GetArrayElementAtIndex(i).intValue = 0;
+                        }
                     }
 
                     for (var c = 0; c < channelCount; c++)
                     {
-                        EditorGUILayout.LabelField($"CHANNEL {c}");
+                        var label = c < s_channelLabels.Length ? s_channelLabels[c] : $"CHANNEL {c}";
+                        EditorGUILayout.LabelField(label);
                         m_selectedAudioChannelIndexByChan.GetArrayElementAtIndex(c).intValue =
-                            (int)EditorGUILayout.Popup(m_selectedAudioChannelIndexByChan.GetArrayElementAtIndex(c).intValue, options);
+                            EditorGUILayout.Popup(m_selectedAudioChannelIndexByChan.GetArrayElementAtIndex(c).intValue, _cachedChannelOptions);
                     }
                 }
                 else
                 {
-                    var s = new GUIStyle
+                    if (s_errorLabelStyle == null)
                     {
-                        fontStyle = FontStyle.Bold,
-                        wordWrap = true,
-                    };
-                    s.normal.textColor = Color.red;
-                    EditorGUILayout.LabelField($"No audioChannels available, use the chnset opcode in {csd.csoundFileName}", s);
+                        s_errorLabelStyle = new GUIStyle
+                        {
+                            fontStyle = FontStyle.Bold,
+                            wordWrap = true,
+                        };
+                        s_errorLabelStyle.normal.textColor = Color.red;
+                    }
+                    EditorGUILayout.LabelField($"No audioChannels available, use the chnset opcode in {csd.csoundFileName}", s_errorLabelStyle);
                 }
             }
+
+            EditorGUILayout.Space();
+            m_updateOutputBuffer.boolValue = EditorGUILayout.Toggle(new GUIContent("Update Output Buffer",
+                "Publish every finished DSP block to OutputBuffer, where the main thread can " +
+                "read it. The Audio Monitor needs this. It costs one copy per block, so leave " +
+                "it off unless something is reading."),
+                m_updateOutputBuffer.boolValue);
+
             serializedObject.ApplyModifiedProperties();
 
-            if (Application.isPlaying)
+            if (Application.isPlaying && m_updateOutputBuffer.boolValue)
+            {
                 DrawAudioMonitor();
+            }
         }
 
-        public override bool RequiresConstantRepaint() =>
-            Application.isPlaying && _audioMonitor.RequiresConstantRepaint;
+        public override bool RequiresConstantRepaint()
+        {
+            if (target == null || !Application.isPlaying || !_audioMonitor.RequiresConstantRepaint)
+            {
+                return false;
+            }
+            if (!(target is CsoundUnityChild child) || !child.updateOutputBuffer)
+            {
+                return false;
+            }
+            var now = EditorApplication.timeSinceStartup;
+            if (now < _nextLiveRepaint)
+            {
+                return false;
+            }
+            _nextLiveRepaint = now + (1.0 / 30.0);
+            return true;
+        }
 
         #endregion
 
         #region Private helpers
+
+        private void DrawPropertiesWithoutMeters()
+        {
+            var prop = serializedObject.GetIterator();
+            var enterChildren = true;
+            while (prop.NextVisible(enterChildren))
+            {
+                enterChildren = false;
+                if (prop.name == "m_Script")
+                {
+                    using (new EditorGUI.DisabledScope(true))
+                    {
+                        EditorGUILayout.PropertyField(prop, true);
+                    }
+                    continue;
+                }
+                EditorGUILayout.PropertyField(prop, true);
+            }
+        }
+
+        private void RefreshChannelOptions()
+        {
+            var count = m_availableAudioChannels.arraySize;
+            if (_cachedChannelOptions.Length != count)
+            {
+                _cachedChannelOptions = new string[count];
+            }
+            for (var o = 0; o < count; o++)
+            {
+                var name = m_availableAudioChannels.GetArrayElementAtIndex(o).stringValue;
+                if (!string.Equals(_cachedChannelOptions[o], name, System.StringComparison.Ordinal))
+                {
+                    _cachedChannelOptions[o] = name;
+                }
+            }
+        }
 
         /// <summary>
         /// Draws the monitor from <see cref="CsoundUnityChild.OutputBuffer"/>, which hands back a
