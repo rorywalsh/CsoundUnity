@@ -49,7 +49,7 @@ namespace Csound.Unity
         CsoundUnity csoundUnity;
         private static readonly GUIContent UnityAudioMetersLabel = new GUIContent("Show Unity Audio Meters",
             "Show Unity's VU and DSP time meters in Play Mode. While enabled, the meters continuously repaint the Inspector, which can cause audio dropouts.");
-        private static readonly EditorToggle ShowUnityAudioMeters = new EditorToggle("CsoundUnity.ShowUnityAudioMeters");
+        private static EditorToggle ShowUnityAudioMeters => AudioMonitorGUI.ShowUnityAudioMeters;
         private double _nextLiveRepaint;
         private static readonly ProfilerMarker RepaintMarker = new ProfilerMarker("CsoundUnity.Inspector.Repaint");
         private static readonly ProfilerMarker GuiEventMarker = new ProfilerMarker("CsoundUnity.Inspector.OtherEvents");
@@ -404,7 +404,7 @@ namespace Csound.Unity
             {
             EditorGUI.BeginDisabledGroup(Application.isPlaying);
 
-            m_overrideSamplingRate.boolValue = EditorGUILayout.Toggle(new GUIContent("Override sample rate (sr)",
+            m_overrideSamplingRate.boolValue = EditorGUILayout.ToggleLeft(new GUIContent("Override sample rate (sr)",
                 "Off: sr follows the audio device, so Csound's clock and Unity's agree.\n" +
                 "On: you set sr yourself. If it differs from the device rate, Csound runs at a " +
                 "different speed than Unity and scheduled notes arrive at the wrong real time."),
@@ -432,7 +432,7 @@ namespace Csound.Unity
                 EditorGUILayout.LabelField(new GUIContent("Sample Rate (sr)",
                     "Read from the audio device, so Csound and Unity always agree. " +
                     "The sr declared in the csd is ignored."),
-                    new GUIContent($"{AudioSettings.outputSampleRate} Hz  (AudioSettings.outputSampleRate)"));
+                    new GUIContent($"{AudioSettings.outputSampleRate} Hz", "AudioSettings.outputSampleRate"));
                 // The audio system only picks up a changed rate when it restarts, and an inspector
                 // that is not being looked at does not repaint. This reads it again and hands it to
                 // Csound; it asks the audio settings for nothing, and changes none of them.
@@ -578,7 +578,7 @@ namespace Csound.Unity
                     ScanOnExternalSave.Value);
 
                 EditorGUILayout.Space();
-                ShowUnityAudioMeters.Value = EditorGUILayout.Toggle(UnityAudioMetersLabel, ShowUnityAudioMeters.Value);
+                ShowUnityAudioMeters.Value = EditorGUILayout.ToggleLeft(UnityAudioMetersLabel, ShowUnityAudioMeters.Value);
                 DrawDspLoad();
 
                 EditorGUILayout.Space();
@@ -2781,51 +2781,11 @@ namespace Csound.Unity
                 new GUIStyle(EditorStyles.miniLabel) { normal = { textColor = Color.white } });
         }
 
-        /// <summary>
-        /// The monitor toggles on their own, for the cases where the graphs cannot be drawn:
-        /// outside play mode, or with Update Output Buffer off. Keeps one copy of the list, so
-        /// adding a monitor does not mean remembering to add it in three places.
-        /// </summary>
-        private void DrawAudioMonitorToggles()
-        {
-            EditorGUILayout.LabelField(new GUIContent("Audio Monitor",
-                "Live views of what this instance is producing. They read OutputBuffer, so " +
-                "Update Output Buffer must be on in Settings."), EditorStyles.boldLabel);
-            _audioMonitor.ShowWaveform     = EditorGUILayout.Toggle(new GUIContent("Waveform",
-                "The signal itself, one bar graph per channel."), _audioMonitor.ShowWaveform);
-            _audioMonitor.ShowSpectrum     = EditorGUILayout.Toggle(new GUIContent("Spectrum",
-                "Frequency content in dB, from an FFT of the current block."), _audioMonitor.ShowSpectrum);
-            _audioMonitor.ShowSpectrogram  = EditorGUILayout.Toggle(new GUIContent("Spectrogram",
-                "The spectrum over time, scrolling, on a logarithmic frequency scale."), _audioMonitor.ShowSpectrogram);
-            _audioMonitor.ShowLissajous    = EditorGUILayout.Toggle(new GUIContent("Lissajous",
-                "Two channels plotted against each other, for stereo width and phase."), _audioMonitor.ShowLissajous);
-            _audioMonitor.ShowOscilloscope = EditorGUILayout.Toggle(new GUIContent("Oscilloscope",
-                "The waveform held still, by triggering on a rising zero crossing."), _audioMonitor.ShowOscilloscope);
-        }
-
         private void DrawAudioMonitor()
         {
-            // Outside play mode there is no audio to draw, but the toggles are still shown so the
-            // scene can be set up before pressing Play rather than while listening to it.
-            if (!Application.isPlaying)
-            {
-                DrawAudioMonitorToggles();
-                if (_audioMonitor.RequiresConstantRepaint)
-                    EditorGUILayout.HelpBox("Enter Play mode to see the monitors.", MessageType.None);
-                return;
-            }
-
-            if (_audioMonitor.RequiresConstantRepaint && !csoundUnity.updateOutputBuffer)
-            {
-                DrawAudioMonitorToggles();
-                EditorGUILayout.HelpBox(
-                    "Enable 'Update Output Buffer' in Settings to use the audio monitor.",
-                    MessageType.Warning);
-                return;
-            }
-
-            var buffer = csoundUnity.OutputBuffer;
-            _audioMonitor.Draw(buffer, Mathf.Max(1, csoundUnity.OutputChannels));
+            if (!_audioMonitor.DrawControls(m_updateOutputBuffer, false)) return;
+            var block = csoundUnity.OutputBlock;
+            _audioMonitor.Draw(block.Samples, block.Channels, csoundUnity.OutputVersion);
         }
 
         public override bool RequiresConstantRepaint()

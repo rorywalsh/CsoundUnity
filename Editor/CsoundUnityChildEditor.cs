@@ -36,7 +36,7 @@ namespace Csound.Unity
         SerializedProperty m_bufferSize;
         SerializedProperty m_updateOutputBuffer;
 
-        private static readonly EditorToggle ShowUnityAudioMeters = new EditorToggle("CsoundUnity.ShowUnityAudioMeters");
+        private static EditorToggle ShowUnityAudioMeters => AudioMonitorGUI.ShowUnityAudioMeters;
         private static readonly string[] s_channelLabels = { "CHANNEL 0", "CHANNEL 1" };
         private static GUIStyle s_errorLabelStyle;
 
@@ -164,17 +164,13 @@ namespace Csound.Unity
             }
 
             EditorGUILayout.Space();
-            m_updateOutputBuffer.boolValue = EditorGUILayout.Toggle(new GUIContent("Update Output Buffer",
-                "Publish every finished DSP block to OutputBuffer, where the main thread can " +
-                "read it. The Audio Monitor needs this. It costs one copy per block, so leave " +
-                "it off unless something is reading."),
-                m_updateOutputBuffer.boolValue);
-
+            bool draw = _audioMonitor.DrawControls(m_updateOutputBuffer, true);
             serializedObject.ApplyModifiedProperties();
-
-            if (Application.isPlaying && m_updateOutputBuffer.boolValue)
+            if (draw)
             {
-                DrawAudioMonitor();
+                var child = (CsoundUnityChild)target;
+                var block = child.OutputBlock;
+                _audioMonitor.Draw(block.Samples, block.Channels, child.OutputVersion);
             }
         }
 
@@ -235,26 +231,6 @@ namespace Csound.Unity
                     _cachedChannelOptions[o] = name;
                 }
             }
-        }
-
-        /// <summary>
-        /// Draws the monitor from <see cref="CsoundUnityChild.OutputBuffer"/>, which hands back a
-        /// complete block already interleaved.
-        /// <para>
-        /// Not built here from <c>namedAudioChannelData</c>: that means reading, on the main thread,
-        /// arrays the audio thread rewrites in place — a view half new and half old — and it draws
-        /// nothing at all on the IAudioGenerator path, which never fills that list.
-        /// </para>
-        /// </summary>
-        private void DrawAudioMonitor()
-        {
-            var child = (CsoundUnityChild)target;
-
-            var block = child.OutputBuffer;
-            if (block == null || block.Length == 0) return;
-
-            EditorGUILayout.Space();
-            _audioMonitor.Draw(block, child.OutputChannels);
         }
 
         // Assumes lists are ordered — only checks element-by-element equality.

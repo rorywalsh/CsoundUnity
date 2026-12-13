@@ -26,7 +26,7 @@ namespace Csound.Unity.Utilities
     /// Implements an iterative Cooley-Tukey radix-2 DIT (Decimation-In-Time) FFT.
     /// Compared to a naive recursive implementation or one based on
     /// <see cref="System.Numerics.Complex"/>, this version has zero per-call heap allocations:
-    /// all working buffers (<c>_re</c>, <c>_im</c>, <c>_window</c>, <c>_spectrum</c>) are
+    /// all working buffers (<c>real</c>, <c>imaginary</c>, <c>window</c>, <c>spectrum</c>) are
     /// static and allocated once the first time a given input size is seen.
     /// </para>
     /// <para><b>Thread safety:</b> the static buffers are shared across all callers on the
@@ -39,11 +39,23 @@ namespace Csound.Unity.Utilities
     {
         #region Private fields
 
-        static float[] _re;
-        static float[] _im;
-        static float[] _spectrum;
-        static float[] _window;
-        static int _cachedSize;
+        // Different displays can alternate sizes every frame. Keep one workspace per radix-2 size.
+        static readonly Workspace[] Workspaces = new Workspace[31];
+
+        sealed class Workspace
+        {
+            internal readonly float[] Real, Imaginary, Spectrum, Window;
+
+            internal Workspace(int size)
+            {
+                Real = new float[size];
+                Imaginary = new float[size];
+                Spectrum = new float[size / 2];
+                Window = new float[size];
+                for (int i = 0; i < size; i++)
+                    Window[i] = 0.5f * (1f - (float)Math.Cos(2f * Math.PI * i / (size - 1)));
+            }
+        }
 
         #endregion Private fields
 
@@ -63,7 +75,7 @@ namespace Csound.Unity.Utilities
         /// </para>
         /// <para><b>Input constraints:</b> <paramref name="input"/> must be non-null, non-empty,
         /// and a power-of-2 length. Returns <see cref="Array.Empty{T}"/> on invalid input.</para>
-        /// <para><b>Return value:</b> a reference to the internal static <c>_spectrum</c> buffer
+        /// <para><b>Return value:</b> a reference to the internal static <c>spectrum</c> buffer
         /// (length = input.Length / 2). The caller must copy the result before the next call if
         /// it needs to retain it — see <see cref="!:Csound.Unity.Utilities.MonoBehaviours.AudioDisplay">AudioDisplay</see> for an example.</para>
         /// </summary>
@@ -71,7 +83,7 @@ namespace Csound.Unity.Utilities
         /// <returns>Magnitude spectrum, length input.Length / 2. Do not store the reference.</returns>
         public static float[] CalculateSpectrum(float[] input)
         {
-            if (input == null || input.Length == 0)
+            if (input == null || input.Length < 2)
                 return Array.Empty<float>();
 
             var n = input.Length;
@@ -79,24 +91,29 @@ namespace Csound.Unity.Utilities
             if ((n & (n - 1)) != 0)
                 return Array.Empty<float>();
 
-            EnsureBuffers(n);
+            int bits = 0;
+            for (int length = n; length > 1; length >>= 1) bits++;
+            var buffers = Workspaces[bits] ??= new Workspace(n);
+            var real = buffers.Real;
+            var imaginary = buffers.Imaginary;
+            var window = buffers.Window;
+            var spectrum = buffers.Spectrum;
 
             // Apply Hann window and copy to working buffers
             for (int i = 0; i < n; i++)
             {
-                _re[i] = input[i] * _window[i];
-                _im[i] = 0f;
+                real[i] = input[i] * window[i];
+                imaginary[i] = 0f;
             }
 
             // Bit-reversal permutation
-            var bits = (int)Math.Log(n, 2);
             for (int i = 0; i < n; i++)
             {
                 var j = BitReverse(i, bits);
                 if (j > i)
                 {
-                    (_re[i], _re[j]) = (_re[j], _re[i]);
-                    (_im[i], _im[j]) = (_im[j], _im[i]);
+                    (real[i], real[j]) = (real[j], real[i]);
+                    (imaginary[i], imaginary[j]) = (imaginary[j], imaginary[i]);
                 }
             }
 
@@ -116,13 +133,13 @@ namespace Csound.Unity.Utilities
                         var u = i + j;
                         var v = i + j + len / 2;
 
-                        var tRe = curRe * _re[v] - curIm * _im[v];
-                        var tIm = curRe * _im[v] + curIm * _re[v];
+                        var tRe = curRe * real[v] - curIm * imaginary[v];
+                        var tIm = curRe * imaginary[v] + curIm * real[v];
 
-                        _re[v] = _re[u] - tRe;
-                        _im[v] = _im[u] - tIm;
-                        _re[u] += tRe;
-                        _im[u] += tIm;
+                        real[v] = real[u] - tRe;
+                        imaginary[v] = imaginary[u] - tIm;
+                        real[u] += tRe;
+                        imaginary[u] += tIm;
 
                         var newCurRe = curRe * wRe - curIm * wIm;
                         curIm = curRe * wIm + curIm * wRe;
@@ -134,37 +151,14 @@ namespace Csound.Unity.Utilities
             // Compute magnitudes for first half only
             var scale = 2f / n;
             for (int i = 0; i < n / 2; i++)
-                _spectrum[i] = Mathf.Sqrt(_re[i] * _re[i] + _im[i] * _im[i]) * scale;
+                spectrum[i] = Mathf.Sqrt(real[i] * real[i] + imaginary[i] * imaginary[i]) * scale;
 
-            return _spectrum;
+            return spectrum;
         }
 
         #endregion Public API
 
         #region Private helpers
-
-        /// <summary>
-        /// Allocates all static working buffers for the given FFT size and pre-computes the
-        /// Hann window. Called once per unique input size — subsequent calls with the same size
-        /// are a no-op (single integer comparison).
-        /// </summary>
-        static void EnsureBuffers(int n)
-        {
-            if (_cachedSize == n) return;
-
-            _re = new float[n];
-            _im = new float[n];
-            _spectrum = new float[n / 2];
-            _window = new float[n];
-
-            // Hann window: w[i] = 0.5 * (1 - cos(2π·i / (N-1)))
-            // Tapers the signal to zero at both ends, greatly reducing spectral leakage
-            // caused by the implicit periodicity assumption of the DFT.
-            for (int i = 0; i < n; i++)
-                _window[i] = 0.5f * (1f - (float)Math.Cos(2f * Math.PI * i / (n - 1)));
-
-            _cachedSize = n;
-        }
 
         /// <summary>
         /// Reverses the <paramref name="bits"/> least-significant bits of <paramref name="x"/>.

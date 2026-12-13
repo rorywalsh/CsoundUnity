@@ -37,11 +37,11 @@ namespace Csound.Unity
         /// <summary>One monitor's toggle, under this class's own EditorPrefs prefix.</summary>
         private static EditorToggle Monitor(string name) => new EditorToggle("CsoundUnity.AudioMonitor." + name);
 
-        private readonly EditorToggle _waveform     = Monitor(nameof(ShowWaveform));
-        private readonly EditorToggle _spectrum     = Monitor(nameof(ShowSpectrum));
-        private readonly EditorToggle _lissajous    = Monitor(nameof(ShowLissajous));
-        private readonly EditorToggle _spectrogram  = Monitor(nameof(ShowSpectrogram));
-        private readonly EditorToggle _oscilloscope = Monitor(nameof(ShowOscilloscope));
+        private static readonly EditorToggle _waveform     = Monitor(nameof(ShowWaveform));
+        private static readonly EditorToggle _spectrum     = Monitor(nameof(ShowSpectrum));
+        private static readonly EditorToggle _lissajous    = Monitor(nameof(ShowLissajous));
+        private static readonly EditorToggle _spectrogram  = Monitor(nameof(ShowSpectrogram));
+        private static readonly EditorToggle _oscilloscope = Monitor(nameof(ShowOscilloscope));
 
         public bool ShowWaveform     { get => _waveform.Value;     set => _waveform.Value = value; }
         public bool ShowSpectrum     { get => _spectrum.Value;     set => _spectrum.Value = value; }
@@ -58,6 +58,8 @@ namespace Csound.Unity
         private float _spectrumDbRange    = 80f;
         private float _lissajousZoom      = 1f;
         private float _oscZoom            = 1f;
+        private int _oscTrace;
+        private string[] _traceNames;
         private int   _oscChannel         = 0;
         // Spectrogram: same semantics as _spectrumDbRange; higher = more sensitive (shows quieter sounds)
         private float _spectrogramDbRange = 120f;
@@ -94,7 +96,7 @@ namespace Csound.Unity
         {
             if (nCh <= 2)
             {
-                return c == 0 ? "L" : "R";
+                return nCh == 1 ? "Mono" : (c == 0 ? "L" : "R");
             }
             return c < s_channelShortLabels.Length ? s_channelShortLabels[c] : $"Ch {c + 1}";
         }
@@ -211,7 +213,11 @@ namespace Csound.Unity
         private float[][] _oscBuffer;
         private int       _oscWritePos;
         private const int OscBufSize     = 4096;
-        private const int OscDisplaySize = 512;
+        private static readonly EditorInt _oscFrames = new EditorInt("CsoundUnity.AudioMonitor.OscFrames", 512);
+        internal static readonly int[] ScopeFrameSizes = { 128, 256, 512, 1024, 2048 };
+        private static readonly string[] ScopeFrameLabels = Array.ConvertAll(ScopeFrameSizes, n => n.ToString());
+
+        private int _oscVersion = int.MinValue, _oscFilled;
 
         #endregion
 
@@ -220,27 +226,48 @@ namespace Csound.Unity
         public bool RequiresConstantRepaint =>
             ShowWaveform || ShowSpectrum || ShowLissajous || ShowSpectrogram || ShowOscilloscope;
 
-        /// <summary>
-        /// Draw the full audio-monitor UI. Call from OnInspectorGUI while Application.isPlaying.
-        /// <paramref name="buffer"/> must be an interleaved float[] (ch0[0] ch1[0] … chN[0] ch0[1] …).
-        /// </summary>
-        public void Draw(float[] buffer, int numChannels)
+        internal static readonly EditorToggle ShowUnityAudioMeters = new EditorToggle("CsoundUnity.ShowUnityAudioMeters");
+        private static readonly GUIContent Capture = new GUIContent("Update Output Buffer",
+            "Publish a copy of each audio block for this component. View choices are shared editor preferences.");
+        private static readonly GUIContent Wave = new GUIContent("Waveform", "One row per output channel.");
+        private static readonly GUIContent Spectrum = new GUIContent("Spectrum", "Frequency content in dB.");
+        private static readonly GUIContent History = new GUIContent("Spectrogram", "Frequency history on a logarithmic scale.");
+        private static readonly GUIContent XY = new GUIContent("Lissajous", "Compare two channels for phase and stereo width.");
+        private static readonly GUIContent Scope = new GUIContent("Oscilloscope", "Align traces to a rising zero crossing.");
+
+        public bool DrawControls(SerializedProperty capture, bool child)
         {
-            if (buffer == null || buffer.Length == 0) return;
-
-            // Toggles
             EditorGUILayout.LabelField("Audio Monitor", EditorStyles.boldLabel);
-            ShowWaveform     = EditorGUILayout.Toggle("Waveform",     ShowWaveform);
-            ShowSpectrum     = EditorGUILayout.Toggle("Spectrum",     ShowSpectrum);
-            ShowSpectrogram  = EditorGUILayout.Toggle("Spectrogram",  ShowSpectrogram);
-            ShowLissajous    = EditorGUILayout.Toggle("Lissajous",    ShowLissajous);
-            ShowOscilloscope = EditorGUILayout.Toggle("Oscilloscope", ShowOscilloscope);
+            EditorGUILayout.LabelField(child ? "Child output after gain and fade" : "Csound output before Unity routing", EditorStyles.miniLabel);
+            EditorGUILayout.PropertyField(capture, Capture);
+            ShowLissajous = EditorGUILayout.Toggle(XY, ShowLissajous);
+            ShowOscilloscope = EditorGUILayout.Toggle(Scope, ShowOscilloscope);
+            ShowWaveform = EditorGUILayout.Toggle(Wave, ShowWaveform);
+            ShowSpectrum = EditorGUILayout.Toggle(Spectrum, ShowSpectrum);
+            ShowSpectrogram = EditorGUILayout.Toggle(History, ShowSpectrogram);
 
-            if (!ShowWaveform && !ShowSpectrum && !ShowLissajous && !ShowSpectrogram && !ShowOscilloscope) return;
+            if (!RequiresConstantRepaint) return false;
+            if (!capture.boolValue)
+                EditorGUILayout.HelpBox("Enable Update Output Buffer above to see the selected views.", MessageType.Info);
+            else if (!Application.isPlaying)
+                EditorGUILayout.HelpBox("Enter Play mode to see the monitors.", MessageType.None);
+            else return true;
+            return false;
+        }
+
+        public void Draw(float[] buffer, int numChannels, int version)
+        {
+            if (buffer == null || buffer.Length == 0)
+            {
+                _oscBuffer = null;
+                EditorGUILayout.HelpBox("Waiting for audio...", MessageType.Info);
+                return;
+            }
 
             // Shared frequency context
             int   nCh         = Mathf.Max(1, numChannels);
             int   framesInBuf = buffer.Length / nCh;
+            if (framesInBuf < 2) return;
             int   fftSize     = Mathf.ClosestPowerOfTwo(framesInBuf);
             if (fftSize > framesInBuf) fftSize >>= 1;
             if (fftSize < 2) fftSize = 2;
@@ -250,83 +277,83 @@ namespace Csound.Unity
             float nyquist  = sr / 2f;
 
             if (_displayMaxHz <= 0f || _displayMaxHz > nyquist) _displayMaxHz = nyquist;
-            int displayBins = Mathf.Clamp(Mathf.RoundToInt(_displayMaxHz / binHz), 1, numBins);
-
-            // Shared freq-zoom slider (only when spectrum or spectrogram is active).
-            // Direction: left = full range (all frequencies); right = zoomed in (low frequencies only).
-            // Internally we store _displayMaxHz; the slider is intentionally inverted (min on right)
-            // so that dragging RIGHT reduces the visible frequency range — the intuitive zoom direction.
-            if (ShowSpectrum || ShowSpectrogram)
-            {
-                EditorGUILayout.BeginHorizontal();
-                EditorGUILayout.LabelField("Zoom \u2192", GUILayout.Width(52));
-                // Note: min and max are swapped so right = lower max Hz = zoom in on low freqs
-                float newMaxHz = GUILayout.HorizontalSlider(_displayMaxHz, nyquist, binHz, GUILayout.ExpandWidth(true));
-                if (!Mathf.Approximately(newMaxHz, _displayMaxHz))
-                {
-                    _displayMaxHz = newMaxHz;
-                    displayBins   = Mathf.Clamp(Mathf.RoundToInt(_displayMaxHz / binHz), 1, numBins);
-                }
-                if (!Mathf.Approximately(_displayMaxHz, _cachedFreqValue))
-                {
-                    _cachedFreqValue = _displayMaxHz;
-                    _cachedFreqLabel = _displayMaxHz >= 1000f
-                        ? $"{_displayMaxHz / 1000f:0.#} kHz"
-                        : $"{_displayMaxHz:0} Hz";
-                }
-                EditorGUILayout.LabelField(_cachedFreqLabel, GUILayout.Width(52));
-                EditorGUILayout.EndHorizontal();
-            }
+            int displayBins = VisibleBinCount(_displayMaxHz, binHz, numBins);
 
             const float rowH = 80f;
             bool isRepaint = Event.current.type == EventType.Repaint;
+            // Half the block stays out of the trace, because the trigger needs signal before the
+            // span it draws and one repaint is all a block is sure to last.
+            int oscDisplay = Mathf.Min(Mathf.Clamp(_oscFrames.Value, 16, OscBufSize / 2),
+                                       Mathf.Max(1, framesInBuf / 2));
 
             // Fill oscilloscope circular buffer once per visual frame only when Oscilloscope is enabled.
-            if (isRepaint && ShowOscilloscope)
+            if (isRepaint && ShowOscilloscope && version != _oscVersion)
             {
                 EnsureOscBuffer(nCh);
+                // A repaint sees the newest block, not every block: joining two that do not follow
+                // one another would draw a jump nothing ever played, so the history starts again.
+                if (version != _oscVersion + 1)
+                {
+                    _oscWritePos = 0;
+                    _oscFilled = 0;
+                }
+                _oscVersion = version;
                 for (int f = 0; f < framesInBuf; f++)
                 {
                     for (int c = 0; c < nCh; c++)
                         _oscBuffer[c][_oscWritePos] = buffer[f * nCh + c];
                     _oscWritePos = (_oscWritePos + 1) % OscBufSize;
                 }
+                _oscFilled = Mathf.Min(OscBufSize, _oscFilled + framesInBuf);
             }
 
             // Lissajous and Oscilloscope — each in its own column (square → zoom slider → selectors).
-            // The oscilloscope column also shows a Trig Ch popup to the right of the square.
+            // Trace selection is independent of the trigger channel.
             if (ShowLissajous || ShowOscilloscope)
             {
-                const float size    = 120f;
+                float size = EditorGUIUtility.currentViewWidth < 400f ? 108f : 120f;
                 const float trigW   = 80f;
                 var         crossCol = new Color(0.25f, 0.25f, 0.25f);
 
-                _lissXCh    = Mathf.Clamp(_lissXCh,    0, nCh - 1);
-                _lissYCh    = Mathf.Clamp(_lissYCh,    0, nCh - 1);
+                _oscTrace = Mathf.Clamp(_oscTrace, 0, nCh);
+                _lissXCh = nCh == 2 ? 0 : Mathf.Clamp(_lissXCh, 0, nCh - 1);
+                _lissYCh = nCh == 2 ? 1 : Mathf.Clamp(_lissYCh,    0, nCh - 1);
                 _oscChannel = Mathf.Clamp(_oscChannel,  0, nCh - 1);
 
-                var chNames = (ShowOscilloscope && nCh > 1) ? GetChannelNames(nCh) : null;
+                var chNames = ((ShowOscilloscope || ShowLissajous) && nCh > 1) ? GetChannelNames(nCh) : null;
 
-                Rect lissRect = default, oscRect = default, trigArea = default;
+                Rect lissRect = default, oscRect = default;
 
                 EditorGUILayout.BeginHorizontal();
                 GUILayout.FlexibleSpace();
 
-                // Lissajous column
+                bool stack = ShowLissajous && ShowOscilloscope && EditorGUIUtility.currentViewWidth < 365f;
                 if (ShowLissajous)
                 {
                     EditorGUILayout.BeginVertical(GUILayout.Width(size));
+                    EditorGUILayout.LabelField("Lissajous", EditorStyles.boldLabel, GUILayout.Width(size));
                     lissRect       = GUILayoutUtility.GetRect(size, size, GUILayout.Width(size), GUILayout.Height(size));
-                    _lissajousZoom = GUILayout.HorizontalSlider(_lissajousZoom, 1f, 20f);
+                    _lissajousZoom = GUILayout.HorizontalSlider(_lissajousZoom, 1f, 20f, GUILayout.Height(16f));
+                    if (nCh == 1) EditorGUILayout.LabelField("Mono (X = Y)", EditorStyles.miniLabel, GUILayout.Width(size));
+                    if (nCh == 2) EditorGUILayout.LabelField("X = L, Y = R", EditorStyles.miniLabel, GUILayout.Width(size));
                     if (nCh > 2)
                     {
-                        _lissXCh = EditorGUILayout.IntSlider("X Ch", _lissXCh, 0, nCh - 1);
-                        _lissYCh = EditorGUILayout.IntSlider("Y Ch", _lissYCh, 0, nCh - 1);
+                        EditorGUILayout.LabelField("X", EditorStyles.miniLabel, GUILayout.Width(size));
+                        _lissXCh = EditorGUILayout.Popup(_lissXCh, chNames, GUILayout.Width(size));
+                        EditorGUILayout.LabelField("Y", EditorStyles.miniLabel, GUILayout.Width(size));
+                        _lissYCh = EditorGUILayout.Popup(_lissYCh, chNames, GUILayout.Width(size));
                     }
                     EditorGUILayout.EndVertical();
                 }
 
-                if (ShowLissajous && ShowOscilloscope) GUILayout.Space(10f);
+                if (stack)
+                {
+                    GUILayout.FlexibleSpace();
+                    EditorGUILayout.EndHorizontal();
+                    EditorGUILayout.BeginHorizontal();
+                    GUILayout.FlexibleSpace();
+                }
+                else if (ShowLissajous && ShowOscilloscope) GUILayout.Space(10f);
 
                 // Oscilloscope column: [square + zoom] | [trig ch to the right]
                 if (ShowOscilloscope)
@@ -334,22 +361,22 @@ namespace Csound.Unity
                     EditorGUILayout.BeginHorizontal();
 
                     EditorGUILayout.BeginVertical(GUILayout.Width(size));
+                    EditorGUILayout.LabelField("Oscilloscope", EditorStyles.boldLabel, GUILayout.Width(size));
                     oscRect  = GUILayoutUtility.GetRect(size, size, GUILayout.Width(size), GUILayout.Height(size));
-                    _oscZoom = GUILayout.HorizontalSlider(_oscZoom, 1f, 20f);
+                    _oscZoom = GUILayout.HorizontalSlider(_oscZoom, 1f, 20f, GUILayout.Height(16f));
                     EditorGUILayout.EndVertical();
 
-                    // Trig Ch — reserve full square height, draw popup centred via explicit rect
                     if (chNames != null)
                     {
                         GUILayout.Space(6f);
-                        trigArea = GUILayoutUtility.GetRect(trigW, size, GUILayout.Width(trigW), GUILayout.Height(size));
-                        if (Event.current.type != EventType.Layout)
-                        {
-                            var lh   = EditorGUIUtility.singleLineHeight;
-                            var midY = trigArea.y + (trigArea.height - lh * 2f + 2f) * 0.5f;
-                            EditorGUI.LabelField(new Rect(trigArea.x, midY,      trigArea.width, lh), "Trig Ch", EditorStyles.miniLabel);
-                            _oscChannel = EditorGUI.Popup(new Rect(trigArea.x,   midY + lh,     trigArea.width, lh), _oscChannel, chNames);
-                        }
+                        EditorGUILayout.BeginVertical(GUILayout.Width(trigW));
+                        EditorGUILayout.LabelField("Trace", EditorStyles.miniLabel, GUILayout.Width(trigW));
+                        _oscTrace = EditorGUILayout.Popup(_oscTrace, _traceNames, GUILayout.Width(trigW));
+                        EditorGUILayout.LabelField("Trigger", EditorStyles.miniLabel, GUILayout.Width(trigW));
+                        _oscChannel = EditorGUILayout.Popup(_oscChannel, chNames, GUILayout.Width(trigW));
+                        EditorGUILayout.LabelField("Frames", EditorStyles.miniLabel, GUILayout.Width(trigW));
+                        _oscFrames.Value = EditorGUILayout.IntPopup(_oscFrames.Value, ScopeFrameLabels, ScopeFrameSizes, GUILayout.Width(trigW));
+                        EditorGUILayout.EndVertical();
                     }
 
                     EditorGUILayout.EndHorizontal();
@@ -398,12 +425,12 @@ namespace Csound.Unity
                     EditorGUI.DrawRect(new Rect(cx, oscRect.y, 1, oscRect.height), crossCol);
 
                     // Find trigger: most recent rising zero-crossing in the search window
-                    var triggerPos = (_oscWritePos - OscDisplaySize + OscBufSize) % OscBufSize;
-                    var maxSearch  = OscBufSize - OscDisplaySize;
+                    var triggerPos = (_oscWritePos - oscDisplay + OscBufSize) % OscBufSize;
+                    var maxSearch  = _oscFilled - oscDisplay;
                     for (int k = 1; k < maxSearch; k++)
                     {
-                        var i0 = (_oscWritePos - OscDisplaySize - k - 1 + 2 * OscBufSize) % OscBufSize;
-                        var i1 = (_oscWritePos - OscDisplaySize - k     + 2 * OscBufSize) % OscBufSize;
+                        var i0 = (_oscWritePos - oscDisplay - k - 1 + 2 * OscBufSize) % OscBufSize;
+                        var i1 = (_oscWritePos - oscDisplay - k     + 2 * OscBufSize) % OscBufSize;
                         if (_oscBuffer[_oscChannel][i0] < 0f && _oscBuffer[_oscChannel][i1] >= 0f)
                         {
                             triggerPos = i1;
@@ -411,19 +438,20 @@ namespace Csound.Unity
                         }
                     }
 
-                    if (_oscPoints == null || _oscPoints.Length != OscDisplaySize)
+                    if (_oscPoints == null || _oscPoints.Length != oscDisplay)
                     {
-                        _oscPoints = new Vector3[OscDisplaySize];
+                        _oscPoints = new Vector3[oscDisplay];
                     }
 
-                    var segW = oscRect.width / OscDisplaySize;
+                    var segW = oscRect.width / oscDisplay;
                     var halfOscH = oscRect.height * 0.5f;
                     Handles.BeginGUI();
                     for (int c = 0; c < nCh; c++)
                     {
+                        if (_oscTrace != 0 && c != _oscTrace - 1) continue;
                         Handles.color = ChannelColor(c, nCh);
                         var chBuf = _oscBuffer[c];
-                        for (int i = 0; i < OscDisplaySize; i++)
+                        for (int i = 0; i < oscDisplay; i++)
                         {
                             var idx = (triggerPos + i) % OscBufSize;
                             float s = Mathf.Clamp(chBuf[idx] * _oscZoom, -1f, 1f);
@@ -438,6 +466,7 @@ namespace Csound.Unity
             // Waveform
             if (ShowWaveform)
             {
+                EditorGUILayout.LabelField("Waveform", EditorStyles.boldLabel);
                 float totalWaveH = rowH * nCh;
 
                 EditorGUILayout.BeginHorizontal();
@@ -495,12 +524,41 @@ namespace Csound.Unity
                 }
             }
 
+            if (ShowSpectrum || ShowSpectrogram)
+            {
+                if (ShowWaveform || ShowLissajous || ShowOscilloscope)
+                {
+                    GUILayout.Space(8f);
+                    var divider = EditorGUILayout.GetControlRect(false, 1f);
+                    if (isRepaint) EditorGUI.DrawRect(divider, DividerCol);
+                    GUILayout.Space(4f);
+                }
+
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.LabelField("Max frequency", GUILayout.Width(96));
+                float newMaxHz = GUILayout.HorizontalSlider(_displayMaxHz, binHz, nyquist, GUILayout.ExpandWidth(true));
+                if (!Mathf.Approximately(newMaxHz, _displayMaxHz))
+                {
+                    _displayMaxHz = newMaxHz;
+                    displayBins   = VisibleBinCount(_displayMaxHz, binHz, numBins);
+                }
+                if (!Mathf.Approximately(_displayMaxHz, _cachedFreqValue))
+                {
+                    _cachedFreqValue = _displayMaxHz;
+                    _cachedFreqLabel = _displayMaxHz >= 1000f
+                        ? $"{_displayMaxHz / 1000f:0.#} kHz"
+                        : $"{_displayMaxHz:0} Hz";
+                }
+                EditorGUILayout.LabelField(_cachedFreqLabel, GUILayout.Width(52));
+                EditorGUILayout.EndHorizontal();
+            }
+
             // Compute shared FFT once per Repaint when either Spectrum or Spectrogram is enabled.
             float[][] sharedSpectra = null;
             if (isRepaint && (ShowSpectrum || ShowSpectrogram))
             {
                 EnsureFftCaches(fftSize, nCh);
-                FillFftCaches(buffer, nCh, fftSize);
+                FillFftCaches(buffer, _fftCaches, fftSize);
                 if (_sharedSpectra == null || _sharedSpectra.Length != nCh)
                 {
                     _sharedSpectra = new float[nCh][];
@@ -520,6 +578,7 @@ namespace Csound.Unity
             // Spectrum
             if (ShowSpectrum)
             {
+                EditorGUILayout.LabelField("Spectrum", EditorStyles.boldLabel);
                 const float labelH = 18f;
                 float totalSpecH   = rowH * nCh;
 
@@ -591,6 +650,7 @@ namespace Csound.Unity
             // Spectrogram
             if (ShowSpectrogram)
             {
+                EditorGUILayout.LabelField("Spectrogram", EditorStyles.boldLabel);
                 const float sgH    = 80f;
                 const float labelH = 18f;
                 float totalSgH     = sgH * nCh;
@@ -674,7 +734,8 @@ namespace Csound.Unity
                     DrawSpectrogramFreqLabels(displayRect, sgH, maxBin, binHz, nCh);
 
                     // Bottom label: time direction
-                    GUI.Label(labelRow, "\u2190 time", TimeStyle());
+                    GUI.Label(labelRow, "History  \u2190", TimeStyle());
+                    GUI.Label(new Rect(labelRow.xMax - 36, labelRow.y, 36, labelRow.height), "Now", TimeStyle());
                 }
             }
 
@@ -696,6 +757,9 @@ namespace Csound.Unity
 
         #region Internal helpers
 
+        internal static string OutputLabel(int index, int count) =>
+            count == 1 ? "0 - Mono" : count == 2 ? (index == 0 ? "0 - L" : "1 - R") : $"{index} - Ch {index + 1}";
+
         private string[] GetChannelNames(int nCh)
         {
             if (_cachedChannelNames != null && _cachedChannelNames.Length == nCh)
@@ -705,8 +769,11 @@ namespace Csound.Unity
             var names = new string[nCh];
             for (var i = 0; i < nCh; i++)
             {
-                names[i] = nCh == 2 ? (i == 0 ? "0 - L" : "1 - R") : $"Ch {i}";
+                names[i] = OutputLabel(i, nCh);
             }
+            _traceNames = new string[nCh + 1];
+            _traceNames[0] = "All";
+            Array.Copy(names, 0, _traceNames, 1, nCh);
             _cachedChannelNames = names;
             return names;
         }
@@ -729,13 +796,18 @@ namespace Csound.Unity
             }
         }
 
-        private void FillFftCaches(float[] buffer, int nCh, int frames)
+        // Include DC and the bin at the upper limit, as in AudioDisplay.
+        internal static int VisibleBinCount(float maxHz, float binHz, int bins)
+            => bins < 2 || binHz <= 0f || maxHz <= 0f ? bins :
+                Mathf.Clamp(1 + Mathf.FloorToInt(maxHz / binHz), 2, bins);
+
+        internal static void FillFftCaches(float[] buffer, float[][] channels, int fftSize)
         {
-            for (int c = 0; c < nCh; c++)
-            {
-                for (int i = 0; i < frames; i++)
-                    _fftCaches[c][i] = buffer[i * nCh + c];
-            }
+            int stride = channels.Length;
+            int start = (buffer.Length / stride - fftSize) * stride;
+            for (int c = 0; c < stride; c++)
+                for (int i = 0; i < fftSize; i++)
+                    channels[c][i] = buffer[start + i * stride + c];
         }
 
         /// <summary>
@@ -809,6 +881,7 @@ namespace Csound.Unity
                 float t = (db + dbRange) / dbRange;                          // 0=floor, 1=0dB
                 float y = rect.y + rowOffset + rowH * (1f - t);
                 EditorGUI.DrawRect(new Rect(rect.x, y, rect.width, 1f), gridCol);
+                if (y - rect.y - rowOffset < 26f) continue;
                 string lbl = labelIdx < s_dbGridLabels.Length ? s_dbGridLabels[labelIdx] : $"{(int)db}";
                 GUI.Label(new Rect(rect.x + 2f, y - 10f, 38f, 11f), lbl, style);
             }
@@ -823,6 +896,7 @@ namespace Csound.Unity
             var tickCol = new Color(0.40f, 0.40f, 0.40f);
             float maxHz = displayBins * binHz;
 
+            float nextLabel = labelRect.x;
             for (int i = 0; i < s_spectrumNiceHz.Length; i++)
             {
                 float f = s_spectrumNiceHz[i];
@@ -830,7 +904,10 @@ namespace Csound.Unity
                 if (f > maxHz) break;
                 float x = labelRect.x + (f / binHz / displayBins) * labelRect.width;
                 EditorGUI.DrawRect(new Rect(x, labelRect.y, 1f, 4f), tickCol);
-                GUI.Label(new Rect(x - 15f, labelRect.y + 3f, 30f, 14f), s_spectrumNiceLabels[i], style);
+                float left = Mathf.Clamp(x - 15f, labelRect.x, labelRect.xMax - 30f);
+                if (left < nextLabel) continue;
+                nextLabel = left + 31f;
+                GUI.Label(new Rect(left, labelRect.y + 3f, 30f, 14f), s_spectrumNiceLabels[i], style);
             }
         }
 
@@ -854,6 +931,7 @@ namespace Csound.Unity
             {
                 float rowTop = displayRect.y + ch * chRowH;
 
+                float previousY = rowTop + chRowH + 7f;
                 for (int i = 0; i < s_spectrogramNiceHz.Length; i++)
                 {
                     float f = s_spectrogramNiceHz[i];
@@ -869,7 +947,8 @@ namespace Csound.Unity
                     float tickX = displayRect.x + displayRect.width - 6f;
                     EditorGUI.DrawRect(new Rect(tickX, guiY, 6f, 1f), tickCol);
 
-                    // Label to the left of tick
+                    if (guiY < rowTop + 6f || previousY - guiY < 14f) continue;
+                    previousY = guiY;
                     GUI.Label(new Rect(tickX - 34f, guiY - 6f, 32f, 13f), s_spectrogramNiceLabels[i], style);
                 }
             }

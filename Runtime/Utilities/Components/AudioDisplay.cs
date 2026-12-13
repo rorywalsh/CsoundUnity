@@ -18,10 +18,8 @@ THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 using System;
 using UnityEngine;
 
-#if UNITY_EDITOR || UNITY_STANDALONE
-using MYFLT = System.Double;
-#elif UNITY_ANDROID || UNITY_IOS || UNITY_WEBGL || UNITY_VISIONOS
-using MYFLT = System.Single;
+#if UNITY_EDITOR
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("com.csound.unity.editor")]
 #endif
 
 namespace Csound.Unity.Utilities.MonoBehaviours
@@ -29,7 +27,7 @@ namespace Csound.Unity.Utilities.MonoBehaviours
     /// <summary>
     /// Defines the audio source used by <see cref="AudioDisplay"/> to retrieve signal data.
     /// Modes ending in "Spectrum" perform FFT and display the frequency spectrum.
-    /// All other modes display the raw waveform.
+    /// CsoundUnityOutput offers several projections of the same interleaved block.
     /// </summary>
     public enum AudioDisplayMode
     {
@@ -51,17 +49,15 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         AudioSource,
 
         /// <summary>
-        /// Reads raw samples from the <see cref="CsoundUnity.OutputBuffer"/> property and displays
-        /// them as a <b>waveform</b> (no FFT). The buffer size equals ksmps.
-        /// <para>Requires <c>updateOutputBuffer</c> to be enabled on the CsoundUnity component.</para>
-        /// Assign the CsoundUnity instance in the inspector.
+        /// Reads the complete interleaved Csound output with <see cref="CsoundUnity.OutputBlock"/>.
+        /// Enable <see cref="CsoundUnity.updateOutputBuffer"/> on the assigned instance.
         /// </summary>
         CsoundUnityOutput,
 
         /// <summary>
-        /// Reads raw samples from a named CsoundUnity audio channel (written in Csound with
-        /// <c>chnseta</c>) and displays them as a <b>waveform</b> (no FFT). Buffer size equals ksmps.
-        /// <para>Assign the CsoundUnity instance and the channel name in the inspector.</para>
+        /// Displays the latest mono DSP block from a published orchestra channel or
+        /// <c>main_out_N</c>. Main outputs are normalized by 0dbfs. Orchestra channels
+        /// retain their original scale.
         /// </summary>
         CsoundUnityAudioChannel,
 
@@ -125,6 +121,21 @@ namespace Csound.Unity.Utilities.MonoBehaviours
     [RequireComponent(typeof(LineRenderer))]
     public class AudioDisplay : MonoBehaviour
     {
+        /// <summary>Projection of the interleaved Csound output onto the line.</summary>
+        public enum OutputView
+        {
+            /// <summary>One channel across the entire block.</summary>
+            Waveform,
+            /// <summary>One trace aligned to a rising zero crossing on the trigger channel.</summary>
+            Oscilloscope,
+            /// <summary>Two channels plotted against each other, one point per frame.</summary>
+            Lissajous,
+            /// <summary>All samples in memory order, including adjacent channels.</summary>
+            RawInterleaved,
+            /// <summary>Magnitude spectrum of one selected output channel.</summary>
+            Spectrum
+        }
+
         #region Serialized fields
 
         [Tooltip("Selects the audio source and whether to display waveform or frequency spectrum. " +
@@ -138,20 +149,42 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         [Tooltip("CsoundUnity instance to read from (CsoundUnityOutput and CsoundUnityAudioChannel modes).")]
         [SerializeField] CsoundUnity _csoundUnity;
 
-        [Tooltip("Name of the Csound audio channel to read (CsoundUnityAudioChannel mode). " +
-            "Must match the channel name used with chnseta in your .csd file.")]
-        [SerializeField] string _csoundAudioChannel;
+        [Tooltip("How the interleaved block is projected onto the line (CsoundUnityOutput mode).")]
+        [SerializeField] OutputView _outputView;
+
+        [Tooltip("Zero-based Csound output channel to draw, and the X axis of a Lissajous.")]
+        [SerializeField, Min(0)] int _channelIndex;
+
+        [Tooltip("Zero-based output channel the oscilloscope triggers on, at a rising zero crossing.")]
+        [SerializeField, Min(0)] int _triggerChannel;
+
+        [Tooltip("Frames the oscilloscope draws. A longer trace shows more of a low tone and leaves "
+               + "less history to find the edge in.")]
+        [SerializeField] int _scopeFrames = 512;
+
+        [Tooltip("Zero-based output channel on the Y axis of a Lissajous.")]
+        [SerializeField, Min(0)] int _yChannel = 1;
+
+        [Tooltip("Published audio channel or zero-based Csound output such as main_out_0. " +
+            "This mode works with Update Output Buffer off.")]
+        [SerializeField] string _csoundAudioChannel = "main_out_0";
 
         [Tooltip("Display area in local units (width × height). The line fits inside this box. " +
             "Waveform modes use the full height bipolarly (centred on Y=0); spectrum modes use it unipolarly (Y >= 0).")]
         [SerializeField] Vector2 _displaySize = new Vector2(10f, 5f);
 
-        [Tooltip("World-space offset applied to every point of the line.")]
+        [Tooltip("Line Renderer coordinates of the Lissajous centre, spectrum bottom left or waveform left edge.")]
         [SerializeField] Vector3 _offset = Vector3.zero;
 
-        [Tooltip("Pre-clamp signal multiplier. Increase to make small signals more visible. " +
-            "Sample values above 1/amplification are clamped to the display edges.")]
+        [Tooltip("Pre-clamp visual gain. Increase to make small signals more visible. Values above\n"
+            + "1/gain are drawn on the edge of the display area.")]
         [SerializeField] float _amplification = 1f;
+
+        [Tooltip("Use the same vertical area as the spectrum and an independent signal gain. Offset Y becomes the bottom edge.")]
+        [SerializeField] bool _fitWaveform;
+
+        [Tooltip("Visual gain for Lissajous and fitted waveforms.")]
+        [SerializeField] float _waveformGain = 1f;
 
         [Tooltip("Per-bin weighting for spectrum modes. " +
             "Flat = FFT magnitude as-is. " +
@@ -169,22 +202,50 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         [Tooltip("LineRenderer width applied to the entire line.")]
         [SerializeField] float _lineWidth = 0.05f;
 
-        [Tooltip("FFT update interval in frames (RawSamplesSpectrum mode only). " +
+        [SerializeField] bool _channelSpectrum;
+
+        [Tooltip("Auto uses the largest power of two in one complete DSP block. Smaller sizes use the newest frames.")]
+        [SerializeField] int _fftSizeLimit;
+
+        [Tooltip("Upper frequency in Hz for Csound spectra. Zero shows the full range up to Nyquist.")]
+        [SerializeField, Min(0)] float _maxFrequency;
+
+        [Tooltip("FFT update interval in frames for Csound and Raw Samples spectra. " +
             "1 = recompute every frame. 4 = recompute every 4 frames (~15 Hz at 60 fps). " +
             "Higher values improve performance at the cost of spectrum refresh rate.")]
-        [SerializeField] int _fftUpdateRate = 4;
+        [SerializeField, Min(1)] int _fftUpdateRate = 4;
 
         #endregion Serialized fields
 
         #region Private fields
 
         LineRenderer _lr;
-        float[] _samples = new float[1024];
+        readonly float[] _unitySpectrum = new float[1024];
+        float[] _samples = Array.Empty<float>();
+        int _stride = 1;
+        int _firstSample;
+        int _pointCount;
         Vector3[] _positions = new Vector3[1024];
-        MYFLT[] _channelRawBuffer;
-        float[] _channelFloatBuffer;
+        CsoundUnity _readerSource;
+        AudioChannelReader _channelReader;
+        readonly OutputBlockCache _channelCache = new OutputBlockCache();
         float[] _fftInputCache;
+        float[] _monoWindow;
+        AudioDisplayMode _fftMode;
+        CsoundUnity _fftSource;
+        int _fftChannel;
+        string _fftChannelName;
         float[] _fftResultCache;  // per-instance copy of the spectrum — avoids sharing FFTUtils' static buffer
+        float[] _scopeTrace, _scopeTrigger, _scopeWindow;
+        int _scopeWrite, _scopeFilled, _scopeVersion = int.MinValue, _scopeChannels;
+        int _scopeTraceChannel = -1, _scopeTriggerChannel = -1;
+        CsoundUnity _scopeSource;
+        bool _scopeActive;
+
+        /// <summary>History the oscilloscope searches for a rising edge, in frames.</summary>
+        const int ScopeRingFrames = 4096;
+
+
         int _fftFrameCounter;
         bool _hasDrawnFft;
         float _lastAppliedLineWidth = -1f;
@@ -200,15 +261,15 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
         /// <summary>
         /// Fired every frame after the display data has been updated.
-        /// The array contains the current samples (waveform or spectrum depending on mode).
+        /// CsoundUnityOutput supplies the complete interleaved block for every view.
         /// Subscribe to this to forward data to a shader, external visualizer, etc.
         /// <para>Note: the array is reused internally — copy it if you need to store it.</para>
         /// </summary>
         public event Action<float[]> OnDataUpdated;
 
         /// <summary>
-        /// The current sample data being displayed (waveform or spectrum depending on mode).
-        /// Updated every frame. Do not modify the returned array directly.
+        /// Csound views retain time-domain samples even when drawing a spectrum. Other spectrum modes return magnitudes.
+        /// CsoundUnityOutput retains every interleaved channel. Copy before modifying or retaining.
         /// </summary>
         public float[] CurrentSamples => _samples;
 
@@ -221,7 +282,7 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         /// <summary>
         /// Sets the Csound audio channel name to read from (CsoundUnityAudioChannel mode).
         /// </summary>
-        /// <param name="csoundAudioChannel">Name of the named audio channel to display.</param>
+        /// <param name="csoundAudioChannel">Published channel name, including main_out_0, main_out_1, etc.</param>
         public void SetChannel(string csoundAudioChannel) => _csoundAudioChannel = csoundAudioChannel;
 
         /// <summary>
@@ -243,7 +304,7 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         void Start()
         {
             _lr = GetComponent<LineRenderer>();
-            _lr.positionCount = _samples.Length;
+            _lr.positionCount = 0;
             ApplyLineWidth();
 
             if (_source || _mode != AudioDisplayMode.AudioSource) return;
@@ -262,74 +323,284 @@ namespace Csound.Unity.Utilities.MonoBehaviours
             _lastAppliedLineWidth = _lineWidth;
         }
 
+        bool PrepareChannel()
+        {
+            if (!_csoundUnity || !_csoundUnity.IsInitialized || string.IsNullOrWhiteSpace(_csoundAudioChannel))
+            {
+                return false;
+            }
+
+            if (_readerSource != _csoundUnity || _channelReader == null || _channelReader.ChannelName != _csoundAudioChannel)
+            {
+                _readerSource = _csoundUnity;
+                _channelReader = _readerSource.GetAudioChannelReader(_csoundAudioChannel);
+            }
+
+            var block = _channelReader.ReadForDisplay(_channelCache);
+            if (!block.IsValid) return false;
+            _samples = block.Samples;
+            return true;
+        }
+
+        bool PrepareOutput()
+        {
+            var block = _csoundUnity ? _csoundUnity.OutputBlock : default;
+            if (!block.IsValid) return false;
+            _samples = block.Samples;
+            if (_outputView == OutputView.RawInterleaved) return true;
+            if ((uint)_channelIndex >= (uint)block.Channels) return false;
+            if (_outputView == OutputView.Lissajous && (uint)_yChannel >= (uint)block.Channels) return false;
+
+            _stride = block.Channels;
+            _firstSample = _channelIndex;
+            _pointCount = block.Frames;
+            if (_outputView == OutputView.Oscilloscope)
+            {
+                if ((uint)_triggerChannel >= (uint)block.Channels) return false;
+                return PrepareScope(block);
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Appends the block to the scope history, then draws a fixed span starting at the newest
+        /// rising zero crossing the history holds, or at its newest frames when it holds none.
+        /// </summary>
+        /// <remarks>
+        /// A period longer than the search window has no rising edge inside it, and the trace then
+        /// free runs. The window is the run of blocks that reached this component one after
+        /// another, so it grows when frames come faster than the audio produces blocks, and holds
+        /// one block when they do not.
+        /// </remarks>
+        bool PrepareScope(AudioOutputBlock block)
+        {
+            int ring = ScopeRingFrames;
+            // Half the block stays out of the trace, because the trigger needs signal before the
+            // span it draws and one block is all a frame is sure to be handed.
+            int display = Math.Min(Mathf.Clamp(_scopeFrames, 16, ring / 2), Math.Max(1, block.Frames / 2));
+            if (_scopeSource != _csoundUnity || _scopeTraceChannel != _channelIndex
+                || _scopeTriggerChannel != _triggerChannel || _scopeChannels != block.Channels
+                || _scopeTrace == null || _scopeTrace.Length != ring)
+            {
+                _scopeSource = _csoundUnity;
+                _scopeTraceChannel = _channelIndex;
+                _scopeTriggerChannel = _triggerChannel;
+                _scopeChannels = block.Channels;
+                if (_scopeTrace == null || _scopeTrace.Length != ring)
+                {
+                    _scopeTrace = new float[ring];
+                    _scopeTrigger = new float[ring];
+                }
+                _scopeWrite = 0;
+                _scopeFilled = 0;
+                _scopeVersion = int.MinValue;
+            }
+
+            // OutputBlock hands back the newest block there is, so a frame slower than the audio
+            // never sees the ones in between. Only blocks that follow one another are one run of
+            // signal, and a run is what the trigger may search: joining two that do not meet would
+            // draw a jump nothing ever played.
+            int version = _csoundUnity.OutputVersion;
+            if (version != _scopeVersion)
+            {
+                if (version != _scopeVersion + 1)
+                {
+                    _scopeWrite = 0;
+                    _scopeFilled = 0;
+                }
+                _scopeVersion = version;
+                int first = Math.Max(0, block.Frames - ring);
+                for (int frame = first; frame < block.Frames; frame++)
+                {
+                    int sample = frame * block.Channels;
+                    _scopeTrace[_scopeWrite] = block.Samples[sample + _channelIndex];
+                    _scopeTrigger[_scopeWrite] = block.Samples[sample + _triggerChannel];
+                    _scopeWrite = (_scopeWrite + 1) % ring;
+                }
+                _scopeFilled = Math.Min(ring, _scopeFilled + block.Frames - first);
+            }
+            if (_scopeFilled < display) return false;
+
+            int start = (_scopeWrite - display + ring) % ring;
+            for (int k = 1; k < _scopeFilled - display; k++)
+            {
+                int rising = (_scopeWrite - display - k + 2 * ring) % ring;
+                int before = (rising - 1 + ring) % ring;
+                if (_scopeTrigger[before] < 0f && _scopeTrigger[rising] >= 0f)
+                {
+                    start = rising;
+                    break;
+                }
+            }
+
+            if (_scopeWindow == null || _scopeWindow.Length != display) _scopeWindow = new float[display];
+            int head = Math.Min(display, ring - start);
+            Array.Copy(_scopeTrace, start, _scopeWindow, 0, head);
+            if (head < display) Array.Copy(_scopeTrace, 0, _scopeWindow, head, display - head);
+            _firstSample = 0;
+            _stride = 1;
+            _pointCount = display;
+            _scopeActive = true;
+            return true;
+        }
+
+        void ClearDisplay()
+        {
+            _hasDrawnFft = false;
+            _scopeFilled = 0;
+            _samples = Array.Empty<float>();
+            _lr.positionCount = 0;
+        }
+
+        bool RefreshSpectrum(bool csoundSpectrum)
+        {
+            int frames = _pointCount > 0 ? _pointCount : _samples.Length;
+            int size = _fftInputCache?.Length ?? 0;
+            if (csoundSpectrum)
+            {
+                int limit = _fftSizeLimit > 0 ? Math.Min(frames, _fftSizeLimit) : frames;
+                size = Mathf.NextPowerOfTwo(limit);
+                if (size > limit) size >>= 1;
+            }
+
+            // A new source or channel must never show the previous trace during throttling.
+            if (_hasDrawnFft && _fftMode == _mode && _fftResultCache.Length == size / 2 &&
+                (!csoundSpectrum || (_fftSource == _csoundUnity && _fftChannel == _channelIndex &&
+                                     _fftChannelName == _csoundAudioChannel)) &&
+                ++_fftFrameCounter < _fftUpdateRate) return false;
+
+            _fftFrameCounter = 0;
+            _fftMode = _mode;
+            _fftSource = _csoundUnity;
+            _fftChannel = _channelIndex;
+            _fftChannelName = _csoundAudioChannel;
+            var input = _fftInputCache;
+            if (csoundSpectrum)
+            {
+                // Update may skip audio callbacks. Keep the Hann window within one contiguous block.
+                if (_monoWindow == null || _monoWindow.Length != size) _monoWindow = new float[size];
+                int start = _firstSample + (frames - size) * _stride;
+                for (int i = 0; i < size; i++) _monoWindow[i] = _samples[start + i * _stride];
+                input = _monoWindow;
+            }
+            var spectrum = FFTUtils.CalculateSpectrum(input);
+            if (_fftResultCache == null || _fftResultCache.Length != spectrum.Length)
+                _fftResultCache = new float[spectrum.Length];
+            Array.Copy(spectrum, _fftResultCache, spectrum.Length);
+            return true;
+        }
+
+        bool IsLissajous => _mode == AudioDisplayMode.CsoundUnityOutput && _outputView == OutputView.Lissajous;
+
+        bool IsCsoundSpectrum => (_mode == AudioDisplayMode.CsoundUnityOutput && _outputView == OutputView.Spectrum)
+                              || (_mode == AudioDisplayMode.CsoundUnityAudioChannel && _channelSpectrum);
+
+        bool IsSpectrum => IsCsoundSpectrum || _mode == AudioDisplayMode.AudioListener
+                        || _mode == AudioDisplayMode.AudioSource || _mode == AudioDisplayMode.RawSamplesSpectrum;
+
+#if UNITY_EDITOR
+        internal Rect DisplayRect
+        {
+            get
+            {
+                var min = (Vector2)_offset;
+                if (IsLissajous) min -= _displaySize * 0.5f;
+                else if (!IsSpectrum && !_fitWaveform) min.y -= _displaySize.y * 0.5f;
+                return new Rect(min, _displaySize);
+            }
+        }
+
+        internal float DisplayDepth => _offset.z;
+#endif
+
         void Update()
         {
+            bool csoundSpectrum = IsCsoundSpectrum;
+            bool fft = csoundSpectrum || _mode == AudioDisplayMode.RawSamplesSpectrum;
+            if (!fft) _hasDrawnFft = false;
+            _stride = 1;
+            _firstSample = 0;
+            _pointCount = 0;
+            _scopeActive = false;
             var dataChanged = true;
 
             switch (_mode)
             {
                 case AudioDisplayMode.AudioListener:
+                    _samples = _unitySpectrum;
                     AudioListener.GetSpectrumData(_samples, 0, FFTWindow.BlackmanHarris);
                     break;
 
                 case AudioDisplayMode.AudioSource:
-                    if (!_source) return;
+                    if (!_source) { ClearDisplay(); return; }
+                    _samples = _unitySpectrum;
                     _source.GetSpectrumData(_samples, 0, FFTWindow.BlackmanHarris);
                     break;
 
                 case AudioDisplayMode.CsoundUnityOutput:
-                    if (!_csoundUnity) return;
-                    _samples = _csoundUnity.OutputBuffer;
-                    break;
-
                 case AudioDisplayMode.CsoundUnityAudioChannel:
-                    if (!_csoundUnity || !_csoundUnity.IsInitialized || string.IsNullOrEmpty(_csoundAudioChannel)) return;
-                    var ksmps = (int)_csoundUnity.GetKsmps();
-                    if (ksmps <= 0) return;
-                    if (_channelRawBuffer == null || _channelRawBuffer.Length != ksmps)
+                    bool ready = _mode == AudioDisplayMode.CsoundUnityOutput ? PrepareOutput() : PrepareChannel();
+                    if (!ready)
                     {
-                        _channelRawBuffer   = new MYFLT[ksmps];
-                        _channelFloatBuffer = new float[ksmps];
+                        ClearDisplay();
+                        return;
                     }
-                    _csoundUnity.GetAudioChannel(_csoundAudioChannel, _channelRawBuffer);
-                    for (var i = 0; i < ksmps; i++)
-                        _channelFloatBuffer[i] = (float)_channelRawBuffer[i];
-                    _samples = _channelFloatBuffer;
                     break;
 
                 case AudioDisplayMode.RawSamples:
-                    // samples already set via SetSamples — nothing to do here
+                    _samples = _fftInputCache;
                     break;
 
                 case AudioDisplayMode.RawSamplesSpectrum:
-                    if (_fftInputCache == null) break;
-                    dataChanged = false;
-                    _fftFrameCounter++;
-                    if (_fftFrameCounter >= _fftUpdateRate)
+                    if (_fftInputCache == null || _fftInputCache.Length < 2 || !Mathf.IsPowerOfTwo(_fftInputCache.Length))
                     {
-                        _fftFrameCounter = 0;
-                        var spectrum = FFTUtils.CalculateSpectrum(_fftInputCache);
-                        if (spectrum != null && spectrum.Length > 0)
-                        {
-                            if (_fftResultCache == null || _fftResultCache.Length != spectrum.Length)
-                                _fftResultCache = new float[spectrum.Length];
-                            Array.Copy(spectrum, _fftResultCache, spectrum.Length);
-                            dataChanged = true;
-                        }
+                        _hasDrawnFft = false;
+                        _fftResultCache = null;
+                        ClearDisplay();
+                        return;
                     }
-                    if (_fftResultCache != null) _samples = _fftResultCache;
                     break;
             }
 
-            if (_samples == null || _samples.Length == 0) return;
+            if (fft)
+            {
+                if (csoundSpectrum && ((_pointCount > 0 ? _pointCount : _samples.Length) < 4 ||
+                                       (_fftSizeLimit > 0 && _fftSizeLimit < 4)))
+                {
+                    ClearDisplay();
+                    return;
+                }
+                dataChanged = RefreshSpectrum(csoundSpectrum);
+                if (csoundSpectrum)
+                {
+                    _firstSample = 0;
+                    _stride = 1;
+                    _pointCount = _fftResultCache.Length;
+                    if (_maxFrequency > 0)
+                    {
+                        float rate = AudioSettings.outputSampleRate;
+                        if (rate > 0 && _maxFrequency < rate * 0.5f)
+                            _pointCount = Mathf.Clamp(1 + Mathf.FloorToInt(_maxFrequency * (2 * _pointCount) / rate), 2, _pointCount);
+                    }
+                }
+                else _samples = _fftResultCache;
+            }
+
+            if (_samples == null || _samples.Length == 0) { ClearDisplay(); return; }
 
             // Allow live edit of line width from the inspector.
             if (_lastAppliedLineWidth != _lineWidth) ApplyLineWidth();
 
-            var count = _samples.Length;
+            var count = _pointCount > 0 ? _pointCount : _samples.Length;
+            bool xy = IsLissajous;
+            bool isSpectrum = IsSpectrum;
+            bool fit = !isSpectrum && !xy && _fitWaveform;
+            float gain = xy || fit ? _waveformGain : _amplification;
+            var origin = _offset;
+            if (fit) origin.y += _displaySize.y * 0.5f;
             var styleChanged = _displaySize != _lastDisplaySize
-                            || _offset != _lastOffset
-                            || _amplification != _lastAmplification
+                            || origin != _lastOffset
+                            || gain != _lastAmplification
                             || _responseExponent != _lastResponseExponent
                             || _spectrumWeighting != _lastSpectrumWeighting
                             || _lr.positionCount != count;
@@ -343,34 +614,42 @@ namespace Csound.Unity.Utilities.MonoBehaviours
                     _positions = new Vector3[count];
 
                 // Spectrum modes: Y in [0, displaySize.y]. Waveform modes: Y in [-displaySize.y/2, +displaySize.y/2].
-                bool isSpectrum = _mode == AudioDisplayMode.AudioListener
-                               || _mode == AudioDisplayMode.AudioSource
-                               || _mode == AudioDisplayMode.RawSamplesSpectrum;
                 bool quadraticTilt = isSpectrum && _spectrumWeighting == SpectrumWeighting.Quadratic;
                 // Apply gamma compression only to spectrum modes (would distort waveform shape).
                 bool applyGamma = isSpectrum && Mathf.Abs(_responseExponent - 1f) > 1e-4f;
 
+                var trace = csoundSpectrum ? _fftResultCache : _scopeActive ? _scopeWindow : _samples;
                 float xStep   = count > 1 ? _displaySize.x / (count - 1) : 0f;
                 float halfH   = isSpectrum ? _displaySize.y : _displaySize.y * 0.5f;
                 float clampLo = isSpectrum ? 0f : -1f;
 
+                // The scale is the gain the user set and nothing else, so a given height always
+                // means the same level. What exceeds the box is drawn on its edge.
                 for (var i = 0; i < count; i++)
                 {
-                    float boost = quadraticTilt ? 1f + i * i : 1f;
-                    float v     = _samples[i] * _amplification * boost;
-                    if (applyGamma) v = Mathf.Pow(Mathf.Max(0f, v), _responseExponent);
-                    float y     = Mathf.Clamp(v, clampLo, 1f) * halfH;
-                    _positions[i] = new Vector3(i * xStep + _offset.x, y + _offset.y, _offset.z);
+                    float boost = quadraticTilt ? 1f + (float)i * i : 1f;
+                    int index = _firstSample + i * _stride;
+                    float x = i * xStep;
+                    if (xy)
+                    {
+                        x = Mathf.Clamp(_samples[index] * gain, -1f, 1f) * _displaySize.x * 0.5f;
+                        index = i * _stride + _yChannel;
+                    }
+                    float v = trace[index] * gain * boost;
+                    if (isSpectrum) v = Mathf.Max(0f, v);
+                    if (applyGamma) v = Mathf.Pow(v, _responseExponent);
+                    float y = Mathf.Clamp(v, clampLo, 1f) * halfH;
+                    _positions[i] = new Vector3(origin.x + x, origin.y + y, origin.z);
                 }
 
                 _lr.SetPositions(_positions);
 
                 _lastDisplaySize       = _displaySize;
-                _lastOffset            = _offset;
-                _lastAmplification     = _amplification;
+                _lastOffset            = origin;
+                _lastAmplification     = gain;
                 _lastResponseExponent  = _responseExponent;
                 _lastSpectrumWeighting = _spectrumWeighting;
-                if (_mode == AudioDisplayMode.RawSamplesSpectrum) _hasDrawnFft = true;
+                _hasDrawnFft = fft;
             }
 
             OnDataUpdated?.Invoke(_samples);

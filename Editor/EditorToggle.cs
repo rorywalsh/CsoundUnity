@@ -61,4 +61,32 @@ namespace Csound.Unity
             }
         }
     }
+
+    /// <summary>A whole number kept in EditorPrefs, with the caching and the reasoning of
+    /// <see cref="EditorToggle"/>.</summary>
+    internal class EditorInt
+    {
+        private readonly string _key;
+        private readonly int _fallback;
+        private int? _cached;
+
+        /// <param name="key">The EditorPrefs key, which is shared by the whole project.</param>
+        /// <param name="fallback">What it reads as until someone sets it.</param>
+        internal EditorInt(string key, int fallback = 0)
+        {
+            _key = key;
+            _fallback = fallback;
+        }
+
+        internal int Value
+        {
+            get => _cached ?? (_cached = EditorPrefs.GetInt(_key, _fallback)).Value;
+            set
+            {
+                if (_cached == value) return;
+                _cached = value;
+                EditorPrefs.SetInt(_key, value);
+            }
+        }
+    }
 }
