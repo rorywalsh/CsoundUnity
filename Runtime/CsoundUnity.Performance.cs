@@ -422,7 +422,6 @@ namespace Csound.Unity
                 foreach (var publisher in _publishedAudioChannels.Values) publisher.Clear();
                 _publishedAudioChannels.Clear();
                 _outputBufferPublisher.Clear();
-                _outputBufferCursor = 0;
                 foreach (var name in new List<string>(namedAudioChannelTempBufferDict.Keys))
                     namedAudioChannelTempBufferDict[name] = new MYFLT[_ksmps];
             });

@@ -98,6 +98,7 @@ namespace Csound.Unity
             var entry = CsoundChildRegistry.GetEntry(InstanceId);
             if (entry == null || !entry.IsReady)
             {
+                entry?.Child?.ClearOutput();
                 for (var f = 0; f < totalFrames; f++)
                     for (var ch = 0; ch < buffer.channelCount; ch++)
                         buffer[ch, f] = 0f;
@@ -107,6 +108,7 @@ namespace Csound.Unity
             var channelNames = System.Threading.Volatile.Read(ref entry.ChannelNames);
             if (channelNames == null || channelNames.Length == 0)
             {
+                entry.Child?.ClearOutput();
                 buffer.Clear();
                 return totalFrames;
             }
@@ -137,7 +139,7 @@ namespace Csound.Unity
             // Filled alongside the output below rather than from the snapshots: what an observer
             // wants is the block as it leaves, with inv0dbfs and the fade already applied.
             var outputChannels = buffer.channelCount;
-            var scratch = hasChild && child.updateOutputBuffer
+            var scratch = hasChild && child.BeginOutputCapture()
                 ? child.GetOutputScratch(totalFrames * outputChannels)
                 : null;
 

@@ -726,7 +726,7 @@ namespace Csound.Unity
         /// <summary>
         /// When true, the full Csound output buffer (all <c>nchnls</c> channels) is copied
         /// into <see cref="OutputBuffer"/> each DSP block, making it available to visualisers
-        /// and external audio routing.  Off by default to avoid the per-block copy overhead.
+        /// and main-thread analysis. Off by default to avoid the per-block copy overhead.
         /// </summary>
         [HideInInspector] public bool updateOutputBuffer = false;
 
@@ -1027,46 +1027,24 @@ namespace Csound.Unity
         /// </summary>
         public string CurrentPresetName => _currentPresetName;
 
-        /// <summary>
-        /// The most recently completed DSP output buffer. Contains interleaved samples for all
-        /// Csound output channels when <see cref="updateOutputBuffer"/> is true; otherwise the
-        /// array holds the single-channel Unity output.
-        /// <para>
-        /// Reading this property pulls the latest block published by the audio thread, so the
-        /// returned array is always a complete block and never one being rewritten underneath
-        /// the caller. When no new block has been produced since the last read the previous
-        /// contents are returned unchanged, so polling faster than the DSP rate is free. Read
-        /// it from the main thread.
-        /// </para>
-        /// </summary>
-        public float[] OutputBuffer
-        {
-            get
-            {
-                var length = _outputBufferPublisher.Length;
-                if (length <= 0) return outputBuffer;
+        /// <summary>Latest complete block of all Csound spout channels normalized by 0dbfs before Unity mapping and startup fade.
+        /// Read once on the main thread to obtain matching samples and format. The block is
+        /// invalid while capture is off or awaiting data. Slow readers can skip blocks.</summary>
+        public AudioOutputBlock OutputBlock => _outputCache.Get(_outputBufferPublisher, updateOutputBuffer);
 
-                if (outputBuffer == null || outputBuffer.Length != length)
-                {
-                    outputBuffer = new float[length];
-                    _outputBufferCursor = 0;
-                }
+        /// <summary>Borrowed interleaved samples from <see cref="OutputBlock"/>, or an empty array.
+        /// Read on the main thread. Copy before modifying or retaining across reads.</summary>
+        public float[] OutputBuffer => OutputBlock.Samples ?? System.Array.Empty<float>();
 
-                _outputBufferPublisher.Read(outputBuffer, length, ref _outputBufferCursor);
-                return outputBuffer;
-            }
-        }
+        /// <summary>Channel count of the block <see cref="OutputBlock"/> or <see cref="OutputBuffer"/>
+        /// handed back last, or one before the first of them is read. Reading this takes no new
+        /// block, so samples read just before it still describe the same one, and
+        /// <see cref="OutputBlock"/> hands back both at once.</summary>
+        public int OutputChannels => System.Math.Max(1, _outputCache.Current.Channels);
 
-        /// <summary>
-        /// Number of audio channels interleaved in <see cref="OutputBuffer"/> (equals Csound's
-        /// <c>nchnls</c> when <see cref="updateOutputBuffer"/> is true), or 1 before the first
-        /// block has been published.
-        /// <para>
-        /// Read straight from the published block rather than cached when the buffer is fetched,
-        /// so that reading this before <see cref="OutputBuffer"/> cannot hand back a stale count.
-        /// </para>
-        /// </summary>
-        public int OutputChannels => _outputBufferPublisher.Channels;
+        /// <summary>The publisher's version of the block <see cref="OutputBlock"/> handed back
+        /// last, for a reader that keeps a history and needs to know what it missed.</summary>
+        internal int OutputVersion => _outputCache.Version;
 
         #endregion PUBLIC_FIELDS
 
@@ -1668,7 +1646,7 @@ namespace Csound.Unity
         private readonly CsoundSharedBuffer _outputBufferPublisher = new CsoundSharedBuffer();
 
         /// <summary>Main-thread read cursor into <see cref="_outputBufferPublisher"/>.</summary>
-        private int _outputBufferCursor;
+        private readonly OutputBlockCache _outputCache = new OutputBlockCache();
 
         /// <summary>
         /// Reusable block of silence published in place of the channel contents whenever this
@@ -1691,13 +1669,7 @@ namespace Csound.Unity
         private Coroutine _monitorPerformanceCoroutine;
         int bufferSize, numBuffers;
 
-        /// <summary>
-        /// Main-thread copy handed out by <see cref="OutputBuffer"/>. Refilled from
-        /// <see cref="_outputBufferPublisher"/> on access; never touched by the audio thread.
-        /// </summary>
-        private float[] outputBuffer;
-        // Full Csound output buffer: interleaved, sized frames * nchnls (all Csound channels, not just Unity's stereo).
-        // Rebuilt in ProcessBlock when updateOutputBuffer is true.
+        // Interleaved scratch shared by the three render paths.
         private float[] _csoundOutBuffer;
 
         internal const string GLOBAL_TAG = "(GLOBAL)";
@@ -1726,7 +1698,6 @@ namespace Csound.Unity
             ResetRunState();
 
             AudioSettings.GetDSPBufferSize(out bufferSize, out numBuffers);
-            outputBuffer = new float[bufferSize];
 
             Debug.Log($"CsoundUnity v{packageVersion} Awake, AudioSettings.bufferSize: {bufferSize} numBuffers: {numBuffers}");
 
@@ -2098,7 +2069,6 @@ namespace Csound.Unity
             foreach (var published in _publishedAudioChannels.Values) published.Clear();
             _publishedAudioChannels.Clear();
             _outputBufferPublisher.Clear();
-            _outputBufferCursor = 0;
 
             while (_pendingAudioChannelCommands.TryDequeue(out _)) { }
             namedAudioChannelDataDict.Clear();
@@ -2544,16 +2514,8 @@ namespace Csound.Unity
         void OnAudioFilterRead(float[] data, int channels)
         {
 #if UNITY_6000_0_OR_NEWER && (!UNITY_WEBGL || UNITY_EDITOR)
-            // When IAudioGenerator path is active, CsoundRealtime.Process() already produced the
-            // audio — do NOT run ProcessBlock (that would call PerformKsmps a second time on the
-            // same bridge). However, Unity still calls OnAudioFilterRead with the generator output
-            // in 'data', so we use this opportunity to fill outputBuffer (waveform analysers) and
-            // namedAudioChannelDataDict is already filled by the ksmps callbacks in the registry.
-            if (_audioPath == AudioPath.IAudioGenerator)
-            {
-                UpdateOutputBuffer(data, channels);
-                return;
-            }
+            // The generator already performed Csound and captured the spout in its segment callback.
+            if (_audioPath == AudioPath.IAudioGenerator) return;
             // RootOutput drives PerformKsmps via EndProcessing — skip OnAudioFilterRead entirely.
             if (_audioPath == AudioPath.RootOutput)
                 return;
@@ -2677,13 +2639,7 @@ namespace Csound.Unity
                         _clipSpinBuffer = new float[needed];
                 }
 
-                // Ensure the full-channel output buffer is correctly sized (frames * nchnls).
-                if (updateOutputBuffer)
-                {
-                    var needed = frames * nchnls;
-                    if (_csoundOutBuffer == null || _csoundOutBuffer.Length != needed)
-                        _csoundOutBuffer = new float[needed];
-                }
+                var captureOutput = BeginOutputCapture(frames, nchnls);
 
                 for (int i = 0, frame = 0; i < samples.Length; i += numChannels, frame++, ksmpsIndex++)
                 {
@@ -2821,12 +2777,14 @@ namespace Csound.Unity
                         }
                     }
 
-                    // Capture ALL Csound output channels (up to nchnls) into the full-channel buffer
-                    // for visualisations and future audio routing. Only when needed and performance is running.
-                    if (updateOutputBuffer && !silenced && _csoundOutBuffer != null)
+                    if (captureOutput)
                     {
                         for (int ch = 0; ch < nchnls; ch++)
-                            _csoundOutBuffer[frame * nchnls + ch] = (float)GetOutputSample((int)ksmpsIndex, ch) * inv0dbfs;
+                        {
+                            _csoundOutBuffer[frame * nchnls + ch] = silenced
+                                ? 0f
+                                : (float)GetOutputSample((int)ksmpsIndex, ch) * inv0dbfs;
+                        }
                     }
 
                     // Auto-populate spout named channels (main_out_0, main_out_1, ...) so that any
@@ -2866,8 +2824,7 @@ namespace Csound.Unity
                 // routed destinations and monitors see.
                 PublishAudioChannels(frames, silent: IsSilenced);
 
-                if (updateOutputBuffer && _csoundOutBuffer != null)
-                    UpdateOutputBuffer(_csoundOutBuffer, nchnls);
+                if (captureOutput) _outputBufferPublisher.Publish(_csoundOutBuffer, _csoundOutBuffer.Length, nchnls);
             }
             else
             {
@@ -3176,16 +3133,20 @@ namespace Csound.Unity
             }
         }
 
-        /// <summary>
-        /// Publishes <paramref name="samples"/> to the snapshot buffer exposed as <see cref="OutputBuffer"/>.
-        /// <paramref name="numChannels"/> should reflect the actual Csound <c>nchnls</c> so that all
-        /// output channels (not just Unity's stereo pair) are available to visualisers and audio routing.
-        /// No-op when <see cref="updateOutputBuffer"/> is false.
-        /// </summary>
-        private void UpdateOutputBuffer(float[] samples, int numChannels)
+        // Latch the request for the entire DSP callback, including any leading partial k-period.
+        private bool BeginOutputCapture(int frames, int channels)
         {
-            if (!updateOutputBuffer || samples == null) return;
-            _outputBufferPublisher.Publish(samples, samples.Length, numChannels);
+            if (!System.Threading.Volatile.Read(ref updateOutputBuffer))
+            {
+                if (_outputBufferPublisher.Length > 0) _outputBufferPublisher.Clear();
+                return false;
+            }
+            var length = frames * channels;
+            if (_csoundOutBuffer == null || _csoundOutBuffer.Length != length)
+            {
+                _csoundOutBuffer = new float[length];
+            }
+            return true;
         }
 
         /// <summary>
@@ -3415,7 +3376,9 @@ namespace Csound.Unity
         /// </summary>
         void OnDisable()
         {
-            _activeAndEnabled = false;   // before the early return: it applies whether or not we quit
+            _activeAndEnabled = false;
+            _outputBufferPublisher.Clear();
+            foreach (var publisher in _publishedAudioChannels.Values) publisher.Clear();
             if (!_quitting)
             {
                 // A normal disable, and from here Unity stops calling the filter: pause the carrier,

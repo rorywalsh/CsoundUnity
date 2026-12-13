@@ -340,6 +340,7 @@ namespace Csound.Unity
                         _availableAudioChannels.Remove(cmd.Name);
                         namedAudioChannelDataDict.Remove(cmd.Name);
                         namedAudioChannelTempBufferDict.Remove(cmd.Name);
+                        if (_publishedAudioChannels.TryGetValue(cmd.Name, out var publisher)) publisher.Clear();
                         break;
 
                     case AudioChannelCommandKind.Resize:

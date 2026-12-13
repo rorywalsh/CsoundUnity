@@ -24,7 +24,7 @@ namespace Csound.Unity
     /// <remarks>
     /// <para>
     /// Obtain one from <see cref="CsoundUnity.GetAudioChannelReader"/>. Each reader keeps its own
-    /// position in the stream, so several readers on the same channel all see every block: a meter,
+    /// position in the stream, so each reader can take the latest block independently: a meter,
     /// a visualiser and a gameplay script do not take blocks away from one another.
     /// </para>
     /// <para>
@@ -119,6 +119,14 @@ namespace Csound.Unity
 
             var copied = buffer.Read(destination, destination.Length, ref _cursor, out var dropped);
             return dropped ? -1 : copied;
+        }
+
+        // A display needs the complete block even if the device changes size between
+        // checking Length and copying. Keep its main-thread cache out of the audio path.
+        internal AudioOutputBlock ReadForDisplay(OutputBlockCache cache)
+        {
+            var publisher = Buffer;
+            return publisher == null ? default : cache.Get(publisher, true);
         }
 
         private CsoundSharedBuffer Buffer =>

@@ -15,6 +15,135 @@ namespace Csound.Unity.Tests
         private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
         [Test]
+        public void Output_cache_tracks_format_even_when_sample_count_does_not_change()
+        {
+            var publisher = new CsoundSharedBuffer();
+            var cache = new OutputBlockCache();
+            var samples = new float[] { 1, 2, 3, 4 };
+            Assert.That(cache.Get(publisher, true).IsValid, Is.False);
+            publisher.Publish(samples, 4, 2);
+            var stereo = cache.Get(publisher, true);
+            Assert.That(stereo.Frames, Is.EqualTo(2));
+            publisher.Publish(samples, 4, 4);
+            var quad = cache.Get(publisher, true);
+            Assert.That(quad.Frames, Is.EqualTo(1));
+            Assert.That(quad.Channels, Is.EqualTo(4));
+            Assert.That(quad.Samples, Is.SameAs(stereo.Samples));
+            publisher.Clear();
+            Assert.That(cache.Get(publisher, true).IsValid, Is.False);
+        }
+
+        [Test]
+        public void OutputChannels_describes_the_last_read_not_the_latest_publication()
+        {
+            var obj = new GameObject();
+            obj.SetActive(false);
+            try
+            {
+                var component = obj.AddComponent<CsoundUnity>();
+                component.updateOutputBuffer = true;
+                var publisher = (CsoundSharedBuffer)typeof(CsoundUnity)
+                    .GetField("_outputBufferPublisher", Fields).GetValue(component);
+                publisher.Publish(new float[] { 1, 2 }, 2, 2);
+                Assert.That(component.OutputBlock.Channels, Is.EqualTo(2));
+
+                var quad = new float[] { 3, 4, 5, 6 };
+                publisher.Publish(quad, 4, 4);
+                Assert.That(component.OutputChannels, Is.EqualTo(2));
+                var samples = component.OutputBuffer;
+                Assert.That(component.OutputChannels, Is.EqualTo(4));
+                Assert.That(samples, Is.EqualTo(quad));
+
+                // A callback between getters must not advance the cache or overwrite samples.
+                publisher.Publish(new float[] { 7, 8, 9, 10 }, 4, 2);
+                Assert.That(component.OutputChannels, Is.EqualTo(4));
+                Assert.That(samples, Is.EqualTo(quad));
+                Assert.That(component.OutputBlock.Channels, Is.EqualTo(2));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(obj);
+            }
+        }
+
+        [Test]
+        public void Disabling_source_clears_display_and_route_until_next_publication()
+        {
+            var obj = new GameObject();
+            obj.SetActive(false);
+            var source = obj.AddComponent<CsoundUnity>();
+            var destination = new GameObject();
+            destination.SetActive(false);
+            var sink = destination.AddComponent<CsoundUnity>();
+            try
+            {
+                Set(source, "initialized", true);
+                var reader = source.GetAudioChannelReader("bus");
+                var cache = new OutputBlockCache();
+                var publish = Bind<Action<int, bool>>(source, "PublishAudioChannels");
+                var mix = Bind<Action<int, AudioInputRoute[]>>(sink, "PrecomputeRouteMix");
+                var routes = new[] { new AudioInputRoute { source = source, sourceChannelName = "bus" } };
+                var data = new double[] { 0.5, 0.5 };
+                source.namedAudioChannelDataDict["bus"] = data;
+                publish(data.Length, false);
+                mix(0, routes);
+                var output = (float[])typeof(CsoundUnity).GetField("_routePreMixBuffer", Fields).GetValue(sink);
+                Assert.Greater(output[1], 0f);
+                Assert.IsTrue(reader.ReadForDisplay(cache).IsValid);
+
+                Bind<Action>(source, "OnDisable")();
+                mix(0, routes);
+                Assert.Zero(output[1]);
+                Assert.IsFalse(reader.ReadForDisplay(cache).IsValid);
+
+                Bind<Action>(source, "OnEnable")();
+                Assert.IsFalse(reader.ReadForDisplay(cache).IsValid);
+                data[1] = -0.25;
+                publish(data.Length, false);
+                mix(0, routes);
+                Assert.Less(output[1], 0f);
+                Assert.AreEqual(-0.25f, reader.ReadForDisplay(cache).Samples[1]);
+            }
+            finally
+            {
+                Set(source, "initialized", false);
+                UnityEngine.Object.DestroyImmediate(destination);
+                UnityEngine.Object.DestroyImmediate(obj);
+            }
+        }
+
+        [Test]
+        public void Display_reader_switches_channels_at_equal_versions_and_clears_removed_channels()
+        {
+            var obj = new GameObject();
+            obj.SetActive(false);
+            try
+            {
+                var component = obj.AddComponent<CsoundUnity>();
+                var cache = new OutputBlockCache();
+                var main = component.GetAudioChannelReader("main_out_0");
+                var named = component.GetAudioChannelReader("bus");
+                component.namedAudioChannelDataDict["main_out_0"] = new double[] { 0.5, -0.5 };
+                component.namedAudioChannelDataDict["bus"] = new double[] { 10, 20 };
+                var publish = Bind<Action<int, bool>>(component, "PublishAudioChannels");
+                publish(2, false);
+
+                Assert.That(component.updateOutputBuffer, Is.False);
+                Assert.That(main.ReadForDisplay(cache).Samples, Is.EqualTo(new[] { 0.5f, -0.5f }));
+                Assert.That(named.ReadForDisplay(cache).Samples, Is.EqualTo(new[] { 10f, 20f }));
+                publish(1, false);
+                Assert.That(named.ReadForDisplay(cache).Samples, Is.EqualTo(new[] { 10f }));
+                component.RemoveAudioChannel("bus");
+                Bind<Action>(component, "UpdateAvailableAudioChannels")();
+                Assert.That(named.ReadForDisplay(cache).IsValid, Is.False);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(obj);
+            }
+        }
+
+        [Test]
         public void The_first_reader_receives_the_next_completed_channel_block()
         {
             var obj = new GameObject();
@@ -108,7 +237,6 @@ namespace Csound.Unity.Tests
                             break;
                         case AudioPath.IAudioGenerator:
                             generator.Process(default, default, buffer, default);
-                            filter(samples, 2);
                             break;
                         case AudioPath.RootOutput:
                             root.EndProcessing(default, default, buffer);
@@ -128,7 +256,17 @@ namespace Csound.Unity.Tests
                             Assert.That(copy[f], Is.EqualTo(samples[2 * f + 1]), $"named block {block}, frame {f}");
                     }
 
-                    Assert.That(component.OutputBuffer, Is.EqualTo(samples));
+                    var output = component.OutputBlock;
+                    Assert.That(output.IsValid, Is.True);
+                    Assert.That(output.Channels, Is.EqualTo(2));
+                    Assert.That(output.Frames, Is.EqualTo(frames));
+                    Assert.That(output.Samples, Is.EqualTo(samples));
+                    Assert.That(component.OutputBuffer, Is.SameAs(output.Samples));
+                    if (path == AudioPath.IAudioGenerator)
+                    {
+                        filter(new float[frames], 1);
+                        Assert.That(component.OutputBlock.Samples, Is.EqualTo(samples));
+                    }
                     foreach (float sample in samples) peak = Mathf.Max(peak, Mathf.Abs(sample));
                 }
                 Assert.That(peak, Is.GreaterThan(0.1f));

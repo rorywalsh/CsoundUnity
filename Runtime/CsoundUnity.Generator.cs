@@ -443,6 +443,8 @@ namespace Csound.Unity
             _dspSw.Restart();
         }
 
+        private bool _captureGeneratorOutput;
+
         /// <summary>Copies the part of the current k-period consumed by this Unity callback.
         /// A leading segment can belong to a period performed during the previous callback.</summary>
         private void CaptureOutputSegment(int frameOffset, int periodOffset, int count, int blockFrames,
@@ -472,10 +474,9 @@ namespace Csound.Unity
             }
 
             bool silent = IsSilenced;
-            bool captureMonitor = _audioPath == AudioPath.RootOutput && updateOutputBuffer;
             int channels = _spoutChannelNames.Length;
-            if (captureMonitor && (_csoundOutBuffer == null || _csoundOutBuffer.Length != blockFrames * channels))
-                _csoundOutBuffer = new float[blockFrames * channels];
+            if (frameOffset == 0) _captureGeneratorOutput = BeginOutputCapture(blockFrames, channels);
+            bool captureMonitor = _captureGeneratorOutput;
 
             if (!silent)
             {
@@ -516,7 +517,7 @@ namespace Csound.Unity
             if (frameOffset + count == blockFrames)
             {
                 PublishAudioChannels(blockFrames, silent);
-                if (captureMonitor) UpdateOutputBuffer(_csoundOutBuffer, channels);
+                if (captureMonitor) _outputBufferPublisher.Publish(_csoundOutBuffer, _csoundOutBuffer.Length, channels);
             }
 
             if (newPeriod && ShouldPerform) OnCsoundPerformKsmps?.Invoke();

@@ -109,52 +109,33 @@ namespace Csound.Unity
         /// </summary>
         [HideInInspector] public bool updateOutputBuffer = false;
 
-        /// <summary>
-        /// The most recently completed block this component put out, interleaved across the
-        /// AudioSource's output channels.
+        /// <summary>Latest complete block of the child output after gain and startup fade.
+        /// Read once on the main thread to obtain matching samples and format. The block is
+        /// invalid while capture is off or awaiting data. Slow readers can skip blocks.
         /// <para>
-        /// These are the samples as they leave, in Unity's ±1 range, with the 0dbfs normalisation and
-        /// the startup fade already applied, so a MONO component hands back the same signal on every
-        /// output channel. Reading this property pulls the
-        /// latest published block, so it is always complete; when nothing new has been produced
-        /// the previous contents are returned unchanged, making it free to poll faster than the
-        /// DSP rate. Read it from the main thread.
-        /// </para>
-        /// <para>
-        /// This is what a visualiser wants. <see cref="namedAudioChannelData"/> holds the other
-        /// end of the same block — the parent's channel data, per channel and still in Csound
-        /// units, so a csd that leaves 0dbfs at its 32768 default fills it with values three
-        /// orders of magnitude outside what a ±1 view can draw. It is also written on the audio
-        /// thread with no synchronisation, so a main-thread reader can catch it half rewritten.
-        /// Nothing audible depends on it — the audio path never reads it back.
+        /// This is what a visualiser wants. <see cref="namedAudioChannelData"/> holds the parent's
+        /// channel data for the same block, per channel and still in Csound units, so a csd that
+        /// leaves 0dbfs at its 32768 default fills it with values three orders of magnitude outside
+        /// what a ±1 view can draw. It is also written on the audio thread with no synchronisation,
+        /// so a main-thread reader can catch it half rewritten.
         /// </para>
         /// </summary>
-        public float[] OutputBuffer
-        {
-            get
-            {
-                var length = _outputPublisher.Length;
-                if (length <= 0) return _outputBuffer;
+        public AudioOutputBlock OutputBlock => _outputCache.Get(_outputPublisher, updateOutputBuffer);
 
-                if (_outputBuffer == null || _outputBuffer.Length != length)
-                {
-                    _outputBuffer = new float[length];
-                    _outputBufferCursor = 0;
-                }
+        /// <summary>Borrowed interleaved samples from <see cref="OutputBlock"/>, or an empty array.
+        /// Read on the main thread. Copy before modifying or retaining across reads.</summary>
+        public float[] OutputBuffer => OutputBlock.Samples ?? System.Array.Empty<float>();
 
-                _outputPublisher.Read(_outputBuffer, length, ref _outputBufferCursor);
-                return _outputBuffer;
-            }
-        }
+        /// <summary>Channel count of the block <see cref="OutputBlock"/> or <see cref="OutputBuffer"/>
+        /// handed back last, or one before the first of them is read. This is the AudioSource's
+        /// output channel count, which is not <see cref="AudioChannelsSetting"/>: a MONO component
+        /// still puts out stereo, the same signal on both. Reading this takes no new block, so
+        /// samples read just before it still describe the same one.</summary>
+        public int OutputChannels => System.Math.Max(1, _outputCache.Current.Channels);
 
-        /// <summary>
-        /// Number of channels interleaved in <see cref="OutputBuffer"/>, or 1 before the first
-        /// block has been published. This is the AudioSource's output channel count, which is not
-        /// <see cref="AudioChannelsSetting"/>: a MONO component still puts out stereo, the same
-        /// signal on both. Read from the published block rather than cached, so reading it before
-        /// <see cref="OutputBuffer"/> cannot hand back a stale count.
-        /// </summary>
-        public int OutputChannels => _outputPublisher.Channels;
+        /// <summary>The publisher's version of the block <see cref="OutputBlock"/> handed back
+        /// last, for a reader that keeps a history and needs to know what it missed.</summary>
+        internal int OutputVersion => _outputCache.Version;
 
         #endregion PUBLIC_FIELDS
 
@@ -213,8 +194,7 @@ namespace Csound.Unity
         private float[] _publishScratch = System.Array.Empty<float>();
 
         /// <summary>Main-thread copy handed out by <see cref="OutputBuffer"/>, and its cursor.</summary>
-        private float[] _outputBuffer;
-        private int _outputBufferCursor;
+        private readonly OutputBlockCache _outputCache = new OutputBlockCache();
 
         /// <summary>
         /// Output frames elapsed since this component started producing, counted by the
@@ -374,6 +354,7 @@ namespace Csound.Unity
             {
                 // The parent is gone — destroyed, or never wired up. Nothing will write this block,
                 // so the carrier underneath it must not be passed through.
+                ClearOutput();
                 SilenceIfCarrier(data);
                 return;
             }
@@ -406,6 +387,7 @@ namespace Csound.Unity
         /// </summary>
         private void OnDisable()
         {
+            _outputPublisher.Clear();
             SetCarrierPaused(true);
 #if UNITY_6000_0_OR_NEWER
             OnDisableGenerator();
@@ -619,6 +601,18 @@ namespace Csound.Unity
             return _publishScratch;
         }
 
+        internal void ClearOutput()
+        {
+            if (_outputPublisher.Length > 0) _outputPublisher.Clear();
+        }
+
+        internal bool BeginOutputCapture()
+        {
+            if (System.Threading.Volatile.Read(ref updateOutputBuffer)) return true;
+            ClearOutput();
+            return false;
+        }
+
         /// <summary>
         /// Publishes the finished output block for <see cref="OutputBuffer"/>.
         /// <para>
@@ -634,7 +628,7 @@ namespace Csound.Unity
         /// <param name="channels">Interleaved channel count.</param>
         internal void PublishOutput(float[] interleaved, int samples, int channels)
         {
-            if (!updateOutputBuffer || interleaved == null || samples <= 0 || channels <= 0) return;
+            if (interleaved == null || samples <= 0 || channels <= 0) return;
             _outputPublisher.Publish(interleaved, samples, channels);
         }
 
@@ -847,9 +841,11 @@ namespace Csound.Unity
 
         void ProcessBlock(float[] samples, int numChannels, CsoundUnity parent)
         {
+            var capture = BeginOutputCapture();
             var channelsSnapshot = _availableChannelsSnapshot;
             if (channelsSnapshot == null || channelsSnapshot.Length < 1 || !parent.IsInitialized)
             {
+                ClearOutput();
                 SilenceIfCarrier(samples);
                 return;
             }
@@ -858,6 +854,7 @@ namespace Csound.Unity
             var z = zerodbfs;
             if (z <= 0)
             {
+                ClearOutput();
                 SilenceIfCarrier(samples);
                 return;
             }
@@ -954,7 +951,7 @@ namespace Csound.Unity
 
             // The finished block, straight from the buffer we just wrote — no second copy of the
             // scaling to drift out of step with this one.
-            PublishOutput(samples, samples.Length, numChannels);
+            if (capture) PublishOutput(samples, samples.Length, numChannels);
         }
 
         #endregion Private Helpers

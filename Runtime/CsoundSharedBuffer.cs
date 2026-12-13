@@ -20,6 +20,77 @@ using System.Threading;
 
 namespace Csound.Unity
 {
+    /// <summary>A main-thread view of a complete interleaved DSP block.</summary>
+    public readonly struct AudioOutputBlock
+    {
+        /// <summary>Borrowed samples at frame * Channels + channel. Treat as read-only and
+        /// copy before retaining across reads or passing to another thread.</summary>
+        public readonly float[] Samples;
+        /// <summary>Number of frames per channel.</summary>
+        public readonly int Frames;
+        /// <summary>Number of channels in each frame.</summary>
+        public readonly int Channels;
+        /// <summary>Whether this view contains a complete block, including valid silence.</summary>
+        public bool IsValid => Frames > 0;
+
+        internal AudioOutputBlock(float[] samples, int channels)
+        {
+            Samples = samples;
+            Channels = channels;
+            Frames = samples.Length / channels;
+        }
+    }
+
+    // Only the main thread touches the cache. A rejected copy may overwrite scratch,
+    // but all observers can still use the last successfully validated block.
+    internal sealed class OutputBlockCache
+    {
+        private float[] _scratch;
+        private int _cursor;
+        private int _generation;
+        private AudioOutputBlock _block;
+        private CsoundSharedBuffer _publisher;
+
+        /// <summary>The publisher's version of the block handed back last. Versions run one after
+        /// another, so a reader that keeps a history tells a block that carries on from the one
+        /// before it from a block that skipped what was in between.</summary>
+        internal int Version => _cursor;
+
+        /// <summary>The block handed back last, so a second property can describe it without
+        /// taking the next one and leaving the caller's samples behind.</summary>
+        internal AudioOutputBlock Current => _block;
+
+        internal AudioOutputBlock Get(CsoundSharedBuffer publisher, bool enabled)
+        {
+            var generation = publisher.Generation;
+            // Channel publishers can restart at the same version as the previous source.
+            if (publisher != _publisher || generation != _generation)
+            {
+                _publisher = publisher;
+                _cursor = 0;
+                _generation = generation;
+                _block = default;
+            }
+            if (!enabled || publisher.Length == 0)
+            {
+                _block = default;
+                return _block;
+            }
+
+            if (publisher.TryReadBlock(ref _scratch, ref _cursor, out var channels))
+            {
+                var samples = _block.Samples;
+                if (samples == null || samples.Length != _scratch.Length)
+                {
+                    samples = new float[_scratch.Length];
+                }
+                Array.Copy(_scratch, samples, samples.Length);
+                _block = new AudioOutputBlock(samples, channels);
+            }
+            return generation == publisher.Generation ? _block : default;
+        }
+    }
+
     /// <summary>
     /// Wait-free, single-producer / multiple-consumer snapshot buffer used to hand blocks of
     /// audio from the thread that produces them to any number of threads that observe them.
@@ -82,6 +153,7 @@ namespace Csound.Unity
         /// block size is changing cannot read past the end of what was actually written.
         /// </summary>
         private readonly int[] _slotLengths = new int[Slots];
+        private readonly int[] _slotChannels = new int[Slots];
 
         /// <summary>Slot the producer will fill next. Producer-only, never read by consumers.</summary>
         private int _writeSlot;
@@ -91,6 +163,8 @@ namespace Csound.Unity
 
         /// <summary>Monotonic block counter. Starts at 0, so the first published block is 1.</summary>
         private int _version;
+        private int _generation;
+        internal int Generation => Volatile.Read(ref _generation);
 
         /// <summary>Number of valid samples in the most recently published block.</summary>
         private int _publishedLength;
@@ -182,8 +256,20 @@ namespace Csound.Unity
         /// </param>
         internal int Read(float[] destination, int length, ref int cursor, out bool dropped)
         {
+            return ReadCore(ref destination, length, ref cursor, false, out dropped, out _);
+        }
+
+        internal bool TryReadBlock(ref float[] scratch, ref int cursor, out int channels)
+        {
+            return ReadCore(ref scratch, 0, ref cursor, true, out _, out channels) > 0;
+        }
+
+        private int ReadCore(ref float[] destination, int length, ref int cursor, bool wholeBlock,
+            out bool dropped, out int channels)
+        {
+            channels = 0;
             dropped = false;
-            if (destination == null || length <= 0) return 0;
+            if (!wholeBlock && (destination == null || length <= 0)) return 0;
 
             var slotIndex = Volatile.Read(ref _publishedSlot);
             if (slotIndex < 0) return 0;
@@ -195,6 +281,16 @@ namespace Csound.Unity
             if (slot == null) return 0;
 
             var available = Volatile.Read(ref _slotLengths[slotIndex]);
+            if (wholeBlock)
+            {
+                channels = Volatile.Read(ref _slotChannels[slotIndex]);
+                if (channels <= 0 || available <= 0 || available > slot.Length || available % channels != 0) return 0;
+                if (destination == null || destination.Length != available)
+                {
+                    destination = new float[available];
+                }
+                length = available;
+            }
             var toCopy = Math.Min(Math.Min(length, available), slot.Length);
             if (toCopy <= 0) return 0;
 
@@ -228,6 +324,7 @@ namespace Csound.Unity
         {
             Volatile.Write(ref _publishedLength, 0);
             Volatile.Write(ref _publishedSlot, -1);
+            Interlocked.Increment(ref _generation);
         }
 
         /// <summary>
@@ -270,6 +367,7 @@ namespace Csound.Unity
 
             Volatile.Write(ref _publishedLength, length);
             Volatile.Write(ref _publishedChannels, channels < 1 ? 1 : channels);
+            Volatile.Write(ref _slotChannels[_writeSlot], _publishedChannels);
             Volatile.Write(ref _slotLengths[_writeSlot], length);
             Volatile.Write(ref _slotVersions[_writeSlot], version);
             Volatile.Write(ref _publishedSlot, _writeSlot);
