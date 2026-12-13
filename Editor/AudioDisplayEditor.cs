@@ -36,8 +36,8 @@ namespace Csound.Unity
         private static readonly GUIContent[] FftLabels = System.Array.ConvertAll(FftSizes, n => new GUIContent(n == 0 ? "Auto" : n.ToString()));
         private static readonly GUIContent[] ScopeLabels =
             System.Array.ConvertAll(AudioMonitorGUI.ScopeFrameSizes, n => new GUIContent(n.ToString()));
-        private static readonly GUIContent SourceLabel = new GUIContent("Source");
-        private static readonly GUIContent ViewLabel = new GUIContent("View");
+        private static readonly GUIContent RawViewLabel =
+            new GUIContent("View", "Waveform plots the samples themselves, Spectrum their magnitudes.");
         private static readonly GUIContent GainLabel = new GUIContent("Display gain", "Visual gain only. Peaks outside the display are drawn at the edges. The scale stays fixed.");
         private GUIContent[] _outputs;
         private SerializedObject _sourceSettings;
@@ -66,7 +66,7 @@ namespace Csound.Unity
             const int raw = (int)AudioDisplayMode.RawSamples;
             // Keep the two serialized raw modes behind one source and an independent view.
             var sourceRect = EditorGUILayout.GetControlRect();
-            var sourceLabel = EditorGUI.BeginProperty(sourceRect, SourceLabel, mode);
+            var sourceLabel = EditorGUI.BeginProperty(sourceRect, new GUIContent("Source", mode.tooltip), mode);
             EditorGUI.BeginChangeCheck();
             int choice = EditorGUI.Popup(sourceRect, sourceLabel, Mathf.Min(mode.intValue, raw), Sources);
             if (EditorGUI.EndChangeCheck()) mode.intValue = choice;
@@ -83,7 +83,7 @@ namespace Csound.Unity
             if (choice == raw)
             {
                 EditorGUI.BeginChangeCheck();
-                int selected = EditorGUILayout.Popup(ViewLabel, mode.intValue - raw, RawViews);
+                int selected = EditorGUILayout.Popup(RawViewLabel, mode.intValue - raw, RawViews);
                 if (EditorGUI.EndChangeCheck()) mode.intValue = raw + selected;
             }
 
@@ -105,7 +105,7 @@ namespace Csound.Unity
                 DrawCsound();
                 var view = serializedObject.FindProperty("_channelSpectrum");
                 var rect = EditorGUILayout.GetControlRect();
-                var label = EditorGUI.BeginProperty(rect, ViewLabel, view);
+                var label = EditorGUI.BeginProperty(rect, new GUIContent("View", view.tooltip), view);
                 EditorGUI.BeginChangeCheck();
                 int selected = EditorGUI.Popup(rect, label, view.boolValue ? 1 : 0, RawViews);
                 if (EditorGUI.EndChangeCheck()) view.boolValue = selected == 1;
@@ -113,7 +113,7 @@ namespace Csound.Unity
                 mixedView = view.hasMultipleDifferentValues;
                 spectrum = !mixedView && view.boolValue;
                 var channel = serializedObject.FindProperty("_csoundAudioChannel");
-                EditorGUILayout.PropertyField(channel, new GUIContent("Channel"));
+                EditorGUILayout.PropertyField(channel, new GUIContent("Channel", channel.tooltip));
                 if (string.IsNullOrWhiteSpace(channel.stringValue))
                     EditorGUILayout.HelpBox("Enter a published channel name or main_out_0 for the first output.", MessageType.Warning);
                 else
@@ -123,7 +123,7 @@ namespace Csound.Unity
             {
                 EditorGUILayout.LabelField("View", "Spectrum");
                 var audio = serializedObject.FindProperty("_source");
-                EditorGUILayout.PropertyField(audio, new GUIContent("Audio Source"));
+                EditorGUILayout.PropertyField(audio, new GUIContent("Audio Source", audio.tooltip));
                 if (!serializedObject.isEditingMultipleObjects && !audio.objectReferenceValue && (Application.isPlaying || !((AudioDisplay)target).GetComponent<AudioSource>()))
                     EditorGUILayout.HelpBox("Assign an AudioSource to analyse.", MessageType.Warning);
                 EditorGUILayout.HelpBox("Reads the clip before audio filters. For generated audio choose Csound Output.", MessageType.Info);
@@ -213,7 +213,7 @@ namespace Csound.Unity
         private SerializedProperty DrawCsound()
         {
             var property = serializedObject.FindProperty("_csoundUnity");
-            EditorGUILayout.PropertyField(property, new GUIContent("CsoundUnity"));
+            EditorGUILayout.PropertyField(property, new GUIContent("CsoundUnity", property.tooltip));
             _captureSources.Clear();
             bool missing = false;
             if (property.hasMultipleDifferentValues)
@@ -250,7 +250,7 @@ namespace Csound.Unity
                 }
             }
             var view = serializedObject.FindProperty("_outputView");
-            EditorGUILayout.PropertyField(view, ViewLabel);
+            EditorGUILayout.PropertyField(view, new GUIContent("View", view.tooltip));
             if (view.hasMultipleDifferentValues) return;
             var selected = (AudioDisplay.OutputView)view.intValue;
             if (selected == AudioDisplay.OutputView.RawInterleaved)
@@ -289,7 +289,7 @@ namespace Csound.Unity
             }
             bool valid = (uint)index.intValue < (uint)channels;
             var rect = EditorGUILayout.GetControlRect();
-            var content = EditorGUI.BeginProperty(rect, new GUIContent(label), index);
+            var content = EditorGUI.BeginProperty(rect, new GUIContent(label, index.tooltip), index);
             EditorGUI.BeginChangeCheck();
             int choice = EditorGUI.Popup(rect, content, valid ? index.intValue : -1, _outputs);
             if (EditorGUI.EndChangeCheck()) index.intValue = choice;

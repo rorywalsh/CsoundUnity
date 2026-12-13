@@ -138,18 +138,19 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
         #region Serialized fields
 
-        [Tooltip("Selects the audio source and whether to display waveform or frequency spectrum. " +
-            "See AudioDisplayMode for details on each option.")]
+        [Tooltip("Where the samples come from. Csound Output takes the whole interleaved block, " +
+            "Csound Audio Channel one published channel, Unity Audio Source and Unity Audio " +
+            "Listener the Unity spectrum, and Raw Samples what a script passes to SetSamples.")]
         [SerializeField] AudioDisplayMode _mode = AudioDisplayMode.AudioListener;
 
-        [Tooltip("AudioSource to analyse (AudioSource mode only). " +
+        [Tooltip("AudioSource to analyse, for the Unity Audio Source option. " +
             "Leave empty to use the AudioSource on this GameObject.")]
         [SerializeField] AudioSource _source;
 
-        [Tooltip("CsoundUnity instance to read from (CsoundUnityOutput and CsoundUnityAudioChannel modes).")]
+        [Tooltip("CsoundUnity instance to read from, for the two Csound options.")]
         [SerializeField] CsoundUnity _csoundUnity;
 
-        [Tooltip("How the interleaved block is projected onto the line (CsoundUnityOutput mode).")]
+        [Tooltip("How the interleaved block is projected onto the line.")]
         [SerializeField] OutputView _outputView;
 
         [Tooltip("Zero-based Csound output channel to draw, and the X axis of a Lissajous.")]
@@ -199,9 +200,10 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         [Range(0.1f, 4f)]
         [SerializeField] float _responseExponent = 1f;
 
-        [Tooltip("LineRenderer width applied to the entire line.")]
+        [Tooltip("Line Renderer width, applied to the entire line.")]
         [SerializeField] float _lineWidth = 0.05f;
 
+        [Tooltip("Draws the published channel as a spectrum instead of a waveform.")]
         [SerializeField] bool _channelSpectrum;
 
         [Tooltip("Auto uses the largest power of two in one complete DSP block. Smaller sizes use the newest frames.")]
