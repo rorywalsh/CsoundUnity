@@ -236,14 +236,11 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         int _fftChannel;
         string _fftChannelName;
         float[] _fftResultCache;  // per-instance copy of the spectrum — avoids sharing FFTUtils' static buffer
-        float[] _scopeTrace, _scopeTrigger, _scopeWindow;
-        int _scopeWrite, _scopeFilled, _scopeVersion = int.MinValue, _scopeChannels;
-        int _scopeTraceChannel = -1, _scopeTriggerChannel = -1;
-        CsoundUnity _scopeSource;
+        float[] _scopeHistory, _scopeWindow;
         bool _scopeActive;
 
-        /// <summary>History the oscilloscope searches for a rising edge, in frames.</summary>
-        const int ScopeRingFrames = 4096;
+        /// <summary>Past audio the oscilloscope asks the publisher to keep, in frames.</summary>
+        const int ScopeHistoryFrames = 4096;
 
 
         int _fftFrameCounter;
@@ -363,80 +360,42 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         }
 
         /// <summary>
-        /// Appends the block to the scope history, then draws a fixed span starting at the newest
-        /// rising zero crossing the history holds, or at its newest frames when it holds none.
+        /// Draws the span the component asks for, starting at the newest rising zero crossing in
+        /// the publisher's continuous history, or at its newest frames when it holds none.
         /// </summary>
         /// <remarks>
-        /// A period longer than the search window has no rising edge inside it, and the trace then
-        /// free runs. The window is the run of blocks that reached this component one after
-        /// another, so it grows when frames come faster than the audio produces blocks, and holds
-        /// one block when they do not.
+        /// The history is written where the audio is produced, so it has no gaps whatever the
+        /// frame rate is: 4096 frames reach back about 85 ms, and a rising edge is in there for
+        /// anything from roughly 13 Hz up. A period longer than that has none, and the trace then
+        /// free runs.
         /// </remarks>
         bool PrepareScope(AudioOutputBlock block)
         {
-            int ring = ScopeRingFrames;
-            // Half the block stays out of the trace, because the trigger needs signal before the
-            // span it draws and one block is all a frame is sure to be handed.
-            int display = Math.Min(Mathf.Clamp(_scopeFrames, 16, ring / 2), Math.Max(1, block.Frames / 2));
-            if (_scopeSource != _csoundUnity || _scopeTraceChannel != _channelIndex
-                || _scopeTriggerChannel != _triggerChannel || _scopeChannels != block.Channels
-                || _scopeTrace == null || _scopeTrace.Length != ring)
-            {
-                _scopeSource = _csoundUnity;
-                _scopeTraceChannel = _channelIndex;
-                _scopeTriggerChannel = _triggerChannel;
-                _scopeChannels = block.Channels;
-                if (_scopeTrace == null || _scopeTrace.Length != ring)
-                {
-                    _scopeTrace = new float[ring];
-                    _scopeTrigger = new float[ring];
-                }
-                _scopeWrite = 0;
-                _scopeFilled = 0;
-                _scopeVersion = int.MinValue;
-            }
+            var publisher = _csoundUnity.OutputPublisher;
+            publisher.RequestHistory(ScopeHistoryFrames);
 
-            // OutputBlock hands back the newest block there is, so a frame slower than the audio
-            // never sees the ones in between. Only blocks that follow one another are one run of
-            // signal, and a run is what the trigger may search: joining two that do not meet would
-            // draw a jump nothing ever played.
-            int version = _csoundUnity.OutputVersion;
-            if (version != _scopeVersion)
-            {
-                if (version != _scopeVersion + 1)
-                {
-                    _scopeWrite = 0;
-                    _scopeFilled = 0;
-                }
-                _scopeVersion = version;
-                int first = Math.Max(0, block.Frames - ring);
-                for (int frame = first; frame < block.Frames; frame++)
-                {
-                    int sample = frame * block.Channels;
-                    _scopeTrace[_scopeWrite] = block.Samples[sample + _channelIndex];
-                    _scopeTrigger[_scopeWrite] = block.Samples[sample + _triggerChannel];
-                    _scopeWrite = (_scopeWrite + 1) % ring;
-                }
-                _scopeFilled = Math.Min(ring, _scopeFilled + block.Frames - first);
-            }
-            if (_scopeFilled < display) return false;
+            var size = ScopeHistoryFrames * block.Channels;
+            if (_scopeHistory == null || _scopeHistory.Length != size) _scopeHistory = new float[size];
+            var available = Math.Min(ScopeHistoryFrames, publisher.HistoryAvailable);
+            var frames = publisher.ReadHistory(_scopeHistory, available, out var channels);
+            if (frames < 2 || channels != block.Channels) return false;
 
-            int start = (_scopeWrite - display + ring) % ring;
-            for (int k = 1; k < _scopeFilled - display; k++)
+            // The trigger needs signal before the span it draws, so the span gives way to what
+            // the history holds while it fills.
+            var display = Math.Min(Mathf.Clamp(_scopeFrames, 16, ScopeHistoryFrames / 2), frames - 1);
+            var start = frames - display;
+            for (var frame = start; frame > 0; frame--)
             {
-                int rising = (_scopeWrite - display - k + 2 * ring) % ring;
-                int before = (rising - 1 + ring) % ring;
-                if (_scopeTrigger[before] < 0f && _scopeTrigger[rising] >= 0f)
+                if (_scopeHistory[(frame - 1) * channels + _triggerChannel] < 0f
+                    && _scopeHistory[frame * channels + _triggerChannel] >= 0f)
                 {
-                    start = rising;
+                    start = frame;
                     break;
                 }
             }
 
             if (_scopeWindow == null || _scopeWindow.Length != display) _scopeWindow = new float[display];
-            int head = Math.Min(display, ring - start);
-            Array.Copy(_scopeTrace, start, _scopeWindow, 0, head);
-            if (head < display) Array.Copy(_scopeTrace, 0, _scopeWindow, head, display - head);
+            for (var i = 0; i < display; i++) _scopeWindow[i] = _scopeHistory[(start + i) * channels + _channelIndex];
             _firstSample = 0;
             _stride = 1;
             _pointCount = display;
@@ -447,7 +406,6 @@ namespace Csound.Unity.Utilities.MonoBehaviours
         void ClearDisplay()
         {
             _hasDrawnFft = false;
-            _scopeFilled = 0;
             _samples = Array.Empty<float>();
             _lr.positionCount = 0;
         }

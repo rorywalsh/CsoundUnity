@@ -2785,7 +2785,7 @@ namespace Csound.Unity
         {
             if (!_audioMonitor.DrawControls(m_updateOutputBuffer, false)) return;
             var block = csoundUnity.OutputBlock;
-            _audioMonitor.Draw(block.Samples, block.Channels, csoundUnity.OutputVersion);
+            _audioMonitor.Draw(block.Samples, block.Channels, csoundUnity.OutputPublisher);
         }
 
         public override bool RequiresConstantRepaint()

@@ -284,6 +284,81 @@ namespace Csound.Unity.Tests
         private static void Set(CsoundUnity component, string field, object value)
             => typeof(CsoundUnity).GetField(field, Fields).SetValue(component, value);
 
+        [Test]
+        public void History_runs_on_across_the_blocks_a_reader_never_saw()
+        {
+            var publisher = new CsoundSharedBuffer();
+            publisher.RequestHistory(1024);
+
+            // A ramp of one per frame, published in blocks and read by nobody in between: what
+            // comes back has to be the signal, not the blocks that happened to be looked at.
+            var sample = 0f;
+            for (var block = 0; block < 8; block++)
+            {
+                var data = new float[64];
+                for (var frame = 0; frame < data.Length; frame++) data[frame] = sample++;
+                publisher.Publish(data, data.Length);
+            }
+
+            var taken = new float[512];
+            Assert.That(publisher.ReadHistory(taken, 512, out var channels), Is.EqualTo(512));
+            Assert.That(channels, Is.EqualTo(1));
+            Assert.That(taken[511], Is.EqualTo(511f));
+            for (var i = 1; i < taken.Length; i++) Assert.That(taken[i] - taken[i - 1], Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void History_keeps_the_newest_frames_and_nothing_older()
+        {
+            var publisher = new CsoundSharedBuffer();
+            publisher.RequestHistory(128);
+
+            var sample = 0f;
+            for (var block = 0; block < 10; block++)
+            {
+                var data = new float[64];
+                for (var frame = 0; frame < data.Length; frame++) data[frame] = sample++;
+                publisher.Publish(data, data.Length);
+            }
+
+            // Ten blocks went through a ring that holds two.
+            var taken = new float[128];
+            Assert.That(publisher.ReadHistory(taken, 256, out _), Is.EqualTo(128));
+            Assert.That(taken[0], Is.EqualTo(512f));
+            Assert.That(taken[127], Is.EqualTo(639f));
+        }
+
+        [Test]
+        public void History_is_kept_only_once_a_consumer_asks_for_it()
+        {
+            var publisher = new CsoundSharedBuffer();
+            var data = new float[64];
+            publisher.Publish(data, data.Length);
+            Assert.That(publisher.HistoryAvailable, Is.EqualTo(0));
+            Assert.That(publisher.ReadHistory(new float[64], 64, out _), Is.EqualTo(0));
+
+            publisher.RequestHistory(256);
+            Assert.That(publisher.HistoryAvailable, Is.EqualTo(0));
+            publisher.Publish(data, data.Length);
+            Assert.That(publisher.HistoryAvailable, Is.EqualTo(64));
+        }
+
+        [Test]
+        public void History_follows_the_channel_count_of_what_is_published()
+        {
+            var publisher = new CsoundSharedBuffer();
+            publisher.RequestHistory(64);
+            publisher.Publish(new float[] { 1, 2, 3, 4 }, 4, 2);
+            Assert.That(publisher.ReadHistory(new float[4], 2, out var stereo), Is.EqualTo(2));
+            Assert.That(stereo, Is.EqualTo(2));
+
+            // A format change starts the history again rather than mixing two layouts.
+            publisher.Publish(new float[] { 1, 2, 3, 4 }, 4, 4);
+            Assert.That(publisher.HistoryAvailable, Is.EqualTo(1));
+            Assert.That(publisher.ReadHistory(new float[4], 1, out var quad), Is.EqualTo(1));
+            Assert.That(quad, Is.EqualTo(4));
+        }
+
         private static T Bind<T>(CsoundUnity component, string method) where T : Delegate
             => (T)Delegate.CreateDelegate(typeof(T), component, typeof(CsoundUnity).GetMethod(method, Fields));
     }

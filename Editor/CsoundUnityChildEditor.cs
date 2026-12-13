@@ -170,7 +170,7 @@ namespace Csound.Unity
             {
                 var child = (CsoundUnityChild)target;
                 var block = child.OutputBlock;
-                _audioMonitor.Draw(block.Samples, block.Channels, child.OutputVersion);
+                _audioMonitor.Draw(block.Samples, block.Channels, child.OutputPublisher);
             }
         }
 

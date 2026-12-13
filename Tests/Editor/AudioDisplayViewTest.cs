@@ -183,9 +183,10 @@ namespace Csound.Unity.Tests
                     Draw(AudioDisplayMode.CsoundUnityOutput, true);
                 }
 
-                // Half a block is drawn and the other half is the least the trigger can search,
-                // and the window starts within one sample of the crossing and climbs from there.
-                Assert.AreEqual(frames / 2, _line.positionCount);
+                // The span asked for is drawn whatever the block is, because the history the
+                // publisher keeps is longer than both, and it starts within one sample of the
+                // crossing and climbs from there.
+                Assert.AreEqual(512, _line.positionCount);
                 Assert.AreEqual(4.04f, _line.GetPosition(0).y, 0.06f);
                 Assert.Greater(_line.GetPosition(1).y, _line.GetPosition(0).y);
                 Assert.Greater(_line.GetPosition(8).y, _line.GetPosition(1).y);

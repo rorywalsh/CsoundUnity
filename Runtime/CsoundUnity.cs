@@ -1042,9 +1042,9 @@ namespace Csound.Unity
         /// <see cref="OutputBlock"/> hands back both at once.</summary>
         public int OutputChannels => System.Math.Max(1, _outputCache.Current.Channels);
 
-        /// <summary>The publisher's version of the block <see cref="OutputBlock"/> handed back
-        /// last, for a reader that keeps a history and needs to know what it missed.</summary>
-        internal int OutputVersion => _outputCache.Version;
+        /// <summary>The buffer <see cref="OutputBlock"/> reads from, for a consumer that needs
+        /// its continuous history rather than one block.</summary>
+        internal CsoundSharedBuffer OutputPublisher => _outputBufferPublisher;
 
         #endregion PUBLIC_FIELDS
 

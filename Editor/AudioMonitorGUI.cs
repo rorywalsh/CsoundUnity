@@ -210,14 +210,13 @@ namespace Csound.Unity
 
         #region Oscilloscope state
 
-        private float[][] _oscBuffer;
-        private int       _oscWritePos;
+        private float[] _oscHistory;
+        private int       _oscHistoryFrames;
         private const int OscBufSize     = 4096;
         private static readonly EditorInt _oscFrames = new EditorInt("CsoundUnity.AudioMonitor.OscFrames", 512);
         internal static readonly int[] ScopeFrameSizes = { 128, 256, 512, 1024, 2048 };
         private static readonly string[] ScopeFrameLabels = Array.ConvertAll(ScopeFrameSizes, n => n.ToString());
 
-        private int _oscVersion = int.MinValue, _oscFilled;
 
         #endregion
 
@@ -255,11 +254,12 @@ namespace Csound.Unity
             return false;
         }
 
-        public void Draw(float[] buffer, int numChannels, int version)
+        /// <param name="scope">The buffer the oscilloscope takes its continuous history from.</param>
+        public void Draw(float[] buffer, int numChannels, CsoundSharedBuffer scope)
         {
             if (buffer == null || buffer.Length == 0)
             {
-                _oscBuffer = null;
+                _oscHistoryFrames = 0;
                 EditorGUILayout.HelpBox("Waiting for audio...", MessageType.Info);
                 return;
             }
@@ -281,31 +281,26 @@ namespace Csound.Unity
 
             const float rowH = 80f;
             bool isRepaint = Event.current.type == EventType.Repaint;
-            // Half the block stays out of the trace, because the trigger needs signal before the
-            // span it draws and one repaint is all a block is sure to last.
-            int oscDisplay = Mathf.Min(Mathf.Clamp(_oscFrames.Value, 16, OscBufSize / 2),
-                                       Mathf.Max(1, framesInBuf / 2));
 
-            // Fill oscilloscope circular buffer once per visual frame only when Oscilloscope is enabled.
-            if (isRepaint && ShowOscilloscope && version != _oscVersion)
+            // A repaint sees the newest block and none of those in between, so the oscilloscope
+            // takes the history the publisher keeps as it produces: that one has no gaps, and a
+            // period longer than a block still has an edge to lock on.
+            if (isRepaint && ShowOscilloscope && scope != null)
             {
-                EnsureOscBuffer(nCh);
-                // A repaint sees the newest block, not every block: joining two that do not follow
-                // one another would draw a jump nothing ever played, so the history starts again.
-                if (version != _oscVersion + 1)
+                scope.RequestHistory(OscBufSize);
+                if (_oscHistory == null || _oscHistory.Length != OscBufSize * nCh)
                 {
-                    _oscWritePos = 0;
-                    _oscFilled = 0;
+                    _oscHistory = new float[OscBufSize * nCh];
                 }
-                _oscVersion = version;
-                for (int f = 0; f < framesInBuf; f++)
-                {
-                    for (int c = 0; c < nCh; c++)
-                        _oscBuffer[c][_oscWritePos] = buffer[f * nCh + c];
-                    _oscWritePos = (_oscWritePos + 1) % OscBufSize;
-                }
-                _oscFilled = Mathf.Min(OscBufSize, _oscFilled + framesInBuf);
+                _oscHistoryFrames = scope.ReadHistory(_oscHistory, Mathf.Min(OscBufSize, scope.HistoryAvailable),
+                                                      out var historyChannels);
+                if (historyChannels != nCh) _oscHistoryFrames = 0;
             }
+
+            // The trigger needs signal before the span it draws, so the span gives way to what the
+            // history holds while it fills.
+            int oscDisplay = Mathf.Min(Mathf.Clamp(_oscFrames.Value, 16, OscBufSize / 2),
+                                       Mathf.Max(1, _oscHistoryFrames - 1));
 
             // Lissajous and Oscilloscope — each in its own column (square → zoom slider → selectors).
             // Trace selection is independent of the trigger channel.
@@ -416,7 +411,7 @@ namespace Csound.Unity
                     }
                 }
 
-                if (ShowOscilloscope && isRepaint)
+                if (ShowOscilloscope && isRepaint && _oscHistoryFrames > 1)
                 {
                     EditorGUI.DrawRect(oscRect, BgCol);
                     var cx = oscRect.x + oscRect.width  * 0.5f;
@@ -424,16 +419,14 @@ namespace Csound.Unity
                     EditorGUI.DrawRect(new Rect(oscRect.x, cy, oscRect.width, 1), crossCol);
                     EditorGUI.DrawRect(new Rect(cx, oscRect.y, 1, oscRect.height), crossCol);
 
-                    // Find trigger: most recent rising zero-crossing in the search window
-                    var triggerPos = (_oscWritePos - oscDisplay + OscBufSize) % OscBufSize;
-                    var maxSearch  = _oscFilled - oscDisplay;
-                    for (int k = 1; k < maxSearch; k++)
+                    // Find trigger: most recent rising zero-crossing in the history
+                    var triggerPos = _oscHistoryFrames - oscDisplay;
+                    for (int frame = triggerPos; frame > 0; frame--)
                     {
-                        var i0 = (_oscWritePos - oscDisplay - k - 1 + 2 * OscBufSize) % OscBufSize;
-                        var i1 = (_oscWritePos - oscDisplay - k     + 2 * OscBufSize) % OscBufSize;
-                        if (_oscBuffer[_oscChannel][i0] < 0f && _oscBuffer[_oscChannel][i1] >= 0f)
+                        if (_oscHistory[(frame - 1) * nCh + _oscChannel] < 0f
+                            && _oscHistory[frame * nCh + _oscChannel] >= 0f)
                         {
-                            triggerPos = i1;
+                            triggerPos = frame;
                             break;
                         }
                     }
@@ -450,11 +443,9 @@ namespace Csound.Unity
                     {
                         if (_oscTrace != 0 && c != _oscTrace - 1) continue;
                         Handles.color = ChannelColor(c, nCh);
-                        var chBuf = _oscBuffer[c];
                         for (int i = 0; i < oscDisplay; i++)
                         {
-                            var idx = (triggerPos + i) % OscBufSize;
-                            float s = Mathf.Clamp(chBuf[idx] * _oscZoom, -1f, 1f);
+                            float s = Mathf.Clamp(_oscHistory[(triggerPos + i) * nCh + c] * _oscZoom, -1f, 1f);
                             _oscPoints[i] = new Vector3(oscRect.x + i * segW, cy - s * halfOscH);
                         }
                         Handles.DrawPolyLine(_oscPoints);
@@ -778,13 +769,6 @@ namespace Csound.Unity
             return names;
         }
 
-        private void EnsureOscBuffer(int nCh)
-        {
-            if (_oscBuffer != null && _oscBuffer.Length == nCh && _oscBuffer[0].Length == OscBufSize) return;
-            _oscBuffer = new float[nCh][];
-            for (var c = 0; c < nCh; c++) _oscBuffer[c] = new float[OscBufSize];
-            _oscWritePos = 0;
-        }
 
         private void EnsureFftCaches(int size, int nCh)
         {

@@ -84,11 +84,10 @@ A triggered oscilloscope that stabilises the waveform display. Unlike the Wavefo
 - The **zoom slider** below the square controls amplitude zoom (1×–20×)
 - **Trace** overlays all channels by default. Pick a channel to isolate it.
 - **Trigger** selects the rising zero crossing independently. For example, trigger on L while inspecting R.
-- **Frames** sets at most how much signal the trace covers, from 128 to 2048 samples, 512 by
-  default. Half a DSP block is the ceiling, because the trigger needs signal before the span it
-  draws. A repaint is handed the newest block, not every block, so the span searched for the edge
-  is the run of blocks that arrived one after another: it grows when the inspector repaints faster
-  than Csound produces blocks, and it is one block when it does not.
+- **Frames** sets how much signal the trace covers, from 128 to 2048 samples, 512 by default.
+  The oscilloscope reads 4096 frames of history kept as the audio is produced, about 85 ms at
+  48 kHz, so the span it draws does not depend on the DSP block or on how often the inspector
+  repaints, and the edge is searched in whatever that history holds beyond the span.
 
 ---
 
@@ -139,12 +138,10 @@ monitors. The view selects how the line is drawn. Channel indices start at zero.
 
 - **Spectrum** analyses only the selected channel.
 - **Waveform** plots one selected channel across the full block.
-- **Oscilloscope** plots at most **Frames** samples, 512 by default, and never more than half a
-  DSP block. It draws from the newest rising zero crossing of the trigger channel within the run of
-  blocks that reached the component one after another. A frame slower than the audio misses blocks,
-  and what it misses is not drawn: the trace holds one block of signal, so a period longer than
-  that half block leaves no edge to lock on and the trace free runs. With no crossing in that span it plots the newest frames. That
-  history is what holds a low tone still, down to about 13 Hz. For several traces at once, give
+- **Oscilloscope** plots **Frames** samples, 512 by default, from the newest rising zero crossing
+  of the trigger channel. It reads the same 4096 frames of history the inspector does, written as
+  the audio is produced rather than collected one block per frame, so a tone down to about 13 Hz
+  has an edge in there and holds still. With no crossing it plots the newest frames. For several traces at once, give
   each display the **Csound Audio Channel** source with `main_out_0`, `main_out_1` and so on:
   each one then reads the stream at its own position.
 - **Lissajous** plots the selected X and Y channels from each frame. **Offset** is the centre.

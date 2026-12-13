@@ -198,6 +198,7 @@ namespace Csound.Unity
 
             var slot = BeginWrite(_writeSlot, length);
             Array.Copy(source, slot, length);
+            AppendHistory(slot, length, channels < 1 ? 1 : channels);
             Commit(length, channels);
         }
 
@@ -215,6 +216,7 @@ namespace Csound.Unity
 
             var slot = BeginWrite(_writeSlot, length);
             for (var i = 0; i < length; i++) slot[i] = (float)source[i];
+            AppendHistory(slot, length, channels < 1 ? 1 : channels);
             Commit(length, channels);
         }
 
@@ -337,6 +339,104 @@ namespace Csound.Unity
         /// the block it took was written over, which an unchanged stamp would hide.
         /// </para>
         /// </summary>
+        private float[] _history;
+        private int _historyFrames, _historyChannels, _historyWrite, _historyTotal, _historyRequest;
+
+        /// <summary>
+        /// Asks the publisher to keep the last <paramref name="frames"/> frames as one continuous
+        /// run, from the next block on.
+        /// </summary>
+        /// <remarks>
+        /// A consumer reading block by block receives whatever is published when it looks, so a
+        /// consumer slower than the producer has gaps where the blocks it missed should be. What
+        /// needs more signal than one block, such as an oscilloscope looking for an edge before
+        /// the span it draws, reads this instead.
+        /// </remarks>
+        /// <param name="frames">Frames to keep. The largest request wins.</param>
+        internal void RequestHistory(int frames)
+        {
+            if (frames > _historyRequest) Volatile.Write(ref _historyRequest, frames);
+        }
+
+        /// <summary>Frames the history holds, up to the capacity asked for.</summary>
+        internal int HistoryAvailable
+        {
+            get
+            {
+                var capacity = Volatile.Read(ref _historyFrames);
+                var total = (uint)Volatile.Read(ref _historyTotal);
+                return capacity < 1 ? 0 : (int)Math.Min(total, (uint)capacity);
+            }
+        }
+
+        /// <summary>
+        /// Copies the newest <paramref name="frames"/> frames of the history into
+        /// <paramref name="destination"/>, oldest first and interleaved.
+        /// </summary>
+        /// <param name="destination">Where to copy. Must hold frames * channels samples.</param>
+        /// <param name="frames">How many frames to take, at most the capacity kept.</param>
+        /// <param name="channels">Channels the history holds.</param>
+        /// <returns>The frames copied, or 0 when the history is shorter than that, or when the
+        /// producer overwrote what was being copied.</returns>
+        internal int ReadHistory(float[] destination, int frames, out int channels)
+        {
+            var ring = Volatile.Read(ref _history);
+            channels = Volatile.Read(ref _historyChannels);
+            var capacity = Volatile.Read(ref _historyFrames);
+            if (ring == null || channels < 1 || capacity < 1 || frames < 1) return 0;
+            if (frames > capacity) frames = capacity;
+            if (destination == null || destination.Length < frames * channels) return 0;
+
+            for (var attempt = 0; attempt < 2; attempt++)
+            {
+                // Unsigned, so the count going round still gives a position and a distance.
+                var total = (uint)Volatile.Read(ref _historyTotal);
+                if (total < (uint)frames) return 0;
+                var end = (int)(total % (uint)capacity);
+                var start = (end - frames + capacity) % capacity;
+                var head = Math.Min(frames, capacity - start);
+                Array.Copy(ring, start * channels, destination, 0, head * channels);
+                if (head < frames) Array.Copy(ring, 0, destination, head * channels, (frames - head) * channels);
+
+                // As in ReadCore: the barrier is what makes the check below a check on this copy.
+                Thread.MemoryBarrier();
+
+                // The producer has to write this much more before it reaches what was copied.
+                if ((uint)Volatile.Read(ref _historyTotal) - total <= (uint)(capacity - frames)) return frames;
+            }
+            return 0;
+        }
+
+        private void AppendHistory(float[] source, int length, int channels)
+        {
+            var request = Volatile.Read(ref _historyRequest);
+            if (request < 1) return;
+            if (_history == null || _historyFrames != request || _historyChannels != channels)
+            {
+                _historyWrite = 0;
+                Volatile.Write(ref _historyTotal, 0);
+                Volatile.Write(ref _historyFrames, request);
+                Volatile.Write(ref _historyChannels, channels);
+                Volatile.Write(ref _history, new float[request * channels]);
+            }
+
+            // A block longer than the ring leaves only its newest frames.
+            var from = Math.Max(0, length / channels - _historyFrames);
+            var written = length / channels - from;
+            for (var remaining = written; remaining > 0; )
+            {
+                var run = Math.Min(remaining, _historyFrames - _historyWrite);
+                Array.Copy(source, from * channels, _history, _historyWrite * channels, run * channels);
+                _historyWrite = (_historyWrite + run) % _historyFrames;
+                from += run;
+                remaining -= run;
+            }
+
+            // The samples have to be in place before the count that makes them readable.
+            Thread.MemoryBarrier();
+            Volatile.Write(ref _historyTotal, _historyTotal + written);
+        }
+
         private float[] BeginWrite(int index, int length)
         {
             Volatile.Write(ref _slotVersions[index], 0);
