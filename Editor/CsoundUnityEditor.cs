@@ -166,8 +166,6 @@ namespace Csound.Unity
         void OnEnable()
         {
             csoundUnity = (CsoundUnity)target;
-            if (++s_playModeSubscribers == 1)
-                EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
             // Poll for background-scan results every editor frame.
             // This is the ONLY safe way to react to background-thread work:
             // modifying EditorApplication.update from a non-main thread is not
@@ -269,8 +267,6 @@ namespace Csound.Unity
         {
             CsoundFileWatcher.OnCsdChanged -= OnWatcherCsdChanged;
             _audioMonitor.Dispose();
-            if (s_playModeSubscribers > 0 && --s_playModeSubscribers == 0)
-                EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
             EditorApplication.projectChanged -= OnProjectChanged;
             EditorApplication.update -= CheckForPendingScan;
             EditorApplication.update -= WaitOneFrameToUpdatePresets;
@@ -285,53 +281,6 @@ namespace Csound.Unity
         #endregion
 
         private void OnProjectChanged() => _presetsInitialized = false;
-
-        #region Play mode state / selection guard
-
-        // MissingReferenceException in DrawEditorSmallHeader → DoInspectorTitlebar
-        // → behaviour.get_enabled() occurs when Domain Reload is ENABLED (the default).
-        // During the domain reload Unity tears down and rebuilds the C# layer. There is
-        // a brief repaint window after the old objects are invalidated but before the
-        // new editor instances are ready; the inspector renders the component header for
-        // the now-destroyed CsoundUnity and crashes.
-        //
-        // With Domain Reload DISABLED the transition is handled differently and the
-        // crash does not occur.
-        //
-        // MITIGATION: temporarily clear the inspector selection at ExitingEdit/PlayMode
-        // so no stale header is rendered during the destruction window.  The selection
-        // is restored once the new objects are live (Entered*).
-        //
-        private static UnityEngine.Object[] s_savedSelection;
-        private static int s_playModeSubscribers;
-
-        private static void OnPlayModeStateChanged(PlayModeStateChange state)
-        {
-            switch (state)
-            {
-                case PlayModeStateChange.ExitingEditMode:
-                case PlayModeStateChange.ExitingPlayMode:
-                    // Clear selection before objects are destroyed so the inspector
-                    // has nothing stale to render during the transition window.
-                    s_savedSelection  = Selection.objects;
-                    Selection.objects = System.Array.Empty<UnityEngine.Object>();
-                    ActiveEditorTracker.sharedTracker.ForceRebuild();
-                    break;
-
-                case PlayModeStateChange.EnteredPlayMode:
-                case PlayModeStateChange.EnteredEditMode:
-                    // New objects are live — restore the selection.
-                    ActiveEditorTracker.sharedTracker.ForceRebuild();
-                    if (s_savedSelection != null)
-                    {
-                        Selection.objects = s_savedSelection;
-                        s_savedSelection  = null;
-                    }
-                    break;
-            }
-        }
-
-        #endregion
 
         #region Inspector GUI
 
@@ -3358,5 +3307,104 @@ namespace Csound.Unity
         }
 
         #endregion UI Layout
+    }
+
+    /// <summary>
+    /// Keeps the inspector from drawing a component header for an object that a play mode
+    /// transition has already destroyed.
+    /// </summary>
+    /// <remarks>
+    /// Leaving play mode reloads the scene, and entering it reloads the scene and the C# domain
+    /// unless the project opts out of either. Both ways the objects are invalidated before the
+    /// inspector rebuilds its tracker, and in that repaint window drawing a component titlebar
+    /// reads <c>Behaviour.enabled</c> on a destroyed object. Clearing the selection first leaves
+    /// the tracker nothing stale to draw, and it comes back once the new objects are live.
+    /// Only a selection that holds a <see cref="CsoundUnity"/> or a <see cref="CsoundUnityChild"/>
+    /// is touched: those inspectors keep repainting across the transition, and a project that does
+    /// not use Csound in the scene it is playing should not see its selection move. The selection
+    /// travels as <see cref="GlobalObjectId"/> in <see cref="SessionState"/>, which outlives the
+    /// domain reload that a static field does not.
+    /// </remarks>
+    [InitializeOnLoad]
+    internal static class CsoundUnityPlayModeSelectionGuard
+    {
+        private const string SavedSelectionKey = "CsoundUnity.PlayModeSelectionGuard.Selection";
+
+        static CsoundUnityPlayModeSelectionGuard()
+        {
+            EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
+            EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
+        }
+
+        private static void OnPlayModeStateChanged(PlayModeStateChange state)
+        {
+            switch (state)
+            {
+                case PlayModeStateChange.ExitingEditMode:
+                case PlayModeStateChange.ExitingPlayMode:
+                    StashSelection();
+                    break;
+
+                case PlayModeStateChange.EnteredPlayMode:
+                case PlayModeStateChange.EnteredEditMode:
+                    RestoreSelection();
+                    break;
+            }
+        }
+
+        private static void StashSelection()
+        {
+            var selection = Selection.objects;
+            if (!HoldsCsoundUnity(selection)) return;
+            var ids = new GlobalObjectId[selection.Length];
+            GlobalObjectId.GetGlobalObjectIdsSlow(selection, ids);
+            var parts = new string[ids.Length];
+            for (var i = 0; i < ids.Length; i++)
+            {
+                parts[i] = ids[i].ToString();
+            }
+            SessionState.SetString(SavedSelectionKey, string.Join("\n", parts));
+            Selection.objects = System.Array.Empty<UnityEngine.Object>();
+            ActiveEditorTracker.sharedTracker.ForceRebuild();
+        }
+
+        private static void RestoreSelection()
+        {
+            var saved = SessionState.GetString(SavedSelectionKey, string.Empty);
+            if (string.IsNullOrEmpty(saved)) return;
+            SessionState.EraseString(SavedSelectionKey);
+            var parts = saved.Split('\n');
+            var ids = new List<GlobalObjectId>(parts.Length);
+            foreach (var part in parts)
+            {
+                if (GlobalObjectId.TryParse(part, out var id)) ids.Add(id);
+            }
+            if (ids.Count == 0) return;
+            var resolved = new UnityEngine.Object[ids.Count];
+            GlobalObjectId.GlobalObjectIdentifiersToObjectsSlow(ids.ToArray(), resolved);
+            // An object the transition did not bring back, such as one the scene created while
+            // playing, would put the header right back on a destroyed target.
+            var alive = new List<UnityEngine.Object>(resolved.Length);
+            foreach (var o in resolved)
+            {
+                if (o != null) alive.Add(o);
+            }
+            if (alive.Count == 0) return;
+            ActiveEditorTracker.sharedTracker.ForceRebuild();
+            Selection.objects = alive.ToArray();
+        }
+
+        private static bool HoldsCsoundUnity(UnityEngine.Object[] selection)
+        {
+            foreach (var o in selection)
+            {
+                var go = o as GameObject;
+                if (go == null && o is Component component) go = component.gameObject;
+                if (go == null) continue;
+                if (go.GetComponent<CsoundUnity>() != null) return true;
+                if (go.GetComponent<CsoundUnityChild>() != null) return true;
+            }
+            return false;
+        }
     }
 }

@@ -28,6 +28,7 @@
 - [Fix] JSON export and clipboard operations destroy temporary preset objects
 - [Fix] `CsoundFileWatcher` avoids reload race conditions
 - [Change] Inspectors, Audio Monitor, and Timelines editors reduce per-frame overhead and throttle Play Mode repaints
+- [Change] (alpha) A play mode transition with a CsoundUnity selected puts the inspector selection aside and back, so no component header is drawn for an object the transition destroyed
 
 ## [4.0.0-alpha.3] - 2026-11-28
 
