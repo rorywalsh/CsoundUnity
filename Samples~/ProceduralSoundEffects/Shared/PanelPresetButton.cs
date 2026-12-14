@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+using System;
 using UnityEngine;
 
 namespace Csound.Unity.Samples.ProceduralSoundEffects
@@ -12,7 +13,11 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
     {
         [SerializeField] private Color _selectedColor = new Color(0.55f, 0.94f, 0.93f);
 
-        private GUIStyle _style;
+        // PanelPresetButton lives on a prefab asset, which survives across Editor reloads and
+        // Play Mode transitions. Keep the cached style non-serialized and tied to the active
+        // GUISkin so a stale or empty GUIStyle (missing background / black text) is rebuilt.
+        [NonSerialized] private GUIStyle _style;
+        [NonSerialized] private GUISkin _skin;
 
         /// <summary>Draws one button and reports a click.</summary>
         /// <param name="selected">True for the preset currently loaded, which is tinted.</param>
@@ -20,7 +25,11 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
         {
             var previous = GUI.backgroundColor;
             if (selected) GUI.backgroundColor = _selectedColor;
-            _style ??= new GUIStyle(GUI.skin.button) { fontSize = 15 };
+            if (_style == null || _skin != GUI.skin || _style.normal.background == null)
+            {
+                _skin = GUI.skin;
+                _style = new GUIStyle(GUI.skin.button) { fontSize = 15 };
+            }
             var pressed = GUI.Button(rect, label, _style);
             GUI.backgroundColor = previous;
             return pressed;
