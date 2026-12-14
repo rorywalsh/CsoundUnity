@@ -2,6 +2,7 @@
 
 using System;
 using UnityEngine;
+using Csound.Unity.Samples.ProceduralSoundEffects;
 
 namespace Csound.Unity.Samples.BowDraw
 {
@@ -9,6 +10,17 @@ namespace Csound.Unity.Samples.BowDraw
     [RequireComponent(typeof(CsoundUnity))]
     public class BowDraw : MonoBehaviour
     {
+        [SerializeField] private SampleRecording _recording = new SampleRecording();
+
+        private const float ContentWidth = 720f;
+        private const float ContentHeight = 410f;
+        private const float ContentInner = 660f;
+        private const float Padding = 20f;
+        private const float Margin = 28f;
+        private const float PresetsTop = 392f;
+        private const float GridTop = 420f;
+        private const float RowHeight = 34f;
+        private const int Columns = 3;
         private const float PullTravel = 125f;
         private const float ArrowLength = 195f;
         private const float FlightEdge = 683f;
@@ -19,8 +31,13 @@ namespace Csound.Unity.Samples.BowDraw
         private static readonly Vector2 Nock = new Vector2(395f, 226f);
         private static readonly GUIContent TitleLabel = new GUIContent("Bow Draw & Release");
         private static readonly GUIContent InstructionsLabel = new GUIContent("Drag the arrow left to draw the bow. Let go to shoot.");
+        private static readonly GUIContent PresetsLabel = new GUIContent("Bows");
+
+        [SerializeField] private PanelPresetButton _presetButton;
 
         private CsoundUnity _csound;
+        private (CsoundUnityPreset Preset, GUIContent Label)[] _presets = Array.Empty<(CsoundUnityPreset, GUIContent)>();
+        private string _presetsFileName;
         private GUIStyle _title;
         private GUIStyle _label;
         private bool _dragging;
@@ -43,6 +60,7 @@ namespace Csound.Unity.Samples.BowDraw
             var motion = Mathf.Abs(_pull - _lastPull) / Mathf.Max(Time.unscaledDeltaTime, 0.001f);
             _lastPull = _pull;
             if (!Ready) return;
+            LoadPresets();
 
             if (_sentTension != _pull)
             {
@@ -56,6 +74,19 @@ namespace Csound.Unity.Samples.BowDraw
                 _csound.SetChannel("movement", movement);
                 _sentMovement = movement;
             }
+        }
+
+        private void LoadPresets()
+        {
+            var fileName = _csound.csoundFileName;
+            if (string.IsNullOrEmpty(fileName) || _presetsFileName == fileName) return;
+            _presetsFileName = fileName;
+            var presets = Array.FindAll(Resources.LoadAll<CsoundUnityPreset>("Presets"),
+                preset => preset.csoundFileName == fileName);
+            Array.Sort(presets, (left, right) =>
+                StringComparer.OrdinalIgnoreCase.Compare(left.presetName, right.presetName));
+            _presets = Array.ConvertAll(presets,
+                preset => (preset, ProceduralPanel.PresetLabel(preset.presetName)));
         }
 
         private void OnApplicationFocus(bool focused)
@@ -82,16 +113,23 @@ namespace Csound.Unity.Samples.BowDraw
                 _label = new GUIStyle(GUI.skin.label) { fontSize = 17 };
             }
 
-            var scale = Mathf.Min(Screen.width / 760f, Screen.height / 450f);
-            var origin = new Vector2((Screen.width - 720 * scale) / 2f, (Screen.height - 410 * scale) / 2f);
-            var mouse = (Event.current.mousePosition - origin) / scale;
-            var previousMatrix = GUI.matrix;
-            GUI.matrix = Matrix4x4.TRS(origin, Quaternion.identity, Vector3.one * scale);
+            var rows = _presetButton ? (_presets.Length + Columns - 1) / Columns : 0;
+            var height = rows == 0 ? ContentHeight : GridTop + rows * RowHeight + 12f;
+            if (!PanelLayout.TryBegin(ContentWidth, height, Padding, out var layout, SampleRecording.BarHeight))
+                return;
 
-            HandlePull(mouse);
-            Fill(new Rect(0, 0, 720, 410), Panel);
-            GUI.Label(new Rect(28, 22, 660, 45), TitleLabel, _title);
-            GUI.Label(new Rect(28, 76, 660, 28), InstructionsLabel, _label);
+            // The bow sits at fixed coordinates, so the panel keeps its width and takes the middle of
+            // whatever room the screen gives, instead of stretching with it.
+            var inset = (layout.Width - ContentWidth) * 0.5f;
+            GUI.matrix *= Matrix4x4.Translate(new Vector3(inset, 0f, 0f));
+
+            HandlePull(layout.Pointer - new Vector2(inset, 0f));
+            StepPreset();
+            Fill(new Rect(0, 0, ContentWidth, height), Panel);
+            _recording.Draw(ContentWidth, TitleLabel.text, _csound.CurrentPresetName);
+            ProceduralPanel.DrawPresetHeader(
+                new Rect(Margin, 22, ContentInner, 45), TitleLabel, _title, _csound.CurrentPresetName);
+            GUI.Label(new Rect(Margin, 76, ContentInner, 28), InstructionsLabel, _label);
             DrawBow();
             var drawPercent = Mathf.RoundToInt(_pull * 100f);
             if (_displayedDrawPercent != drawPercent)
@@ -102,8 +140,36 @@ namespace Csound.Unity.Samples.BowDraw
             GUI.Label(new Rect(84, 337, 500, 28), _drawLabel, _label);
             Fill(new Rect(88, 371, 544, 9), Track);
             Fill(new Rect(88, 371, 544 * _pull, 9), Cord);
+            if (rows > 0) DrawPresets();
 
-            GUI.matrix = previousMatrix;
+            layout.End(height);
+        }
+
+        /// <summary>The mouse holds the string, so the arrow keys change bow.</summary>
+        private void StepPreset()
+        {
+            var input = Event.current;
+            var step = ProceduralPanel.PresetStep(input);
+            if (step == 0 || _presets.Length == 0 || !Ready) return;
+
+            var current = Array.FindIndex(_presets, entry => entry.Preset.presetName == _csound.CurrentPresetName);
+            _csound.SetPreset(_presets[ProceduralPanel.NextPresetIndex(current, _presets.Length, step)].Preset);
+            input.Use();
+        }
+
+        private void DrawPresets()
+        {
+            GUI.Label(new Rect(Margin, PresetsTop, ContentInner, 24f), PresetsLabel, _label);
+            const float gap = 8f;
+            var columnWidth = (ContentInner + gap) / Columns;
+            for (var i = 0; i < _presets.Length; i++)
+            {
+                var (preset, label) = _presets[i];
+                var bounds = new Rect(Margin + i % Columns * columnWidth, GridTop + i / Columns * RowHeight,
+                    columnWidth - gap, RowHeight - 5f);
+                if (_presetButton.Draw(bounds, label, _csound.CurrentPresetName == preset.presetName))
+                    _csound.SetPreset(preset);
+            }
         }
 
         private void HandlePull(Vector2 mouse)

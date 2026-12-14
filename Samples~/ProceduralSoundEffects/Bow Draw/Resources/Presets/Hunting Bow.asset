@@ -1,0 +1,342 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cc83b726b41f0c4ba68dac38255a4dd, type: 3}
+  m_Name: Hunting Bow
+  m_EditorClassIdentifier: ''
+  presetName: Hunting Bow
+  csoundFileName: BowDraw.csd
+  editorCsdAsset: {fileID: 102900000, guid: 37e1cbb5f5184a9483ac3078a826582c, type: 3}
+  channels:
+  - type: form
+    channel: ''
+    text: ''
+    caption: Bow Draw & Release
+    min: 0
+    max: 0
+    value: 0
+    skew: 0
+    increment: 0
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 0
+    y: 0
+    width: 456
+    height: 532
+  - type: hslider
+    channel: drawCreakLevel
+    text: Draw creak level
+    caption: ''
+    min: 0
+    max: 1.4
+    value: 0.95
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 12
+    width: 432
+    height: 30
+  - type: hslider
+    channel: drawToneLevel
+    text: Draw tone level
+    caption: ''
+    min: 0
+    max: 0.24
+    value: 0.12
+    skew: 1
+    increment: 0.001
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 44
+    width: 432
+    height: 30
+  - type: hslider
+    channel: drawBasePitch
+    text: Draw start pitch (Hz)
+    caption: ''
+    min: 70
+    max: 280
+    value: 100
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 76
+    width: 432
+    height: 30
+  - type: hslider
+    channel: drawPitchRise
+    text: Draw pitch rise (Hz)
+    caption: ''
+    min: 0
+    max: 500
+    value: 170
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 108
+    width: 432
+    height: 30
+  - type: hslider
+    channel: drawBrightness
+    text: Draw tone brightness
+    caption: ''
+    min: 0.25
+    max: 2
+    value: 1.1
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 140
+    width: 432
+    height: 30
+  - type: hslider
+    channel: releaseLevel
+    text: Release level
+    caption: ''
+    min: 0
+    max: 0.9
+    value: 0.66
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 182
+    width: 432
+    height: 30
+  - type: hslider
+    channel: releasePitch
+    text: Release string pitch (Hz)
+    caption: ''
+    min: 100
+    max: 350
+    value: 165
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 214
+    width: 432
+    height: 30
+  - type: hslider
+    channel: releaseDecayMs
+    text: Release ring decay (ms)
+    caption: ''
+    min: 25
+    max: 260
+    value: 85
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 246
+    width: 432
+    height: 30
+  - type: hslider
+    channel: releaseClick
+    text: Release click level
+    caption: ''
+    min: 0
+    max: 0.8
+    value: 0.4
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 278
+    width: 432
+    height: 30
+  - type: hslider
+    channel: flightLevel
+    text: Arrow flight level
+    caption: ''
+    min: 0
+    max: 1.8
+    value: 1.2
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 320
+    width: 432
+    height: 26
+  - type: hslider
+    channel: flightCutoff
+    text: Arrow low-pass (Hz)
+    caption: ''
+    min: 140
+    max: 1800
+    value: 820
+    skew: 0.6
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 348
+    width: 432
+    height: 26
+  - type: hslider
+    channel: flightDuration
+    text: Arrow duration (x)
+    caption: ''
+    min: 0.25
+    max: 2
+    value: 0.8
+    skew: 1
+    increment: 0.05
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 376
+    width: 432
+    height: 26
+  - type: hslider
+    channel: flightFade
+    text: Arrow fade strength
+    caption: ''
+    min: 1.4
+    max: 8
+    value: 3.2
+    skew: 1
+    increment: 0.1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 404
+    width: 432
+    height: 26
+  - type: hslider
+    channel: flightDoppler
+    text: Arrow Doppler drop (semitones)
+    caption: ''
+    min: 0
+    max: 16
+    value: 11
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 432
+    width: 432
+    height: 26
+  - type: hslider
+    channel: flightDopplerStart
+    text: Arrow Doppler start (%)
+    caption: ''
+    min: 1
+    max: 30
+    value: 5
+    skew: 1
+    increment: 0.5
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 460
+    width: 432
+    height: 26
+  - type: hslider
+    channel: flightDopplerSweep
+    text: Arrow Doppler sweep (%)
+    caption: ''
+    min: 5
+    max: 65
+    value: 48
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: ''
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 488
+    width: 432
+    height: 26
+  _drawChannels: 0

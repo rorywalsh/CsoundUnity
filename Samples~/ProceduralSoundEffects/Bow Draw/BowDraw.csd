@@ -1,21 +1,220 @@
+; Cabbage2→3: horizontalSlider height set to 20px and centred vertically (16 widget(s))
 <Cabbage>
-form caption("Bow Draw & Release") size(456, 532) pluginId("BwDr")
-hslider bounds(12, 12, 432, 30) channel("drawCreakLevel") text("Draw creak level") range(0, 1.4, 1.11, 1, 0.01)
-hslider bounds(12, 44, 432, 30) channel("drawToneLevel") text("Draw tone level") range(0, 0.24, 0.134, 1, 0.001)
-hslider bounds(12, 76, 432, 30) channel("drawBasePitch") text("Draw start pitch (Hz)") range(70, 280, 95, 1, 1)
-hslider bounds(12, 108, 432, 30) channel("drawPitchRise") text("Draw pitch rise (Hz)") range(0, 500, 203, 1, 1)
-hslider bounds(12, 140, 432, 30) channel("drawBrightness") text("Draw tone brightness") range(0.25, 2, 1.84, 1, 0.01)
-hslider bounds(12, 182, 432, 30) channel("releaseLevel") text("Release level") range(0, 0.9, 0.7, 1, 0.01)
-hslider bounds(12, 214, 432, 30) channel("releasePitch") text("Release string pitch (Hz)") range(100, 350, 182, 1, 1)
-hslider bounds(12, 246, 432, 30) channel("releaseDecayMs") text("Release ring decay (ms)") range(25, 260, 125, 1, 1)
-hslider bounds(12, 278, 432, 30) channel("releaseClick") text("Release click level") range(0, 0.8, 0.52, 1, 0.01)
-hslider bounds(12, 320, 432, 26) channel("flightLevel") text("Arrow flight level") range(0, 1.8, 1.13, 1, 0.01)
-hslider bounds(12, 348, 432, 26) channel("flightCutoff") text("Arrow low-pass (Hz)") range(140, 1800, 1037, 0.6, 1)
-hslider bounds(12, 376, 432, 26) channel("flightDuration") text("Arrow duration (x)") range(0.25, 2, 0.7, 1, 0.05)
-hslider bounds(12, 404, 432, 26) channel("flightFade") text("Arrow fade strength") range(1.4, 8, 3.4, 1, 0.1)
-hslider bounds(12, 432, 432, 26) channel("flightDoppler") text("Arrow Doppler drop (semitones)") range(0, 16, 12, 1, 1)
-hslider bounds(12, 460, 432, 26) channel("flightDopplerStart") text("Arrow Doppler start (%)") range(1, 30, 4.5, 1, 0.5)
-hslider bounds(12, 488, 432, 26) channel("flightDopplerSweep") text("Arrow Doppler sweep (%)") range(5, 65, 46, 1, 1)
+{
+    "widgets" : [
+        { "type": "form", "caption": "Bow Draw & Release", "size": {"width": 456, "height": 532} },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 17, "width": 432, "height": 20},
+            "label"   : {"text": "Draw creak level"},
+            "channels": [
+                {
+                    "id"   : "drawCreakLevel",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 1.4, "defaultValue": 1.11, "skew": 1, "increment": 0.01}
+                }
+            ],
+            "id"      : "drawCreakLevel"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 49, "width": 432, "height": 20},
+            "label"   : {"text": "Draw tone level"},
+            "channels": [
+                {
+                    "id"   : "drawToneLevel",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 0.24, "defaultValue": 0.134, "skew": 1, "increment": 0.001}
+                }
+            ],
+            "id"      : "drawToneLevel"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 81, "width": 432, "height": 20},
+            "label"   : {"text": "Draw start pitch (Hz)"},
+            "channels": [
+                {
+                    "id"   : "drawBasePitch",
+                    "event": "valueChanged",
+                    "range": {"min": 70, "max": 280, "defaultValue": 95, "skew": 1, "increment": 1}
+                }
+            ],
+            "id"      : "drawBasePitch"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 113, "width": 432, "height": 20},
+            "label"   : {"text": "Draw pitch rise (Hz)"},
+            "channels": [
+                {
+                    "id"   : "drawPitchRise",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 500, "defaultValue": 203, "skew": 1, "increment": 1}
+                }
+            ],
+            "id"      : "drawPitchRise"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 145, "width": 432, "height": 20},
+            "label"   : {"text": "Draw tone brightness"},
+            "channels": [
+                {
+                    "id"   : "drawBrightness",
+                    "event": "valueChanged",
+                    "range": {"min": 0.25, "max": 2, "defaultValue": 1.84, "skew": 1, "increment": 0.01}
+                }
+            ],
+            "id"      : "drawBrightness"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 187, "width": 432, "height": 20},
+            "label"   : {"text": "Release level"},
+            "channels": [
+                {
+                    "id"   : "releaseLevel",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 0.9, "defaultValue": 0.7, "skew": 1, "increment": 0.01}
+                }
+            ],
+            "id"      : "releaseLevel"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 219, "width": 432, "height": 20},
+            "label"   : {"text": "Release string pitch (Hz)"},
+            "channels": [
+                {
+                    "id"   : "releasePitch",
+                    "event": "valueChanged",
+                    "range": {"min": 100, "max": 350, "defaultValue": 182, "skew": 1, "increment": 1}
+                }
+            ],
+            "id"      : "releasePitch"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 251, "width": 432, "height": 20},
+            "label"   : {"text": "Release ring decay (ms)"},
+            "channels": [
+                {
+                    "id"   : "releaseDecayMs",
+                    "event": "valueChanged",
+                    "range": {"min": 25, "max": 260, "defaultValue": 125, "skew": 1, "increment": 1}
+                }
+            ],
+            "id"      : "releaseDecayMs"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 283, "width": 432, "height": 20},
+            "label"   : {"text": "Release click level"},
+            "channels": [
+                {
+                    "id"   : "releaseClick",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 0.8, "defaultValue": 0.52, "skew": 1, "increment": 0.01}
+                }
+            ],
+            "id"      : "releaseClick"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 323, "width": 432, "height": 20},
+            "label"   : {"text": "Arrow flight level"},
+            "channels": [
+                {
+                    "id"   : "flightLevel",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 1.8, "defaultValue": 1.13, "skew": 1, "increment": 0.01}
+                }
+            ],
+            "id"      : "flightLevel"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 351, "width": 432, "height": 20},
+            "label"   : {"text": "Arrow low-pass (Hz)"},
+            "channels": [
+                {
+                    "id"   : "flightCutoff",
+                    "event": "valueChanged",
+                    "range": {"min": 140, "max": 1800, "defaultValue": 1037, "skew": 0.6, "increment": 1}
+                }
+            ],
+            "id"      : "flightCutoff"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 379, "width": 432, "height": 20},
+            "label"   : {"text": "Arrow duration (x)"},
+            "channels": [
+                {
+                    "id"   : "flightDuration",
+                    "event": "valueChanged",
+                    "range": {"min": 0.25, "max": 2, "defaultValue": 0.7, "skew": 1, "increment": 0.05}
+                }
+            ],
+            "id"      : "flightDuration"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 407, "width": 432, "height": 20},
+            "label"   : {"text": "Arrow fade strength"},
+            "channels": [
+                {
+                    "id"   : "flightFade",
+                    "event": "valueChanged",
+                    "range": {"min": 1.4, "max": 8, "defaultValue": 3.4, "skew": 1, "increment": 0.1}
+                }
+            ],
+            "id"      : "flightFade"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 435, "width": 432, "height": 20},
+            "label"   : {"text": "Arrow Doppler drop (semitones)"},
+            "channels": [
+                {
+                    "id"   : "flightDoppler",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 16, "defaultValue": 12, "skew": 1, "increment": 1}
+                }
+            ],
+            "id"      : "flightDoppler"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 463, "width": 432, "height": 20},
+            "label"   : {"text": "Arrow Doppler start (%)"},
+            "channels": [
+                {
+                    "id"   : "flightDopplerStart",
+                    "event": "valueChanged",
+                    "range": {"min": 1, "max": 30, "defaultValue": 4.5, "skew": 1, "increment": 0.5}
+                }
+            ],
+            "id"      : "flightDopplerStart"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 491, "width": 432, "height": 20},
+            "label"   : {"text": "Arrow Doppler sweep (%)"},
+            "channels": [
+                {
+                    "id"   : "flightDopplerSweep",
+                    "event": "valueChanged",
+                    "range": {"min": 5, "max": 65, "defaultValue": 46, "skew": 1, "increment": 1}
+                }
+            ],
+            "id"      : "flightDopplerSweep"
+        }
+    ],
+    "pluginId": "BwDr"
+}
+
 </Cabbage>
 <CsoundSynthesizer>
 <CsOptions>
@@ -27,6 +226,9 @@ hslider bounds(12, 488, 432, 26) channel("flightDopplerSweep") text("Arrow Doppl
 ksmps = 32
 nchnls = 2
 0dbfs = 1
+
+#include "../Shared/Air.udo"
+#include "../Shared/SoftLimit.udo"
 
 seed 0
 maxalloc 2, 4
@@ -91,29 +293,15 @@ instr 2
     iStrength = sqrt(iPull)
     aRelease = iReleaseLevel * iStrength * (0.36 * aString * aRing + 0.30 * aLimb + 0.17 * aFrame + iReleaseClick * aClick)
 
-    aFlightPhase line 0, iFlightDuration, 1
-    aFlightAttack limit aFlightPhase / 0.065, 0, 1
-    aFlightDistance limit 1 - aFlightPhase, 0, 1
-    aFlightGain = aFlightAttack * aFlightDistance ^ iFlightFade
-    iDistanceEnd = iFlightCutoff * (145 / 420)
-    kDistanceCutoff expseg iFlightCutoff, iFlightDuration, iDistanceEnd, p3, iDistanceEnd
-    kDopplerSemis linseg 0, iDopplerStart, 0, iDopplerSweep, -iDopplerDrop
-    kDoppler = semitone(kDopplerSemis)
-    kFlightCutoff = limit(kDistanceCutoff * kDoppler, 30, sr * 0.4)
-    aFlight butterhp aNoise, 60
-    aFlight butterlp aFlight, kFlightCutoff
-    aFlight butterlp aFlight, kFlightCutoff
-    kFlightCenter = limit(0.63 * kFlightCutoff, 20, sr * 0.4)
-    aFlightFocus butterbp aFlight, kFlightCenter, 0.7 * kFlightCenter
-    aFlight += aFlightFocus * (iDopplerDrop / 12)
-    kFlightPan linseg 0.55, iFlightDuration, 0.93
-    aFlightL, aFlightR pan2 aFlight * aFlightGain * iFlightLevel * (0.30 + 0.50 * iPull) * iStrength, kFlightPan
+    ; The arrow shares the release noise, so one stream excites both the string and the flight.
+    iFlightAmp = iFlightLevel * (0.30 + 0.50 * iPull) * iStrength
+    aFlightL, aFlightR AirDeparture aNoise, iFlightDuration, 0.065, iFlightCutoff, 145 / 420, iFlightFade, iDopplerDrop, iDopplerStart, iDopplerSweep, iFlightAmp, 0.55, 0.93, p3
     gaL += aRelease + aFlightL
     gaR += aRelease + aFlightR
 endin
 
 instr 99
-    out 0.9 * tanh(gaL), 0.9 * tanh(gaR)
+    out Saturate(gaL, 0.9), Saturate(gaR, 0.9)
     clear gaL, gaR
 endin
 </CsInstruments>
