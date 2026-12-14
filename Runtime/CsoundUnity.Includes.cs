@@ -242,12 +242,9 @@ namespace Csound.Unity
             if (string.IsNullOrWhiteSpace(csdFullPath) || string.IsNullOrEmpty(csdText))
                 return;
 
-            var openMatch = s_instrumentsOpenRegex.Match(csdText);
-            if (!openMatch.Success) return;
-            var closeMatch = s_instrumentsCloseRegex.Match(csdText, openMatch.Index + openMatch.Length);
-            if (!closeMatch.Success) return;
+            var orcBody = OrchestraBody(csdText);
+            if (orcBody.Length == 0) return;
 
-            var orcBody = csdText.Substring(openMatch.Index + openMatch.Length, closeMatch.Index - (openMatch.Index + openMatch.Length));
             var visitedFullPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var recordedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var searchDirs = CollectIncludeSearchDirectories();
@@ -257,12 +254,16 @@ namespace Csound.Unity
 
         /// <summary>
         /// Returns true if any resolved file in <see cref="_includedFiles"/> has changed on disk
-        /// since the last <see cref="ResolveIncludesForFile"/> call (used by <c>CsoundFileWatcher</c>
-        /// for startup catch-up sync).
+        /// since the last <see cref="ResolveIncludesForFile"/> call, or if the orchestra declares an
+        /// <c>#include</c> that resolves to a file while nothing is recorded yet (used by
+        /// <c>CsoundFileWatcher</c> for startup catch-up sync).
         /// </summary>
         public bool HasStaleIncludedFiles()
         {
-            if (_includedFiles == null || _includedFiles.Count == 0) return false;
+            // A csd that has just gained an #include has nothing recorded yet, and in a build the
+            // directive would reach Csound unresolved, with no file to open.
+            if (_includedFiles == null || _includedFiles.Count == 0)
+                return OrchestraDeclaresResolvableInclude(_csoundString);
 
             for (var i = 0; i < _includedFiles.Count; i++)
             {
@@ -282,6 +283,74 @@ namespace Csound.Unity
                     return false;
                 }
             }
+            return false;
+        }
+
+        /// <summary>
+        /// The text between <c>&lt;CsInstruments&gt;</c> and <c>&lt;/CsInstruments&gt;</c>, or an
+        /// empty string when <paramref name="csdText"/> has no orchestra section.
+        /// </summary>
+        private static string OrchestraBody(string csdText)
+        {
+            if (string.IsNullOrEmpty(csdText)) return string.Empty;
+
+            var openMatch = s_instrumentsOpenRegex.Match(csdText);
+            if (!openMatch.Success) return string.Empty;
+
+            var start = openMatch.Index + openMatch.Length;
+            var closeMatch = s_instrumentsCloseRegex.Match(csdText, start);
+            if (!closeMatch.Success) return string.Empty;
+
+            return csdText.Substring(start, closeMatch.Index - start);
+        }
+
+        /// <summary>
+        /// Whether the orchestra of <paramref name="csdText"/> declares an <c>#include</c>, outside
+        /// a block comment, that resolves to a file on disk. A directive that cannot be located is
+        /// left to Csound's own <c>INCDIR</c>/<c>CS_UDO_DIR</c> lookup at runtime, so there is
+        /// nothing for the Editor to record and nothing stale about an empty list.
+        /// </summary>
+        private bool OrchestraDeclaresResolvableInclude(string csdText)
+        {
+            var text = OrchestraBody(csdText);
+            if (text.Length == 0) return false;
+
+            var currentDir = Path.GetDirectoryName(GetFilePath()) ?? string.Empty;
+            List<string> searchDirs = null;
+            var pos = 0;
+            var inBlockComment = false;
+
+            while (pos < text.Length)
+            {
+                var lineEnd = text.IndexOf('\n', pos);
+                string rawLine;
+                if (lineEnd < 0)
+                {
+                    rawLine = text.Substring(pos);
+                    pos = text.Length;
+                }
+                else
+                {
+                    var hasCr = lineEnd > pos && text[lineEnd - 1] == '\r';
+                    rawLine = hasCr ? text.Substring(pos, lineEnd - pos - 1) : text.Substring(pos, lineEnd - pos);
+                    pos = lineEnd + 1;
+                }
+
+                var wasInBlockComment = inBlockComment;
+                inBlockComment = UpdateBlockCommentState(rawLine, inBlockComment);
+                if (wasInBlockComment) continue;
+
+                var m = s_includeDirectiveRegex.Match(rawLine);
+                if (!m.Success) continue;
+
+                var directive = NormalizeIncludeKey(m.Groups[1].Value);
+                if (string.IsNullOrEmpty(directive)) continue;
+
+                if (searchDirs == null) searchDirs = CollectIncludeSearchDirectories();
+                if (!string.IsNullOrEmpty(TryLocateIncludeFile(directive, currentDir, searchDirs)))
+                    return true;
+            }
+
             return false;
         }
 
