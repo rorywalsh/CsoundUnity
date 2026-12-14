@@ -9,6 +9,8 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
     [RequireComponent(typeof(CsoundUnity))]
     public sealed class ProximityDetector : MonoBehaviour
     {
+        [SerializeField] private SampleRecording _recording = new SampleRecording();
+
         private const float Margin = 28f;
         private const float GridTop = 248f;
         private const float RowHeight = 34f;
@@ -118,7 +120,7 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
 
             var rows = _presetButton ? (_presets.Length + Columns - 1) / Columns : 0;
             var height = rows == 0 ? 216f : GridTop + rows * RowHeight + 12f;
-            if (!PanelLayout.TryBegin(520f, height, 12f, out var layout)) return;
+            if (!PanelLayout.TryBegin(520f, height, 12f, out var layout, SampleRecording.BarHeight)) return;
 
             var width = layout.Width;
             var contentWidth = width - 2f * Margin;
@@ -126,7 +128,8 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
             Fill(new Rect(0f, 0f, width, height), Border);
             Fill(new Rect(1f, 1f, width - 2f, height - 2f), Panel);
             Fill(new Rect(1f, 1f, width - 2f, 3f), Accent);
-            GUI.Label(new Rect(Margin, 17f, contentWidth, 51f), Title, _titleStyle);
+            _recording.Draw(layout.Width, Title.text, _csound.CurrentPresetName);
+            DrawPresetHeader(new Rect(Margin, 17f, contentWidth, 51f), Title, _titleStyle, _csound.CurrentPresetName);
             var ready = Ready;
             GUI.Label(new Rect(Margin, 73f, contentWidth, 25f), ready ? Instructions : Initialising, _labelStyle);
 

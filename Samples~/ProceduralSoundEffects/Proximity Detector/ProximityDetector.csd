@@ -24,6 +24,9 @@ ksmps = 32
 nchnls = 2
 0dbfs = 1
 
+#include "../Shared/ModePing.udo"
+#include "../Shared/SoftLimit.udo"
+
 seed 0
 gkDistance chnexport "distance", 1
 gkDistance init 1
@@ -66,14 +69,7 @@ endin
 instr 2
     iDetune random -p5, p5
     iFrequency = p4 * cent(iDetune)
-    ; A mode resonance drops 40 dB in about 1.466 * Q / frequency seconds.
-    iQ = max(1, p8 * iFrequency / 1.466)
-    ; A one-sample impulse keeps the excitation spectrum independent of ksmps.
-    aImpulse mpulse 1, 0
-    aRing mode aImpulse, iFrequency, iQ
-    ; Fade the last part of the resonance so the voice ends without a discontinuity.
-    aEnd linseg 1, p8 * 0.8, 1, p8 * 0.2, 0
-    aClick = aRing * aEnd * p6
+    aClick = ModePing(iFrequency, p8, p6)
     gaDry += aClick
     gaSend += aClick * p7
 endin
@@ -85,8 +81,8 @@ instr 99
     kGainDb portk limit(chnget:k("outputGainDb"), 0, 12), 0.02
     aGain interp ampdb(kGainDb)
     aRoomL, aRoomR reverbsc gaSend, gaSend, 0.76, min(6000, sr * 0.4)
-    ; Boost the complete stereo mix before the soft ceiling to keep peaks bounded.
-    out 0.85 * tanh((gaDry + aRoomL) * aGain) * aOutput, 0.85 * tanh((gaDry + aRoomR) * aGain) * aOutput
+    ; Boost the complete stereo mix before the saturation, so loud peaks bend there and not later.
+    out Saturate((gaDry + aRoomL) * aGain, 0.85) * aOutput, Saturate((gaDry + aRoomR) * aGain, 0.85) * aOutput
     clear gaDry, gaSend
 endin
 </CsInstruments>
