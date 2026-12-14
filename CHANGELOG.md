@@ -11,6 +11,7 @@
 - [Add] `MacroControl` maps one slider to several Csound widget channels with per-channel offsets and ranges. Energy Charge demonstrates how to recapture the slider reference after loading a preset.
 - [Add] `#include` files (`.udo`, `.orc`, `.inc`) inside `<CsInstruments>` are resolved in the Editor, watched for changes, and expanded in memory so shared opcodes work across all platforms including Android and WebGL
 - [Fix] On WebGL, `Stop()` tears down the Csound instance and asset URLs with colons load intact
+- [Fix] (alpha) **Preset on start** applies in a WebGL build too
 - [Fix] CoreMIDI and WinMM input callbacks handle invalid packets, x86_64 alignment, and teardown safely
 - [Fix] Native Csound string marshaling uses UTF-8 across channels, orchestras, score events, and environment paths
 - [Change] MIDI input and dispatch queue value-type messages to avoid per-message heap allocations

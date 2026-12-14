@@ -116,6 +116,9 @@ namespace Csound.Unity
         compiledOk = csound.CompiledWithoutError();
         initialized = true;
         _initializing = false;
+        // Now that the channels exist, apply the preset the scene stores, as Init() does on
+        // every other platform.
+        if (_currentPreset != null) SetPreset(_currentPreset);
         OnCsoundInitialized?.Invoke();
     }
 
