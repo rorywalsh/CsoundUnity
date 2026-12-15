@@ -3200,6 +3200,7 @@ namespace Csound.Unity
             this._csoundString = null;
             this._csoundFileGUID = string.Empty;
             this._includedFiles?.Clear();
+            this._includeRootDir = string.Empty;
 
             this._channels.Clear();
             this._availableAudioChannels.Clear();

@@ -55,6 +55,15 @@ namespace Csound.Unity
         private List<IncludedCsoundFile> _includedFiles = new List<IncludedCsoundFile>();
 
         /// <summary>
+        /// Project-relative directory the CSD's own <c>#include</c> directives are resolved
+        /// against: the folder holding the CSD. Serialized because a build has no CSD on disk
+        /// and no AssetDatabase, and <see cref="BuildEffectiveCsdString"/> needs it to tell two
+        /// included files that share the same directive text apart.
+        /// </summary>
+        [HideInInspector][SerializeField]
+        private string _includeRootDir = string.Empty;
+
+        /// <summary>
         /// Files resolved from <c>#include</c> directives inside <c>&lt;CsInstruments&gt;</c>.
         /// Read-only view used by the Editor inspector and <c>CsoundFileWatcher</c>.
         /// </summary>
@@ -87,21 +96,28 @@ namespace Csound.Unity
             var closeMatch = s_instrumentsCloseRegex.Match(_csoundString, openMatch.Index + openMatch.Length);
             if (!closeMatch.Success) return _csoundString;
 
-            var lookup = new Dictionary<string, IncludedCsoundFile>(StringComparer.OrdinalIgnoreCase);
+            var byPath = new Dictionary<string, IncludedCsoundFile>(StringComparer.OrdinalIgnoreCase);
+            var byDirective = new Dictionary<string, IncludedCsoundFile>(StringComparer.OrdinalIgnoreCase);
             for (var i = 0; i < _includedFiles.Count; i++)
             {
                 var entry = _includedFiles[i];
                 if (string.IsNullOrWhiteSpace(entry.includePath)) continue;
+
                 var key = NormalizeIncludeKey(entry.includePath);
-                if (!lookup.ContainsKey(key))
-                    lookup.Add(key, entry);
+                if (!byDirective.ContainsKey(key))
+                    byDirective.Add(key, entry);
+
+                var path = NormalizeIncludeKey(entry.projectRelativePath);
+                if (path.Length > 0 && !byPath.ContainsKey(path))
+                    byPath.Add(path, entry);
             }
-            if (lookup.Count == 0) return _csoundString;
+            if (byDirective.Count == 0) return _csoundString;
 
             var orcStart = openMatch.Index + openMatch.Length;
             var orcBody = _csoundString.Substring(orcStart, closeMatch.Index - orcStart);
             var alreadyExpanded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var expandedOrc = ExpandIncludesInText(orcBody, lookup, alreadyExpanded, depth: 0);
+            var expandedOrc = ExpandIncludesInText(
+                orcBody, NormalizeIncludeKey(_includeRootDir), byPath, byDirective, alreadyExpanded, depth: 0);
 
             var sb = new StringBuilder(_csoundString.Length + expandedOrc.Length);
             sb.Append(_csoundString, 0, orcStart);
@@ -110,9 +126,15 @@ namespace Csound.Unity
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Expands the resolved <c>#include</c> directives of <paramref name="text"/>, whose own
+        /// relative directives are resolved against <paramref name="baseDir"/>.
+        /// </summary>
         private static string ExpandIncludesInText(
             string text,
-            Dictionary<string, IncludedCsoundFile> lookup,
+            string baseDir,
+            Dictionary<string, IncludedCsoundFile> byPath,
+            Dictionary<string, IncludedCsoundFile> byDirective,
             HashSet<string> alreadyExpanded,
             int depth)
         {
@@ -150,7 +172,7 @@ namespace Csound.Unity
                     if (m.Success)
                     {
                         var key = NormalizeIncludeKey(m.Groups[1].Value);
-                        if (lookup.TryGetValue(key, out var included))
+                        if (TryResolveIncludedFile(key, baseDir, byPath, byDirective, out var included))
                         {
                             var dedupKey = !string.IsNullOrEmpty(included.projectRelativePath)
                                 ? included.projectRelativePath
@@ -159,7 +181,10 @@ namespace Csound.Unity
                             if (alreadyExpanded.Add(dedupKey))
                             {
                                 sb.Append("; --- begin include: ").Append(included.includePath).Append(" ---\n");
-                                var nested = ExpandIncludesInText(included.content ?? string.Empty, lookup, alreadyExpanded, depth + 1);
+                                var nested = ExpandIncludesInText(
+                                    included.content ?? string.Empty,
+                                    DirectoryOf(NormalizeIncludeKey(included.projectRelativePath)),
+                                    byPath, byDirective, alreadyExpanded, depth + 1);
                                 sb.Append(nested);
                                 if (nested.Length > 0 && nested[nested.Length - 1] != '\n')
                                     sb.Append('\n');
@@ -226,6 +251,71 @@ namespace Csound.Unity
             return (directivePath ?? string.Empty).Trim().Replace('\\', '/');
         }
 
+        /// <summary>
+        /// Picks the file a directive refers to. The path it resolves to from
+        /// <paramref name="baseDir"/> comes first, so two included files whose directives read the
+        /// same text, each included from its own folder, stay apart. The directive itself is the
+        /// fallback, for a file Csound's own <c>INCDIR</c>/<c>CS_UDO_DIR</c> lookup found elsewhere
+        /// and for entries serialized before <see cref="_includeRootDir"/> existed.
+        /// </summary>
+        private static bool TryResolveIncludedFile(
+            string normalizedDirective,
+            string baseDir,
+            Dictionary<string, IncludedCsoundFile> byPath,
+            Dictionary<string, IncludedCsoundFile> byDirective,
+            out IncludedCsoundFile included)
+        {
+            included = default;
+            if (string.IsNullOrEmpty(normalizedDirective)) return false;
+
+            var candidate = CombineIncludePath(baseDir, normalizedDirective);
+            if (candidate != null && byPath.TryGetValue(candidate, out included))
+                return true;
+
+            return byDirective.TryGetValue(normalizedDirective, out included);
+        }
+
+        /// <summary>
+        /// Joins a normalized relative directive onto a normalized directory, collapsing <c>.</c>
+        /// and <c>..</c> as text: the files are stored in the scene, so there is nothing on disk
+        /// to canonicalize against in a build. Returns the directive itself when it is already
+        /// rooted, and <c>null</c> when there is no directory to join it to.
+        /// </summary>
+        private static string CombineIncludePath(string baseDir, string normalizedDirective)
+        {
+            if (normalizedDirective.Length == 0) return null;
+            if (normalizedDirective[0] == '/' ||
+                (normalizedDirective.Length > 1 && normalizedDirective[1] == ':'))
+                return normalizedDirective;
+            if (string.IsNullOrEmpty(baseDir)) return null;
+
+            var segments = new List<string>(baseDir.TrimEnd('/').Split('/'));
+            var parts = normalizedDirective.Split('/');
+            for (var i = 0; i < parts.Length; i++)
+            {
+                var part = parts[i];
+                if (part.Length == 0 || part == ".") continue;
+                if (part == "..")
+                {
+                    if (segments.Count > 0 && segments[segments.Count - 1] != "..")
+                        segments.RemoveAt(segments.Count - 1);
+                    else
+                        segments.Add("..");
+                    continue;
+                }
+                segments.Add(part);
+            }
+            return string.Join("/", segments);
+        }
+
+        /// <summary>The directory part of a normalized path, empty when it has none.</summary>
+        private static string DirectoryOf(string normalizedPath)
+        {
+            if (string.IsNullOrEmpty(normalizedPath)) return string.Empty;
+            var slash = normalizedPath.LastIndexOf('/');
+            return slash <= 0 ? string.Empty : normalizedPath.Substring(0, slash);
+        }
+
 #if UNITY_EDITOR
         /// <summary>
         /// Scans <paramref name="csdText"/> for <c>#include</c> directives inside
@@ -238,6 +328,7 @@ namespace Csound.Unity
                 _includedFiles = new List<IncludedCsoundFile>();
             else
                 _includedFiles.Clear();
+            _includeRootDir = string.Empty;
 
             if (string.IsNullOrWhiteSpace(csdFullPath) || string.IsNullOrEmpty(csdText))
                 return;
@@ -245,45 +336,51 @@ namespace Csound.Unity
             var orcBody = OrchestraBody(csdText);
             if (orcBody.Length == 0) return;
 
+            _includeRootDir = DirectoryOf(ToProjectRelativePath(CanonicalFullPath(csdFullPath)));
+
             var visitedFullPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var recordedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var searchDirs = CollectIncludeSearchDirectories();
 
-            CollectIncludesRecursive(csdFullPath, orcBody, searchDirs, visitedFullPaths, recordedKeys, depth: 0);
+            CollectIncludesRecursive(csdFullPath, orcBody, searchDirs, visitedFullPaths, depth: 0);
         }
 
         /// <summary>
         /// Returns true if any resolved file in <see cref="_includedFiles"/> has changed on disk
-        /// since the last <see cref="ResolveIncludesForFile"/> call, or if the orchestra declares an
-        /// <c>#include</c> that resolves to a file while nothing is recorded yet (used by
-        /// <c>CsoundFileWatcher</c> for startup catch-up sync).
+        /// since the last <see cref="ResolveIncludesForFile"/> call, or if the csd or one of those
+        /// files declares an <c>#include</c> that resolves to a file nothing has recorded yet
+        /// (used by <c>CsoundFileWatcher</c> for startup catch-up sync).
         /// </summary>
         public bool HasStaleIncludedFiles()
         {
-            // A csd that has just gained an #include has nothing recorded yet, and in a build the
-            // directive would reach Csound unresolved, with no file to open.
-            if (_includedFiles == null || _includedFiles.Count == 0)
-                return OrchestraDeclaresResolvableInclude(_csoundString);
+            var recorded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            for (var i = 0; i < _includedFiles.Count; i++)
+            if (_includedFiles != null)
             {
-                var inc = _includedFiles[i];
-                var fullPath = ResolveProjectRelativeFullPath(inc.projectRelativePath);
-                if (string.IsNullOrEmpty(fullPath) || !File.Exists(fullPath))
-                    return true;
-
-                try
+                for (var i = 0; i < _includedFiles.Count; i++)
                 {
-                    var diskText = File.ReadAllText(fullPath);
-                    if (!string.Equals(diskText, inc.content, StringComparison.Ordinal))
+                    var inc = _includedFiles[i];
+                    var fullPath = ResolveProjectRelativeFullPath(inc.projectRelativePath);
+                    if (string.IsNullOrEmpty(fullPath) || !File.Exists(fullPath))
                         return true;
-                }
-                catch (IOException)
-                {
-                    return false;
+
+                    try
+                    {
+                        var diskText = File.ReadAllText(fullPath);
+                        if (!string.Equals(diskText, inc.content, StringComparison.Ordinal))
+                            return true;
+                    }
+                    catch (IOException)
+                    {
+                        return false;
+                    }
+                    recorded.Add(fullPath);
                 }
             }
-            return false;
+
+            // In a build the recorded copies are all Csound gets, so a directive that resolves to a
+            // file nobody recorded would arrive with nothing to open: a csd that has just gained an
+            // #include, and one whose include was missing when it was resolved and is on disk now.
+            return DeclaresUnrecordedInclude(recorded);
         }
 
         /// <summary>
@@ -305,18 +402,48 @@ namespace Csound.Unity
         }
 
         /// <summary>
-        /// Whether the orchestra of <paramref name="csdText"/> declares an <c>#include</c>, outside
-        /// a block comment, that resolves to a file on disk. A directive that cannot be located is
-        /// left to Csound's own <c>INCDIR</c>/<c>CS_UDO_DIR</c> lookup at runtime, so there is
-        /// nothing for the Editor to record and nothing stale about an empty list.
+        /// Whether the orchestra, or any file already recorded, declares an <c>#include</c> that
+        /// resolves to a file on disk which is not in <paramref name="recorded"/>. A directive that
+        /// cannot be located is left to Csound's own <c>INCDIR</c>/<c>CS_UDO_DIR</c> lookup at
+        /// runtime, so there is nothing for the Editor to record and nothing stale about it.
         /// </summary>
-        private bool OrchestraDeclaresResolvableInclude(string csdText)
+        private bool DeclaresUnrecordedInclude(HashSet<string> recorded)
         {
-            var text = OrchestraBody(csdText);
-            if (text.Length == 0) return false;
-
-            var currentDir = Path.GetDirectoryName(GetFilePath()) ?? string.Empty;
             List<string> searchDirs = null;
+
+            var orchestra = OrchestraBody(_csoundString);
+            if (orchestra.Length > 0 &&
+                DeclaresUnrecordedInclude(
+                    orchestra, DirectoryOf(NormalizeIncludeKey(GetFilePath())), recorded, ref searchDirs))
+                return true;
+
+            if (_includedFiles == null) return false;
+
+            for (var i = 0; i < _includedFiles.Count; i++)
+            {
+                var inc = _includedFiles[i];
+                var dir = DirectoryOf(ResolveProjectRelativeFullPath(inc.projectRelativePath));
+                if (dir.Length == 0) continue;
+                if (DeclaresUnrecordedInclude(inc.content, dir, recorded, ref searchDirs))
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Whether <paramref name="text"/> declares an <c>#include</c>, outside a block comment,
+        /// that resolves from <paramref name="currentDir"/> to a file not in
+        /// <paramref name="recorded"/>.
+        /// </summary>
+        private bool DeclaresUnrecordedInclude(
+            string text,
+            string currentDir,
+            HashSet<string> recorded,
+            ref List<string> searchDirs)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+
             var pos = 0;
             var inBlockComment = false;
 
@@ -347,7 +474,8 @@ namespace Csound.Unity
                 if (string.IsNullOrEmpty(directive)) continue;
 
                 if (searchDirs == null) searchDirs = CollectIncludeSearchDirectories();
-                if (!string.IsNullOrEmpty(TryLocateIncludeFile(directive, currentDir, searchDirs)))
+                var located = TryLocateIncludeFile(directive, currentDir, searchDirs);
+                if (!string.IsNullOrEmpty(located) && !recorded.Contains(CanonicalFullPath(located)))
                     return true;
             }
 
@@ -371,12 +499,17 @@ namespace Csound.Unity
             }
         }
 
+        /// <summary>
+        /// Records every file the <c>#include</c> directives of <paramref name="text"/> resolve to,
+        /// and walks into each one. A file is recorded once, under the canonical path it resolved
+        /// to, so the same file reached through two different directives is stored a single time
+        /// and two different files reached through the same directive text are both stored.
+        /// </summary>
         private void CollectIncludesRecursive(
             string currentFilePath,
             string text,
             List<string> searchDirs,
             HashSet<string> visitedFullPaths,
-            HashSet<string> recordedKeys,
             int depth)
         {
             if (string.IsNullOrEmpty(text) || depth > 16) return;
@@ -419,10 +552,8 @@ namespace Csound.Unity
                     continue;
                 }
 
-                var canonicalFull = Path.GetFullPath(resolvedFull).Replace('\\', '/');
-                var isFirstVisit = visitedFullPaths.Add(canonicalFull);
-
-                if (!recordedKeys.Add(directive))
+                var canonicalFull = CanonicalFullPath(resolvedFull);
+                if (!visitedFullPaths.Add(canonicalFull))
                     continue;
 
                 string content;
@@ -443,8 +574,7 @@ namespace Csound.Unity
                     content = content
                 });
 
-                if (isFirstVisit)
-                    CollectIncludesRecursive(canonicalFull, content, searchDirs, visitedFullPaths, recordedKeys, depth + 1);
+                CollectIncludesRecursive(canonicalFull, content, searchDirs, visitedFullPaths, depth + 1);
             }
         }
 
@@ -485,6 +615,11 @@ namespace Csound.Unity
             }
 
             return null;
+        }
+
+        private static string CanonicalFullPath(string path)
+        {
+            return Path.GetFullPath(path).Replace('\\', '/');
         }
 
         private static string ToProjectRelativePath(string canonicalFullPath)

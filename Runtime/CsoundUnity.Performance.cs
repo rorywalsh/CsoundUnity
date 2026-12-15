@@ -184,6 +184,7 @@ namespace Csound.Unity
 
             this._csoundString = csdContent;
             this._includedFiles?.Clear();
+            this._includeRootDir = string.Empty;
 
             // Detach from any asset backing: the CSD now comes from a string, not a file.
             this._csoundFileGUID = string.Empty;

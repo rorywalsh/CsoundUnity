@@ -35,6 +35,7 @@ namespace Csound.Unity.Tests
         private string _tempDir;
         private string _onDisk;
         private string _missing;
+        private string _late;
 
         [OneTimeSetUp]
         public void WriteAnIncludeOnDisk()
@@ -43,7 +44,14 @@ namespace Csound.Unity.Tests
             Directory.CreateDirectory(_tempDir);
             _onDisk = Path.Combine(_tempDir, "ModePing.udo").Replace('\\', '/');
             _missing = Path.Combine(_tempDir, "NotThere.udo").Replace('\\', '/');
+            _late = Path.Combine(_tempDir, "Late.udo").Replace('\\', '/');
             File.WriteAllText(_onDisk, "opcode ModePing, a, kk\n  kf, ka xin\n  xout oscili(ka, kf)\nendop\n");
+        }
+
+        [TearDown]
+        public void RemoveTheLateInclude()
+        {
+            if (File.Exists(_late)) File.Delete(_late);
         }
 
         [OneTimeTearDown]
@@ -118,6 +126,38 @@ namespace Csound.Unity.Tests
         public void An_include_with_a_trailing_comment_still_counts()
         {
             Assert.That(IsStale(Csd($"#include \"{_onDisk}\" ; the ping\ninstr 1\nendin")), Is.True);
+        }
+
+        /// <summary>
+        /// A csd with one include it could resolve and one it could not records a single file, and
+        /// a list with something in it still has to answer for the directive that resolved to
+        /// nothing: the file it names can turn up later, and a build only gets the copies.
+        /// </summary>
+        [Test]
+        public void An_include_that_turns_up_later_is_stale_next_to_one_already_recorded()
+        {
+            var obj = new GameObject();
+            obj.SetActive(false);
+            try
+            {
+                var component = obj.AddComponent<CsoundUnity>();
+                var csdText = Csd($"#include \"{_onDisk}\"\n#include \"{_late}\"\ninstr 1\nendin");
+                typeof(CsoundUnity).GetField("_csoundString", Fields).SetValue(component, csdText);
+                component.ResolveIncludesForFile(Path.Combine(_tempDir, "late.csd"), csdText);
+
+                Assert.That(component.IncludedFiles, Has.Count.EqualTo(1), "only the file that was there");
+                Assert.That(component.HasStaleIncludedFiles(), Is.False,
+                            "a directive that resolves to nothing leaves nothing to record");
+
+                File.WriteAllText(_late, "opcode Late, i, 0\n xout 1\nendop\n");
+
+                Assert.That(component.HasStaleIncludedFiles(), Is.True,
+                            "the file is there now, and the scene has no copy of it");
+            }
+            finally
+            {
+                Object.DestroyImmediate(obj);
+            }
         }
     }
 }
