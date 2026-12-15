@@ -262,7 +262,7 @@ namespace Csound.Unity
 
                             Debug.Log($"<color=green>[CsoundFileWatcher] Updating csd: {csound.csoundFileName} in GameObject: {csound.gameObject.name}</color>");
                             // file changed but guid stays the same
-                            var prevIncludeCount = csound.IncludedFiles.Count;
+                            var previousIncludes = IncludeSignature(csound);
                             csound.SetCsd(csound.csoundFileGUID);
                             // Mark the object and scene dirty so Unity knows the
                             // serialized data changed and will save it with the scene.
@@ -271,11 +271,29 @@ namespace Csound.Unity
                             // run its editor-only post-processing (channel scan, repaint).
                             OnCsdChanged?.Invoke(csound);
                             // If #include directives changed, refresh watchers so new .udo files are tracked immediately.
-                            if (csound.IncludedFiles.Count != prevIncludeCount || fileChanged.EndsWith(".csd", StringComparison.OrdinalIgnoreCase))
+                            // Which files, not how many: an edit that swaps one include for another
+                            // leaves the count alone and the new file unwatched.
+                            if (!string.Equals(previousIncludes, IncludeSignature(csound), StringComparison.Ordinal) ||
+                                fileChanged.EndsWith(".csd", StringComparison.OrdinalIgnoreCase))
                                 OnHierarchyChanged();
                         }
                     });
             }
+        }
+
+        /// <summary>
+        /// The files a CsoundUnity instance has resolved from its <c>#include</c> directives, as one
+        /// string, to tell whether a reload changed which of them need watching.
+        /// </summary>
+        private static string IncludeSignature(CsoundUnity csound)
+        {
+            var includes = csound.IncludedFiles;
+            if (includes == null || includes.Count == 0) return string.Empty;
+
+            var sb = new System.Text.StringBuilder();
+            for (var i = 0; i < includes.Count; i++)
+                sb.Append(includes[i].projectRelativePath).Append('\n');
+            return sb.ToString();
         }
 
         private static void FindInstancesAndStartWatching()
