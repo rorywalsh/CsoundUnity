@@ -25,7 +25,7 @@ using UnityEngine;
 namespace Csound.Unity
 {
     /// <summary>
-    /// Serialized snapshot of a file referenced via <c>#include</c> inside a CSD's
+    /// Serialized snapshot of a file referenced via <c>&#35;include</c> inside a CSD's
     /// <c>&lt;CsInstruments&gt;</c> section (typically a shared <c>.udo</c> file).
     /// Resolved in the Editor when the CSD is assigned or saved, then expanded in memory
     /// before compiling so builds on all platforms (including Android, iOS and WebGL)
@@ -34,7 +34,7 @@ namespace Csound.Unity
     [Serializable]
     public struct IncludedCsoundFile
     {
-        /// <summary>The literal path written in the <c>#include</c> directive (trimmed, forward slashes).</summary>
+        /// <summary>The literal path written in the <c>&#35;include</c> directive (trimmed, forward slashes).</summary>
         public string includePath;
 
         /// <summary>
@@ -64,7 +64,7 @@ namespace Csound.Unity
         private string _includeRootDir = string.Empty;
 
         /// <summary>
-        /// Files resolved from <c>#include</c> directives inside <c>&lt;CsInstruments&gt;</c>.
+        /// Files resolved from <c>&#35;include</c> directives inside <c>&lt;CsInstruments&gt;</c>.
         /// Read-only view used by the Editor inspector and <c>CsoundFileWatcher</c>.
         /// </summary>
         public IReadOnlyList<IncludedCsoundFile> IncludedFiles => _includedFiles;
@@ -79,12 +79,13 @@ namespace Csound.Unity
             new Regex(@"</CsInstruments>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         /// <summary>
-        /// Returns the CSD text ready to pass to Csound: if <see cref="_includedFiles"/> is empty,
-        /// returns <see cref="_csoundString"/> verbatim with zero allocations; otherwise expands
-        /// resolved <c>#include</c> directives inside <c>&lt;CsInstruments&gt;</c> in memory.
-        /// Any <c>#include</c> not present in <see cref="_includedFiles"/> is left untouched so
-        /// runtime <c>INCDIR</c>/<c>CS_UDO_DIR</c> lookups continue to work unchanged.
+        /// The CSD text ready to pass to Csound: the stored one verbatim, with zero allocations,
+        /// while no file was resolved from an <c>&#35;include</c>; otherwise a copy whose resolved
+        /// directives inside <c>&lt;CsInstruments&gt;</c> are expanded in memory. A directive no
+        /// resolved file answers for is left untouched, so runtime <c>INCDIR</c>/<c>CS_UDO_DIR</c>
+        /// lookups continue to work unchanged.
         /// </summary>
+        /// <returns>The CSD text to compile.</returns>
         public string BuildEffectiveCsdString()
         {
             if (string.IsNullOrEmpty(_csoundString)) return string.Empty;
