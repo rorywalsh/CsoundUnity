@@ -27,6 +27,7 @@ using Csound.Unity.Utilities;
 using Unity.Profiling;
 using UnityEditor;
 using UnityEditorInternal;
+using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 
 namespace Csound.Unity
@@ -925,52 +926,99 @@ namespace Csound.Unity
         /// <param name="assigned">The csd assigned now, which the menu ticks.</param>
         private void ShowCsdMenu(Rect under, DefaultAsset assigned)
         {
-            var menu = new GenericMenu();
-            var current = assigned == null ? string.Empty : AssetDatabase.GetAssetPath(assigned);
-
-            menu.AddItem(new GUIContent("None"), string.IsNullOrEmpty(current), () => Choose(null));
-            menu.AddSeparator(string.Empty);
-
-            var project = new List<string>();
-            var packages = new List<string>();
-
-            foreach (var guid in AssetDatabase.FindAssets("t:DefaultAsset"))
+            var current = assigned == null ? null : AssetDatabase.GetAssetPath(assigned);
+            new CsdDropdown(current, guid =>
             {
-                var path = AssetDatabase.GUIDToAssetPath(guid);
-                if (!path.EndsWith(".csd", true, System.Globalization.CultureInfo.InvariantCulture))
-                    continue;
-
-                (path.StartsWith("Assets/") ? project : packages).Add(path);
-            }
-
-            project.Sort(InProjectOrder);
-            packages.Sort(System.StringComparer.OrdinalIgnoreCase);
-
-            // A slash in the label opens a submenu, so a csd's folders are the menu's levels. The
-            // project's drop the Assets they all share, which leaves the loose ones at the top; a
-            // package's keep the Packages they start with.
-            foreach (var path in project)
-                AddCsd(path, path.Substring("Assets/".Length));
-
-            if (project.Count > 0 && packages.Count > 0)
-                menu.AddSeparator(string.Empty);
-
-            foreach (var path in packages)
-                AddCsd(path, path);
-
-            menu.DropDown(under);
-
-            void AddCsd(string path, string label)
-            {
-                menu.AddItem(new GUIContent(label), path == current,
-                             () => Choose(AssetDatabase.AssetPathToGUID(path)));
-            }
-
-            void Choose(string guid)
-            {
+                if (this == null || csoundUnity == null) return;
                 Undo.RecordObject(target, "Set Csd");
                 SetCsd(guid);
                 EditorUtility.SetDirty(csoundUnity.gameObject);
+            }).Show(under);
+        }
+
+        private sealed class CsdDropdown : AdvancedDropdown
+        {
+            private sealed class Entry : AdvancedDropdownItem
+            {
+                internal readonly string Guid;
+
+                // AdvancedDropdown renders per-item tooltips but exposes their setter only internally.
+                private static readonly PropertyInfo Tooltip = typeof(AdvancedDropdownItem).GetProperty(
+                    "tooltip", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
+                internal Entry(string name, string guid, bool selected, string path = null) : base(selected ? name + "  ✓" : name)
+                {
+                    Guid = guid;
+                    if (path != null && Tooltip != null && Tooltip.CanWrite) Tooltip.SetValue(this, path);
+                }
+            }
+
+            private readonly string _current;
+            private readonly Action<string> _choose;
+
+            internal CsdDropdown(string current, Action<string> choose) : base(new AdvancedDropdownState())
+            {
+                _current = current;
+                _choose = choose;
+                minimumSize = new Vector2(420f, 340f);
+            }
+
+            protected override AdvancedDropdownItem BuildRoot()
+            {
+                var root = new AdvancedDropdownItem("CSD");
+                root.AddChild(new Entry("None", null, string.IsNullOrEmpty(_current)));
+                root.AddSeparator();
+
+                var project = new List<string>();
+                var packages = new List<string>();
+                var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var duplicates = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var guid in AssetDatabase.FindAssets("t:DefaultAsset"))
+                {
+                    var path = AssetDatabase.GUIDToAssetPath(guid);
+                    if (!path.EndsWith(".csd", StringComparison.OrdinalIgnoreCase)) continue;
+                    (path.StartsWith("Assets/", StringComparison.Ordinal) ? project : packages).Add(path);
+                    var name = Path.GetFileName(path);
+                    if (!names.Add(name)) duplicates.Add(name);
+                }
+
+                project.Sort(InProjectOrder);
+                packages.Sort(StringComparer.OrdinalIgnoreCase);
+                var folders = new Dictionary<string, AdvancedDropdownItem>();
+                foreach (var path in project)
+                    AddFile(path, path.Substring("Assets/".Length));
+                if (project.Count > 0 && packages.Count > 0) root.AddSeparator();
+                foreach (var path in packages)
+                    AddFile(path, path);
+                return root;
+
+                void AddFile(string path, string relative)
+                {
+                    var parent = root;
+                    var folderPath = string.Empty;
+                    var parts = relative.Split('/');
+                    for (int i = 0; i < parts.Length - 1; i++)
+                    {
+                        folderPath += "/" + parts[i];
+                        if (!folders.TryGetValue(folderPath, out var folder))
+                        {
+                            folder = new AdvancedDropdownItem(parts[i]);
+                            parent.AddChild(folder);
+                            folders.Add(folderPath, folder);
+                        }
+                        parent = folder;
+                    }
+
+                    var name = Path.GetFileName(path);
+                    if (duplicates.Contains(name))
+                        name += "  -  " + path.Substring(0, path.LastIndexOf('/'));
+                    parent.AddChild(new Entry(name, AssetDatabase.AssetPathToGUID(path), path == _current, path));
+                }
+            }
+
+            protected override void ItemSelected(AdvancedDropdownItem item)
+            {
+                if (item is Entry entry) _choose(entry.Guid);
             }
         }
 
