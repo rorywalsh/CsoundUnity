@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+- [Fix] (alpha) FLooper sample: the flanger sounds, and no preset clips
+- [Change] (alpha) The Csd Asset picker has a search field, and a csd whose name is not unique shows the folder it sits in
+- [Fix] (alpha) Slider and Basic Timeline work with their category imported alone, and String Channels reports the waveform actually in use
+- [Change] (alpha) The inspector oscilloscope reads a continuous history written as the audio is produced, so a tone whose period is longer than a DSP block holds still, Frames sets the span it draws, and a stop starts the history again
+- [Change] (alpha) OutputBlock pairs interleaved samples with their format, all parent audio paths expose normalized Csound output, and AudioDisplay offers waveform, spectrum, oscilloscope, Lissajous and raw interleaved views. CsoundUnityAudioChannel reads mono DSP blocks including main_out_N.
 - [Add] Proximity Detector sample with six procedural sensor sounds driven by the distance to a target.
 - [Fix] A visionOS build links: the visionOS folder holds libraries built for visionOS, where it held the iOS ones
 - [Add] The low latency audio input plugin for visionOS, device and simulator
@@ -163,8 +168,6 @@
 - [Add] Cabbage widgets CsoundUnity cannot build a control for (listbox, gentable, signaldisplay, …) are warned about when the csd is assigned and listed above the Control Channels foldout
 - [Add] CsoundUnityMidiInput: platform-agnostic MIDI input (macOS/iOS/visionOS CoreMIDI, Android android.media.midi API 23+, Windows WinMM — short messages only)
 - [Add] Waveform, spectrum, spectrogram, oscilloscope and Lissajous monitors in the inspector, with zoom sliders; the selection persists across selections and restarts
-- [Change] (alpha) The inspector oscilloscope reads a continuous history written as the audio is produced, so a tone whose period is longer than a DSP block holds still, and Frames sets the span it draws
-- [Change] (alpha) OutputBlock pairs interleaved samples with their format, all parent audio paths expose normalized Csound output, and AudioDisplay offers waveform, spectrum, oscilloscope, Lissajous and raw interleaved views. CsoundUnityAudioChannel reads mono DSP blocks including main_out_N.
 - [Add] OutputBuffer and the OnCsoundPerformKsmps callback: OutputBuffer hands back a complete DSP block, safe to poll from the main thread at any rate, returning the previous block when no new one has been produced. CsoundUnityChild has its own OutputBuffer / OutputChannels, interleaved and in Unity's ±1 range — prefer them to namedAudioChannelData
 - [Add] GetAudioChannelReader(channel): reads the audio a named channel publishes, one finished block at a time, from any thread. Each reader keeps its own position in the stream, so a meter, a visualiser and a gameplay script on the same channel all receive every block
 - [Add] MusicUtils: scales, chords, arpeggios and Euclidean rhythms
