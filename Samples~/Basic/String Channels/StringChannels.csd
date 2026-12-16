@@ -43,16 +43,15 @@ instr 1
   endif
 
   aSig oscilikt 0.2, kFreq, kFn
-  outs aSig, aSig
+  out aSig, aSig
 
-  ; What Unity reads back. The round trip is the point: the game asks by name and is told, by name,
-  ; what it got — which is how it finds out that a name was not understood.
+  ; Copy at k-rate so Unity gets the actual waveform after every change, including the fallback.
   if kFn == 2 then
-    Sstatus = "saw"
+    Sstatus strcpyk "saw"
   elseif kFn == 3 then
-    Sstatus = "square"
+    Sstatus strcpyk "square"
   else
-    Sstatus = "sine"
+    Sstatus strcpyk "sine"
   endif
   chnset Sstatus, "status"
 

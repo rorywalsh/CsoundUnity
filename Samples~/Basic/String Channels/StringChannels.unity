@@ -299,12 +299,12 @@ MonoBehaviour:
     answers nothing\n  ; when it is given something unexpected is hard to tell
     from one that is broken.\n  kFn = 1\n  if strcmpk(Sshape, \"saw\") == 0
     then\n    kFn = 2\n  elseif strcmpk(Sshape, \"square\") == 0 then\n    kFn =
-    3\n  endif\n\n  aSig oscilikt 0.2, kFreq, kFn\n  outs aSig, aSig\n\n  ; What
-    Unity reads back. The round trip is the point: the game asks by name and is
-    told, by name,\n  ; what it got \u2014 which is how it finds out that a name
-    was not understood.\n  if kFn == 2 then\n    Sstatus = \"saw\"\n  elseif kFn
-    == 3 then\n    Sstatus = \"square\"\n  else\n    Sstatus = \"sine\"\n  endif\n  chnset
-    Sstatus, \"status\"\n\nendin\n\n</CsInstruments>\n<CsScore>\nf0 z\ni1 0
+    3\n  endif\n\n  aSig oscilikt 0.2, kFreq, kFn\n  out aSig, aSig\n\n  ; Copy
+    at k-rate so Unity gets the actual waveform after every change, including
+    the fallback.\n  if kFn == 2 then\n    Sstatus strcpyk \"saw\"\n  elseif kFn
+    == 3 then\n    Sstatus strcpyk \"square\"\n  else\n    Sstatus strcpyk
+    \"sine\"\n  endif\n  chnset Sstatus,
+    \"status\"\n\nendin\n\n</CsInstruments>\n<CsScore>\nf0 z\ni1 0
     -1\n</CsScore>\n</CsoundSynthesizer>\n"
   _csoundFileName: StringChannels.csd
   _csoundAsset: {fileID: 102900000, guid: 94b33efafd4f043f58beda36254a48e7, type: 3}
