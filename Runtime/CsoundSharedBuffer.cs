@@ -327,6 +327,11 @@ namespace Csound.Unity
             Volatile.Write(ref _publishedLength, 0);
             Volatile.Write(ref _publishedSlot, -1);
             Interlocked.Increment(ref _generation);
+
+            // The history is the producer's to write, so the stop marks where the run it was
+            // keeping ended: what follows is counted from here, and a monitor that asks for a span
+            // waits for the new run to fill it instead of drawing the tail of the old one.
+            Volatile.Write(ref _historyBaseline, Volatile.Read(ref _historyTotal));
         }
 
         /// <summary>
@@ -341,6 +346,23 @@ namespace Csound.Unity
         /// </summary>
         private float[] _history;
         private int _historyFrames, _historyChannels, _historyWrite, _historyTotal, _historyRequest;
+
+        /// <summary>
+        /// Frames a reader may ask for: what <see cref="RequestHistory"/> was asked for when the
+        /// ring was built. <see cref="_historyFrames"/> is larger, and the difference is the margin
+        /// a reader copying its whole span has against the producer writing underneath it.
+        /// </summary>
+        private int _historySpan;
+
+        /// <summary>Count at the last <see cref="Clear"/>: frames older than this are a past run.</summary>
+        private int _historyBaseline;
+
+        /// <summary>
+        /// Count the producer will have reached once the block it is writing is in place, published
+        /// before any of those samples are. The committed count alone cannot tell a reader that the
+        /// frames under its window are already being replaced.
+        /// </summary>
+        private int _historyClaimed;
 
         /// <summary>
         /// Asks the publisher to keep the last <paramref name="frames"/> frames as one continuous
@@ -358,15 +380,24 @@ namespace Csound.Unity
             if (frames > _historyRequest) Volatile.Write(ref _historyRequest, frames);
         }
 
-        /// <summary>Frames the history holds, up to the capacity asked for.</summary>
+        /// <summary>Frames the history holds of the current run, up to the span asked for.</summary>
         internal int HistoryAvailable
         {
             get
             {
-                var capacity = Volatile.Read(ref _historyFrames);
+                var span = Volatile.Read(ref _historySpan);
                 var total = (uint)Volatile.Read(ref _historyTotal);
-                return capacity < 1 ? 0 : (int)Math.Min(total, (uint)capacity);
+                return span < 1 ? 0 : (int)Math.Min(FramesSinceClear(total), (uint)span);
             }
+        }
+
+        /// <summary>Frames published since the last <see cref="Clear"/>, out of a count read once.</summary>
+        private uint FramesSinceClear(uint total)
+        {
+            var since = total - (uint)Volatile.Read(ref _historyBaseline);
+            // A change of block size or channel count restarts the count, which leaves a baseline
+            // from before it ahead of the total: then everything there is belongs to this run.
+            return since > total ? total : since;
         }
 
         /// <summary>
@@ -383,15 +414,16 @@ namespace Csound.Unity
             var ring = Volatile.Read(ref _history);
             channels = Volatile.Read(ref _historyChannels);
             var capacity = Volatile.Read(ref _historyFrames);
-            if (ring == null || channels < 1 || capacity < 1 || frames < 1) return 0;
-            if (frames > capacity) frames = capacity;
+            var span = Volatile.Read(ref _historySpan);
+            if (ring == null || channels < 1 || capacity < 1 || span < 1 || frames < 1) return 0;
+            if (frames > span) frames = span;
             if (destination == null || destination.Length < frames * channels) return 0;
 
             for (var attempt = 0; attempt < 2; attempt++)
             {
                 // Unsigned, so the count going round still gives a position and a distance.
                 var total = (uint)Volatile.Read(ref _historyTotal);
-                if (total < (uint)frames) return 0;
+                if (FramesSinceClear(total) < (uint)frames) return 0;
                 var end = (int)(total % (uint)capacity);
                 var start = (end - frames + capacity) % capacity;
                 var head = Math.Min(frames, capacity - start);
@@ -401,8 +433,10 @@ namespace Csound.Unity
                 // As in ReadCore: the barrier is what makes the check below a check on this copy.
                 Thread.MemoryBarrier();
 
-                // The producer has to write this much more before it reaches what was copied.
-                if ((uint)Volatile.Read(ref _historyTotal) - total <= (uint)(capacity - frames)) return frames;
+                // The claim, not the committed count: the producer says where it will write before
+                // it writes, and the window survives while that stays short of the frame it starts
+                // at. The margin the ring keeps beyond the span is what this spends.
+                if ((uint)Volatile.Read(ref _historyClaimed) - total <= (uint)(capacity - frames)) return frames;
             }
             return 0;
         }
@@ -411,18 +445,32 @@ namespace Csound.Unity
         {
             var request = Volatile.Read(ref _historyRequest);
             if (request < 1) return;
-            if (_history == null || _historyFrames != request || _historyChannels != channels)
+            if (_history == null || _historySpan != request || _historyChannels != channels)
             {
+                // Twice the span: a reader asking for the whole span copies frames the producer
+                // reaches again only after writing the other half, which is the margin that keeps
+                // a read from being refused every time audio is running.
+                var capacity = request * 2;
                 _historyWrite = 0;
                 Volatile.Write(ref _historyTotal, 0);
-                Volatile.Write(ref _historyFrames, request);
+                Volatile.Write(ref _historyClaimed, 0);
+                Volatile.Write(ref _historyBaseline, 0);
+                Volatile.Write(ref _historySpan, request);
+                Volatile.Write(ref _historyFrames, capacity);
                 Volatile.Write(ref _historyChannels, channels);
-                Volatile.Write(ref _history, new float[request * channels]);
+                Volatile.Write(ref _history, new float[capacity * channels]);
             }
 
             // A block longer than the ring leaves only its newest frames.
             var from = Math.Max(0, length / channels - _historyFrames);
             var written = length / channels - from;
+
+            // Where the writing will reach, before any of it happens. A full barrier after it, not
+            // the release store alone: that orders the stores before it, and what matters here is
+            // that every core sees the claim before the samples it covers.
+            Volatile.Write(ref _historyClaimed, _historyTotal + written);
+            Thread.MemoryBarrier();
+
             for (var remaining = written; remaining > 0; )
             {
                 var run = Math.Min(remaining, _historyFrames - _historyWrite);

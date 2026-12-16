@@ -15,6 +15,7 @@ ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
+using System;
 using System.Diagnostics;
 using System.Threading;
 using NUnit.Framework;
@@ -208,6 +209,107 @@ namespace Csound.Unity.Tests
             Assert.AreEqual(0, torn, "A delivered block contained samples from more than one publish (torn read).");
 
             Debug.Log("<color=green>ConcurrentReadsAreNeverTorn passed.</color>");
+        }
+
+        /// <summary>
+        /// A stop ends the run the history was keeping: what the monitor draws next comes from the
+        /// new run, not from the tail of the one that stopped.
+        /// </summary>
+        [Test]
+        public void HistoryStartsAgainAfterClear()
+        {
+            const int span = 64;
+            var buf = new CsoundSharedBuffer();
+            buf.RequestHistory(span);
+
+            for (var block = 1; block <= 4; block++) buf.Publish(Filled(32, block), 32);
+            Assert.AreEqual(span, buf.HistoryAvailable, "128 frames published, 64 kept.");
+
+            buf.Clear();
+
+            var dst = new float[span];
+            Assert.AreEqual(0, buf.HistoryAvailable, "After Clear the history belongs to a past run.");
+            Assert.AreEqual(0, buf.ReadHistory(dst, span, out _), "Nothing of the new run to read yet.");
+
+            buf.Publish(Filled(32, 9f), 32);
+
+            Assert.AreEqual(32, buf.HistoryAvailable, "Only what the new run published.");
+            Assert.AreEqual(32, buf.ReadHistory(dst, 32, out var channels));
+            Assert.AreEqual(1, channels);
+            Assert.AreEqual(9f, dst[0]);
+            Assert.AreEqual(9f, dst[31]);
+
+            Debug.Log("<color=green>HistoryStartsAgainAfterClear passed.</color>");
+        }
+
+        /// <summary>
+        /// The reader asks for the whole span it requested, which is what both shipped monitors do,
+        /// while the producer keeps publishing. It has to get windows, and none of them may hold a
+        /// frame from a block that came later: the ring keeps margin beyond the span, and the
+        /// producer says where it will write before it writes there.
+        /// </summary>
+        [Test]
+        public void HistoryWindowsArriveWhileTheProducerWrites()
+        {
+            const int span = 4096;
+            const int blockLen = 512;
+            const long runMs = 1000;
+
+            var buf = new CsoundSharedBuffer();
+            buf.RequestHistory(span);
+
+            var stop = 0;
+            long published = 0;
+
+            var producer = new Thread(() =>
+            {
+                var block = new float[blockLen];
+                var value = 1f;
+                while (Volatile.Read(ref stop) == 0)
+                {
+                    for (var i = 0; i < blockLen; i++) block[i] = value;
+                    buf.Publish(block, blockLen);
+                    published++;
+                    value++;
+                }
+            });
+
+            producer.IsBackground = true;
+            producer.Start();
+
+            var dst = new float[span];
+            long reads = 0;
+            long torn = 0;
+
+            var sw = Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < runMs)
+            {
+                var available = Math.Min(span, buf.HistoryAvailable);
+                if (available < span) continue;
+
+                var frames = buf.ReadHistory(dst, available, out _);
+                if (frames <= 0) continue;
+
+                reads++;
+                // Oldest first, and the producer's values only ever grow: a frame overwritten while
+                // the window was being copied shows up as a value smaller than the one before it.
+                for (var i = 1; i < frames; i++)
+                {
+                    if (dst[i] < dst[i - 1]) { torn++; break; }
+                }
+            }
+
+            Volatile.Write(ref stop, 1);
+            producer.Join();
+
+            Debug.Log($"HistoryWindowsArriveWhileTheProducerWrites: producer published {published} blocks, " +
+                      $"consumer read {reads} windows, torn: {torn}");
+
+            Assert.Greater(published, 0, "Producer never published — the test did nothing.");
+            Assert.Greater(reads, 0, "The reader never got a window: a reader asking for its whole span has no margin.");
+            Assert.AreEqual(0, torn, "A window held a frame from a later block (torn read).");
+
+            Debug.Log("<color=green>HistoryWindowsArriveWhileTheProducerWrites passed.</color>");
         }
     }
 }
