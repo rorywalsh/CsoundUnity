@@ -158,6 +158,16 @@ at all, so it is always the channel-per-speaker mapping.
 
 ---
 
+### Intermittent clicks or dropouts during playback ###
+
+In Play Mode the Editor's own housekeeping can interrupt audio: the Profiler shows the cost in `EditorLoop`, which does not exist in a player, so the same scene built plays clean. Redrawing a CsoundUnity Inspector with many controls and garbage collection in your own scripts add to it. **Build the scene before believing a dropout you hear in the Editor.** If you also hear clicks in a build, try the following steps.
+
+1. **Try a larger DSP buffer.** For example, switch **Project Settings → Audio → DSP Buffer Size** from **Best latency** to **Good latency** and repeat the same passage. For a build, rebuild and test on the same device. A larger buffer gives the mixer more time to deliver audio and adds output latency. Choose the smallest setting that plays reliably on your target.
+2. **If clicks persist in the build, profile the player.** Attach the Unity Profiler to a Development Build on the affected device. In CPU Usage, look for recurring `GC.Alloc` samples in your scripts in the frames leading up to a click. In Timeline, compare the Audio Mixer Thread around the click with nearby clean playback. Look for an unusually long mixer block or a gap between blocks, and check whether it overlaps a garbage collection on the main thread.
+3. **Share a capture if you need help.** Save a short Profiler capture that includes the click and a few seconds of clean playback. In the [CsoundUnity issue tracker](https://github.com/rorywalsh/CsoundUnity/issues), include the capture or a download link, the approximate frame of the click, Unity and CsoundUnity versions, platform and audio device, output path, sample rate, and the DSP buffer settings you tried. Mention whether you can reproduce it in the Editor, a build, or both.
+
+---
+
 ### Fade In ###
 
 **Fade In (s)** ramps the output up from silence when Csound starts, and all three paths honour it.
