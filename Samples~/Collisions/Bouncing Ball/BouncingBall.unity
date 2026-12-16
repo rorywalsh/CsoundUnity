@@ -634,8 +634,6 @@ MonoBehaviour:
   _maxImpulseForce: 16
   _minImpulseForce: 0
   _maxImpulseDur: 0.16
-  _impulseModFreq: 119.3
-  _impulseCarFreq: 332.4
   _startingBallHeight: 4
   _horizontalForce: 1000
 --- !u!135 &553292261

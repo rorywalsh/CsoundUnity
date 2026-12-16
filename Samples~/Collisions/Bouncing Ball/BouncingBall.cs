@@ -10,8 +10,6 @@ namespace Csound.Unity.Samples.Collisions.BouncingBall
         [SerializeField] float _maxImpulseForce = 16;
         [SerializeField] float _minImpulseForce = 0;
         [SerializeField] float _maxImpulseDur = 0.3f;
-        [SerializeField] float _impulseModFreq = 72;
-        [SerializeField] float _impulseCarFreq = 740;
         [SerializeField] float _startingBallHeight = 4f;
         [SerializeField] float _horizontalForce = 10f;
 
@@ -57,7 +55,7 @@ namespace Csound.Unity.Samples.Collisions.BouncingBall
             var impulse = (impulseX + impulseY + impulseZ);
 
             _csound.SendScoreEvent(System.FormattableString.Invariant(
-                $"i2 0 {_maxImpulseDur} {impulse} {_impulseModFreq} {_impulseCarFreq}"));
+                $"i2 0 {_maxImpulseDur} {impulse}"));
         }
         #endregion
     }

@@ -20,15 +20,13 @@ ksmps = 32
 nchnls = 2
 0dbfs = 1
 
-giWave1 ftgen 1, 0, 4096, 10, 1
-giWave2 ftgen 1, 0, 4096, 10, 1, .5, .25, .17
+giWave ftgen 1, 0, 4096, 10, 1, .5, .25, .17
 
-;this instrument sends audio to two named channels
-;this audio can be picked up by any CsoundUnityNode component..
+; Each CsoundUnityChild reads one of these named audio channels.
 instr ChildSounds
-    a1 oscili 1, 440, giWave1
+    a1 oscili 1, 440, giWave
     chnset a1, "sound1"
-    a2 oscili 1, 840, giWave1
+    a2 oscili 1, 840, giWave
     chnset a2, "sound2"
 endin
 
@@ -37,6 +35,5 @@ endin
 ;causes Csound to run for about 7000 years...
 f0 z
 i"ChildSounds" 0 z
-;starts instrument 1 and runs it for a week
 </CsScore>
 </CsoundSynthesizer>

@@ -786,14 +786,12 @@ MonoBehaviour:
     \"W3\")\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n -d -+rtmidi=NULL
     -M0 --midi-key=4 --midi-velocity-amp=5\n</CsOptions>\n<CsInstruments>\n;
     Initialize the global variables. \nksmps = 32\nnchnls = 2\n0dbfs =
-    1\n\ngiWave1 ftgen 1, 0, 4096, 10, 1\ngiWave2 ftgen 1, 0, 4096, 10, 1, .5,
-    .25, .17\n\n;this instrument sends audio to two named channels\n;this audio
-    can be picked up by any CsoundUnityNode component..\ninstr ChildSounds\n    a1
-    oscili 1, 440, giWave1\n    chnset a1, \"sound1\"\n    a2 oscili 1, 840,
-    giWave1\n    chnset a2,
-    \"sound2\"\nendin\n\n</CsInstruments>\n<CsScore>\n;causes Csound to run for
-    about 7000 years...\nf0 z\ni\"ChildSounds\" 0 z\n;starts instrument 1 and
-    runs it for a week\n</CsScore>\n</CsoundSynthesizer>\n"
+    1\n\ngiWave ftgen 1, 0, 4096, 10, 1, .5, .25, .17\n\n; Each CsoundUnityChild
+    reads one of these named audio channels.\ninstr ChildSounds\n    a1 oscili
+    1, 440, giWave\n    chnset a1, \"sound1\"\n    a2 oscili 1, 840, giWave\n    chnset
+    a2, \"sound2\"\nendin\n\n</CsInstruments>\n<CsScore>\n;causes Csound to run
+    for about 7000 years...\nf0 z\ni\"ChildSounds\" 0
+    z\n</CsScore>\n</CsoundSynthesizer>\n"
   _csoundFileName: SimpleSynth.csd
   _csoundAsset: {fileID: 102900000, guid: da91c0dc4a6f9ba48add7590dd8f7792, type: 3}
   _channels:
