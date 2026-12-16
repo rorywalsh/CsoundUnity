@@ -68,31 +68,6 @@ namespace Csound.Unity
         Debug.Log($"[CsoundUnity] InitWebGL, CsoundUnityBridge.LastInstanceId: {CsoundUnityBridge.LastInstanceId}");
     }
 
-    /// <summary>
-    /// The control channels and their inspector values, as "channel=value" lines, for the bridge to
-    /// set before Csound starts performing. An instrument that reads a channel at init time reads it
-    /// on the first pass, which in the browser happens before any callback reaches C#.
-    /// </summary>
-    private string InitialChannelsForWebGL()
-    {
-        if (channels == null || channels.Count == 0) return string.Empty;
-
-        var sb = new System.Text.StringBuilder();
-        foreach (var c in channels)
-        {
-            if (c == null || string.IsNullOrEmpty(c.channel)) continue;
-
-            sb.Append(c.channel).Append('=')
-              .Append(c.CsoundValue.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
-
-            if ((c.type == "xypad" || c.type == "hrange" || c.type == "vrange") &&
-                !string.IsNullOrEmpty(c.channelY))
-                sb.Append(c.channelY).Append('=')
-                  .Append(c.value2.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
-        }
-        return sb.ToString();
-    }
-
     private void OnWebGLBridgeInitialized(int instanceId)
     {
         Debug.Log($"[CsoundUnity] OnWebGLBridgeInitialized for instance #{instanceId} received by CsoundUnity instance {this._instanceId}");
@@ -106,10 +81,11 @@ namespace Csound.Unity
             // initialise channels if found in xml descriptor..
             for (var i = 0; i < channels.Count; i++)
             {
+                if (channels[i] == null || string.IsNullOrWhiteSpace(channels[i].channel)) continue;
+                if (IsButtonChannel(channels[i])) continue;
                 csound.SetChannel(channels[i].channel, channels[i].CsoundValue);
                 // xypad / hrange / vrange have a second channel
-                if ((channels[i].type == "xypad" || channels[i].type == "hrange" || channels[i].type == "vrange")
-                    && !string.IsNullOrEmpty(channels[i].channelY))
+                if (channels[i].HasSecondValue)
                     csound.SetChannel(channels[i].channelY, channels[i].value2);
             }
         }
@@ -134,6 +110,72 @@ namespace Csound.Unity
         #endregion WEBGL_INIT
 
         #region WEBGL
+
+        /// <summary>
+        /// The control channels and the values Csound starts from, as "channel=value" lines, for the
+        /// bridge to set before performance begins. An instrument that reads a channel at init time
+        /// reads it on the first pass, which in the browser happens before any callback reaches C#, so
+        /// the preset the scene stores has to be in here: on every other platform it is applied by
+        /// <c>SetPreset</c> while Csound waits.
+        /// </summary>
+        internal string InitialChannelsForWebGL()
+        {
+            if (channels == null || channels.Count == 0) return string.Empty;
+
+            var preset = PresetValuesForWebGL();
+
+            var sb = new System.Text.StringBuilder();
+            foreach (var c in channels)
+            {
+                if (c == null || string.IsNullOrEmpty(c.channel)) continue;
+                // Same exclusion the native path and SetChannels make: writing a button back would fire
+                // the instrument it triggers, with nobody touching the button.
+                if (IsButtonChannel(c)) continue;
+
+                var value = c.value;
+                var secondValue = c.value2;
+                if (preset != null && preset.TryGetValue(c.channel, out var saved))
+                {
+                    value = saved.value;
+                    secondValue = saved.value2;
+                }
+
+                // The live controller decides the combobox conversion and names the second channel: a
+                // preset saved against an older csd can disagree about both.
+                sb.Append(c.channel).Append('=')
+                  .Append(c.ToCsoundValue(value).ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
+
+                if (c.HasSecondValue)
+                    sb.Append(c.channelY).Append('=')
+                      .Append(secondValue.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// The stored preset's channels by name, or null when there is no preset to apply. The csd has
+        /// to match, the same way <c>TryApplyPreset</c> requires, so a preset this instance would refuse
+        /// does not reach Csound through the back door.
+        /// </summary>
+        internal Dictionary<string, CsoundChannelController> PresetValuesForWebGL()
+        {
+            if (_currentPreset == null || _currentPreset.channels == null) return null;
+            if (this.csoundFileName != _currentPreset.csoundFileName)
+            {
+                Debug.LogError($"[CsoundUnity] '{name}': the stored preset {_currentPreset.presetName} was saved with csd " +
+                               $"{_currentPreset.csoundFileName}, this instance uses {this.csoundFileName}: " +
+                               "Csound starts from the values in the inspector.");
+                return null;
+            }
+
+            var byChannel = new Dictionary<string, CsoundChannelController>();
+            foreach (var saved in _currentPreset.channels)
+            {
+                if (saved == null || string.IsNullOrWhiteSpace(saved.channel)) continue;
+                byChannel[saved.channel] = saved;
+            }
+            return byChannel;
+        }
 
         /// <summary>
         /// List of asset paths that will be loaded asynchronously by the WebGL Csound bridge
