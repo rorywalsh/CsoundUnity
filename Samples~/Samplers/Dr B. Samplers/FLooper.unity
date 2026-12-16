@@ -937,10 +937,10 @@ MonoBehaviour:
     Sine 90 degrees\n asin3L    oscili  1, irate+kFlangMod, giFun23, .5            ;
     1/2 Sine 180 degrees\n asin4L    oscili  1, irate+kFlangMod, giFun23, .75           ;
     1/2 Sine 270 degrees\n \n adel1L    flanger   gaFlangL, asaw1L*kFlangMod,
-    ifeed*kFlangMod, rnd(idepth) ; Flanger 1\n adel2L    flanger  gaFlangL,
-    asaw2L*kFlangMod, ifeed*kFlangMod, rnd(idepth) ; Flanger 2\n adel3L    flanger  gaFlangL,
-    asaw3L*kFlangMod, ifeed*kFlangMod, rnd(idepth) ; Flanger 3\n adel4L    flanger  gaFlangL,
-    asaw4L*kFlangMod, ifeed*kFlangMod, rnd(idepth) ; Flanger 4\n \n aflangeL  =
+    ifeed*kFlangMod, idepth ; Flanger 1\n adel2L    flanger  gaFlangL,
+    asaw2L*kFlangMod, ifeed*kFlangMod, idepth ; Flanger 2\n adel3L    flanger  gaFlangL,
+    asaw3L*kFlangMod, ifeed*kFlangMod, idepth ; Flanger 3\n adel4L    flanger  gaFlangL,
+    asaw4L*kFlangMod, ifeed*kFlangMod, idepth ; Flanger 4\n \n aflangeL  =
     adel1L*asin1L + adel2L*asin2L + adel3L*asin3L + adel4L*asin4L\n aflangeL  dcblock  aflangeL\n
     adirectL  = gaFlangL*(asin1L + asin2L + asin3L + asin4L)\n\n asaw1R    oscili  idepth,
     irate+rnd(kFlangMod), giFun22       ; Saw 0 degrees\n asaw2R    oscili  idepth,

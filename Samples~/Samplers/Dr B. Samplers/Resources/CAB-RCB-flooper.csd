@@ -331,10 +331,10 @@ vincr gaFxPan, (aL+aR)*.5
  asin3L    oscili  1, irate+kFlangMod, giFun23, .5            ; 1/2 Sine 180 degrees
  asin4L    oscili  1, irate+kFlangMod, giFun23, .75           ; 1/2 Sine 270 degrees
  
- adel1L    flanger   gaFlangL, asaw1L*kFlangMod, ifeed*kFlangMod, rnd(idepth) ; Flanger 1
- adel2L    flanger  gaFlangL, asaw2L*kFlangMod, ifeed*kFlangMod, rnd(idepth) ; Flanger 2
- adel3L    flanger  gaFlangL, asaw3L*kFlangMod, ifeed*kFlangMod, rnd(idepth) ; Flanger 3
- adel4L    flanger  gaFlangL, asaw4L*kFlangMod, ifeed*kFlangMod, rnd(idepth) ; Flanger 4
+ adel1L    flanger   gaFlangL, asaw1L*kFlangMod, ifeed*kFlangMod, idepth ; Flanger 1
+ adel2L    flanger  gaFlangL, asaw2L*kFlangMod, ifeed*kFlangMod, idepth ; Flanger 2
+ adel3L    flanger  gaFlangL, asaw3L*kFlangMod, ifeed*kFlangMod, idepth ; Flanger 3
+ adel4L    flanger  gaFlangL, asaw4L*kFlangMod, ifeed*kFlangMod, idepth ; Flanger 4
  
  aflangeL  = adel1L*asin1L + adel2L*asin2L + adel3L*asin3L + adel4L*asin4L
  aflangeL  dcblock  aflangeL
