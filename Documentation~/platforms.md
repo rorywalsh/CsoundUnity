@@ -57,7 +57,7 @@ See [Native Audio Input](native_audio_input.md) for the full setup guide.
 
 NativeAudioInput requires microphone access. Add `NSMicrophoneUsageDescription` to your `Info.plist` before submitting to the App Store. CsoundUnity requests the permission automatically on first use.
 
-Csound and `libsndfile` (both **LGPL 2.1**) are currently shipped as **static** archives (`.a`) on iOS and visionOS. If you distribute a commercial app on those platforms, review the static-linking relink requirements in [Third party notices](third_party_notices.md).
+Csound and `libsndfile` (both **LGPL 2.1**) are currently shipped as **static** archives (`.a`) on iOS and visionOS. The App Store itself is not a problem: Apple's standard EULA bars reverse engineering, but makes an exception for what the licence of any open-source component in the app permits, which is the condition the LGPL sets. What remains is the relink requirement, and a written offer for the object files of your build covers it, without opening your source. [Third party notices](third_party_notices.md) spells out what to put in your credits.
 
 ---
 
