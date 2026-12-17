@@ -1255,6 +1255,8 @@ namespace Csound.Unity
         private bool _ksmpsBlockSizeWarned = false;
         private volatile int _pendingKsmpsWarnKsmps;
         private volatile int _pendingKsmpsWarnFrames;
+        private bool _routeStraddleWarned = false;
+        private volatile int _pendingRouteStraddleKsmps;
 
         /// <summary>
         /// Counts output frames produced since the last <c>Init()</c>.
@@ -1328,6 +1330,16 @@ namespace Csound.Unity
                 Debug.LogWarning($"[CsoundUnity] ksmps ({pendingKsmps}) exceeds the DSP callback block size ({pendingFrames} frames). " +
                                  $"PerformKsmps will fire less than once per callback — audio output will be incorrect. " +
                                  $"Use a ksmps value well below {pendingFrames} (ideally a power of 2, e.g. {pendingFrames / 4} or {pendingFrames / 8}).");
+            }
+
+            var straddleKsmps = _pendingRouteStraddleKsmps;
+            if (straddleKsmps > 0)
+            {
+                _pendingRouteStraddleKsmps = 0;
+                Debug.LogWarning($"[CsoundUnity] '{name}': ksmps ({straddleKsmps}) does not divide the DSP callback block " +
+                                 $"({bufferSize} frames), so the last Csound period of each callback runs past the audio its " +
+                                 $"input routes have to give it, and the rest of that period reads silence on its routed spin " +
+                                 $"channels. Use a ksmps that divides {bufferSize}, such as a power of 2.", this);
             }
 
             if (csound == null) return;
@@ -2977,13 +2989,32 @@ namespace Csound.Unity
             if (routes == null || routes.Length == 0 || muteAudioInputRoutes) return;
 
             int ksmps       = (int)GetKsmps();
-            int routingSize = Mathf.Max(_audioRoutingBufferSize, ksmps);
+            int routingSize = RoutingBlockFrames(ksmps);
             int blockStart  = (blockFrameOffset / routingSize) * routingSize;
 
             if (blockStart != _routingBlockStart)
                 PrecomputeRouteMix(blockStart, routes);
 
             ApplyPreMixToSpin(blockFrameOffset);
+        }
+
+        /// <summary>
+        /// Frames in one routing block: <see cref="_audioRoutingBufferSize"/> raised to a whole
+        /// number of ksmps periods.
+        /// </summary>
+        /// <remarks>
+        /// Block boundaries then fall on period boundaries, so the pre-mix covers every period it
+        /// starts: a period cut in half by the end of a block would have the rest of its spin left
+        /// at zero, which is audible as a gap at the block rate.
+        /// </remarks>
+        /// <param name="ksmps">The orchestra's current ksmps.</param>
+        /// <returns>The block size in frames, never below <paramref name="ksmps"/>.</returns>
+        private int RoutingBlockFrames(int ksmps)
+        {
+            if (ksmps <= 0) return Mathf.Max(_audioRoutingBufferSize, 1);
+            int periods = (_audioRoutingBufferSize + ksmps - 1) / ksmps;
+            if (periods < 1) periods = 1;
+            return periods * ksmps;
         }
 
         /// <summary>
@@ -3001,7 +3032,16 @@ namespace Csound.Unity
             int count       = routes.Length;
             int gen         = System.Threading.Volatile.Read(ref _routesGeneration);
             int ksmps       = (int)GetKsmps();
-            int routingSize = Mathf.Max(_audioRoutingBufferSize, ksmps); // must be >= ksmps
+            int routingSize = RoutingBlockFrames(ksmps);
+
+            // The last period of a DSP callback can reach past the block the source published, and
+            // no route can fill what does not exist yet: that period's tail arrives as silence.
+            // Latched for Update to report, because this runs on the audio thread.
+            if (!_routeStraddleWarned && bufferSize > 0 && ksmps > 0 && bufferSize % ksmps != 0)
+            {
+                _routeStraddleWarned      = true;
+                _pendingRouteStraddleKsmps = ksmps;
+            }
 
             // Keep per-route fade & snapshot arrays in sync with route topology changes.
             if (gen != _appliedRoutesGeneration || _spinFadeIndices.Length != count)
@@ -3126,7 +3166,7 @@ namespace Csound.Unity
             if (_routePreMixBuffer.Length == 0 || _routePreMixMaxSpinCh <= 0) return;
             if (csound == null) return;
             int ksmps       = (int)GetKsmps();
-            int routingSize = Mathf.Max(_audioRoutingBufferSize, ksmps);
+            int routingSize = RoutingBlockFrames(ksmps);
             int localOffset = blockFrameOffset - _routingBlockStart;
             // Clamp ch loop to nchnls_i so AddSpinSample never writes past the end of
             // a spin frame (and into the next frame's data) when a user-configured
@@ -3456,6 +3496,8 @@ namespace Csound.Unity
             _ksmpsBlockSizeWarned   = false;
             _pendingKsmpsWarnKsmps  = 0;
             _pendingKsmpsWarnFrames = 0;
+            _routeStraddleWarned    = false;
+            _pendingRouteStraddleKsmps = 0;
 
             // Here because both ends of a run reach it — Awake before Init, Stop after the teardown —
             // so HasCompiled never reports the last compilation of an instance whose csound is already
