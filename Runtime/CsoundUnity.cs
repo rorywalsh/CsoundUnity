@@ -231,6 +231,8 @@ namespace Csound.Unity
         InvalidSource,
         /// <summary>Route not added because an identical one (same source, channel, and spin channel) already exists.</summary>
         AlreadyExists,
+        /// <summary>Route rejected because <c>destSpinChannel</c> is negative, or outside the <c>nchnls_i</c> of a running instance.</summary>
+        InvalidDestination,
     }
 
     /// <summary>
@@ -3039,6 +3041,14 @@ namespace Csound.Unity
                 var route = routes[r];
                 var source = route?.source;
                 if (ReferenceEquals(source, null) || !source.IsInitialized) continue;
+
+                // Read the index once and drop a route the pre-mix cannot hold: destSpinChannel is
+                // a serialized field and can change while this loop runs, and writing outside the
+                // buffer would throw on the audio thread. Reporting is done off it, by
+                // AddAudioInputRoute and SyncAudioInputRoutesSnapshot.
+                int spinCh = route.destSpinChannel;
+                if (spinCh < 0 || spinCh >= maxSpinCh) continue;
+
                 var channelName = route.sourceChannelName;
                 if (string.IsNullOrEmpty(channelName)) continue;
 
@@ -3088,7 +3098,6 @@ namespace Csound.Unity
 
                 if (_spinFadeIndices[r] < 0) _spinFadeIndices[r] = 0;
 
-                int   spinCh     = route.destSpinChannel;
                 float routeLevel = route.level;
 
                 for (int k = 0; k < routingSize; k++)

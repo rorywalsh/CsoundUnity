@@ -71,12 +71,20 @@ namespace Csound.Unity
         ///   <item><see cref="AudioRouteResult.AddedWithCycle"/> — cycle detected but <paramref name="forceConnection"/> was <c>true</c>; route added anyway.</item>
         ///   <item><see cref="AudioRouteResult.RejectedCycle"/> — cycle detected and route was NOT added.</item>
         ///   <item><see cref="AudioRouteResult.InvalidSource"/> — <paramref name="source"/> is <c>null</c>; route was NOT added.</item>
+        ///   <item><see cref="AudioRouteResult.InvalidDestination"/> is returned when <paramref name="destSpinChannel"/> names no writable spin channel; route was NOT added.</item>
         /// </list>
         /// </returns>
         public AudioRouteResult AddAudioInputRoute(CsoundUnity source, string sourceChannelName,
             int destSpinChannel = 0, float level = 1f, bool forceConnection = false)
         {
             if (source == null) return AudioRouteResult.InvalidSource;
+
+            if (!IsWritableSpinChannel(destSpinChannel, out var spinChannelReason))
+            {
+                Debug.LogWarning($"[CsoundUnity] AddAudioInputRoute: '{source.name}' → '{name}' asks for " +
+                                 $"spin channel {destSpinChannel}, {spinChannelReason}. Route not added.");
+                return AudioRouteResult.InvalidDestination;
+            }
 
             if (audioInputRoutes.Exists(r =>
                     r.source            == source            &&
@@ -158,6 +166,40 @@ namespace Csound.Unity
         }
 
         /// <summary>
+        /// Tells whether <paramref name="destSpinChannel"/> names a spin channel this instance can
+        /// write, and why not when it cannot.
+        /// </summary>
+        /// <remarks>
+        /// The upper bound is <c>nchnls_i</c>, which the compiled orchestra provides, so it can only
+        /// be checked once Csound is running. A route added earlier than that is checked again by
+        /// <see cref="SyncAudioInputRoutesSnapshot"/> at init.
+        /// </remarks>
+        /// <param name="destSpinChannel">The spin channel index to test.</param>
+        /// <param name="reason">Why the index is unusable, or <c>null</c> when it is fine.</param>
+        /// <returns>True when a route may write to that channel.</returns>
+        private bool IsWritableSpinChannel(int destSpinChannel, out string reason)
+        {
+            if (destSpinChannel < 0)
+            {
+                reason = "which is negative";
+                return false;
+            }
+
+            if (initialized && csound != null)
+            {
+                var inputs = (int)csound.GetNchnlsInput();
+                if (inputs > 0 && destSpinChannel >= inputs)
+                {
+                    reason = $"but this CSD declares nchnls_i = {inputs}, so its spin channels are 0..{inputs - 1}";
+                    return false;
+                }
+            }
+
+            reason = null;
+            return true;
+        }
+
+        /// <summary>
         /// Publishes an immutable copy of <see cref="audioInputRoutes"/> for the audio thread and
         /// bumps the topology generation so per-route fade and snapshot state resets cleanly on the
         /// next audio block.
@@ -167,7 +209,28 @@ namespace Csound.Unity
             _activeRoutes = audioInputRoutes != null && audioInputRoutes.Count > 0
                 ? audioInputRoutes.ToArray()
                 : System.Array.Empty<AudioInputRoute>();
+            ReportUnwritableRouteDestinations();
             System.Threading.Interlocked.Increment(ref _routesGeneration);
+        }
+
+        /// <summary>
+        /// Logs the routes whose destination this instance cannot write. They are dropped on the
+        /// audio thread, which stays silent, so this runs wherever the route list is published:
+        /// a scene can carry any index a serialized field allows.
+        /// </summary>
+        private void ReportUnwritableRouteDestinations()
+        {
+            for (var i = 0; i < _activeRoutes.Length; i++)
+            {
+                var route = _activeRoutes[i];
+                if (route == null) continue;
+                if (IsWritableSpinChannel(route.destSpinChannel, out var reason)) continue;
+
+                var sourceName = route.source != null ? route.source.name : "(none)";
+                Debug.LogWarning($"[CsoundUnity] '{name}' audio input route {i} (from '{sourceName}', " +
+                                 $"channel '{route.sourceChannelName}') targets spin channel " +
+                                 $"{route.destSpinChannel}, {reason}. The route is ignored.");
+            }
         }
 
         /// <summary>
