@@ -156,6 +156,20 @@ at all, so it is always the channel-per-speaker mapping.
 > spatializer plugin (Oculus, Steam Audio) replaces Unity's panner, and that pairing has not been
 > measured.
 
+#### Reverb zones and `OnAudioFilterRead` ####
+
+Unity's `AudioReverbZone` taps an `AudioSource` **before** `OnAudioFilterRead`. On the default
+`OnAudioFilterRead` path, the clip underneath that filter is the all-ones carrier (`+1.0` DC), so
+sending it to a reverb zone injects DC straight into FMOD's reverb bus: with several instances
+active, that DC saturates the output rail and silences the mix.
+
+Both `CsoundUnity` and `CsoundUnityChild` therefore set `audioSource.bypassReverbZones = true`
+whenever they drive the source with their carrier clip (leaving `processClipAudio` and
+`IAudioGenerator` untouched). To apply shared Unity reverb on the `OnAudioFilterRead` path, place
+an **`AudioReverbFilter`** on the `AudioListener` (as the `Bouncing Ball` and `Spell Forge 3D`
+samples do), route sources through an **`AudioMixer`** group with a reverb effect, or use
+**`IAudioGenerator`** on Unity 6+.
+
 ---
 
 ### Intermittent clicks or dropouts during playback ###
