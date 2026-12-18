@@ -129,6 +129,15 @@ namespace Csound.Unity
             if (parsedKsmps > 0)
                 this.ksmps = parsedKsmps;
 
+            PrepareAudioChannelBuffers();
+#endif
+        }
+
+        private void PrepareAudioChannelBuffers()
+        {
+            // While running, the audio thread owns both dictionaries. Restart rebuilds
+            // them from the new list after the current callback has drained.
+            if (initialized) return;
             foreach (var name in availableAudioChannels)
             {
                 if (string.IsNullOrWhiteSpace(name)) continue;
@@ -139,7 +148,6 @@ namespace Csound.Unity
                     namedAudioChannelTempBufferDict.Add(name, new MYFLT[_ksmps]);
                 }
             }
-#endif
         }
 
         /// <summary>
@@ -204,16 +212,7 @@ namespace Csound.Unity
             if (parsedKsmps > 0)
                 this.ksmps = parsedKsmps;
 
-            foreach (var name in availableAudioChannels)
-            {
-                if (string.IsNullOrWhiteSpace(name)) continue;
-
-                if (!namedAudioChannelDataDict.ContainsKey(name))
-                {
-                    namedAudioChannelDataDict.Add(name, new MYFLT[bufferSize]);
-                    namedAudioChannelTempBufferDict.Add(name, new MYFLT[_ksmps]);
-                }
-            }
+            PrepareAudioChannelBuffers();
 
             if (!startNow) return false;
 

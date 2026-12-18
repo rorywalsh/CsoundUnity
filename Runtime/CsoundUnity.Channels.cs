@@ -286,24 +286,24 @@ namespace Csound.Unity
         // listeners) so per-sample and per-ksmps loops index a flat array with zero dict lookups.
         private void ResolveAudioChannels()
         {
-            int count = availableAudioChannels.Count;
-            if (_resolvedAudioChannels.Length < count)
+            // The private dictionary contains only named channels whose commands have
+            // reached the audio thread. The public list may already describe a later block.
+            int count = namedAudioChannelTempBufferDict.Count;
+            if (count > _resolvedAudioChannels.Length)
             {
-                // Degenerate fallback: Init and AddAudioChannel pre-size this array on the main
-                // thread, so this branch is only reached if availableAudioChannels is mutated directly.
-                int nextCapacity = Mathf.Max(count, Mathf.Max(8, _resolvedAudioChannels.Length * 2));
-                _resolvedAudioChannels = new ResolvedAudioChannel[nextCapacity];
+                // Add normally provisions this on the main thread. A CSD can also be staged
+                // while the current orchestra is still running with a different channel count.
+                _resolvedAudioChannels = new ResolvedAudioChannel[Mathf.Max(count, _resolvedAudioChannels.Length * 2)];
             }
-
             int resolved = 0;
-            for (int i = 0; i < count; i++)
+            foreach (var channel in namedAudioChannelTempBufferDict)
             {
-                var name = availableAudioChannels[i];
-                if (string.IsNullOrEmpty(name)) continue;
-                if (!namedAudioChannelTempBufferDict.TryGetValue(name, out var tempBuf) || tempBuf == null)
-                    continue;
-                namedAudioChannelDataDict.TryGetValue(name, out var dataBuf);
-                _resolvedAudioChannels[resolved++] = new ResolvedAudioChannel(name, dataBuf, tempBuf);
+                namedAudioChannelDataDict.TryGetValue(channel.Key, out var dataBuf);
+                _resolvedAudioChannels[resolved++] = new ResolvedAudioChannel(channel.Key, dataBuf, channel.Value);
+            }
+            if (resolved < _resolvedAudioChannelCount)
+            {
+                Array.Clear(_resolvedAudioChannels, resolved, _resolvedAudioChannelCount - resolved);
             }
             _resolvedAudioChannelCount = resolved;
         }
@@ -315,16 +315,11 @@ namespace Csound.Unity
                 switch (cmd.Kind)
                 {
                     case AudioChannelCommandKind.Add:
-                        if (string.IsNullOrWhiteSpace(cmd.Name) || namedAudioChannelDataDict.ContainsKey(cmd.Name))
-                            break;
                         if (cmd.ResolvedBuffer != null && cmd.ResolvedBuffer.Length > _resolvedAudioChannels.Length)
                         {
                             _resolvedAudioChannels = cmd.ResolvedBuffer;
                         }
-                        if (!_availableAudioChannels.Contains(cmd.Name))
-                        {
-                            _availableAudioChannels.Add(cmd.Name);
-                        }
+                        if (namedAudioChannelDataDict.ContainsKey(cmd.Name)) break;
                         var dataBuf = cmd.DataBuffer != null && cmd.DataBuffer.Length == bufferSize
                             ? cmd.DataBuffer
                             : new MYFLT[Mathf.Max(1, bufferSize)];
@@ -336,11 +331,9 @@ namespace Csound.Unity
                         break;
 
                     case AudioChannelCommandKind.Remove:
-                        if (string.IsNullOrWhiteSpace(cmd.Name)) break;
-                        _availableAudioChannels.Remove(cmd.Name);
                         namedAudioChannelDataDict.Remove(cmd.Name);
                         namedAudioChannelTempBufferDict.Remove(cmd.Name);
-                        if (_publishedAudioChannels.TryGetValue(cmd.Name, out var publisher)) publisher.Clear();
+                        if (_publishedAudioChannels.TryRemove(cmd.Name, out var publisher)) publisher.Clear();
                         break;
 
                     case AudioChannelCommandKind.Resize:
@@ -362,37 +355,53 @@ namespace Csound.Unity
         }
 
         /// <summary>
-        /// Add an audio channel to the list that can be used in CsoundUnityChild
+        /// Registers a named channel on the main thread. A child can select it immediately.
+        /// Audio becomes available after the producer publishes its first completed block.
         /// </summary>
-        /// <param name="channel">The channel to be added</param>
+        /// <param name="channel">The name written by the orchestra.</param>
         public void AddAudioChannel(string channel)
         {
-            if (string.IsNullOrWhiteSpace(channel)) return;
+            if (string.IsNullOrWhiteSpace(channel) || _availableAudioChannels.Contains(channel)
+                || Array.IndexOf(_spoutChannelNames, channel) >= 0) return;
+
+            var channels = new List<string>(_availableAudioChannels.Count + 1);
+            channels.AddRange(_availableAudioChannels);
+            channels.Add(channel);
+
+            ResolvedAudioChannel[] resolvedBuf = null;
+            if (channels.Count > _knownResolvedCapacity)
+            {
+                _knownResolvedCapacity = Mathf.Max(channels.Count, Mathf.Max(8, _knownResolvedCapacity * 2));
+                resolvedBuf = new ResolvedAudioChannel[_knownResolvedCapacity];
+            }
 
             var dataBuf = new MYFLT[Mathf.Max(1, bufferSize)];
             var tempBuf = new MYFLT[Mathf.Max(1, (int)_ksmps)];
-            _knownAudioChannelCount++;
-            ResolvedAudioChannel[] resolvedBuf = null;
-            if (_knownAudioChannelCount > _knownResolvedCapacity)
-            {
-                _knownResolvedCapacity = Mathf.Max(_knownAudioChannelCount, Mathf.Max(8, _knownResolvedCapacity * 2));
-                resolvedBuf = new ResolvedAudioChannel[_knownResolvedCapacity];
-            }
             _pendingAudioChannelCommands.Enqueue(
                 new AudioChannelCommand(AudioChannelCommandKind.Add, channel, dataBuf, tempBuf, resolvedBuffer: resolvedBuf));
+            _availableAudioChannels = channels;
+            AudioChannelsChanged?.Invoke();
         }
 
-
         /// <summary>
-        /// Removes an audio channel from the list that can be used in CsoundUnityChild
+        /// Unregisters a named channel on the main thread. Its readers fall silent when
+        /// the audio thread applies the removal and resume if the name is registered again.
         /// </summary>
-        /// <param name="channel">The channel to be removed</param>
+        /// <param name="channel">The name to remove.</param>
         public void RemoveAudioChannel(string channel)
         {
-            if (string.IsNullOrWhiteSpace(channel)) return;
-            // The removal will happen on the audio thread during the next block update.
+            if (string.IsNullOrWhiteSpace(channel) || Array.IndexOf(_spoutChannelNames, channel) >= 0) return;
+
+            // A user-supplied working buffer may have a publisher without a list entry.
             _pendingAudioChannelCommands.Enqueue(
                 new AudioChannelCommand(AudioChannelCommandKind.Remove, channel));
+            int index = _availableAudioChannels.IndexOf(channel);
+            if (index < 0) return;
+
+            var channels = new List<string>(_availableAudioChannels);
+            channels.RemoveAt(index);
+            _availableAudioChannels = channels;
+            AudioChannelsChanged?.Invoke();
         }
 
         /// <summary>

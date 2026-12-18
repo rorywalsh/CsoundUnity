@@ -1,5 +1,6 @@
 ## [Unreleased]
 
+- [Add] Named audio channels can be added and removed while the orchestra runs, and `CsoundUnityChild.SetAudioChannel(slot, name)` selects one by name: the slot keeps that name when earlier channels are removed, stays silent while it is absent, and takes the first block when it comes back
 - [Fix] (alpha) Audio input routes: a destination the instance cannot write is refused and reported, the routing block covers whole ksmps periods, and a ksmps that does not divide the DSP buffer is reported
 - [Fix] (alpha) FLooper sample: the flanger sounds, and no preset clips
 - [Change] (alpha) The Csd Asset picker has a search field, and a csd whose name is not unique shows the folder it sits in

@@ -17,6 +17,24 @@ THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 namespace Csound.Unity
 {
+    // A replacement publisher can start at the exact version the old one finished on.
+    internal struct AudioChannelCursor
+    {
+        private CsoundSharedBuffer _publisher;
+        internal int Version;
+
+        internal bool Bind(CsoundSharedBuffer publisher)
+        {
+            if (_publisher == publisher) return false;
+            _publisher = publisher;
+            Version = 0;
+            return true;
+        }
+
+        internal bool HasNewBlock(CsoundSharedBuffer publisher)
+            => publisher != null && publisher.Length > 0 && (_publisher != publisher || Version != publisher.Version);
+    }
+
     /// <summary>
     /// Reads the audio a <see cref="CsoundUnity"/> instance publishes on one of its named audio
     /// channels, one finished block at a time, from any thread.
@@ -62,7 +80,7 @@ namespace Csound.Unity
     public sealed class AudioChannelReader
     {
         private readonly CsoundUnity _csound;
-        private int _cursor;
+        private AudioChannelCursor _cursor;
 
         internal AudioChannelReader(CsoundUnity csound, string channelName)
         {
@@ -86,14 +104,7 @@ namespace Csound.Unity
         /// <c>true</c> when a block has been published that this reader has not taken yet. Use it
         /// to skip the work around a read — a repaint, a mixdown — without performing the copy.
         /// </summary>
-        public bool HasNewBlock
-        {
-            get
-            {
-                var version = Buffer?.Version ?? 0;
-                return version != 0 && version != _cursor;
-            }
-        }
+        public bool HasNewBlock => _cursor.HasNewBlock(Buffer);
 
         /// <summary>
         /// Copies the most recently published block into <paramref name="destination"/>.
@@ -115,9 +126,10 @@ namespace Csound.Unity
             if (destination == null) return 0;
 
             var buffer = Buffer;
+            _cursor.Bind(buffer);
             if (buffer == null) return 0;
 
-            var copied = buffer.Read(destination, destination.Length, ref _cursor, out var dropped);
+            var copied = buffer.Read(destination, destination.Length, ref _cursor.Version, out var dropped);
             return dropped ? -1 : copied;
         }
 

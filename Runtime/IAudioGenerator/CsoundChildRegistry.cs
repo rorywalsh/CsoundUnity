@@ -62,7 +62,7 @@ namespace Csound.Unity
 
         /// <summary>Per-channel copies of the parent's published blocks, and the cursors into them.</summary>
         internal float[][] Snapshots;
-        internal int[]     Cursors;
+        internal AudioChannelCursor[] Cursors;
         internal int[]     StaleCounts;
 
         /// <summary>0dbfs value used to normalise Csound output to Unity's ±1 range.</summary>

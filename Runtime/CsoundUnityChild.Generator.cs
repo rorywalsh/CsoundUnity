@@ -175,28 +175,12 @@ namespace Csound.Unity
         #endregion
         #region Generator lifecycle
 
-        private string[] ResolveGeneratorChannelNames()
-        {
-            var numSlots  = (int)AudioChannelsSetting;
-            var chanNames = new string[numSlots];
-            var list      = csoundUnity != null ? csoundUnity.availableAudioChannels : null;
-            for (int ch = 0; ch < numSlots; ch++)
-            {
-                var idx = (selectedAudioChannelIndexByChannel != null && selectedAudioChannelIndexByChannel.Length > ch)
-                    ? selectedAudioChannelIndexByChannel[ch]
-                    : 0;
-                chanNames[ch] = (list != null && idx >= 0 && idx < list.Count) ? list[idx] : null;
-            }
-            return chanNames;
-        }
-
         private void RefreshChildRegistryEntry()
         {
             var entry = CsoundChildRegistry.GetEntry(_childInstanceId);
             if (entry == null || csoundUnity == null) return;
 
-            var chanNames = ResolveGeneratorChannelNames();
-            System.Threading.Volatile.Write(ref entry.ChannelNames, chanNames);
+            System.Threading.Volatile.Write(ref entry.ChannelNames, _selectedChannelNames);
             System.Threading.Volatile.Write(ref entry.Zerodbfs, csoundUnity.Get0dbfs());
         }
 
@@ -209,7 +193,7 @@ namespace Csound.Unity
                 return;
             }
 
-            var chanNames = ResolveGeneratorChannelNames();
+            var chanNames = _selectedChannelNames;
 
             var entry = new CsoundChildEntry
             {
@@ -228,6 +212,8 @@ namespace Csound.Unity
             audioSource.Stop();
             audioSource.clip      = null;
             _usingCarrierClip     = false;
+            if (_hasSavedBypassReverbZones)
+                audioSource.bypassReverbZones = _savedBypassReverbZones;
             audioSource.generator = this;
             audioSource.Play();
 

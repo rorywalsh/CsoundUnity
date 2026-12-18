@@ -778,9 +778,12 @@ namespace Csound.Unity
         public List<CsoundChannelController> channels { get => _channels; }
 
         /// <summary>
-        /// list to hold available audioChannels names
+        /// Current named channels. Treat the list as read-only. Adding or removing a channel
+        /// replaces it on the main thread, so a previously obtained list remains a snapshot.
         /// </summary>
-        public List<string> availableAudioChannels { get => _availableAudioChannels; }
+        public List<string> availableAudioChannels => _availableAudioChannels;
+
+        internal event Action AudioChannelsChanged;
 
         /// <summary>
         /// Cabbage widgets present in the current csd that the parser does not build a channel
@@ -1139,7 +1142,7 @@ namespace Csound.Unity
             _channelsIndexDict  = null;
             _channelsYIndexDict = null;
         }
-        [HideInInspector][SerializeField] private List<string> _availableAudioChannels = new List<string>();
+        [HideInInspector][SerializeField] private volatile List<string> _availableAudioChannels = new List<string>();
         [HideInInspector][SerializeField] private List<string> _unsupportedWidgets = new List<string>();
 
         /// <summary>
@@ -1177,7 +1180,6 @@ namespace Csound.Unity
         [System.NonSerialized]
         private ResolvedAudioChannel[] _resolvedAudioChannels = System.Array.Empty<ResolvedAudioChannel>();
         private int _resolvedAudioChannelCount;
-        private int _knownAudioChannelCount;
         private int _knownResolvedCapacity;
         [HideInInspector][SerializeField] private List<string> _audioChannelsToAdd = new List<string>();
         [HideInInspector][SerializeField] private List<string> _audioChannelsToRemove = new List<string>();
@@ -1321,6 +1323,15 @@ namespace Csound.Unity
             if (audioInputRoutes != null && audioInputRoutes.Count != _activeRoutes.Length)
                 SyncAudioInputRoutesSnapshot();
 
+            // A destination can only be measured against nchnls_i once Csound is up, and Init() takes
+            // the routes snapshot before that: a destination that came with the scene is reported on
+            // the first frame after initialization instead of being dropped in silence.
+            if (initialized && !_routeDestinationsReported)
+            {
+                _routeDestinationsReported = true;
+                ReportUnwritableRouteDestinations();
+            }
+
             var pendingKsmps = _pendingKsmpsWarnKsmps;
             if (pendingKsmps > 0)
             {
@@ -1434,6 +1445,13 @@ namespace Csound.Unity
 
             audioSource.clip = CarrierClip.Build(SpatializerClipName, clipChannels,
                                                  AudioSettings.outputSampleRate);
+
+            // Unity's AudioReverbZone taps the AudioSource before OnAudioFilterRead, so letting
+            // an all-ones carrier clip feed a reverb zone injects full-scale +1.0 DC into FMOD's
+            // reverb bus (saturating the output rail and silencing the mix). Bypass reverb zones
+            // whenever the carrier clip is active; use an AudioReverbFilter on the AudioListener,
+            // an AudioMixer reverb group, or the IAudioGenerator path instead.
+            audioSource.bypassReverbZones = true;
         }
 
         /// <summary>
@@ -1574,6 +1592,10 @@ namespace Csound.Unity
         private int _routingBlockStart = -1;
         /// <summary>maxSpinCh used when _routePreMixBuffer was last allocated.</summary>
         private int _routePreMixMaxSpinCh = 0;
+        /// <summary>Whether _routePreMixBuffer holds the mix of the routing block it is stamped with.</summary>
+        private bool _routePreMixValid = false;
+        /// <summary>Whether this run has already reported the route destinations it cannot write.</summary>
+        private bool _routeDestinationsReported = false;
 
         /// <summary>
         /// Per-route fade-in counters for <see cref="ApplyAudioInputRoutes"/>.
@@ -1634,7 +1656,7 @@ namespace Csound.Unity
         /// when nothing new has arrived the previous snapshot is reused, which is what we want
         /// when the routing block size is smaller than the DSP block.
         /// </summary>
-        private int[] _routeCursors = System.Array.Empty<int>();
+        private AudioChannelCursor[] _routeCursors = System.Array.Empty<AudioChannelCursor>();
 
         /// <summary>
         /// Number of samples currently valid in each entry of <see cref="_routeSnapshots"/>.
@@ -1713,7 +1735,7 @@ namespace Csound.Unity
 
             AudioSettings.GetDSPBufferSize(out bufferSize, out numBuffers);
 
-            Debug.Log($"CsoundUnity v{packageVersion} Awake, AudioSettings.bufferSize: {bufferSize} numBuffers: {numBuffers}");
+            Debug.Log($"[{gameObject.name}] CsoundUnity v{packageVersion} Awake, AudioSettings.bufferSize: {bufferSize} numBuffers: {numBuffers}", this);
 
 
             if (audioRate == 0 || !overrideSamplingRate) audioRate = AudioSettings.outputSampleRate;
@@ -1906,7 +1928,7 @@ namespace Csound.Unity
                     var parsed = ParseCsdStringForAudioChannels(effectiveCsd);
                     if (parsed != null && parsed.Count > 0)
                     {
-                        _availableAudioChannels.AddRange(parsed);
+                        _availableAudioChannels = parsed;
                         Debug.Log($"[CsoundUnity] availableAudioChannels was empty — parsed {parsed.Count} channel(s) from CSD string at runtime: [{string.Join(", ", parsed)}]");
                     }
                 }
@@ -1926,7 +1948,6 @@ namespace Csound.Unity
                 {
                     _resolvedAudioChannels = new ResolvedAudioChannel[resolvedCapacity];
                 }
-                _knownAudioChannelCount = availableAudioChannels.Count;
                 _knownResolvedCapacity = _resolvedAudioChannels.Length;
 
                 // This coroutine prints the Csound output to the Unity console
@@ -2071,8 +2092,10 @@ namespace Csound.Unity
             _routePreMixBuffer    = System.Array.Empty<float>();
             _routingBlockStart    = -1;
             _routePreMixMaxSpinCh = 0;
+            _routePreMixValid     = false;
+            _routeDestinationsReported = false;
             _routeSnapshots       = System.Array.Empty<float[]>();
-            _routeCursors         = System.Array.Empty<int>();
+            _routeCursors         = System.Array.Empty<AudioChannelCursor>();
             _routeSnapshotLengths = System.Array.Empty<int>();
             _routeStaleCounts     = System.Array.Empty<int>();
             _appliedRoutesGeneration = -1;
@@ -3050,18 +3073,33 @@ namespace Csound.Unity
                 for (int i = 0; i < count; i++) next[i] = -1;
                 _spinFadeIndices      = next;
                 _routeSnapshots       = new float[count][];
-                _routeCursors         = new int[count];
+                _routeCursors         = new AudioChannelCursor[count];
                 _routeSnapshotLengths = new int[count];
                 _routeStaleCounts     = new int[count];
                 _appliedRoutesGeneration = gen;
             }
 
-            // Find max destination spin channel.
+            // The pre-mix is sized from the destinations this instance can actually write.
+            // destSpinChannel is a serialized field and can hold any value: taken from the route data
+            // alone, an index past nchnls_i decides the allocation by itself, and a large one
+            // overflows the product below. Such a route is dropped here, before the size is computed.
+            int inputs = csound != null ? (int)csound.GetNchnlsInput() : 0;
             int maxSpinCh = 0;
             for (int r = 0; r < count; r++)
-                if (routes[r] != null)
-                    maxSpinCh = System.Math.Max(maxSpinCh, routes[r].destSpinChannel + 1);
-            if (maxSpinCh <= 0) return;
+            {
+                var candidate = routes[r];
+                if (candidate == null) continue;
+                int destCh = candidate.destSpinChannel;
+                if (destCh < 0 || (inputs > 0 && destCh >= inputs)) continue;
+                maxSpinCh = System.Math.Max(maxSpinCh, destCh + 1);
+            }
+            if (maxSpinCh <= 0)
+            {
+                // Nothing is writable this block while the buffer still holds the last block that
+                // was: left valid, ApplyPreMixToSpin would copy that mix into spin a second time.
+                _routePreMixValid = false;
+                return;
+            }
 
             // Resize pre-mix buffer if needed.
             int bufSize = routingSize * maxSpinCh;
@@ -3075,6 +3113,7 @@ namespace Csound.Unity
                 System.Array.Clear(_routePreMixBuffer, 0, bufSize);
             }
             _routingBlockStart = blockStart;
+            _routePreMixValid  = true;
 
             for (int r = 0; r < count; r++)
             {
@@ -3097,6 +3136,11 @@ namespace Csound.Unity
                 // Unity gives no ordering guarantee between the two callbacks, so reading it
                 // directly can pick up a half-written block (and, on 32-bit ARM, torn doubles).
                 var publisher = source.GetPublishedAudioChannel(channelName);
+                if (_routeCursors[r].Bind(publisher))
+                {
+                    _routeSnapshotLengths[r] = 0;
+                    _routeStaleCounts[r] = 0;
+                }
                 if (publisher == null)
                 {
                     source.RequestAudioChannelSnapshots();
@@ -3113,7 +3157,7 @@ namespace Csound.Unity
                     _routeSnapshots[r] = snapshot;
                 }
 
-                var copied = publisher.Read(snapshot, wanted, ref _routeCursors[r]);
+                var copied = publisher.Read(snapshot, wanted, ref _routeCursors[r].Version);
                 if (copied > 0)
                 {
                     _routeSnapshotLengths[r] = copied;
@@ -3163,7 +3207,7 @@ namespace Csound.Unity
         /// <param name="blockFrameOffset">Index of the first frame of this ksmps block within the current DSP buffer.</param>
         private void ApplyPreMixToSpin(int blockFrameOffset)
         {
-            if (_routePreMixBuffer.Length == 0 || _routePreMixMaxSpinCh <= 0) return;
+            if (!_routePreMixValid || _routePreMixBuffer.Length == 0 || _routePreMixMaxSpinCh <= 0) return;
             if (csound == null) return;
             int ksmps       = (int)GetKsmps();
             int routingSize = RoutingBlockFrames(ksmps);
@@ -3252,8 +3296,7 @@ namespace Csound.Unity
             this._includeRootDir = string.Empty;
 
             this._channels.Clear();
-            this._availableAudioChannels.Clear();
-            _knownAudioChannelCount = 0;
+            _availableAudioChannels = new List<string>();
 
             this.namedAudioChannelDataDict.Clear();
             this.namedAudioChannelTempBufferDict.Clear();

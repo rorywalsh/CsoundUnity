@@ -122,7 +122,7 @@ namespace Csound.Unity
             if (entry.Snapshots == null || entry.Snapshots.Length != channelNames.Length)
             {
                 entry.Snapshots   = new float[channelNames.Length][];
-                entry.Cursors     = new int[channelNames.Length];
+                entry.Cursors     = new AudioChannelCursor[channelNames.Length];
                 entry.StaleCounts = new int[channelNames.Length];
             }
 
@@ -134,7 +134,7 @@ namespace Csound.Unity
 
             // Same hand-off the OnAudioFilterRead path makes, so the component's observers see
             // this path too instead of staying empty.
-            if (hasChild) child.SyncNamedAudioChannelData(entry.Snapshots, channelNames.Length, publishedFrames);
+            if (hasChild) child.SyncNamedAudioChannelData(entry.Snapshots, entry.StaleCounts, publishedFrames);
 
             // Filled alongside the output below rather than from the snapshots: what an observer
             // wants is the block as it leaves, with inv0dbfs and the fade already applied.

@@ -147,7 +147,10 @@ namespace Csound.Unity
         private MYFLT zerodbfs;
         private AudioSource audioSource;
         private volatile CsoundUnity csoundUnity;
-        private volatile string[] _availableChannelsSnapshot = System.Array.Empty<string>();
+        // The indices belong to the Inspector. Both audio paths consume the same immutable
+        // selection, including names waiting for their first publication.
+        private readonly (int index, string name)[] _bindings = new (int, string)[2];
+        private volatile string[] _selectedChannelNames = System.Array.Empty<string>();
         private volatile bool _destroyed;
         private bool _started;
 
@@ -164,14 +167,8 @@ namespace Csound.Unity
         /// </para>
         /// </summary>
         private float[][] _channelSnapshots = System.Array.Empty<float[]>();
-        private int[] _channelCursors = System.Array.Empty<int>();
+        private AudioChannelCursor[] _channelCursors = System.Array.Empty<AudioChannelCursor>();
         private int[] _channelStaleCounts = System.Array.Empty<int>();
-
-        /// <summary>
-        /// The channel names this block reads, resolved from the inspector's indexes. Kept in an
-        /// array that is reused rather than rebuilt, because it is filled on the audio thread.
-        /// </summary>
-        private string[] _channelNames = System.Array.Empty<string>();
 
         /// <summary>
         /// Consecutive blocks a channel may reuse its snapshot before being treated as silent.
@@ -267,9 +264,12 @@ namespace Csound.Unity
             if (bufferSize <= 0)
                 AudioSettings.GetDSPBufferSize(out bufferSize, out numBuffers);
 
-            namedAudioChannelData.Clear();
+            var buffers = new List<MYFLT[]>((int)AudioChannelsSetting);
             for (var chan = 0; chan < (int)AudioChannelsSetting; chan++)
-                namedAudioChannelData.Add(new MYFLT[bufferSize]);
+            {
+                buffers.Add(new MYFLT[bufferSize]);
+            }
+            namedAudioChannelData = buffers;
         }
 
         private void Awake()
@@ -334,7 +334,7 @@ namespace Csound.Unity
             _started = true;
             if (csoundUnity)
             {
-                SubscribeParentInitialized(csoundUnity);
+                SubscribeParent(csoundUnity);
                 SyncFromParent();
             }
 #if UNITY_6000_0_OR_NEWER
@@ -400,8 +400,7 @@ namespace Csound.Unity
             // Outside the Unity 6 guard the other two messages sit in: the subscription is made on
             // every version, so it has to be dropped on every version.
             AudioSettings.OnAudioConfigurationChanged -= OnAudioConfigurationChanged;
-            if (csoundUnity != null)
-                csoundUnity.OnCsoundInitialized -= OnParentCsoundInitialized;
+            UnsubscribeParent();
 #if UNITY_6000_0_OR_NEWER
             OnDestroyGenerator();
 #endif
@@ -424,14 +423,12 @@ namespace Csound.Unity
 
             RebuildNamedAudioChannelData();
 
-            if (csoundUnity != null)
-                csoundUnity.OnCsoundInitialized -= OnParentCsoundInitialized;
-
-            this.csoundUnity = csound;
+            SubscribeParent(csound);
             csound.RequestAudioChannelSnapshots();
             this.csoundUnityGameObject = csound.gameObject;
             this.selectedAudioChannelIndexByChannel = new int[2];
-            SubscribeParentInitialized(csound);
+            System.Array.Clear(_bindings, 0, _bindings.Length);
+            availableAudioChannels = null;
             SyncFromParent();
 #if UNITY_6000_0_OR_NEWER
             OnAudioChannelSelectionChanged();
@@ -439,20 +436,37 @@ namespace Csound.Unity
         }
 
         /// <summary>
-        /// Used after Init(), sets the audioChannel index from the CsoundUnity.availableAudioChannels for each channel
+        /// Selects a channel by its current index. The selection follows that name if
+        /// other channels are removed. A negative index disconnects this output.
         /// </summary>
-        /// <param name="channel">The channel this setting refers to: 0 = LEFT, 1 = RIGHT</param>
-        /// <param name="audioChannel">The CsoundUnity audioChannel index in the CsoundUnity.availableAudioChannels list</param>
+        /// <param name="channel">Output slot, 0 for mono or left and 1 for right.</param>
+        /// <param name="audioChannel">Index in the parent's availableAudioChannels.</param>
         public void SetAudioChannel(int channel, int audioChannel)
         {
-            if (selectedAudioChannelIndexByChannel == null)
-                selectedAudioChannelIndexByChannel = new int[2];
-            if (channel < 0 || channel >= selectedAudioChannelIndexByChannel.Length) return;
+            var channels = csoundUnity != null ? csoundUnity.availableAudioChannels : availableAudioChannels;
+            SetBinding(channel, audioChannel, ChannelAt(channels, audioChannel));
+        }
 
-            selectedAudioChannelIndexByChannel[channel] = audioChannel;
-#if UNITY_6000_0_OR_NEWER
-            OnAudioChannelSelectionChanged();
-#endif
+        /// <summary>
+        /// Selects a channel by name on the main thread, even before it is registered.
+        /// The slot is silent while the channel is absent and resumes when it returns.
+        /// </summary>
+        /// <param name="channel">Output slot, 0 for mono or left and 1 for right.</param>
+        /// <param name="channelName">Name written by the orchestra, or null to disconnect.</param>
+        public void SetAudioChannel(int channel, string channelName)
+        {
+            var channels = csoundUnity != null ? csoundUnity.availableAudioChannels : availableAudioChannels;
+            var name = string.IsNullOrWhiteSpace(channelName) ? null : channelName;
+            SetBinding(channel, name == null ? -1 : channels?.IndexOf(name) ?? -1, name);
+        }
+
+        private void SetBinding(int channel, int index, string name)
+        {
+            if (channel < 0 || channel >= _bindings.Length) return;
+            EnsureSelectionSlots();
+            selectedAudioChannelIndexByChannel[channel] = index;
+            _bindings[channel] = (index, name);
+            PublishSelection();
         }
 
 #if UNITY_EDITOR
@@ -492,11 +506,19 @@ namespace Csound.Unity
         /// </summary>
         private volatile bool _quitting;
 
-        private void SubscribeParentInitialized(CsoundUnity parent)
+        private void UnsubscribeParent()
         {
-            if (parent == null) return;
-            parent.OnCsoundInitialized -= OnParentCsoundInitialized;
+            if (csoundUnity == null) return;
+            csoundUnity.OnCsoundInitialized -= OnParentCsoundInitialized;
+            csoundUnity.AudioChannelsChanged -= SyncChannelList;
+        }
+
+        private void SubscribeParent(CsoundUnity parent)
+        {
+            UnsubscribeParent();
+            csoundUnity = parent;
             parent.OnCsoundInitialized += OnParentCsoundInitialized;
+            parent.AudioChannelsChanged += SyncChannelList;
         }
 
         private void OnParentCsoundInitialized()
@@ -507,27 +529,66 @@ namespace Csound.Unity
 #endif
         }
 
-        /// <summary>
-        /// Copies the parent's <c>0dbfs</c> and <c>availableAudioChannels</c> into local state and
-        /// publishes an immutable array snapshot for the audio thread so it never aliases or races
-        /// the parent's mutable <see cref="List{T}"/>.
-        /// </summary>
         private void SyncFromParent()
         {
             var parent = csoundUnity;
             if (!parent) return;
 
             zerodbfs = parent.Get0dbfs();
+            SyncChannelList();
+        }
 
-            var parentChannels = parent.availableAudioChannels;
-            if (parentChannels != null)
+        private static string ChannelAt(List<string> channels, int index)
+            => channels != null && index >= 0 && index < channels.Count ? channels[index] : null;
+
+        private void EnsureSelectionSlots()
+        {
+            if (selectedAudioChannelIndexByChannel == null || selectedAudioChannelIndexByChannel.Length < _bindings.Length)
             {
-                // Copy rather than alias: the parent's audio thread mutates its own list in
-                // UpdateAvailableAudioChannels().
-                var copy = new List<string>(parentChannels);
-                availableAudioChannels    = copy;
-                _availableChannelsSnapshot = copy.ToArray();
+                System.Array.Resize(ref selectedAudioChannelIndexByChannel, _bindings.Length);
             }
+        }
+
+        private void SyncChannelList()
+        {
+            EnsureSelectionSlots();
+            var channels = csoundUnity.availableAudioChannels;
+            for (int i = 0; i < _bindings.Length; i++)
+            {
+                int index = selectedAudioChannelIndexByChannel[i];
+                // Resolve saved indices against the list they were saved with. An absent
+                // name keeps its binding even though the dropdown now has no matching row.
+                var name = index == _bindings[i].index ? _bindings[i].name : null;
+                name ??= ChannelAt(availableAudioChannels, index) ?? ChannelAt(channels, index);
+                if (name != null) index = channels.IndexOf(name);
+                selectedAudioChannelIndexByChannel[i] = index;
+                _bindings[i] = (index, name);
+            }
+            if (availableAudioChannels == null || ReferenceEquals(availableAudioChannels, channels))
+            {
+                availableAudioChannels = new List<string>(channels);
+            }
+            else
+            {
+                availableAudioChannels.Clear();
+                availableAudioChannels.AddRange(channels);
+            }
+            PublishSelection();
+        }
+
+        private void PublishSelection()
+        {
+            var names = _selectedChannelNames;
+            bool mono = AudioChannelsSetting == AudioChannels.MONO;
+            if (names.Length == (mono ? 1 : 2) && names[0] == _bindings[0].name
+                && (mono || names[1] == _bindings[1].name)) return;
+
+            _selectedChannelNames = mono
+                ? new[] { _bindings[0].name }
+                : new[] { _bindings[0].name, _bindings[1].name };
+#if UNITY_6000_0_OR_NEWER
+            OnAudioChannelSelectionChanged();
+#endif
         }
 
         /// <summary>
@@ -552,26 +613,25 @@ namespace Csound.Unity
         /// </para>
         /// </summary>
         /// <param name="snapshots">Per-channel blocks, indexed by output channel.</param>
-        /// <param name="channelCount">Channels to take from <paramref name="snapshots"/>.</param>
+        /// <param name="staleCounts">A missing or stale input contributes silence to the public buffers too.</param>
         /// <param name="frames">
         /// Samples per channel actually published this block. Passed in rather than taken from the
         /// arrays: a snapshot array is grown to fit, never shrunk, so after the DSP buffer size
         /// drops its tail still holds the previous block and <c>Length</c> would over-report.
         /// </param>
-        internal void SyncNamedAudioChannelData(float[][] snapshots, int channelCount, int frames)
+        internal void SyncNamedAudioChannelData(float[][] snapshots, int[] staleCounts, int frames)
         {
-            if (snapshots == null || frames <= 0) return;
-            if (channelCount <= 0 || channelCount > snapshots.Length) return;
-
-            for (var ch = 0; ch < channelCount; ch++)
+            var buffers = namedAudioChannelData;
+            for (var ch = 0; ch < snapshots.Length && ch < buffers.Count; ch++)
             {
+                var dst = buffers[ch];
+                if (dst == null) continue;
                 var snap = snapshots[ch];
-                if (snap == null) continue;
-                if (ch >= namedAudioChannelData.Count || namedAudioChannelData[ch] == null) continue;
-
-                var dst = namedAudioChannelData[ch];
-                var n = System.Math.Min(System.Math.Min(frames, snap.Length), dst.Length);
+                var n = snap == null || staleCounts[ch] > MaxStaleBlocks
+                    ? 0
+                    : System.Math.Min(System.Math.Min(frames, snap.Length), dst.Length);
                 for (var s = 0; s < n; s++) dst[s] = snap[s];
+                if (n < dst.Length) System.Array.Clear(dst, n, dst.Length - n);
             }
         }
 
@@ -648,6 +708,8 @@ namespace Csound.Unity
         /// </para>
         /// </summary>
         private volatile bool _usingCarrierClip;
+        private bool _savedBypassReverbZones;
+        private bool _hasSavedBypassReverbZones;
 
         /// <summary>
         /// Builds a 32-frame carrier clip of ones at the width of Unity's output. It
@@ -663,8 +725,19 @@ namespace Csound.Unity
             _carrierChannels = clipChannels;
             _spatialBlend    = Mathf.Clamp01(audioSource.spatialBlend);
 
+            if (!_hasSavedBypassReverbZones)
+            {
+                _savedBypassReverbZones = audioSource.bypassReverbZones;
+                _hasSavedBypassReverbZones = true;
+            }
+
             audioSource.clip = CarrierClip.Build(SpatializerClipName, clipChannels,
                                                  AudioSettings.outputSampleRate);
+
+            // Unity's AudioReverbZone taps the AudioSource before OnAudioFilterRead, so an
+            // all-ones carrier clip would feed pure +1.0 DC into FMOD's reverb bus and saturate
+            // the master output rail. Restored in SetupChildGenerator() if switching to IAudioGenerator.
+            audioSource.bypassReverbZones = true;
         }
 
 #if !UNITY_WEBGL || UNITY_EDITOR
@@ -676,6 +749,15 @@ namespace Csound.Unity
         private void Update()
         {
             if (audioSource != null) _spatialBlend = Mathf.Clamp01(audioSource.spatialBlend);
+
+            // The Inspector and existing scripts can still edit the serialized indices directly.
+            var indices = selectedAudioChannelIndexByChannel;
+            if (csoundUnity != null && (indices == null || indices.Length < 2
+                || indices[0] != _bindings[0].index || indices[1] != _bindings[1].index
+                || (int)AudioChannelsSetting != _selectedChannelNames.Length))
+            {
+                SyncChannelList();
+            }
         }
 #endif
 
@@ -718,11 +800,7 @@ namespace Csound.Unity
             AudioSettings.GetDSPBufferSize(out bufferSize, out numBuffers);
             _outputSampleRate = AudioSettings.outputSampleRate;
 
-            // In place, entry by entry — not RebuildNamedAudioChannelData, which clears the list the
-            // audio thread is indexing. Only the references change, the count never does.
-            for (var ch = 0; ch < namedAudioChannelData.Count; ch++)
-                if (namedAudioChannelData[ch] == null || namedAudioChannelData[ch].Length != bufferSize)
-                    namedAudioChannelData[ch] = new MYFLT[bufferSize];
+            RebuildNamedAudioChannelData();
 
             if (!_usingCarrierClip || audioSource == null) yield break;
 
@@ -804,7 +882,7 @@ namespace Csound.Unity
         /// </para>
         /// </summary>
         internal static int PullPublishedChannels(CsoundUnity parent, string[] names,
-                                                  float[][] snapshots, int[] cursors, int[] staleCounts)
+                                                  float[][] snapshots, AudioChannelCursor[] cursors, int[] staleCounts)
         {
             var publishedFrames = 0;
 
@@ -812,6 +890,7 @@ namespace Csound.Unity
             {
                 var name = names[i];
                 var publisher = string.IsNullOrWhiteSpace(name) ? null : parent.GetPublishedAudioChannel(name);
+                if (cursors[i].Bind(publisher)) staleCounts[i] = MaxStaleBlocks + 1;
                 var wanted = publisher?.Length ?? 0;
                 if (wanted <= 0)
                 {
@@ -832,8 +911,14 @@ namespace Csound.Unity
                 // Zero means nothing new since the last block: reuse what we hold, unless the parent
                 // has clearly stopped publishing, in which case go silent rather than loop its last
                 // block.
-                if (publisher.Read(snapshot, wanted, ref cursors[i]) > 0) staleCounts[i] = 0;
-                else staleCounts[i]++;
+                var copied = publisher.Read(snapshot, wanted, ref cursors[i].Version, out var dropped);
+                if (copied > 0)
+                {
+                    if (copied < snapshot.Length) System.Array.Clear(snapshot, copied, snapshot.Length - copied);
+                    staleCounts[i] = 0;
+                }
+                else if (dropped) staleCounts[i] = MaxStaleBlocks + 1;
+                else if (staleCounts[i] <= MaxStaleBlocks) staleCounts[i]++;
             }
 
             return publishedFrames;
@@ -842,8 +927,8 @@ namespace Csound.Unity
         void ProcessBlock(float[] samples, int numChannels, CsoundUnity parent)
         {
             var capture = BeginOutputCapture();
-            var channelsSnapshot = _availableChannelsSnapshot;
-            if (channelsSnapshot == null || channelsSnapshot.Length < 1 || !parent.IsInitialized)
+            var names = _selectedChannelNames;
+            if (names.Length == 0 || !parent.IsInitialized)
             {
                 ClearOutput();
                 SilenceIfCarrier(samples);
@@ -860,33 +945,18 @@ namespace Csound.Unity
             }
             var inv0dbfs = (float)(1.0 / z);
 
-            var channelCount = (int)AudioChannelsSetting;
+            var channelCount = names.Length;
             if (_channelSnapshots.Length != channelCount)
             {
                 _channelSnapshots   = new float[channelCount][];
-                _channelCursors     = new int[channelCount];
+                _channelCursors     = new AudioChannelCursor[channelCount];
                 _channelStaleCounts = new int[channelCount];
-                _channelNames       = new string[channelCount];
-            }
-
-            // The names this block reads, resolved into an array the pull can take. Out of bounds is
-            // left as no name, which the pull treats as a channel with nothing to give: the indexes
-            // come from the inspector and can outlive the list they point into.
-            for (var i = 0; i < channelCount; i++)
-            {
-                var idx = selectedAudioChannelIndexByChannel != null
-                          && i < selectedAudioChannelIndexByChannel.Length
-                    ? selectedAudioChannelIndexByChannel[i]
-                    : -1;
-                _channelNames[i] = idx >= 0 && idx < channelsSnapshot.Length
-                    ? channelsSnapshot[idx]
-                    : null;
             }
 
             var publishedFrames = PullPublishedChannels(
-                parent, _channelNames, _channelSnapshots, _channelCursors, _channelStaleCounts);
+                parent, names, _channelSnapshots, _channelCursors, _channelStaleCounts);
 
-            SyncNamedAudioChannelData(_channelSnapshots, channelCount, publishedFrames);
+            SyncNamedAudioChannelData(_channelSnapshots, _channelStaleCounts, publishedFrames);
 
             var blend        = _spatialBlend;
             var invBlendNorm = AudioPathShared.BlendInvNorm(blend, _carrierChannels);

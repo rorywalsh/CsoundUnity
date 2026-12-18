@@ -97,24 +97,27 @@ namespace Csound.Unity
                     return;
                 }
 
-                // reset if the Csound available channels differ from the ones saved here
-                if (!CheckListEquality(m_availableAudioChannels, csd.availableAudioChannels))
+                // In Play mode the child keeps its own indices aligned with its runtime bindings.
+                var channels = csd.availableAudioChannels;
+                if (!Application.isPlaying && !CheckListEquality(m_availableAudioChannels, channels))
                 {
-                    Debug.Log("Csound Unity Child channel updated!");
-                    m_selectedAudioChannelIndexByChan.ClearArray();
-                    m_availableAudioChannels.ClearArray();
-                    var count = csd.availableAudioChannels != null ? csd.availableAudioChannels.Count : 0;
-                    m_availableAudioChannels.arraySize = count;
-                    m_selectedAudioChannelIndexByChan.arraySize = count;
-                    for (var i = 0; i < count; i++)
+                    for (int i = 0; i < m_selectedAudioChannelIndexByChan.arraySize; i++)
                     {
-                        m_availableAudioChannels.GetArrayElementAtIndex(i).stringValue = csd.availableAudioChannels[i];
-                        m_selectedAudioChannelIndexByChan.GetArrayElementAtIndex(i).intValue = 0;
+                        var slot = m_selectedAudioChannelIndexByChan.GetArrayElementAtIndex(i);
+                        int previous = slot.intValue;
+                        if (previous < 0 || previous >= m_availableAudioChannels.arraySize) continue;
+                        var name = m_availableAudioChannels.GetArrayElementAtIndex(previous).stringValue;
+                        slot.intValue = Mathf.Max(0, channels.IndexOf(name));
                     }
-                    Debug.Log($"{count} channels found in {csd.csoundFileName}!");
+
+                    m_availableAudioChannels.arraySize = channels.Count;
+                    for (int i = 0; i < channels.Count; i++)
+                    {
+                        m_availableAudioChannels.GetArrayElementAtIndex(i).stringValue = channels[i];
+                    }
                 }
 
-                if (m_selectedAudioChannelIndexByChan.arraySize > 0 && m_availableAudioChannels.arraySize > 0)
+                if (m_availableAudioChannels.arraySize > 0)
                 {
                     if (Application.isPlaying)
                     {
@@ -144,8 +147,10 @@ namespace Csound.Unity
                     {
                         var label = c < s_channelLabels.Length ? s_channelLabels[c] : $"CHANNEL {c}";
                         EditorGUILayout.LabelField(label);
-                        m_selectedAudioChannelIndexByChan.GetArrayElementAtIndex(c).intValue =
-                            EditorGUILayout.Popup(m_selectedAudioChannelIndexByChan.GetArrayElementAtIndex(c).intValue, _cachedChannelOptions);
+                        var slot = m_selectedAudioChannelIndexByChan.GetArrayElementAtIndex(c);
+                        EditorGUI.BeginChangeCheck();
+                        var index = EditorGUILayout.Popup(slot.intValue, _cachedChannelOptions);
+                        if (EditorGUI.EndChangeCheck()) slot.intValue = index;
                     }
                 }
                 else
