@@ -59,7 +59,9 @@ Use the **Mute** toggle to silence all routes on a destination without removing 
 
 #### Routing Buffer Size ####
 
-The **Routing Buffer Size** popup controls how many frames of route mix are computed in one go (default: 512), and it is a **CPU setting, not a latency one**: the mix is recomputed once per routing block instead of once per ksmps, which at small ksmps is the difference between 44100 and 86 evaluations per second. It changes nothing about when audio arrives — the delay below is set by the DSP buffer. The size is clamped to at least `ksmps`.
+The **Routing Buffer Size** popup controls how many frames of route mix are computed in one go (default: 512), and it is a **CPU setting, not a latency one**: the mix is recomputed once per routing block instead of once per ksmps, which at small ksmps is the difference between 44100 and 86 evaluations per second. It changes nothing about when audio arrives — the delay below is set by the DSP buffer. The size is raised to a whole number of `ksmps` periods, so a block boundary never cuts a period in half.
+
+A `ksmps` that does not divide the DSP buffer is another matter: the last Csound period of each callback then reaches past the block the source has published, and the rest of that period reads silence on its routed spin channels. CsoundUnity reports it once per run. Pick a `ksmps` that divides the DSP buffer: Unity's buffer sizes are powers of two, so any power of two up to that size divides it. Check it against the buffer the project runs with, not against a round number.
 
 ---
 
@@ -108,7 +110,7 @@ A route always carries exactly **one DSP buffer** of latency: the source publish
 
 This is deliberate. Unity does not define the order in which `OnAudioFilterRead` runs across AudioSources, so a destination cannot know whether its source has already produced the current block. Reading the source's live buffer would mean sometimes mixing a block that is only half written — audible as intermittent clicks, and on 32-bit ARM builds as torn samples. Publishing a completed snapshot trades a fixed, predictable delay for a signal that is always intact.
 
-The buffer that matters here is Unity's **DSP buffer**, not Routing Buffer Size: the source publishes once per DSP block, when that block is finished. At a 512-frame DSP buffer and 48 kHz that is about 11 ms per hop, so a chain of three instances adds roughly 32 ms. Lower it in **Project Settings → Audio → DSP Buffer Size** and the per-hop cost falls proportionally.
+The buffer that matters here is Unity's **DSP buffer**, not Routing Buffer Size: the source publishes once per DSP block, when that block is finished. At a 512-frame DSP buffer and 48 kHz that is about 11 ms per hop, so three instances in a row, which is two hops, add about 21 ms. Lower it in **Project Settings → Audio → DSP Buffer Size** and the per-hop cost falls proportionally.
 
 A source that is muted, paused, or whose performance has finished, publishes silence — its destinations will not repeat the last block it produced.
 
@@ -144,7 +146,7 @@ var result = dest.AddAudioInputRoute(
     level:             1f,
     forceConnection:   false);
 
-Debug.Log(result); // Added, AddedWithCycle, RejectedCycle, InvalidSource, AlreadyExists
+Debug.Log(result); // Added, AddedWithCycle, RejectedCycle, InvalidSource, AlreadyExists, InvalidDestination
 
 // Remove route at index 0
 dest.RemoveAudioInputRoute(0);
@@ -194,3 +196,29 @@ endin
 In the inspector, add routes on the Reverb component:
 - Source: `Oscillators`, Channel: `main_out_0`, Dest Spin Channel: `0`
 - Source: `Oscillators`, Channel: `main_out_1`, Dest Spin Channel: `1`
+
+---
+
+### Several sources into one bus ###
+
+A destination has as many spin channels as its own `nchnls_i`, so a bus gathering four stereo
+engines declares `nchnls_i = 8` and reads them with `inch 1` to `inch 8`. Each source contributes
+two routes, `main_out_0` and `main_out_1`, landing on a pair of spin channels of its own, and the
+bus is then free to do what no single engine can: hold the loudness of each one to the same
+reference, duck a continuous bed when another source sends a transient, or let one modulate
+another.
+
+The sources stay audible to Csound and silent to the speakers, which is `CsoundUnity.mute = false`
+with `AudioSource.mute = true`. See **Silencing an instance: which switch to use** above.
+
+The **Audio Routing** samples are the minimal cases: `Basic Chain` with one route, `FM Audio Chain`
+with four over three instances. In **Procedural Sound Effects**, `Interactive Shield` does the eight
+into two fan-in, gathering four independent engines so that its bus can ring modulate the impacts
+with the energy layer and duck both continuous beds under a transient. See [Samples](samples.md).
+
+A bus is not how you put several engines in one scene, it is how you make them hear each other.
+When they only have to be heard together, let each one play into the Unity mix at its own level and
+give the scene its space with an `AudioReverbFilter` on the listener: no extra instance, and no
+added latency. `Spell Forge` and `Spell Forge 3D` are built that way, and the 3D one could not use a
+bus at all, because summing into a single stereo pair leaves no per voice position for Unity to
+spatialize.

@@ -1,5 +1,6 @@
 ## [Unreleased]
 
+- [Fix] (alpha) Audio input routes: a destination the instance cannot write is refused and reported, the routing block covers whole ksmps periods, and a ksmps that does not divide the DSP buffer is reported
 - [Fix] (alpha) FLooper sample: the flanger sounds, and no preset clips
 - [Change] (alpha) The Csd Asset picker has a search field, and a csd whose name is not unique shows the folder it sits in
 - [Fix] (alpha) Slider and Basic Timeline work with their category imported alone, and String Channels reports the waveform actually in use
