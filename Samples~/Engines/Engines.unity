@@ -1406,192 +1406,247 @@ MonoBehaviour:
   csoundScore: 
   environmentSettings: []
   _csoundFileGUID: 403bbe5530e24714f8befa56323c7036
-  _csoundString: "<CsoundSynthesizer>\r\n<CsOptions>\r\n-o dac -d --messagelevel=2\r\n</CsOptions>\r\n;
+  _csoundString: "<CsoundSynthesizer>\r\n<CsOptions>\r\n-o dac -d
+    --messagelevel=2\r\n</CsOptions>\r\n;
     ==============================================\r\n<CsInstruments>\r\n\r\nsr\t=\t48000\r\nksmps\t=\t1\r\nnchnls\t=\t2\r\n0dbfs\t=\t1\r\n\r\ngkSpeed
-    chnexport \"Speed\", 1  ; input channel: Unity writes, Csound reads via chnget(\"Speed\")\r\n;#include
-    \"m_scene_boat_engine.udo\"\r\n;#include \"m_scene_car_engine1.udo\"\r\n;#include
-    \"m_scene_car_engine2.udo\"\r\n;#include \"m_scene_car_indicator.udo\"\r\n;#include
-    \"m_scene_engine.udo\"\r\n/*\r\nm_scene_boat-Engine - a model of a boat/ship
-    engine\r\n\r\nDESCRIPTION\r\nThis is a model of a boat or ship engine with one
-    to three cylinders. It is\r\nheavily based on a work by Oeyvind Brandtsegg. It
-    looks like a semi-physical\r\nmodel.\r\n\r\nSYNTAX\r\naOut m_scene_boat_engine
-    kSpeed, kVolume, iBrightness, iNumberOfCylinders\r\n\r\nINITIALIZATION\r\niBrightness
-    - Brightness of the engine, this also depends on the speed,\r\n\tbetween 0 and
-    1\r\niNumberOfCylinders - The number of cylinders in the engine.\r\n\t<=1 - one
-    cylinder\r\n\t<=2 - two cylinders\r\n\t>2 - three cylinders\r\n\r\nPERFORMANCE\r\naOut
-    - The sound of the engine\r\nkSpeed - Speed, between 0 and 1 (translates to 4
-    to 64 RPM/Hz), with portamento\r\n\tto avoid instantaneous changes\r\nkVolume
-    - Volume of the engine, usually between 0 and 1\r\n\r\nCREDITS\r\nA modification
-    by Jeanette C. from a CSD by Oeyvind Brandtsegg.\r\nThe original can be found
-    here:\r\nhttp://oeyvind.teks.no/CsFiles/engine.csd\r\n*/\r\n\r\nopcode m_scene_boat_engine,
-    a, kkii\r\n\tkSpeed, kVolume, iBrightness, iNumberOfCylinders xin\r\n\r\n\t;
-    Set up required function tables\r\n\tiAmpFunction    ftgen 0, 0, 1024, 7, 1,
-    4, 1, 508, .3, 510, .1, 1, 0, 1, 0\r\n\tiFilterFunction ftgen 0, 0, 1024, 7,
-    1, 70, .1, 10, .8, 50, .3, 270, .2, 612, 0\r\n\r\n\t; Initialise variables\r\n\tiBrightness
-    = limit:i(iBrightness, 0, 1)\r\n\tkSpeed = port:k(limit:k(kSpeed, 0, 1), .1)\r\n\tkLowpassFreq
-    = linlin:k(iBrightness, 35, 400)\r\n\tkLowpassFreq *= (1 + kSpeed)\r\n\tkRPM
-    = linlin:k(kSpeed, 4, 64)\r\n\r\n\t; Setup filter and volume envelopes/oscillations\r\n\tkAmpEnv
-    = oscil:k(kVolume, kRPM, iAmpFunction)\r\n\tkFilterEnv = oscil:k(kVolume, kRPM,
-    iFilterFunction)\r\n\tkLowpassFreq += kFilterEnv * 200\r\n\r\n\t; Produce the
-    audio and filter it\r\n\taNoise = noise(kAmpEnv, 0)\r\n\taLowpass = rezzy(aNoise,
-    kLowpassFreq, 3)\r\n\taBass = butterlp(aLowpass, 50)\r\n\taTreble = butterlp(aLowpass,
-    (100 + kSpeed * 100))\r\n\r\n\t; Sum filtered components to raw sound and reverberate\r\n\taRaw
-    = ((aLowpass * .2) + aBass + aTreble)\r\n\taCylinders = aRaw\r\n\r\n\t; Create
-    delayed versions for more cylinders\r\n\tif (iNumberOfCylinders > 1) then\r\n\t\tkDelayTime1
-    = (240 / kRPM)\r\n\t\taDelayTime1 = interp(kDelayTime1)\r\n\t\taDelayTime1 =
-    tone(aDelayTime1, 2)\r\n\t\taDelay1 = vdelay3(aRaw, aDelayTime1, 10000)\r\n\t\taCylinders
-    += aDelay1\r\n\tendif\r\n\r\n\tif (iNumberOfCylinders > 2) then\r\n\t\tkDelayTime2
-    = (520 / kRPM)\r\n\t\taDelayTime2 = interp(kDelayTime2)\r\n\t\taDelayTime2 =
-    tone(aDelayTime2, 2)\r\n\t\taDelay2 = vdelay3(aRaw, aDelayTime2, 10000)\r\n\t\taCylinders
-    += aDelay2\r\n\tendif\r\n\r\n\taReverb = dcblock2(wguide1(aCylinders*.3, 50*(1
-    + kSpeed), 1000, .4))\r\n\taOut = (aRaw + aReverb)*.8\r\n\r\n\t; Output audio\r\n\txout(aOut
-    * 1.4)\r\nendop\r\n\r\n/*\r\nm_scene_car_engine1 - A simplistic car engine effect
-    (not too realistic)\r\n\r\nDESCRIPTION\r\nm_scene_car_engine1 is a rough sound-alike
-    of a petrol or diesel engine. It\r\ndoes not sound overly realistic, but quite
-    nice.\r\n\r\nSYNTAX\r\naOut m_scene_car_engine1 kSpeed, iResonance, iBrightness\r\n\r\nINITIALIZATION\r\niResonance
-    - Resonant quality of the sound (the more resonant the more Diesel\r\n\tlike
-    it is), between 0 and 1\r\niBrightness - Overall brightness of the engine, between
-    0 and 1\r\n\r\nPERFORMANCE\r\naOut - Sound of the engine\r\nkSpeed - Speed of
-    the car, between 0 and 1 (50 to 800Hz), portamento is used\r\n\tinternally to
-    avoid instantaneous changes\r\n\r\nCREDITS\r\nAuthor: Jeanette C.\r\n*/\r\n\r\nopcode
-    m_scene_car_engine1, a, kii\r\n\tkSpeed, iResonance, iBrightness xin\r\n\r\n\t;
-    Create the ftable for the modulation envelopes\r\n\tiRampFunction ftgen 0, 0,
-    4096, 8, 0, 48, 1, 4024, 0, 24, 0\r\n\tiSine         ftgen 0, 0, 32768, 10, 1\r\n\r\n\t;
-    Calculate modulation depths for AM\r\n\tiBrightness = limit:i(iBrightness, 0,
-    1)\r\n\tiResonance = limit:i(iResonance, 0, 1)\r\n\tkSpeed = port:k(limit:k(kSpeed,
-    0, 1), .1)\r\n\tkRandomise = randi:k(.05, .5)\r\n\tkFreq = linlin:k(kSpeed, 50,
-    800)\r\n\tkFreq += kFreq * kRandomise\r\n\tkMod = limit:k((kFreq / 400), 0, 1)\r\n\tkMod1
-    = linlin:k(kMod, .25, .333)\r\n\tkLowpassFreq = linlin:k(iBrightness, 300, 2000)\r\n\tkLowpassFreq
-    += kLowpassFreq * kMod * .75\r\n\tkVolume = linlin:k(kMod, .5, .7)\r\n\tkVcoShape
-    = linlin:k((iResonance * kSpeed), .4, .1)\r\n\tiFeedback = linlin:i(iResonance,
-    .1, .6)\r\n\tkAmpEnv = oscil:k(1, kFreq*kMod1, iRampFunction)\r\n\tkAmpEnv2 =
-    oscil:k(kMod, kFreq*.6, iRampFunction)\r\n\r\n\t; Create the tonal component\r\n\taMain
-    = vco2((kAmpEnv + kAmpEnv2)/2, kFreq, 2, kVcoShape)\r\n\r\n\t; Create delayed
-    versions of that for multiple cylinders\r\n\taDummy delayr 500\r\n\taMain2 =
-    deltap3(2.4 / kFreq)\r\n\taMain3 = deltap3(4.1 / kFreq)\r\n\taMain4 = deltap3(6.7
-    / kFreq)\r\n\taMain5 = deltap3(8.3 / kFreq)\r\n\tdelayw(aMain)\r\n\taSub = vco2((kAmpEnv2
-    * kVolume), (kFreq *.25), 4, .75)\r\n\taDirect = (aMain + aMain2 + aMain3 + aMain4
-    + aMain5 + aSub*2) / 7\r\n\taLowpassDirect = butterlp(aDirect, kLowpassFreq)\r\n\r\n\t;
-    Noise components\r\n\t; Add a portamento to the base frequency\r\n\tkNoiseFreq
-    = port:k(kFreq, 1)\r\n\taNoise = noise(port:k(kAmpEnv2, .01), 0)\r\n\taNoiseBand1
-    = butterbp(aNoise, (kNoiseFreq / 2), (kNoiseFreq / 8))\r\n\taNoiseBand2 = butterbp(aNoise,
-    kNoiseFreq, kNoiseFreq)\r\n\taNoiseBand3 = butterbp((aNoise * .75), (kNoiseFreq
-    * 3), (kNoiseFreq * 2))\r\n\taNoiseBand4 = butterbp((aNoise * .3 * (1 + kMod)),
-    (kNoiseFreq * 7), (kNoiseFreq *.2))\r\n\taNoiseBands = aNoiseBand1 + aNoiseBand2
-    + aNoiseBand3 + aNoiseBand4\r\n\r\n\t; Engine resonance\r\n\taOut = dcblock2(wguide1((aLowpassDirect
-    + aNoiseBands * .5), 400, 2000, iFeedback))\r\n\r\n\txout(aOut * kVolume * 3)\r\nendop\r\n\r\n/*\r\nm_scene_car_engine2
-    - Sound-alike of a better/more luxurious car interior\r\n\r\nDESCRIPTION\r\nA
-    sound-alike emulation of a more luxurious car interior. Compared to\r\nm_scene_car_engine1
-    this sound is much more dominated by the sound of the\r\nwheels and noise-like
-    componenets of the engine.\r\n\r\nSYNTAX\r\naOut m_scene_car_engine2 kSpeed\r\n\r\nINITIALIZATION\r\n\r\nPERFORMANCE\r\nkSpeed
-    - Symbolic speed control, between 0 and 1, used portamento internally to\r\n\tavoid
-    instantaneous changes\r\n\r\nCREDITS\r\nAuthor: Jeanette C.\r\n*/\r\n\r\nopcode
-    m_scene_car_engine2, a, k\r\n\tkSpeed xin\r\n\r\n\t; Initialise filter parameters\r\n\tkSpeed
-    = port:k(limit:k(kSpeed, 0, 1), .1)\r\n\t; Controls for the tire noise\r\n\tkLpFreq
-    = linlin:k(kSpeed, 20, 80)\r\n\tkHpFreq = linlin:k(kSpeed, 50, 300)\r\n\tkVolume
-    = linlin:k(kSpeed, 4, 6)\r\n\r\n\t; Controls for the resonator and engine parameters\r\n\tkResFreq
-    = linlin:k(logcurve:k(kSpeed, 2), 200, 300)\r\n\tkResFb = linlin:k(logcurve:k(kSpeed,
-    3), .01, .025)\r\n\tkResLpFreq = linlin:k(kSpeed, 160, 200)\r\n\tkPulseFreq =
-    linlin:k(kSpeed, 20, 140)\r\n\r\n\t; Add portamento to the engine controls for
-    better sound/realism\r\n\tkResFreq = port:k(kResFreq, 1.5)\r\n\tkResFb = port:k(kResFb,
-    1)\r\n\tkPulseFreq = port:k(kPulseFreq, 1)\r\n\tkPulseVolume = linlin:k(kPulseFreq,
-    .06, .02, 20, 140)\r\n\r\n\t; Tires on the asphalt\r\n\taNoise = noise(kVolume,
-    0)\r\n\taNoise2 = noise((kVolume * .25), 1)\r\n\taHpNoise = butterhp(aNoise2,
-    kHpFreq)\r\n\taLpNoise = butterlp(aHpNoise, kLpFreq)\r\n\r\n\t; Engine noise\r\n\t;
-    Pulses for the cylinders\r\n\taPulses = vco2((kPulseVolume * .5), kPulseFreq,
-    2, .2)\r\n\taPulses2 = vco2(kPulseVolume, (kPulseFreq * .5), 2, .8, .351)\r\n\taPulses3
-    = vdelay(aPulses, a(1/(kPulseFreq * 3)), 75)\r\n\taPulses4 = vdelay(aPulses2,
-    a(1/(kPulseFreq * 5)), 75)\r\n\t\r\n\t; Resonate pulses and noise for additional
-    sound\r\n\taResonator = dcblock2(wguide1((aNoise*.02 + aPulses + aPulses2 + aPulses3
-    + aPulses4), kResFreq, 120, kResFb))\r\n\taHpRes = butterhp(aResonator, 300)\r\n\taLpRes
-    = butterlp(aHpRes, (kResLpFreq * .75))\r\n\r\n\t; Add tire and engine noise\r\n\taOut
-    = ((aLpRes * 5.5) + aLpNoise)\r\n\r\n\t; Output the audio\r\n\txout(aOut * 6)\r\nendop\r\n\r\n/*\r\nm_scene_car_indicator
-    - Several styles of car indicators\r\n\r\nDESCRIPTION\r\nm_scene_car_indicator
-    offers several styles of indicator sounds, from a typical\r\nmodern version,
-    to the classical mechanical to heavy duty trucks and tractors.\r\nThis is no
-    physical model.\r\n\r\nSYNTAX\r\naOut m_scene_car_indicator kStyle\r\n\r\nINITIALIZATION\r\n\r\nPERFORMANCE\r\naOut
-    - The indicator sound\r\nkStyle - Style of indicator, possible values:\r\n\t0:
-    Modern (short sine wave clicks at diferent pitch)\r\n\t1: Oldschool (mechanical
-    sound)\r\n\t2: Heavy duty (beeping noise heard from heavy duty vehicles)\r\n\r\nCREDITS\r\nAuthor:
-    Jeanette C.\r\n*/\r\nopcode m_scene_car_indicator, a, k\r\n\tkStyle xin\r\n\r\n\t;
-    Initialisation and setup\r\n\taOut init 0\r\n\tkStyle = round:k(kStyle)\r\n\tif
-    (kStyle <= 0) then\r\n\t\tkAmpEnv = loopseg(3, 0, 0, 1, .01, 0, .99, 0, 0)\r\n\t\tkFreq
-    = loopseg(1.5, 0, 0, 1, .5, 1, 0, .75, .5, .75, 0)\r\n\t\taOut = oscil:a(kAmpEnv,
-    990*kFreq, -1)\r\n\telseif (kStyle == 1) then\r\n\t\tkAmpEnv = loopseg(1.5, 0,
-    0, .77, .02, 0, .98, 0, 0, .2, .015, 0, .985, 0)\r\n\t\taNoise = noise(kAmpEnv,
-    1)\r\n\t\taOut = butterhp(limit(aNoise, -1,1), 600)\r\n\telseif (kStyle >= 2)
-    then\r\n\t\tkAmpEnv = loopseg(1, 0, 0, .95, .49, .95, .01, 0, .49, 0, .01)\r\n\t\taOut
-    = oscil:a((kAmpEnv * .5), 3000, -1)\r\n\tendif\r\n\r\n\t; Output and limit the
-    audio\r\n\taOut = limit:a((aOut * .5), -.5, .5)\r\n\txout(aOut)\r\nendop\r\n\r\n/*\r\nm_scene_engine
-    - semi-physical model of an electric motor\r\n\r\nDESCRIPTION\r\nA semi-physical
-    model of an electric motor, described by Andy Farnell in his\r\nbook: Designing
-    Sound. This UDO is based on a Csound implementation of that\r\nmodel by Rory
-    Walsh.\r\n\r\nSYNTAX\r\naout m_scene_engine itoprpm, icasingfreq, kspeed\r\n\r\nINITIALIZATION\r\nitoprpm
-    - Top RPM/frequency of the engine in Hz\r\nicasingfreq - Frequency of the engine
-    housing/casing in Hz\r\n\r\nPERFORMANCE\r\nkspeed - Speed of the engine between
-    0 and 1, the value is save-guarded\r\n\tinternally against instantaneous changes\r\n\r\nCREDITS\r\nAuthor:
-    Jeanette C., based on a model by Andy Farnell and a Csound\r\nimplementation
-    by Rory Walsh.\r\n*/\r\n\r\nopcode m_scene_engine, a,iik\r\n\titoprpm, icasingfreq,
-    kspeed xin\r\n\r\n\t; Create required ftables\r\n\tisine ftgen 0, 0, 32768, 10,
-    1\r\n\r\n\t; Set up motor speed/frequency\r\n\tkspeed = port:k(limit:k(kspeed,
-    0, 1), .1) ; avoid instantaneous speed change\r\n\tkfreqvar = randi:k(.01, ksmps)
-    ; slight frequency/speed variation\r\n\tkfreqvar = port:k(kfreqvar, .1) ; smooth
-    the variation\r\n\tkrev = logcurve:k(kspeed, 2)\r\n\r\n\t; Make surethe engine
-    spins completely down\r\n\tif (release() == 1) then\r\n\t\tiendrev = i(krev)\r\n\t\tkrev
-    = linsegr(iendrev, 1, .2, .5, 0, .2, 0)\r\n\tendif\r\n\r\n\tkfreq = krev * itoprpm
-    + (itoprpm * kfreqvar)\r\n\r\n\t; Set up more basics for sound generation\r\n\tadrivephasor
-    = phasor:a(kfreq)\r\n\tadrivephasormod = adrivephasor * adrivephasor\r\n\tadrivephasormod
-    = adrivephasormod * adrivephasormod\r\n\r\n\t; Setup the rotor\r\n\tarotor init
-    0\r\n\tapink = noise(1, 1) ; Add a noise component\r\n\tafiltpink = butterhp(apink,
-    kfreq)\r\n\tarotor = ((arotor + .2) * adrivephasormod *.7) + (afiltpink *.02)\r\n\tarotornoise
-    = arotor * afiltpink\r\n\tarotorout = butterlp((arotor*.99 + apink *.002), kfreq)\r\n\r\n\t;
-    Set up the brushes\r\n\tanoise = noise(1, 1)\r\n\tabrush = butterbp(anoise, (kfreq
-    * 8), (itoprpm * .5))\r\n\tabrushphasor = phasor:a(itoprpm)\r\n\tabrushphasor
-    = abrushphasor * abrushphasor\r\n\tabrushphasor = abrushphasor * abrushphasor\r\n\tabrushsound
-    = abrush * abrushphasor * krev\r\n\tabrushout = butterlp(abrushsound*krev, (itoprpm
-    * 2))\r\n\r\n\t; Set up stator\r\n\tkstatorlfo = oscil:k(.1, 20*krev, -1)\r\n\tastator
-    = oscil:k(krev+(kstatorlfo*krev), krev*itoprpm*4, -1, .5)\r\n\tastator = (astator
-    * astator) * krev\r\n\tastatnoise = anoise * astator\r\n\tastatorout = (astator
-    * .9 + astatnoise * .1)\r\n\r\n\t; Set up the casing/engine housing\r\n\tkdrivephasor
-    = downsamp(adrivephasor)\r\n\tabuzz1 = buzz((kdrivephasor / 10), icasingfreq,
-    10, isine)\r\n\tabuzz2 = buzz((kdrivephasor / 10), (icasingfreq + .2), 10, isine)\r\n\tasubsonic
-    = oscil:a(krev, icasingfreq, -1)\r\n\tisubsonicamp = 40 / (icasingfreq * icasingfreq)\r\n\tacasesound
-    = (abuzz1 + abuzz2) * krev\r\n\tacase = lowpass2(acasesound, icasingfreq, (4000
-    / icasingfreq))\r\n\r\n\taout = (arotorout * 10 + abrushout * .5 + astatorout
-    * .5 + acase + asubsonic * isubsonicamp)\r\n\r\n\t; run that through a waveguide
-    for better housing/casing impression\r\n\tawgout = dcblock2(wguide1(aout, icasingfreq,
-    kfreq, .6))\r\n\r\n\txout(awgout)\r\nendop\r\n\r\n\r\n\r\n; --- Interactive instruments
-    (numbers 1-4, driven by Unity via gkSpeed) ---\r\n\r\ninstr Motor\r\n\tiMaxSpeed
-    init 300\r\n\tiCaseFreq init 500\r\n\tkSpeed = gkSpeed\r\n\taMotor = m_scene_engine(iMaxSpeed,
-    iCaseFreq, kSpeed)\r\n\touts(aMotor, aMotor)\r\nendin\r\n\r\ninstr Boat\r\n\tiBrightness
-    init 1\r\n\tiNumCylinders init 3\r\n\tkVolume init .7\r\n\tkSpeed = gkSpeed\r\n\taBoat
-    = m_scene_boat_engine(kSpeed, kVolume, iBrightness, iNumCylinders)\r\n\touts(aBoat,
-    aBoat)\r\nendin\r\n\r\ninstr Car1\r\n\tiResonance init .4\r\n\tiBrightness init
-    .2\r\n\tkSpeed = gkSpeed\r\n\taCar = m_scene_car_engine1(kSpeed, iResonance,
-    iBrightness)\r\n\touts(aCar, aCar)\r\nendin\r\n\r\ninstr Car2\r\n\tkSpeed = gkSpeed\r\n\taCar
-    = m_scene_car_engine2(kSpeed)\r\n\touts(aCar, aCar)\r\nendin\r\n\r\n; --- Demo/auto
-    instruments (self-contained speed curves, for score playback) ---\r\n\r\ninstr
-    MotorAuto\r\n\tiMaxSpeed init 300\r\n\tiCaseFreq init 500\r\n\tkRandom = rspline:k(-.1,
-    .1, .5, 3) + .8\r\n\tkSpeed = linseg:k(0, p3/4, 1, p3/4, 1, p3/4, 0, p3/4, 0)\r\n\tkSpeed
-    *= kRandom\r\n\taMotor = m_scene_engine(iMaxSpeed, iCaseFreq, kSpeed)\r\n\touts(aMotor,
-    aMotor)\r\nendin\r\n\r\ninstr BoatAuto\r\n\tiBrightness init 1\r\n\tiNumCylinders
-    init 3\r\n\tkVolume init .7\r\n\tkRandom = rspline:k(-.1, .1, .5, 3) + .8\r\n\tkSpeed
-    = linseg:k(0, p3/4, 1, p3/4, 1, p3/4, 0, p3/4, 0)\r\n\tkSpeed *= kRandom\r\n\taBoat
-    = m_scene_boat_engine(kSpeed, kVolume, iBrightness, iNumCylinders)\r\n\touts(aBoat,
-    aBoat)\r\nendin\r\n\r\ninstr Car1Auto\r\n\tiResonance init .4\r\n\tiBrightness
-    init .2\r\n\tkRandom = rspline:k(-.1, .1, .5, 3) + .8\r\n\tkSpeed = linseg:k(0,
-    p3/4, 1, p3/4, 1, p3/4, 0, p3/4, 0)\r\n\tkSpeed *= kRandom\r\n\taCar = m_scene_car_engine1(kSpeed,
-    iResonance, iBrightness)\r\n\touts(aCar, aCar)\r\nendin\r\n\r\ninstr Car2Auto\r\n\tkRandom
-    = rspline:k(-.1, .1, .5, 3) + .8\r\n\tkSpeed = linseg:k(0, p3/4, 1, p3/4, 1,
-    p3/4, 0, p3/4, 0)\r\n\tkSpeed *= kRandom\r\n\taCar = m_scene_car_engine2(kSpeed)\r\n\touts(aCar,
-    aCar)\r\nendin\r\n\r\ninstr IndicatorAuto\r\n\tkStyle = linseg(0, (p3/3 - .01),
-    0, .01, 1, (p3/3 - .01), 1, .01, 2, p3/3, 2)\r\n\taOut = m_scene_car_indicator(kStyle)\r\n\touts(aOut,
-    aOut)\r\nendin\r\n\r\ninstr Indicator\r\n\tkStyle = p4\r\n\taOut = m_scene_car_indicator(kStyle)\r\n\touts(aOut,
-    aOut)\r\nendin\r\n\r\n</CsInstruments>\r\n; ==============================================\r\n<CsScore>\r\n;
-    Instruments are triggered at runtime by Unity (EngineAudioController.cs).\r\n;
-    f0 z keeps the score alive indefinitely without auto-starting any instrument.\r\nf0
-    z\r\n</CsScore>\r\n</CsoundSynthesizer>"
+    chnexport \"Speed\", 1  ; input channel: Unity writes, Csound reads via
+    chnget(\"Speed\")\r\n#include \"m_scene_boat_engine.udo\"\r\n#include
+    \"m_scene_car_engine1.udo\"\r\n#include
+    \"m_scene_car_engine2.udo\"\r\n#include
+    \"m_scene_car_indicator.udo\"\r\n#include \"m_scene_engine.udo\"\r\n\r\n;
+    --- Interactive instruments (numbers 1-4, driven by Unity via gkSpeed)
+    ---\r\n\r\ninstr Motor\r\n\tiMaxSpeed init 300\r\n\tiCaseFreq init
+    500\r\n\tkSpeed = gkSpeed\r\n\taMotor = m_scene_engine(iMaxSpeed, iCaseFreq,
+    kSpeed)\r\n\touts(aMotor, aMotor)\r\nendin\r\n\r\ninstr
+    Boat\r\n\tiBrightness init 1\r\n\tiNumCylinders init 3\r\n\tkVolume init
+    .7\r\n\tkSpeed = gkSpeed\r\n\taBoat = m_scene_boat_engine(kSpeed, kVolume,
+    iBrightness, iNumCylinders)\r\n\touts(aBoat, aBoat)\r\nendin\r\n\r\ninstr
+    Car1\r\n\tiResonance init .4\r\n\tiBrightness init .2\r\n\tkSpeed =
+    gkSpeed\r\n\taCar = m_scene_car_engine1(kSpeed, iResonance,
+    iBrightness)\r\n\touts(aCar, aCar)\r\nendin\r\n\r\ninstr Car2\r\n\tkSpeed =
+    gkSpeed\r\n\taCar = m_scene_car_engine2(kSpeed)\r\n\touts(aCar,
+    aCar)\r\nendin\r\n\r\n; --- Demo/auto instruments (self-contained speed
+    curves, for score playback) ---\r\n\r\ninstr MotorAuto\r\n\tiMaxSpeed init
+    300\r\n\tiCaseFreq init 500\r\n\tkRandom = rspline:k(-.1, .1, .5, 3) +
+    .8\r\n\tkSpeed = linseg:k(0, p3/4, 1, p3/4, 1, p3/4, 0, p3/4, 0)\r\n\tkSpeed
+    *= kRandom\r\n\taMotor = m_scene_engine(iMaxSpeed, iCaseFreq,
+    kSpeed)\r\n\touts(aMotor, aMotor)\r\nendin\r\n\r\ninstr
+    BoatAuto\r\n\tiBrightness init 1\r\n\tiNumCylinders init 3\r\n\tkVolume init
+    .7\r\n\tkRandom = rspline:k(-.1, .1, .5, 3) + .8\r\n\tkSpeed = linseg:k(0,
+    p3/4, 1, p3/4, 1, p3/4, 0, p3/4, 0)\r\n\tkSpeed *= kRandom\r\n\taBoat =
+    m_scene_boat_engine(kSpeed, kVolume, iBrightness,
+    iNumCylinders)\r\n\touts(aBoat, aBoat)\r\nendin\r\n\r\ninstr
+    Car1Auto\r\n\tiResonance init .4\r\n\tiBrightness init .2\r\n\tkRandom =
+    rspline:k(-.1, .1, .5, 3) + .8\r\n\tkSpeed = linseg:k(0, p3/4, 1, p3/4, 1,
+    p3/4, 0, p3/4, 0)\r\n\tkSpeed *= kRandom\r\n\taCar =
+    m_scene_car_engine1(kSpeed, iResonance, iBrightness)\r\n\touts(aCar,
+    aCar)\r\nendin\r\n\r\ninstr Car2Auto\r\n\tkRandom = rspline:k(-.1, .1, .5,
+    3) + .8\r\n\tkSpeed = linseg:k(0, p3/4, 1, p3/4, 1, p3/4, 0, p3/4,
+    0)\r\n\tkSpeed *= kRandom\r\n\taCar =
+    m_scene_car_engine2(kSpeed)\r\n\touts(aCar, aCar)\r\nendin\r\n\r\ninstr
+    IndicatorAuto\r\n\tkStyle = linseg(0, (p3/3 - .01), 0, .01, 1, (p3/3 - .01),
+    1, .01, 2, p3/3, 2)\r\n\taOut =
+    m_scene_car_indicator(kStyle)\r\n\touts(aOut, aOut)\r\nendin\r\n\r\ninstr
+    Indicator\r\n\tkStyle = p4\r\n\taOut =
+    m_scene_car_indicator(kStyle)\r\n\touts(aOut,
+    aOut)\r\nendin\r\n\r\n</CsInstruments>\r\n;
+    ==============================================\r\n<CsScore>\r\n; Instruments
+    are triggered at runtime by Unity (EngineAudioController.cs).\r\n; f0 z
+    keeps the score alive indefinitely without auto-starting any
+    instrument.\r\nf0 z\r\n</CsScore>\r\n</CsoundSynthesizer>"
   _csoundFileName: drive_engines.csd
+  _includedFiles:
+  - includePath: m_scene_boat_engine.udo
+    projectRelativePath: m_scene_boat_engine.udo
+    content: "/*\nm_scene_boat-Engine - a model of a boat/ship
+      engine\n\nDESCRIPTION\nThis is a model of a boat or ship engine with one
+      to three cylinders. It is\nheavily based on a work by Oeyvind Brandtsegg.
+      It looks like a semi-physical\nmodel.\n\nSYNTAX\naOut m_scene_boat_engine
+      kSpeed, kVolume, iBrightness,
+      iNumberOfCylinders\n\nINITIALIZATION\niBrightness - Brightness of the
+      engine, this also depends on the speed,\n\tbetween 0 and
+      1\niNumberOfCylinders - The number of cylinders in the engine.\n\t<=1 -
+      one cylinder\n\t<=2 - two cylinders\n\t>2 - three
+      cylinders\n\nPERFORMANCE\naOut - The sound of the engine\nkSpeed - Speed,
+      between 0 and 1 (translates to 4 to 64 RPM/Hz), with portamento\n\tto
+      avoid instantaneous changes\nkVolume - Volume of the engine, usually
+      between 0 and 1\n\nCREDITS\nA modification by Jeanette C. from a CSD by
+      Oeyvind Brandtsegg.\nThe original can be found
+      here:\nhttp://oeyvind.teks.no/CsFiles/engine.csd\n*/\n\nopcode
+      m_scene_boat_engine, a, kkii\n\tkSpeed, kVolume, iBrightness,
+      iNumberOfCylinders xin\n\n\t; Set up required function
+      tables\n\tiAmpFunction    ftgen 0, 0, 1024, 7, 1, 4, 1, 508, .3, 510, .1,
+      1, 0, 1, 0\n\tiFilterFunction ftgen 0, 0, 1024, 7, 1, 70, .1, 10, .8, 50,
+      .3, 270, .2, 612, 0\n\n\t; Initialise variables\n\tiBrightness =
+      limit:i(iBrightness, 0, 1)\n\tkSpeed = port:k(limit:k(kSpeed, 0, 1),
+      .1)\n\tkLowpassFreq = linlin:k(iBrightness, 35, 400)\n\tkLowpassFreq *= (1
+      + kSpeed)\n\tkRPM = linlin:k(kSpeed, 4, 64)\n\n\t; Setup filter and volume
+      envelopes/oscillations\n\tkAmpEnv = oscil:k(kVolume, kRPM,
+      iAmpFunction)\n\tkFilterEnv = oscil:k(kVolume, kRPM,
+      iFilterFunction)\n\tkLowpassFreq += kFilterEnv * 200\n\n\t; Produce the
+      audio and filter it\n\taNoise = noise(kAmpEnv, 0)\n\taLowpass =
+      rezzy(aNoise, kLowpassFreq, 3)\n\taBass = butterlp(aLowpass,
+      50)\n\taTreble = butterlp(aLowpass, (100 + kSpeed * 100))\n\n\t; Sum
+      filtered components to raw sound and reverberate\n\taRaw = ((aLowpass *
+      .2) + aBass + aTreble)\n\taCylinders = aRaw\n\n\t; Create delayed versions
+      for more cylinders\n\tif (iNumberOfCylinders > 1) then\n\t\tkDelayTime1 =
+      (240 / kRPM)\n\t\taDelayTime1 = interp(kDelayTime1)\n\t\taDelayTime1 =
+      tone(aDelayTime1, 2)\n\t\taDelay1 = vdelay3(aRaw, aDelayTime1,
+      10000)\n\t\taCylinders += aDelay1\n\tendif\n\n\tif (iNumberOfCylinders >
+      2) then\n\t\tkDelayTime2 = (520 / kRPM)\n\t\taDelayTime2 =
+      interp(kDelayTime2)\n\t\taDelayTime2 = tone(aDelayTime2, 2)\n\t\taDelay2 =
+      vdelay3(aRaw, aDelayTime2, 10000)\n\t\taCylinders +=
+      aDelay2\n\tendif\n\n\taReverb = dcblock2(wguide1(aCylinders*.3, 50*(1 +
+      kSpeed), 1000, .4))\n\taOut = (aRaw + aReverb)*.8\n\n\t; Output
+      audio\n\txout(aOut * 1.4)\nendop\n"
+  - includePath: m_scene_car_engine1.udo
+    projectRelativePath: m_scene_car_engine1.udo
+    content: "/*\nm_scene_car_engine1 - A simplistic car engine effect (not too
+      realistic)\n\nDESCRIPTION\nm_scene_car_engine1 is a rough sound-alike of a
+      petrol or diesel engine. It\ndoes not sound overly realistic, but quite
+      nice.\n\nSYNTAX\naOut m_scene_car_engine1 kSpeed, iResonance,
+      iBrightness\n\nINITIALIZATION\niResonance - Resonant quality of the sound
+      (the more resonant the more Diesel\n\tlike it is), between 0 and
+      1\niBrightness - Overall brightness of the engine, between 0 and
+      1\n\nPERFORMANCE\naOut - Sound of the engine\nkSpeed - Speed of the car,
+      between 0 and 1 (50 to 800Hz), portamento is used\n\tinternally to avoid
+      instantaneous changes\n\nCREDITS\nAuthor: Jeanette C.\n*/\n\nopcode
+      m_scene_car_engine1, a, kii\n\tkSpeed, iResonance, iBrightness xin\n\n\t;
+      Create the ftable for the modulation envelopes\n\tiRampFunction ftgen 0,
+      0, 4096, 8, 0, 48, 1, 4024, 0, 24, 0\n\tiSine         ftgen 0, 0, 32768,
+      10, 1\n\n\t; Calculate modulation depths for AM\n\tiBrightness =
+      limit:i(iBrightness, 0, 1)\n\tiResonance = limit:i(iResonance, 0,
+      1)\n\tkSpeed = port:k(limit:k(kSpeed, 0, 1), .1)\n\tkRandomise =
+      randi:k(.05, .5)\n\tkFreq = linlin:k(kSpeed, 50, 800)\n\tkFreq += kFreq *
+      kRandomise\n\tkMod = limit:k((kFreq / 400), 0, 1)\n\tkMod1 =
+      linlin:k(kMod, .25, .333)\n\tkLowpassFreq = linlin:k(iBrightness, 300,
+      2000)\n\tkLowpassFreq += kLowpassFreq * kMod * .75\n\tkVolume =
+      linlin:k(kMod, .5, .7)\n\tkVcoShape = linlin:k((iResonance * kSpeed), .4,
+      .1)\n\tiFeedback = linlin:i(iResonance, .1, .6)\n\tkAmpEnv = oscil:k(1,
+      kFreq*kMod1, iRampFunction)\n\tkAmpEnv2 = oscil:k(kMod, kFreq*.6,
+      iRampFunction)\n\n\t; Create the tonal component\n\taMain = vco2((kAmpEnv
+      + kAmpEnv2)/2, kFreq, 2, kVcoShape)\n\n\t; Create delayed versions of that
+      for multiple cylinders\n\taDummy delayr 500\n\taMain2 = deltap3(2.4 /
+      kFreq)\n\taMain3 = deltap3(4.1 / kFreq)\n\taMain4 = deltap3(6.7 /
+      kFreq)\n\taMain5 = deltap3(8.3 / kFreq)\n\tdelayw(aMain)\n\taSub =
+      vco2((kAmpEnv2 * kVolume), (kFreq *.25), 4, .75)\n\taDirect = (aMain +
+      aMain2 + aMain3 + aMain4 + aMain5 + aSub*2) / 7\n\taLowpassDirect =
+      butterlp(aDirect, kLowpassFreq)\n\n\t; Noise components\n\t; Add a
+      portamento to the base frequency\n\tkNoiseFreq = port:k(kFreq,
+      1)\n\taNoise = noise(port:k(kAmpEnv2, .01), 0)\n\taNoiseBand1 =
+      butterbp(aNoise, (kNoiseFreq / 2), (kNoiseFreq / 8))\n\taNoiseBand2 =
+      butterbp(aNoise, kNoiseFreq, kNoiseFreq)\n\taNoiseBand3 = butterbp((aNoise
+      * .75), (kNoiseFreq * 3), (kNoiseFreq * 2))\n\taNoiseBand4 =
+      butterbp((aNoise * .3 * (1 + kMod)), (kNoiseFreq * 7), (kNoiseFreq
+      *.2))\n\taNoiseBands = aNoiseBand1 + aNoiseBand2 + aNoiseBand3 +
+      aNoiseBand4\n\n\t; Engine resonance\n\taOut =
+      dcblock2(wguide1((aLowpassDirect + aNoiseBands * .5), 400, 2000,
+      iFeedback))\n\n\txout(aOut * kVolume * 3)\nendop\n"
+  - includePath: m_scene_car_engine2.udo
+    projectRelativePath: m_scene_car_engine2.udo
+    content: "/*\nm_scene_car_engine2 - Sound-alike of a better/more luxurious
+      car interior\n\nDESCRIPTION\nA sound-alike emulation of a more luxurious
+      car interior. Compared to\nm_scene_car_engine1 this sound is much more
+      dominated by the sound of the\nwheels and noise-like componenets of the
+      engine.\n\nSYNTAX\naOut m_scene_car_engine2
+      kSpeed\n\nINITIALIZATION\n\nPERFORMANCE\nkSpeed - Symbolic speed control,
+      between 0 and 1, used portamento internally to\n\tavoid instantaneous
+      changes\n\nCREDITS\nAuthor: Jeanette C.\n*/\n\nopcode m_scene_car_engine2,
+      a, k\n\tkSpeed xin\n\n\t; Initialise filter parameters\n\tkSpeed =
+      port:k(limit:k(kSpeed, 0, 1), .1)\n\t; Controls for the tire
+      noise\n\tkLpFreq = linlin:k(kSpeed, 20, 80)\n\tkHpFreq = linlin:k(kSpeed,
+      50, 300)\n\tkVolume = linlin:k(kSpeed, 4, 6)\n\n\t; Controls for the
+      resonator and engine parameters\n\tkResFreq = linlin:k(logcurve:k(kSpeed,
+      2), 200, 300)\n\tkResFb = linlin:k(logcurve:k(kSpeed, 3), .01,
+      .025)\n\tkResLpFreq = linlin:k(kSpeed, 160, 200)\n\tkPulseFreq =
+      linlin:k(kSpeed, 20, 140)\n\n\t; Add portamento to the engine controls for
+      better sound/realism\n\tkResFreq = port:k(kResFreq, 1.5)\n\tkResFb =
+      port:k(kResFb, 1)\n\tkPulseFreq = port:k(kPulseFreq, 1)\n\tkPulseVolume =
+      linlin:k(kPulseFreq, .06, .02, 20, 140)\n\n\t; Tires on the
+      asphalt\n\taNoise = noise(kVolume, 0)\n\taNoise2 = noise((kVolume * .25),
+      1)\n\taHpNoise = butterhp(aNoise2, kHpFreq)\n\taLpNoise =
+      butterlp(aHpNoise, kLpFreq)\n\n\t; Engine noise\n\t; Pulses for the
+      cylinders\n\taPulses = vco2((kPulseVolume * .5), kPulseFreq, 2,
+      .2)\n\taPulses2 = vco2(kPulseVolume, (kPulseFreq * .5), 2, .8,
+      .351)\n\taPulses3 = vdelay(aPulses, a(1/(kPulseFreq * 3)), 75)\n\taPulses4
+      = vdelay(aPulses2, a(1/(kPulseFreq * 5)), 75)\n\t\n\t; Resonate pulses and
+      noise for additional sound\n\taResonator = dcblock2(wguide1((aNoise*.02 +
+      aPulses + aPulses2 + aPulses3 + aPulses4), kResFreq, 120,
+      kResFb))\n\taHpRes = butterhp(aResonator, 300)\n\taLpRes =
+      butterlp(aHpRes, (kResLpFreq * .75))\n\n\t; Add tire and engine
+      noise\n\taOut = ((aLpRes * 5.5) + aLpNoise)\n\n\t; Output the
+      audio\n\txout(aOut * 6)\nendop\n"
+  - includePath: m_scene_car_indicator.udo
+    projectRelativePath: m_scene_car_indicator.udo
+    content: "/*\nm_scene_car_indicator - Several styles of car
+      indicators\n\nDESCRIPTION\nm_scene_car_indicator offers several styles of
+      indicator sounds, from a typical\nmodern version, to the classical
+      mechanical to heavy duty trucks and tractors.\nThis is no physical
+      model.\n\nSYNTAX\naOut m_scene_car_indicator
+      kStyle\n\nINITIALIZATION\n\nPERFORMANCE\naOut - The indicator
+      sound\nkStyle - Style of indicator, possible values:\n\t0: Modern (short
+      sine wave clicks at diferent pitch)\n\t1: Oldschool (mechanical
+      sound)\n\t2: Heavy duty (beeping noise heard from heavy duty
+      vehicles)\n\nCREDITS\nAuthor: Jeanette C.\n*/\nopcode
+      m_scene_car_indicator, a, k\n\tkStyle xin\n\n\t; Initialisation and
+      setup\n\taOut init 0\n\tkStyle = round:k(kStyle)\n\tif (kStyle <= 0)
+      then\n\t\tkAmpEnv = loopseg(3, 0, 0, 1, .01, 0, .99, 0, 0)\n\t\tkFreq =
+      loopseg(1.5, 0, 0, 1, .5, 1, 0, .75, .5, .75, 0)\n\t\taOut =
+      oscil:a(kAmpEnv, 990*kFreq, -1)\n\telseif (kStyle == 1) then\n\t\tkAmpEnv
+      = loopseg(1.5, 0, 0, .77, .02, 0, .98, 0, 0, .2, .015, 0, .985,
+      0)\n\t\taNoise = noise(kAmpEnv, 1)\n\t\taOut = butterhp(limit(aNoise,
+      -1,1), 600)\n\telseif (kStyle >= 2) then\n\t\tkAmpEnv = loopseg(1, 0, 0,
+      .95, .49, .95, .01, 0, .49, 0, .01)\n\t\taOut = oscil:a((kAmpEnv * .5),
+      3000, -1)\n\tendif\n\n\t; Output and limit the audio\n\taOut =
+      limit:a((aOut * .5), -.5, .5)\n\txout(aOut)\nendop\n"
+  - includePath: m_scene_engine.udo
+    projectRelativePath: m_scene_engine.udo
+    content: "/*\nm_scene_engine - semi-physical model of an electric
+      motor\n\nDESCRIPTION\nA semi-physical model of an electric motor,
+      described by Andy Farnell in his\nbook: Designing Sound. This UDO is based
+      on a Csound implementation of that\nmodel by Rory Walsh.\n\nSYNTAX\naout
+      m_scene_engine itoprpm, icasingfreq, kspeed\n\nINITIALIZATION\nitoprpm -
+      Top RPM/frequency of the engine in Hz\nicasingfreq - Frequency of the
+      engine housing/casing in Hz\n\nPERFORMANCE\nkspeed - Speed of the engine
+      between 0 and 1, the value is save-guarded\n\tinternally against
+      instantaneous changes\n\nCREDITS\nAuthor: Jeanette C., based on a model by
+      Andy Farnell and a Csound\nimplementation by Rory Walsh.\n*/\n\nopcode
+      m_scene_engine, a,iik\n\titoprpm, icasingfreq, kspeed xin\n\n\t; Create
+      required ftables\n\tisine ftgen 0, 0, 32768, 10, 1\n\n\t; Set up motor
+      speed/frequency\n\tkspeed = port:k(limit:k(kspeed, 0, 1), .1) ; avoid
+      instantaneous speed change\n\tkfreqvar = randi:k(.01, ksmps) ; slight
+      frequency/speed variation\n\tkfreqvar = port:k(kfreqvar, .1) ; smooth the
+      variation\n\tkrev = logcurve:k(kspeed, 2)\n\n\t; Make surethe engine spins
+      completely down\n\tif (release() == 1) then\n\t\tiendrev =
+      i(krev)\n\t\tkrev = linsegr(iendrev, 1, .2, .5, 0, .2,
+      0)\n\tendif\n\n\tkfreq = krev * itoprpm + (itoprpm * kfreqvar)\n\n\t; Set
+      up more basics for sound generation\n\tadrivephasor =
+      phasor:a(kfreq)\n\tadrivephasormod = adrivephasor *
+      adrivephasor\n\tadrivephasormod = adrivephasormod * adrivephasormod\n\n\t;
+      Setup the rotor\n\tarotor init 0\n\tapink = noise(1, 1) ; Add a noise
+      component\n\tafiltpink = butterhp(apink, kfreq)\n\tarotor = ((arotor + .2)
+      * adrivephasormod *.7) + (afiltpink *.02)\n\tarotornoise = arotor *
+      afiltpink\n\tarotorout = butterlp((arotor*.99 + apink *.002),
+      kfreq)\n\n\t; Set up the brushes\n\tanoise = noise(1, 1)\n\tabrush =
+      butterbp(anoise, (kfreq * 8), (itoprpm * .5))\n\tabrushphasor =
+      phasor:a(itoprpm)\n\tabrushphasor = abrushphasor *
+      abrushphasor\n\tabrushphasor = abrushphasor * abrushphasor\n\tabrushsound
+      = abrush * abrushphasor * krev\n\tabrushout = butterlp(abrushsound*krev,
+      (itoprpm * 2))\n\n\t; Set up stator\n\tkstatorlfo = oscil:k(.1, 20*krev,
+      -1)\n\tastator = oscil:k(krev+(kstatorlfo*krev), krev*itoprpm*4, -1,
+      .5)\n\tastator = (astator * astator) * krev\n\tastatnoise = anoise *
+      astator\n\tastatorout = (astator * .9 + astatnoise * .1)\n\n\t; Set up the
+      casing/engine housing\n\tkdrivephasor = downsamp(adrivephasor)\n\tabuzz1 =
+      buzz((kdrivephasor / 10), icasingfreq, 10, isine)\n\tabuzz2 =
+      buzz((kdrivephasor / 10), (icasingfreq + .2), 10, isine)\n\tasubsonic =
+      oscil:a(krev, icasingfreq, -1)\n\tisubsonicamp = 40 / (icasingfreq *
+      icasingfreq)\n\tacasesound = (abuzz1 + abuzz2) * krev\n\tacase =
+      lowpass2(acasesound, icasingfreq, (4000 / icasingfreq))\n\n\taout =
+      (arotorout * 10 + abrushout * .5 + astatorout * .5 + acase + asubsonic *
+      isubsonicamp)\n\n\t; run that through a waveguide for better
+      housing/casing impression\n\tawgout = dcblock2(wguide1(aout, icasingfreq,
+      kfreq, .6))\n\n\txout(awgout)\nendop\n"
+  _includeRootDir: .
   _csoundAsset: {fileID: 102900000, guid: 403bbe5530e24714f8befa56323c7036, type: 3}
   _channels: []
   _availableAudioChannels: []

@@ -42,8 +42,8 @@ opcode m_scene_car_engine2, a, k
 	kPulseVolume = linlin:k(kPulseFreq, .06, .02, 20, 140)
 
 	; Tires on the asphalt
-	aNoise = fractalnoise(kVolume, 0)
-	aNoise2 = fractalnoise((kVolume * .25), 1)
+	aNoise = noise(kVolume, 0)
+	aNoise2 = noise((kVolume * .25), 1)
 	aHpNoise = butterhp(aNoise2, kHpFreq)
 	aLpNoise = butterlp(aHpNoise, kLpFreq)
 
@@ -55,8 +55,7 @@ opcode m_scene_car_engine2, a, k
 	aPulses4 = vdelay(aPulses2, a(1/(kPulseFreq * 5)), 75)
 	
 	; Resonate pulses and noise for additional sound
-	aResonator = dcblock2(wguide1((aNoise*.02 + aPulses + aPulses2 + aPulses3 \
-		+ aPulses4), kResFreq, 120, kResFb))
+	aResonator = dcblock2(wguide1((aNoise*.02 + aPulses + aPulses2 + aPulses3 + aPulses4), kResFreq, 120, kResFb))
 	aHpRes = butterhp(aResonator, 300)
 	aLpRes = butterlp(aHpRes, (kResLpFreq * .75))
 

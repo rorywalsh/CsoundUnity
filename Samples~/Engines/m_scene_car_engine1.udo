@@ -26,8 +26,8 @@ opcode m_scene_car_engine1, a, kii
 	kSpeed, iResonance, iBrightness xin
 
 	; Create the ftable for the modulation envelopes
-	iRampFunction = ftgenonce(0, 0, 4096, 8, 0, 48, 1, 4024, 0, 24, 0)
-	iSine = ftgenonce(0, 0, 32768, 10, 1)
+	iRampFunction ftgen 0, 0, 4096, 8, 0, 48, 1, 4024, 0, 24, 0
+	iSine         ftgen 0, 0, 32768, 10, 1
 
 	; Calculate modulation depths for AM
 	iBrightness = limit:i(iBrightness, 0, 1)
@@ -63,12 +63,11 @@ opcode m_scene_car_engine1, a, kii
 	; Noise components
 	; Add a portamento to the base frequency
 	kNoiseFreq = port:k(kFreq, 1)
-	aNoise = fractalnoise(port:k(kAmpEnv2, .01), 0)
+	aNoise = noise(port:k(kAmpEnv2, .01), 0)
 	aNoiseBand1 = butterbp(aNoise, (kNoiseFreq / 2), (kNoiseFreq / 8))
 	aNoiseBand2 = butterbp(aNoise, kNoiseFreq, kNoiseFreq)
 	aNoiseBand3 = butterbp((aNoise * .75), (kNoiseFreq * 3), (kNoiseFreq * 2))
-	aNoiseBand4 = butterbp((aNoise * .3 * (1 + kMod)), (kNoiseFreq * 7), \
-		(kNoiseFreq *.2))
+	aNoiseBand4 = butterbp((aNoise * .3 * (1 + kMod)), (kNoiseFreq * 7), (kNoiseFreq *.2))
 	aNoiseBands = aNoiseBand1 + aNoiseBand2 + aNoiseBand3 + aNoiseBand4
 
 	; Engine resonance

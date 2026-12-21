@@ -26,7 +26,7 @@ opcode m_scene_engine, a,iik
 	itoprpm, icasingfreq, kspeed xin
 
 	; Create required ftables
-	isine = ftgenonce(0, 0, 32768, 10, 1)
+	isine ftgen 0, 0, 32768, 10, 1
 
 	; Set up motor speed/frequency
 	kspeed = port:k(limit:k(kspeed, 0, 1), .1) ; avoid instantaneous speed change
@@ -49,14 +49,14 @@ opcode m_scene_engine, a,iik
 
 	; Setup the rotor
 	arotor init 0
-	apink = fractalnoise(1, 1) ; Add a nosie component
+	apink = noise(1, 1) ; Add a noise component
 	afiltpink = butterhp(apink, kfreq)
 	arotor = ((arotor + .2) * adrivephasormod *.7) + (afiltpink *.02)
 	arotornoise = arotor * afiltpink
 	arotorout = butterlp((arotor*.99 + apink *.002), kfreq)
 
 	; Set up the brushes
-	anoise = fractalnoise(1, 1)
+	anoise = noise(1, 1)
 	abrush = butterbp(anoise, (kfreq * 8), (itoprpm * .5))
 	abrushphasor = phasor:a(itoprpm)
 	abrushphasor = abrushphasor * abrushphasor

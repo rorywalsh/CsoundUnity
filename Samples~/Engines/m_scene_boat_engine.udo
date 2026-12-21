@@ -33,10 +33,8 @@ opcode m_scene_boat_engine, a, kkii
 	kSpeed, kVolume, iBrightness, iNumberOfCylinders xin
 
 	; Set up required function tables
-	iAmpFunction = ftgenonce(0, 0, 1024, 7, 1, 4, 1, 508, .3, 510, .1, 1, 0, \
-		1, 0)
-	iFilterFunction = ftgenonce(0, 0, 1024, 7, 1, 70, .1, 10, .8, 50, .3, \
-		270, .2, 612, 0)
+	iAmpFunction    ftgen 0, 0, 1024, 7, 1, 4, 1, 508, .3, 510, .1, 1, 0, 1, 0
+	iFilterFunction ftgen 0, 0, 1024, 7, 1, 70, .1, 10, .8, 50, .3, 270, .2, 612, 0
 
 	; Initialise variables
 	iBrightness = limit:i(iBrightness, 0, 1)
@@ -51,7 +49,7 @@ opcode m_scene_boat_engine, a, kkii
 	kLowpassFreq += kFilterEnv * 200
 
 	; Produce the audio and filter it
-	aNoise = fractalnoise(kAmpEnv, 1)
+	aNoise = noise(kAmpEnv, 0)
 	aLowpass = rezzy(aNoise, kLowpassFreq, 3)
 	aBass = butterlp(aLowpass, 50)
 	aTreble = butterlp(aLowpass, (100 + kSpeed * 100))

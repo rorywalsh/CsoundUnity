@@ -32,9 +32,8 @@ opcode m_scene_car_indicator, a, k
 		kFreq = loopseg(1.5, 0, 0, 1, .5, 1, 0, .75, .5, .75, 0)
 		aOut = oscil:a(kAmpEnv, 990*kFreq, -1)
 	elseif (kStyle == 1) then
-		kAmpEnv = loopseg(1.5, 0, 0, .77, .02, 0, .98, 0, 0, .2, .015, 0, \
-			.985, 0)
-		aNoise = fractalnoise(kAmpEnv, 1)
+		kAmpEnv = loopseg(1.5, 0, 0, .77, .02, 0, .98, 0, 0, .2, .015, 0, .985, 0)
+		aNoise = noise(kAmpEnv, 1)
 		aOut = butterhp(limit(aNoise, -1,1), 600)
 	elseif (kStyle >= 2) then
 		kAmpEnv = loopseg(1, 0, 0, .95, .49, .95, .01, 0, .49, 0, .01)
