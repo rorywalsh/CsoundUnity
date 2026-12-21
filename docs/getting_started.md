@@ -9,13 +9,13 @@ requires one.
 
 <img src="images/addCsoundUnityComponent.gif" alt="Add CsoundUnity component" width="900" height="1030"/>
 
-Once the component has been added, drag a `.csd` file from your project assets into the **Csd Asset** field. When Play mode starts, Csound compiles the file and begins sending audio to the Audio Source — integrating seamlessly with Unity's spatial audio, mixer, and effects pipeline.
+Once the component has been added, assign a `.csd`: click the **Csd Asset** field and pick one, or drag the file in from your project assets. The list has a search box, and shows the folder a csd sits in when two of them share a name. The inspector reads the file straight away, and **Control Channels** fills with one row per widget the csd declares. When Play mode starts, Csound compiles the file and begins sending audio to the Audio Source — integrating seamlessly with Unity's spatial audio, mixer, and effects pipeline.
 
 **You do not need to install Csound.** The package carries the Csound libraries for every platform
 it supports, and runs them inside your game: there is nothing to install on the machine, and nothing
 to keep running alongside Unity.
 
-<img src="images/addCsoundFile.gif" alt="Assign a Csound file" width="900" height="1120"/>
+<img src="images/addCsoundFile.gif" alt="Assigning a csd fills the Control Channels" width="900" height="1120"/>
 
 ---
 

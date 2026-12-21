@@ -73,10 +73,8 @@ left empty here. They are written out because that is what a csd normally carrie
 
 <img src="images/addCsoundUnityComponent.gif" alt="Add the CsoundUnity component" width="900" height="1030"/>
 
-3. Drag `FirstSound.csd` into the **Csd Asset** field. The Control Channels fill with what the
-   csd declares.
-
-<img src="images/addCsoundFile.gif" alt="Assign the csd" width="900" height="1120"/>
+3. Drag `FirstSound.csd` into the **Csd Asset** field. **Control Channels** stays empty for now:
+   that list is built from the widgets a csd declares, and this one declares none yet.
 
 ---
 
