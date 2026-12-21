@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 using UnityEngine;
+using Csound.Unity.Utilities;
 
 namespace Csound.Unity.Samples.ProceduralSoundEffects
 {
@@ -28,13 +29,7 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
             var playing = 0;
             var virtualised = 0;
             _virtualNames.Clear();
-#if UNITY_6000_4_OR_NEWER
-            var sources = FindObjectsByType<AudioSource>();
-#elif UNITY_2023_1_OR_NEWER
-            var sources = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
-#else
-            var sources = FindObjectsOfType<AudioSource>();
-#endif
+            var sources = SceneObjectUtils.FindAll<AudioSource>();
             foreach (var source in sources)
             {
                 if (!source.isPlaying) continue;

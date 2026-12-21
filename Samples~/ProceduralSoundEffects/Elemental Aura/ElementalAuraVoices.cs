@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
+using Csound.Unity.Utilities;
 
 namespace Csound.Unity.Samples.ProceduralSoundEffects
 {
@@ -372,7 +373,7 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
             if (_resolvedListener != null) return _resolvedListener;
             var cam = Camera.main;
             if (cam != null) return _resolvedListener = cam.transform;
-            var al = FindAnyObjectByType<AudioListener>();
+            var al = SceneObjectUtils.FindAny<AudioListener>();
             return _resolvedListener = al != null ? al.transform : null;
         }
 
