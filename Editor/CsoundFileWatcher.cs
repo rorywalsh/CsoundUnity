@@ -338,9 +338,10 @@ namespace Csound.Unity
 
                 RegisterWatchPath(filePath, csd, newPaths, newTimestamps, pathsToWatch);
                 var includes = csd.IncludedFiles;
+                var csdDirectory = Path.GetDirectoryName(filePath);
                 for (var k = 0; k < includes.Count; k++)
                 {
-                    var incPath = NormalisePath(CsoundUnity.ResolveProjectRelativeFullPath(includes[k].projectRelativePath));
+                    var incPath = NormalisePath(csd.ResolveIncludeFullPath(includes[k].projectRelativePath, csdDirectory));
                     if (!string.IsNullOrEmpty(incPath) && File.Exists(incPath))
                         RegisterWatchPath(incPath, csd, newPaths, newTimestamps, pathsToWatch);
                 }

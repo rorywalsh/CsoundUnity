@@ -82,6 +82,48 @@ namespace Csound.Unity.Tests
             "\n</CsInstruments>\n<CsScore>\ne\n</CsScore>\n</CsoundSynthesizer>\n";
 
         [Test]
+        public void Portable_includes_follow_the_csd_and_detect_nested_edits()
+        {
+            var obj = new GameObject();
+            obj.SetActive(false);
+            try
+            {
+                var component = obj.AddComponent<CsoundUnity>();
+                const string outer = "#include \"inner.udo\"";
+                const string inner = "giValue = 42";
+                typeof(CsoundUnity).GetField("_csoundString", Fields).SetValue(component,
+                    Csd("#include \"../Shared/outer.udo\""));
+                typeof(CsoundUnity).GetField("_includeRootDir", Fields).SetValue(component, ".");
+                typeof(CsoundUnity).GetField("_includedFiles", Fields).SetValue(component,
+                    new System.Collections.Generic.List<IncludedCsoundFile>
+                    {
+                        new IncludedCsoundFile { includePath = "../Shared/outer.udo", projectRelativePath = "../Shared/outer.udo", content = outer },
+                        new IncludedCsoundFile { includePath = "inner.udo", projectRelativePath = "../Shared/inner.udo", content = inner }
+                    });
+
+                foreach (var version in new[] { "old", "new" })
+                {
+                    var root = Path.Combine(_tempDir, version);
+                    var scene = Directory.CreateDirectory(Path.Combine(root, "Demo")).FullName;
+                    var shared = Directory.CreateDirectory(Path.Combine(root, "Shared")).FullName;
+                    File.WriteAllText(Path.Combine(shared, "outer.udo"), outer);
+                    var nested = Path.Combine(shared, "inner.udo");
+                    File.WriteAllText(nested, inner);
+                    Assert.IsFalse(component.HasStaleIncludedFiles(scene));
+                    File.WriteAllText(nested, "giValue = 43");
+                    Assert.IsTrue(component.HasStaleIncludedFiles(scene));
+                    File.Delete(nested);
+                    Assert.IsTrue(component.HasStaleIncludedFiles(scene));
+                }
+                Assert.That(component.BuildEffectiveCsdString(), Does.Contain(inner).And.Not.Contain("#include"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(obj);
+            }
+        }
+
+        [Test]
         public void An_orchestra_that_declares_an_include_is_stale_while_nothing_is_recorded()
         {
             Assert.That(IsStale(Csd($"#include \"{_onDisk}\"\ninstr 1\nendin")), Is.True);

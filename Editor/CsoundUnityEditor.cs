@@ -756,7 +756,7 @@ namespace Csound.Unity
             for (var i = 0; i < includes.Count; i++)
             {
                 var inc = includes[i];
-                var fullPath = CsoundUnity.ResolveProjectRelativeFullPath(inc.projectRelativePath);
+                var fullPath = csoundUnity.ResolveIncludeFullPath(inc.projectRelativePath, csdFullDir);
                 var displayPath = GetRelativeDisplayPath(csdFullDir, fullPath, inc.includePath);
                 var tooltip = !string.IsNullOrEmpty(fullPath) ? fullPath : inc.includePath;
 

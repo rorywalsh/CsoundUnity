@@ -38,8 +38,9 @@ namespace Csound.Unity
         public string includePath;
 
         /// <summary>
-        /// Project-relative path used by the Editor and <c>CsoundFileWatcher</c> to track edits
+        /// Path used by the Editor and <c>CsoundFileWatcher</c> to track edits
         /// without serializing machine-specific absolute paths into scenes or prefabs.
+        /// Normally project-relative. Portable snapshots use paths relative to their CSD directory.
         /// </summary>
         public string projectRelativePath;
 
@@ -55,8 +56,8 @@ namespace Csound.Unity
         private List<IncludedCsoundFile> _includedFiles = new List<IncludedCsoundFile>();
 
         /// <summary>
-        /// Project-relative directory the CSD's own <c>#include</c> directives are resolved
-        /// against: the folder holding the CSD. Serialized because a build has no CSD on disk
+        /// Directory the CSD's own <c>#include</c> directives are resolved
+        /// against: the folder holding the CSD, or "." for a portable snapshot. Serialized because a build has no CSD on disk
         /// and no AssetDatabase, and <see cref="BuildEffectiveCsdString"/> needs it to tell two
         /// included files that share the same directive text apart.
         /// </summary>
@@ -290,7 +291,7 @@ namespace Csound.Unity
                 return normalizedDirective;
             if (string.IsNullOrEmpty(baseDir)) return null;
 
-            var segments = new List<string>(baseDir.TrimEnd('/').Split('/'));
+            var segments = baseDir == "." ? new List<string>() : new List<string>(baseDir.TrimEnd('/').Split('/'));
             var parts = normalizedDirective.Split('/');
             for (var i = 0; i < parts.Length; i++)
             {
@@ -351,7 +352,9 @@ namespace Csound.Unity
         /// files declares an <c>#include</c> that resolves to a file nothing has recorded yet
         /// (used by <c>CsoundFileWatcher</c> for startup catch-up sync).
         /// </summary>
-        public bool HasStaleIncludedFiles()
+        public bool HasStaleIncludedFiles() => HasStaleIncludedFiles(DirectoryOf(NormalizeIncludeKey(GetFilePath())));
+
+        internal bool HasStaleIncludedFiles(string csdDirectory)
         {
             var recorded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -360,7 +363,7 @@ namespace Csound.Unity
                 for (var i = 0; i < _includedFiles.Count; i++)
                 {
                     var inc = _includedFiles[i];
-                    var fullPath = ResolveProjectRelativeFullPath(inc.projectRelativePath);
+                    var fullPath = ResolveIncludeFullPath(inc.projectRelativePath, csdDirectory);
                     if (string.IsNullOrEmpty(fullPath) || !File.Exists(fullPath))
                         return true;
 
@@ -381,7 +384,7 @@ namespace Csound.Unity
             // In a build the recorded copies are all Csound gets, so a directive that resolves to a
             // file nobody recorded would arrive with nothing to open: a csd that has just gained an
             // #include, and one whose include was missing when it was resolved and is on disk now.
-            return DeclaresUnrecordedInclude(recorded);
+            return DeclaresUnrecordedInclude(recorded, csdDirectory);
         }
 
         /// <summary>
@@ -408,14 +411,14 @@ namespace Csound.Unity
         /// cannot be located is left to Csound's own <c>INCDIR</c>/<c>CS_UDO_DIR</c> lookup at
         /// runtime, so there is nothing for the Editor to record and nothing stale about it.
         /// </summary>
-        private bool DeclaresUnrecordedInclude(HashSet<string> recorded)
+        private bool DeclaresUnrecordedInclude(HashSet<string> recorded, string csdDirectory)
         {
             List<string> searchDirs = null;
 
             var orchestra = OrchestraBody(_csoundString);
             if (orchestra.Length > 0 &&
                 DeclaresUnrecordedInclude(
-                    orchestra, DirectoryOf(NormalizeIncludeKey(GetFilePath())), recorded, ref searchDirs))
+                    orchestra, csdDirectory, recorded, ref searchDirs))
                 return true;
 
             if (_includedFiles == null) return false;
@@ -423,7 +426,7 @@ namespace Csound.Unity
             for (var i = 0; i < _includedFiles.Count; i++)
             {
                 var inc = _includedFiles[i];
-                var dir = DirectoryOf(ResolveProjectRelativeFullPath(inc.projectRelativePath));
+                var dir = DirectoryOf(ResolveIncludeFullPath(inc.projectRelativePath, csdDirectory));
                 if (dir.Length == 0) continue;
                 if (DeclaresUnrecordedInclude(inc.content, dir, recorded, ref searchDirs))
                     return true;
@@ -481,6 +484,15 @@ namespace Csound.Unity
             }
 
             return false;
+        }
+
+        // A portable snapshot travels with the CSD. Resolve it from the current asset even
+        // when an older installation of the same sample still exists in the project.
+        internal string ResolveIncludeFullPath(string storedPath, string csdDirectory)
+        {
+            if (_includeRootDir != ".") return ResolveProjectRelativeFullPath(storedPath);
+            if (string.IsNullOrWhiteSpace(storedPath) || string.IsNullOrEmpty(csdDirectory)) return string.Empty;
+            return ResolveProjectRelativeFullPath(csdDirectory + "/" + storedPath);
         }
 
         /// <summary>
