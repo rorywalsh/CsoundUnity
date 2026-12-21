@@ -28,7 +28,9 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
             var playing = 0;
             var virtualised = 0;
             _virtualNames.Clear();
-#if UNITY_2023_1_OR_NEWER
+#if UNITY_6000_4_OR_NEWER
+            var sources = FindObjectsByType<AudioSource>();
+#elif UNITY_2023_1_OR_NEWER
             var sources = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
 #else
             var sources = FindObjectsOfType<AudioSource>();

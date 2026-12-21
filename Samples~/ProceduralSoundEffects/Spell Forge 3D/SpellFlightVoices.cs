@@ -262,11 +262,7 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
             if (_resolvedListener != null) return _resolvedListener;
             var cam = Camera.main;
             if (cam != null) return _resolvedListener = cam.transform;
-#if UNITY_2023_1_OR_NEWER
-            var al = FindFirstObjectByType<AudioListener>();
-#else
-            var al = FindObjectOfType<AudioListener>();
-#endif
+            var al = FindAnyObjectByType<AudioListener>();
             return _resolvedListener = al != null ? al.transform : null;
         }
 

@@ -886,11 +886,7 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
                 return _resolvedListener;
             }
 
-#if UNITY_2023_1_OR_NEWER
-            var audioListener = FindFirstObjectByType<AudioListener>();
-#else
-            var audioListener = FindObjectOfType<AudioListener>();
-#endif
+            var audioListener = FindAnyObjectByType<AudioListener>();
             if (audioListener != null) _resolvedListener = audioListener.transform;
             return _resolvedListener;
         }
