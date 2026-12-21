@@ -40,7 +40,7 @@ namespace Csound.Unity.Utilities.MonoBehaviours
     /// AudioListener's own volume is applied after this point.
     /// </para>
     /// </summary>
-    [AddComponentMenu("CsoundUnity/Audio Output Recorder")]
+    [AddComponentMenu("CsoundUnity/CsoundUnity Audio Output Recorder")]
     public class AudioOutputRecorder : MonoBehaviour
     {
         #region Inspector

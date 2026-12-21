@@ -59,7 +59,7 @@ namespace Csound.Unity.Utilities.MonoBehaviours
     /// endin
     /// </code>
     /// </summary>
-    [AddComponentMenu("CsoundUnity/Csound Unity Doppler")]
+    [AddComponentMenu("CsoundUnity/CsoundUnity Doppler")]
     public class CsoundUnityDoppler : MonoBehaviour
     {
         #region Serialized fields

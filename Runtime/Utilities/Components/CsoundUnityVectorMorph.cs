@@ -34,7 +34,7 @@ namespace Csound.Unity
     /// </para>
     /// </summary>
     [RequireComponent(typeof(CsoundUnity))]
-    [AddComponentMenu("CsoundUnity/Vector Morph")]
+    [AddComponentMenu("CsoundUnity/CsoundUnity Vector Morph")]
     public class CsoundUnityVectorMorph : MonoBehaviour
     {
         #region Serialized fields
