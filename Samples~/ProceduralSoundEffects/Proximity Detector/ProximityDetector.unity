@@ -119,6 +119,32 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &216400101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1497e79c91fd2428cbf31a1d6b727adf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  recordSeconds: 30
+  fileName: mix
+  addChannelsAndTime: 0
+  outputBase: 0
+  outputFolder: 
+  format: 0
+  bitsPerSample: 32
+  forceSpeakerMode: 0
+  speakerMode: 2
+  startOnPlay: 0
+  stopWhenFull: 1
+  logReport: 1
+  reportLateBlocks: 1
+  lateBlockFactor: 1.5
 --- !u!1 &1036966230
 GameObject:
   m_ObjectHideFlags: 0
@@ -146,25 +172,6 @@ AudioListener:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1036966230}
   m_Enabled: 1
---- !u!114 &216400101
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1036966230}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1497e79c91fd2428cbf31a1d6b727adf, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  startOnPlay: 0
-  format: 0
-  bitsPerSample: 32
-  addChannelsAndTime: 0
-  recordSeconds: 30
-  stopWhenFull: 1
-  forceSpeakerMode: 0
 --- !u!20 &1036966232
 Camera:
   m_ObjectHideFlags: 0
@@ -260,8 +267,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3d20258c641c94f0ea3dc32cfe3de904, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   logCsoundOutput: 0
   initializeOnAwake: 1
   mute: 0
@@ -278,75 +285,112 @@ MonoBehaviour:
   audioInputRoutes: []
   muteAudioInputRoutes: 0
   _measureDspLoad: 0
-  csoundScore:
+  csoundScore: 
   environmentSettings: []
   _csoundFileGUID: 66aa5efb8fcd4b1ca5b68e101dd2bed7
-  _csoundString: "<Cabbage>\nform caption(\"Proximity Detector\") size(480,
-    400), pluginId(\"PrxD\")\nhslider bounds(12, 12, 456, 30)
-    channel(\"rateNear\") text(\"Near rate (Hz)\") range(0, 90, 26, 1,
-    0.1)\nhslider bounds(12, 44, 456, 30) channel(\"rateFar\") text(\"Far rate
-    (Hz)\") range(0, 90, 1, 1, 0.1)\nhslider bounds(12, 76, 456, 30)
-    channel(\"rateCurve\") text(\"Rate curve\") range(0.5, 3, 1.4, 1,
-    0.01)\nhslider bounds(12, 108, 456, 30) channel(\"jitter\") text(\"Timing
-    jitter\") range(0, 1, 1, 1, 0.01)\nhslider bounds(12, 140, 456, 30)
-    channel(\"clickTone\") text(\"Click tone (Hz)\") range(300, 5000, 2400, 1,
-    1)\nhslider bounds(12, 172, 456, 30) channel(\"tailRatio\") text(\"Tail /
-    interval\") range(0.001, 2, 0.005, 1, 0.001)\nhslider bounds(12, 204, 456,
-    30) channel(\"clickSpread\") text(\"Click detune (cents)\") range(0, 60, 45,
-    1, 1)\nhslider bounds(12, 236, 456, 30) channel(\"clickLevel\") text(\"Click
-    level\") range(0, 1, 0.65, 1, 0.01)\nhslider bounds(12, 268, 456, 30)
-    channel(\"space\") text(\"Room send\") range(0, 1, 0.03, 1, 0.01)\nhslider
-    bounds(12, 300, 456, 30) channel(\"detectRange\") text(\"Detection range\")
-    range(0.05, 1, 0.98, 1, 0.01)\nhslider bounds(12, 332, 456, 30)
-    channel(\"outputLevel\") text(\"Output level\") range(0, 1, 0.8, 1,
-    0.01)\nhslider bounds(12, 364, 456, 30) channel(\"outputGainDb\")
-    text(\"Output gain (dB)\") range(0, 12, 0, 1,
-    0.1)\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n -d
-    -m0\n</CsOptions>\n<CsInstruments>\n; SPDX-License-Identifier: MIT\n\nksmps
-    = 32\nnchnls = 2\n0dbfs = 1\n\n#include \"../Shared/ModePing.udo\"\n#include
-    \"../Shared/SoftLimit.udo\"\n\nseed 0\ngkDistance chnexport \"distance\",
-    1\ngkDistance init 1\ngaDry init 0\ngaSend init 0\nmaxalloc 2, 16\n\n; Map
-    distance to a click clock. Each tick starts one resonator voice.\ninstr 1\n    kRawDistance
-    limit gkDistance, 0, 1\n    kDistance portk kRawDistance, 0.025, 1\n    kRange
-    limit chnget:k(\"detectRange\"), 0.05, 1\n    kNear limit
-    chnget:k(\"rateNear\"), 0, 90\n    kFar limit chnget:k(\"rateFar\"), 0,
-    kNear\n    kCurve limit chnget:k(\"rateCurve\"), 0.5, 3\n    ; Normalize
-    within the detection range so the curve spans far rate to near rate.\n    kProximity
-    = 1 - limit(kDistance / kRange, 0, 1)\n    kRate = kFar + (kNear - kFar) *
-    kProximity ^ kCurve\n    ; Hold a random rate multiplier for one nominal
-    period. At zero jitter the clock is regular.\n    kJitter limit
-    chnget:k(\"jitter\"), 0, 1\n    kWobble randomh -1, 1, kRate\n    ; Use raw
-    distance at the boundary so clicks stop immediately while existing tails
-    decay.\n    kActive = (kRawDistance < 1 && kRawDistance <= kRange && kRate >
-    0 ? 1 : 0)\n    kTrigger metro kActive * kRate * (1 + 0.9 * kJitter *
-    kWobble)\n    if kActive == 1 && kTrigger == 1 then\n        ; Shorten tails
-    as ticks get closer together. Ratios above one allow deliberate overlap.\n        kRatio
-    limit chnget:k(\"tailRatio\"), 0.001, 2\n        kTail limit kRatio / kRate,
-    0.001, 0.26\n        kTone limit chnget:k(\"clickTone\"), 300, 5000\n        kSpread
-    limit chnget:k(\"clickSpread\"), 0, 60\n        kLevel limit
-    chnget:k(\"clickLevel\"), 0, 1\n        kSpace limit chnget:k(\"space\"), 0,
-    1\n        ; Allow a block for event scheduling before rounding the audible
-    tail to whole blocks.\n        kDuration = (1 + ceil(kTail * kr)) / kr\n        schedulek
-    2, 0, kDuration, kTone, kSpread, kLevel, kSpace, kTail\n    endif\nendin\n\n;
-    Each voice captures its pitch, level, room send and tail length at the
-    trigger.\ninstr 2\n    iDetune random -p5, p5\n    iFrequency = p4 *
-    cent(iDetune)\n    aClick = ModePing(iFrequency, p8, p6)\n    gaDry +=
-    aClick\n    gaSend += aClick * p7\nendin\n\n; Mix the shared click and room
-    buses, then apply the final gain and output level.\ninstr 99\n    kOutput
-    portk limit(chnget:k(\"outputLevel\"), 0, 1), 0.02\n    aOutput interp
-    kOutput\n    kGainDb portk limit(chnget:k(\"outputGainDb\"), 0, 12), 0.02\n    aGain
-    interp ampdb(kGainDb)\n    aRoomL, aRoomR reverbsc gaSend, gaSend, 0.76,
-    min(6000, sr * 0.4)\n    ; Boost the complete stereo mix before the
-    saturation, so loud peaks bend there and not later.\n    out Saturate((gaDry
-    + aRoomL) * aGain, 0.85) * aOutput, Saturate((gaDry + aRoomR) * aGain, 0.85)
-    * aOutput\n    clear gaDry, gaSend\nendin\n</CsInstruments>\n<CsScore>\ni 1
-    0 z\ni 99 0 z\n</CsScore>\n</CsoundSynthesizer>\n"
+  _csoundString: "<Cabbage>\n{\n    \"widgets\" : [\n        { \"type\": \"form\", \"caption\": \"Proximity Detector\",
+    \"size\": {\"width\": 480, \"height\": 400} },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 17, \"width\": 456, \"height\":
+    20},\n            \"label\"   : {\"text\": \"Near rate (Hz)\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"rateNear\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 0, \"max\": 90, \"defaultValue\": 26,
+    \"skew\": 1, \"increment\": 0.1}\n                }\n            ],\n            \"id\"      :
+    \"rateNear\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 49, \"width\": 456, \"height\":
+    20},\n            \"label\"   : {\"text\": \"Far rate (Hz)\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"rateFar\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 0, \"max\": 90, \"defaultValue\": 1,
+    \"skew\": 1, \"increment\": 0.1}\n                }\n            ],\n            \"id\"      :
+    \"rateFar\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 81, \"width\": 456, \"height\":
+    20},\n            \"label\"   : {\"text\": \"Rate curve\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"rateCurve\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 0.5, \"max\": 3, \"defaultValue\": 1.4,
+    \"skew\": 1, \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
+    \"rateCurve\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 113, \"width\": 456,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Timing jitter\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"jitter\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 0, \"max\": 1, \"defaultValue\": 1,
+    \"skew\": 1, \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
+    \"jitter\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 145, \"width\": 456,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Click tone (Hz)\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"clickTone\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 300, \"max\": 5000, \"defaultValue\": 2400,
+    \"skew\": 1, \"increment\": 1}\n                }\n            ],\n            \"id\"      :
+    \"clickTone\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 177, \"width\": 456,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Tail / interval\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"tailRatio\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 0.001, \"max\": 2, \"defaultValue\": 0.005,
+    \"skew\": 1, \"increment\": 0.001}\n                }\n            ],\n            \"id\"      :
+    \"tailRatio\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 209, \"width\": 456,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Click detune
+    (cents)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"clickSpread\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 60, \"defaultValue\": 45, \"skew\": 1, \"increment\":
+    1}\n                }\n            ],\n            \"id\"      :
+    \"clickSpread\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 241, \"width\": 456,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Click level\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"clickLevel\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 0, \"max\": 1, \"defaultValue\": 0.65,
+    \"skew\": 1, \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
+    \"clickLevel\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 305, \"width\": 456,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Detection range\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"detectRange\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 0.05, \"max\": 1, \"defaultValue\": 0.98,
+    \"skew\": 1, \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
+    \"detectRange\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 337, \"width\": 456,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Output level\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"outputLevel\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 0, \"max\": 1, \"defaultValue\": 0.8,
+    \"skew\": 1, \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
+    \"outputLevel\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 369, \"width\": 456,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Output gain (dB)\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"outputGainDb\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 0, \"max\": 12, \"defaultValue\": 0,
+    \"skew\": 1, \"increment\": 0.1}\n                }\n            ],\n            \"id\"      :
+    \"outputGainDb\"\n        }\n    ],\n    \"pluginId\":
+    \"PrxD\"\n}\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n -d -m0\n</CsOptions>\n<CsInstruments>\n;
+    SPDX-License-Identifier: MIT\n\nksmps = 32\nnchnls = 2\n0dbfs = 1\n\n#include
+    \"../Shared/UDOs/Core/Modal.udo\"\n#include \"../Shared/UDOs/Core/SoftLimit.udo\"\n\nseed 0\ngkDistance
+    chnexport \"distance\", 1\ngkDistance init 1\ngaDry init 0\nmaxalloc 2, 16\n\n; Map distance to a click
+    clock. Each tick starts one resonator voice.\ninstr 1\n    kRawDistance limit gkDistance, 0,
+    1\n    kDistance portk kRawDistance, 0.025, 1\n    kRange limit chnget:k(\"detectRange\"), 0.05,
+    1\n    kNear limit chnget:k(\"rateNear\"), 0, 90\n    kFar limit chnget:k(\"rateFar\"), 0,
+    kNear\n    kCurve limit chnget:k(\"rateCurve\"), 0.5, 3\n    ; Normalize within the detection range so
+    the curve spans far rate to near rate.\n    kProximity = 1 - limit(kDistance / kRange, 0, 1)\n    kRate
+    = kFar + (kNear - kFar) * kProximity ^ kCurve\n    ; Hold a random rate multiplier for one nominal
+    period. At zero jitter the clock is regular.\n    kJitter limit chnget:k(\"jitter\"), 0, 1\n    kWobble
+    randomh -1, 1, kRate\n    ; Use raw distance at the boundary so clicks stop immediately while existing
+    tails decay.\n    kActive = (kRawDistance < 1 && kRawDistance <= kRange && kRate > 0 ? 1 :
+    0)\n    kTrigger metro kActive * kRate * (1 + 0.9 * kJitter * kWobble)\n    if kActive == 1 && kTrigger
+    == 1 then\n        ; Shorten tails as ticks get closer together. Ratios above one allow deliberate
+    overlap.\n        kRatio limit chnget:k(\"tailRatio\"), 0.001, 2\n        kTail limit kRatio / kRate,
+    0.001, 0.26\n        kTone limit chnget:k(\"clickTone\"), 300, 5000\n        kSpread limit
+    chnget:k(\"clickSpread\"), 0, 60\n        kLevel limit chnget:k(\"clickLevel\"), 0, 1\n        ; Allow a
+    block for event scheduling before rounding the audible tail to whole blocks.\n        kDuration = (1 +
+    ceil(kTail * kr)) / kr\n        schedulek 2, 0, kDuration, kTone, kSpread, kLevel,
+    kTail\n    endif\nendin\n\n; Each voice captures its pitch, level and tail length at the trigger.\ninstr
+    2\n    iDetune random -p5, p5\n    iFrequency = p4 * cent(iDetune)\n    aClick = ModePing(iFrequency,
+    p7, p6)\n    gaDry += aClick\nendin\n\n; Mix the shared click bus, then apply the final gain and output
+    level.\ninstr 99\n    kOutput portk limit(chnget:k(\"outputLevel\"), 0, 1), 0.02\n    aOutput interp
+    kOutput\n    kGainDb portk limit(chnget:k(\"outputGainDb\"), 0, 12), 0.02\n    aGain interp
+    ampdb(kGainDb)\n    ; Boost the mix before the saturation, so loud peaks bend there and not
+    later.\n    aMix = Saturate(gaDry * aGain, 0.85) * aOutput\n    out aMix, aMix\n    clear
+    gaDry\nendin\n</CsInstruments>\n<CsScore>\ni 1 0 z\ni 99 0 z\n</CsScore>\n</CsoundSynthesizer>\n"
   _csoundFileName: ProximityDetector.csd
   _csoundAsset: {fileID: 102900000, guid: 66aa5efb8fcd4b1ca5b68e101dd2bed7, type: 3}
   _channels:
   - type: form
-    channel: ''
-    text: ''
+    channel: 
+    text: 
     caption: Proximity Detector
     min: 0
     max: 0
@@ -355,7 +399,7 @@ MonoBehaviour:
     increment: 0
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
@@ -366,7 +410,7 @@ MonoBehaviour:
   - type: hslider
     channel: rateNear
     text: Near rate (Hz)
-    caption: ''
+    caption: 
     min: 0
     max: 90
     value: 26
@@ -374,18 +418,18 @@ MonoBehaviour:
     increment: 0.1
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 12
+    y: 17
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: rateFar
     text: Far rate (Hz)
-    caption: ''
+    caption: 
     min: 0
     max: 90
     value: 1
@@ -393,18 +437,18 @@ MonoBehaviour:
     increment: 0.1
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 44
+    y: 49
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: rateCurve
     text: Rate curve
-    caption: ''
+    caption: 
     min: 0.5
     max: 3
     value: 1.4
@@ -412,18 +456,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 76
+    y: 81
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: jitter
     text: Timing jitter
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 1
@@ -431,18 +475,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 108
+    y: 113
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: clickTone
     text: Click tone (Hz)
-    caption: ''
+    caption: 
     min: 300
     max: 5000
     value: 2400
@@ -450,18 +494,18 @@ MonoBehaviour:
     increment: 1
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 140
+    y: 145
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: tailRatio
     text: Tail / interval
-    caption: ''
+    caption: 
     min: 0.001
     max: 2
     value: 0.005
@@ -469,18 +513,18 @@ MonoBehaviour:
     increment: 0.001
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 172
+    y: 177
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: clickSpread
     text: Click detune (cents)
-    caption: ''
+    caption: 
     min: 0
     max: 60
     value: 45
@@ -488,18 +532,18 @@ MonoBehaviour:
     increment: 1
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 204
+    y: 209
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: clickLevel
     text: Click level
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 0.65
@@ -507,37 +551,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 236
+    y: 241
     width: 456
-    height: 30
-  - type: hslider
-    channel: space
-    text: Room send
-    caption: ''
-    min: 0
-    max: 1
-    value: 0.03
-    skew: 1
-    increment: 0.01
-    options: []
-    zeroBasedOptions: 0
-    channelY: ''
-    minY: 0
-    maxY: 0
-    value2: 0
-    x: 12
-    y: 268
-    width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: detectRange
     text: Detection range
-    caption: ''
+    caption: 
     min: 0.05
     max: 1
     value: 0.98
@@ -545,18 +570,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 300
+    y: 305
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: outputLevel
     text: Output level
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 0.8
@@ -564,18 +589,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 332
+    y: 337
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: outputGainDb
     text: Output gain (dB)
-    caption: ''
+    caption: 
     min: 0
     max: 12
     value: 0
@@ -583,14 +608,14 @@ MonoBehaviour:
     increment: 0.1
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 364
+    y: 369
     width: 456
-    height: 30
+    height: 20
   _availableAudioChannels: []
   _unsupportedWidgets: []
   _nchnls: 2
@@ -607,54 +632,85 @@ MonoBehaviour:
   _drawPresetsSave: 0
   _drawPresetsImport: 0
   _showRuntimeEnvironmentPath: 0
-  _currentPreset: {fileID: 11400000, guid: 95a73a5baf2440a1a2b8d0632cd2c12a, type: 2}
-  _currentPresetName: Geiger
+  _currentPreset: {fileID: 0}
+  _currentPresetName: 
   _currentPresetSaveFolder:
   _currentPresetLoadFolder:
   _audioRoutingBufferSize: 512
   _audioPath: 0
   _generatorStartupDelay: 0
   _includedFiles:
-  - includePath: ../Shared/ModePing.udo
-    projectRelativePath: "Assets/Samples/CsoundUnity/4.0.0-alpha.3/Procedural Sound Effects/Shared/ModePing.udo"
-    content: "; One behaviour: a single struck resonance, from the hit to a
-      silent end.\n; Builds on ModeQ.\n\n#ifndef CSU_MODEPING_UDO\n#define
-      CSU_MODEPING_UDO ##\n\n#include \"ModeQ.udo\"\n\n; A tick, a blip, a drop,
-      one mode of a struck body.\n;   freq   the mode's frequency in Hz\n;   decay  seconds
-      to drop 40 dB\n;   amp    level at the strike\nopcode ModePing(freq:i,
-      decay:i, amp:i):a\n  ; A one-sample impulse keeps the excitation spectrum
-      independent of ksmps.\n  aRing = mode(mpulse(amp, 0), freq, ModeQ(decay,
-      freq))\n  ; Fade the last fifth so the voice ends without a
-      discontinuity.\n  xout(aRing * linseg:a(1, decay * 0.8, 1, decay * 0.2,
-      0))\nendop\n\nopcode ModePing(freq:i, decay:i):a\n  xout(ModePing(freq,
-      decay, 1))\nendop\n\n#endif\n"
-  - includePath: ModeQ.udo
-    projectRelativePath: "Assets/Samples/CsoundUnity/4.0.0-alpha.3/Procedural Sound Effects/Shared/ModeQ.udo"
-    content: "; One behaviour: the Q a mode needs to die out in a given time.\n;
-      Leaf of the Procedural Sound Effects library, includes nothing.\n\n#ifndef
-      CSU_MODEQ_UDO\n#define CSU_MODEQ_UDO ##\n\n; A mode resonance drops 40 dB
-      in about 1.466 * Q / frequency seconds, so asking for a decay\n; time
-      fixes the Q. Every struck material needs this, whatever its modal ratios
-      are.\n;   decay  seconds to drop 40 dB\n;   freq   the mode's frequency in
-      Hz\nopcode ModeQ(decay:i, freq:i):i\n  xout(max(1, decay * freq /
-      1.466))\nendop\n\n#endif\n"
-  - includePath: ../Shared/SoftLimit.udo
-    projectRelativePath: "Assets/Samples/CsoundUnity/4.0.0-alpha.3/Procedural Sound Effects/Shared/SoftLimit.udo"
-    content: "; One behaviour: a ceiling that bends instead of clipping.\n; Leaf
-      of the Procedural Sound Effects library, includes nothing.\n\n#ifndef
-      CSU_SOFTLIMIT_UDO\n#define CSU_SOFTLIMIT_UDO ##\n\n; Small signals keep
-      unity gain, loud ones lean on the ceiling and never cross it.\nopcode
-      SoftLimit(sig:a, ceiling:i):a\n  xout(ceiling * tanh(sig /
-      ceiling))\nendop\n\n; The ceiling the samples of this library
-      share.\nopcode SoftLimit(sig:a):a\n  xout(SoftLimit(sig,
-      0.92))\nendop\n\n; A pair, with the DC the curve would otherwise leave
-      behind removed first.\nopcode SoftLimitPair(left:a, right:a,
-      ceiling:i):(a,a)\n  xout(SoftLimit(dcblock2(left), ceiling),
-      SoftLimit(dcblock2(right), ceiling))\nendop\n\n; The same curve used as a
-      colour instead of a ceiling: the bend starts at any level, so\n; quiet
-      passages come out softer too. A voice or a bus wants this, a master output
-      wants\n; SoftLimit.\nopcode Saturate(sig:a, ceiling:i):a\n  xout(ceiling *
-      tanh(sig))\nendop\n\n#endif\n"
+  - includePath: ../Shared/UDOs/Core/Modal.udo
+    projectRelativePath: ../Shared/UDOs/Core/Modal.udo
+    content: "; SPDX-License-Identifier: MIT\n; Resonators and modal banks. ModePing uses T40, DrivenMode uses T60
+      (seconds).\n#ifndef CSU_CORE_MODAL_UDO\n#define CSU_CORE_MODAL_UDO ##\n\n; [Model] For exponential
+      decay, T40 is approximately ln(100) / pi * Q / frequency.\n; The rounded factor 1.466 maps a requested
+      decay time to Q.\n;   decay  seconds to drop 40 dB\n;   freq   the mode's frequency in Hz\nopcode
+      ModeQ(decay:i, freq:i):i\n  xout(max(1, decay * freq / 1.466))\nendop\n\n; A tick, a blip, a drop, one
+      mode of a struck body.\n;   freq   the mode's frequency in Hz\n;   decay  seconds to drop 40
+      dB\n;   amp    level at the strike\nopcode ModePing(freq:i, decay:i, amp:i):a\n  ; A one-sample impulse
+      keeps the excitation spectrum independent of ksmps.\n  aRing = mode(mpulse(amp, 0), freq, ModeQ(decay,
+      freq))\n  ; Fade the last fifth so the voice ends without a discontinuity.\n  xout(aRing * linseg:a(1,
+      decay * 0.8, 1, decay * 0.2, 0))\nendop\n\nopcode ModePing(freq:i, decay:i):a\n  xout(ModePing(freq,
+      decay, 1))\nendop\n\n; The impulse response is a decaying sine starting at phase (in cycles).\n; Two
+      numerator coefficients set the starting phase independently of the decay.\n; An external drive lets
+      successive strikes share the same ringing mode.\nopcode DrivenMode(drive:a, freq:i, decay60:i, gain:i,
+      phase:i):a\n  ; Fade out modes between 35% and 45% of the sample rate, below Nyquist.\n  iFade =
+      limit((0.45 - freq / sr) / 0.10, 0, 1)\n  aMode init 0\n  if iFade > 0 && freq > 0 && decay60 > 0
+      then\n    iAngle = 2 * $M_PI * freq / sr\n    iPhase = 2 * $M_PI * phase\n    ; [Model] ln(1000)
+      converts the 60 dB amplitude drop to a per-sample decay factor.\n    iPole = exp(-6.907755 / (sr *
+      decay60))\n    iScale = gain * iFade\n    iB0 = iScale * sin(iPhase)\n    iB1 = -iScale * iPole *
+      sin(iPhase - iAngle)\n    aMode biquad drive, iB0, iB1, 0, 1, -2 * iPole * cos(iAngle), iPole *
+      iPole\n  endif\n  xout(aMode)\nendop\n\n; Modal strike-position excitation weight (node/antinode
+      coupling along the body)\nopcode ModalPosWeight, i, iii\n  iMode, iRatio, iPos xin\n  xout abs(sin(0.03
+      * iMode + iRatio * iPos * $M_PI))\nendop\n\n; 4-mode Rayleigh-damped modal bank (unrolled in one frame
+      for low CPU)\n#define CSU_MODE(N) #\n  iRt$N  = 1 + (iRat[$N] - 1) * iInh\n  iFq$N  = iF0 *
+      iRt$N\n  iDec$N = iAl + iBt * (6.28318 * iFq$N) * (6.28318 * iFq$N)\n  iQ$N   = (13.8 / iDec$N) * $M_PI
+      * iFq$N / 6.91\n  iPosW$N ModalPosWeight $N, iRt$N, iPos\n  iWg$N  = (iRt$N ^ (-iWx + 0.55 * iBright)) *
+      iPosW$N\n  aOut  += mode(aExc * iWg$N * (iFq$N < sr * 0.42 && iQ$N > 2 ? 1 : 0), min(iFq$N, sr * 0.40),
+      max(iQ$N, 2))\n#\nopcode ModalBank4, a, aii[]iiiiii\n  aExc, iF0, iRat[], iInh, iAl, iBt, iWx, iBright,
+      iPos xin\n  aOut = 0\n  $CSU_MODE(0) $CSU_MODE(1) $CSU_MODE(2) $CSU_MODE(3)\n  xout aOut\nendop\n\n;
+      -----------------------------------------------------------------------------\n; DriveModalBank\n; Runs
+      N independent DrivenMode biquad resonators in parallel from one shared\n; excitation stream (`aExcite`)
+      using Csound 7 typed Opcode[] arrays.\n;\n; Why this pattern:\n;   - DrivenMode handles phase-accurate
+      impulse starts and smoothly fades out\n;     modes approaching Nyquist (0.35..0.45 * sr), so callers can
+      scale object\n;     pitch across wide size ranges and sample rates without aliasing or NaNs.\n;   -
+      `create` / `run` / `delete` keeps the resonator count driven by the array\n;     length
+      (`lenarray(iFreq)`) with zero macro unrolling or fixed mode caps.\n;
+      -----------------------------------------------------------------------------\nopcode
+      DriveModalBank(aExcite:a, iFreq:i[], iDecay:i[], iLevel:i[], iPhase:i[]):a\n  iCount =
+      lenarray(iFreq)\n  modes:Opcode[] = create(DrivenMode, iCount)\n  aModes[] = run(modes, aExcite, iFreq,
+      iDecay, iLevel, iPhase)\n  delete(modes)\n  xout(sumarray(aModes))\nendop\n\n;
+      -----------------------------------------------------------------------------\n; ClampedPosWeight\n;
+      Spatial modal amplitude weight for a panel, plate, shell or slab struck at\n; normalized position `iPos`
+      in 0..1:\n;   iPos = 0 : clamped corner or edge (frame/joint restricts low bending modes)\n;   iPos = 1
+      : free center (maximum structural compliance and full resonance)\n;\n; Parameters:\n;   iRatio    : Mode
+      frequency ratio relative to the fundamental (>= 1).\n;   iPos      : Normalized strike location in
+      0..1.\n;   iMinFloor : Minimum edge amplitude for the lowest bending mode (e.g.
+      0.13\n;               for a hollow wooden crate, 0.34 for a stiffer solid stone slab).\n;   iMaxFloor :
+      Edge amplitude approached by short-wavelength high modes, which\n;               still vibrate locally
+      near a rigid boundary.\n;   iRate     : Exponential transition rate from `iMinFloor` to
+      `iMaxFloor`.\n;\n; Between edge and center, `abs(cos(... * sqrt(iRatio)))` adds natural node /\n;
+      antinode variation consistent with flexural wavenumber scaling (`k ~ sqrt(f)`).\n;
+      -----------------------------------------------------------------------------\nopcode
+      ClampedPosWeight(iRatio:i, iPos:i, iMinFloor:i, iMaxFloor:i, iRate:i):i\n  iPosC      = limit(iPos, 0,
+      1)\n  iEdgeFloor = iMinFloor + (iMaxFloor - iMinFloor) * (1 - exp(-iRate * max(0, iRatio -
+      1)))\n  iSpatial   = iEdgeFloor + (1 - iEdgeFloor) * (iPosC ^ 0.85) * \\\n               (0.45 + 0.55 *
+      abs(cos($M_PI * 0.5 * (1 - iPosC) * sqrt(iRatio))))\n  xout(iSpatial)\nendop\n\n#endif\n"
+  - includePath: ../Shared/UDOs/Core/SoftLimit.udo
+    projectRelativePath: ../Shared/UDOs/Core/SoftLimit.udo
+    content: "; One behaviour: a ceiling that bends instead of clipping.\n; Leaf of the Procedural Sound Effects
+      library, includes nothing.\n\n#ifndef CSU_SOFTLIMIT_UDO\n#define CSU_SOFTLIMIT_UDO ##\n\n; Small signals
+      keep unity gain, loud ones lean on the ceiling and never cross it.\nopcode SoftLimit(sig:a,
+      ceiling:i):a\n  xout(ceiling * tanh(sig / ceiling))\nendop\n\n; The ceiling the samples of this library
+      share.\nopcode SoftLimit(sig:a):a\n  ; [Design] Headroom for this mix, expressed as a fraction of full
+      scale.\n  iDefaultCeiling = 0.92\n  xout(SoftLimit(sig, iDefaultCeiling))\nendop\n\n; A pair, with the
+      DC the curve would otherwise leave behind removed first.\nopcode SoftLimitPair(left:a, right:a,
+      ceiling:i):(a,a)\n  xout(SoftLimit(dcblock2(left), ceiling), SoftLimit(dcblock2(right),
+      ceiling))\nendop\n\n; The same curve used as a colour instead of a ceiling: the bend starts at any
+      level, so\n; quiet passages come out softer too. A voice or a bus wants this, a master output wants\n;
+      SoftLimit.\nopcode Saturate(sig:a, ceiling:i):a\n  xout(ceiling * tanh(sig))\nendop\n\n#endif\n"
+  _includeRootDir: .
   webGLAssetsList: []
   _webGLSpatialization: 1
 --- !u!82 &1218611536
@@ -779,8 +835,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0b9fe51e08264e9b9a73c1fa96adc2c3, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _recording:
     _recorder: {fileID: 216400101}
   _presetButton: {fileID: 1002, guid: cdd6388248744ec8b174368f762a60cb, type: 3}

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Ember Buckler"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Ember Buckler"
+  description: "Fire + Metal/Wood — billowing crackling hearth flames; hits flare & collapse detonates a Fireball."
+  category: 3
+  sortOrder: 12
+  shieldBody: {fileID: 11400000, guid: 39b5275763e7d41b48c6aa039b2d5cf7, type: 2}
+  secondaryBody: {fileID: 0}
+  strikerBody: {fileID: 11400000, guid: 912d85a5537124f3c8850f11b4c1f26a, type: 2}
+  bodySizeScale: 0.9
+  frangibility: 0.85
+  energyPreset: {fileID: 0}
+  elementalPreset: {fileID: 11400000, guid: 7973e246a5afba83889e91302040e459, type: 2}
+  toughness: 1.05
+  breakForceRef: 6.6
+  startEnergy: 0.8
+  chargeSeconds: 1.6
+  autoRegenDelay: 1.6
+  collapseRegenDelay: 2.6
+  autoRegenRate: 0.28
+  coupling: 0.65
+  impactLevel: 3.1
+  breakLevel: 1.25
+  energyLevel: 0.0
+  elementalLevel: 0.46
+  dischargeGain: 0.0
+  breakOverrides: []
+  energyOverrides: []
+  elementalOverrides: []

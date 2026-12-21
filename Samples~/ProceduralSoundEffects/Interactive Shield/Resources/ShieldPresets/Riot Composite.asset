@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Riot Composite"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Riot Composite"
+  description: "Metal and plastic (12) — steel-backed polymer shield with fierce electric arc."
+  category: 4
+  sortOrder: 21
+  shieldBody: {fileID: 11400000, guid: 44de59ddd4249435582a3b8da70c39d0, type: 2}
+  secondaryBody: {fileID: 11400000, guid: 39b5275763e7d41b48c6aa039b2d5cf7, type: 2}
+  strikerBody: {fileID: 11400000, guid: 2e302737a12684474a7c4cb78d380467, type: 2}
+  bodySizeScale: 1.05
+  frangibility: 0.95
+  energyPreset: {fileID: 11400000, guid: bbd8c8a46bbb46d98c7c9dd6098140a3, type: 2}
+  elementalPreset: {fileID: 0}
+  toughness: 1.05
+  breakForceRef: 6.4
+  startEnergy: 0.8
+  chargeSeconds: 1.5
+  autoRegenDelay: 1.5
+  collapseRegenDelay: 2.4
+  autoRegenRate: 0.3
+  coupling: 0.84
+  impactLevel: 3.1
+  breakLevel: 1.34
+  energyLevel: 0.5
+  elementalLevel: 0.0
+  dischargeGain: 3.88
+  breakOverrides: []
+  energyOverrides:
+  - channel: "humLevel"
+    value: 0.0
+  - channel: "chargeLevel"
+    value: 0.22
+  - channel: "chargePitch"
+    value: 106.0
+  - channel: "coilWave"
+    value: 0.95
+  - channel: "coilPulseWidth"
+    value: 18.0
+  - channel: "coil2Level"
+    value: 0.35
+  - channel: "coil2Detune"
+    value: 5.5
+  - channel: "sparkLevel"
+    value: 0.95
+  - channel: "sparkRate"
+    value: 76.0
+  - channel: "sparkTone"
+    value: 0.75
+  - channel: "sparkTrigger"
+    value: 1.0
+  - channel: "dischargeLevel"
+    value: 1.0
+  - channel: "dischargeMs"
+    value: 380.0
+  - channel: "dischargePitch"
+    value: -2.0
+  - channel: "dischargeSnap"
+    value: 1.0
+  elementalOverrides: []

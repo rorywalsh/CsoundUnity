@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Tidal Ward"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Tidal Ward"
+  description: "Water + Metal/Ceramic — surging aquatic eddies & rising Minnaert bubbles; breaks in a Wave Crash."
+  category: 3
+  sortOrder: 16
+  shieldBody: {fileID: 11400000, guid: 3b0ea7a2baf534a06b765988ea68e10a, type: 2}
+  secondaryBody: {fileID: 0}
+  strikerBody: {fileID: 11400000, guid: f23c70f85f4b14a68832ba79f4426e14, type: 2}
+  bodySizeScale: 1.0
+  frangibility: 0.8
+  energyPreset: {fileID: 0}
+  elementalPreset: {fileID: 11400000, guid: d9a50a5ab6e96f63a1718599803d2969, type: 2}
+  toughness: 1.1
+  breakForceRef: 6.8
+  startEnergy: 0.85
+  chargeSeconds: 2.0
+  autoRegenDelay: 1.7
+  collapseRegenDelay: 2.8
+  autoRegenRate: 0.26
+  coupling: 0.7
+  impactLevel: 3.1
+  breakLevel: 2.15
+  energyLevel: 0.0
+  elementalLevel: 0.46
+  dischargeGain: 0.0
+  breakOverrides: []
+  energyOverrides: []
+  elementalOverrides: []

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 367b2106531bd4acfbf9076d74295744, type: 3}
+  m_Name: Reactor Slam
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.SpellDefinition
+  spellName: Reactor Slam
+  element: 4
+  auraPreset: {fileID: 11400000, guid: f490d5e7b9f51f597cae693bb1014440, type: 2}
+  chargePreset: {fileID: 11400000, guid: 62f16e668c99346b7866d9817a3ac1d3, type: 2}
+  windupSeconds: 1.3
+  swingSeconds: 0.38
+  burstDelay: 0.1
+  launchColour: 0.18
+  strikerOverride: {fileID: 0}
+  strikerSizeScale: 1

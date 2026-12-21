@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 768730073a30f491e86064c6aadd09fa, type: 3}
+  m_Name: Granular_CoarseSand
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.ImpactBodyAsset
+  body:
+    material: 8
+    pitch: 245
+    decay: 0.135
+    brightness: 0.62
+    mass: 25
+    hardness: 0.24
+    grain: 0.85
+    level: 1.65
+  _templatePreset: 0
+  _sourcePreset: {fileID: 0}
+  _readBodyBFromPreset: 0
+  _liveFromSourcePreset: 0

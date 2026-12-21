@@ -216,9 +216,7 @@ with four over three instances. In **Procedural Sound Effects**, `Interactive Sh
 into two fan-in, gathering four independent engines so that its bus can ring modulate the impacts
 with the energy layer and duck both continuous beds under a transient. See [Samples](samples.md).
 
-A bus is not how you put several engines in one scene, it is how you make them hear each other.
-When they only have to be heard together, let each one play into the Unity mix at its own level and
-give the scene its space with an `AudioReverbFilter` on the listener: no extra instance, and no
-added latency. `Spell Forge` and `Spell Forge 3D` are built that way, and the 3D one could not use a
-bus at all, because summing into a single stereo pair leaves no per voice position for Unity to
-spatialize.
+When engines only need to be heard together, let Unity mix them at their own levels.
+`Spell Forge` and `Spell Forge 3D` use an `AudioReverbFilter` on the listener for room acoustics.
+In the 3D arena, Unity positions each emitter before mixing. Summing all voices into a single
+stereo bus first would lose those separate positions.

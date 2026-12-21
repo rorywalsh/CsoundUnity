@@ -1,48 +1,54 @@
 # Bow Draw
 
+Pull back the string to hear the wood creak and the pitch rise. Release it to hear the string snap back and the arrow fly away.
+
 Import **Procedural Sound Effects** from CsoundUnity in the Package Manager. Open `BowDraw.unity` in the **Bow Draw** folder and enter Play Mode.
 
-Drag the arrow to the left to draw the bow, and let go to shoot. The creak only sounds while the string is actually moving, so a slow pull and a fast one are two different sounds even at the same draw. Release below 2.5% and nothing is shot. Use **Left** and **Right**, or the bracket keys, to change bow.
+**Try it.** Pull slowly, hold still, then release. Try the same movement with Toy Bow and Medieval Longbow. Listen to how long the string rings.
 
-**Record** writes what you play to a file, named after the bow and the moment, and turns into **Stop & Save**. Once a take is saved, **Copy path** puts its location on the clipboard. The recording goes through the package's `AudioOutputRecorder`, on the `CsoundUnity` object.
+## Controls & Presets
+
+- **H** hides or shows the controls. Hiding them cancels a draw in progress.
+- **Drag the arrow left** to draw the bow, and **release** to shoot. The creak only sounds while the string is moving, so a slow pull and a fast pull sound different even at the same draw. Releasing below 2.5% cancels the shot.
+- **Left / Right** (or **`[`** / **`]`**): Switch between the 9 bow presets.
+- **Record / Stop & Save / Copy path**: Record your performance to an audio file via the `AudioOutputRecorder` component on **Main Camera**, next to the `AudioListener`.
 
 | Bow | What to listen for |
 | --- | --- |
-| **Practice Bow** | A light creak and a quiet, short release. The arrow barely departs. |
-| **Hunting Bow** | A heavy wooden creak, a low string, and a dark arrow that stays close. |
-| **Medieval Longbow** | The loudest creak of all, the lowest string at 78 Hz, and a long ringing release with a deep flight. |
-| **Horse Bow** | A strong creak on a compact body, with the string a fifth above the longbow's. |
-| **Competition Recurve** | Little creak, a high bright string, and the second shortest ring. The arrow keeps its high end all the way out. |
-| **Compound Bow** | The draw pitch barely rises: that is the cam letting off. The release is a mechanical snap, with the strongest Doppler drop in the set. |
-| **Siege Crossbow** | Almost no draw at all, then the loudest release in the set. A mechanism, not a bow. |
-| **Enchanted Bow** | A sung tone over the creak, the longest ring in the set at a quarter of a second, and an arrow that takes half again as long to go. |
-| **Toy Bow** | A thin, high string and a release that is over in 30 ms. |
+| **Practice Bow** | Light creak and a quiet, short release; the arrow barely departs. |
+| **Hunting Bow** | Heavy wooden creak, low string, and a dark arrow that stays close. |
+| **Medieval Longbow** | Loudest creak, lowest draw tone (78 Hz) over the lowest string (128 Hz), and a long ringing release with a deep flight. |
+| **Horse Bow** | Strong creak on a compact body, with the string tuned a sixth above the longbow. |
+| **Competition Recurve** | Subtle creak, high bright string, short 70 ms ring, and an arrow that keeps its high end all the way out. |
+| **Compound Bow** | Draw pitch barely rises (cam let-off); mechanical snap on release with the strongest Doppler drop. |
+| **Siege Crossbow** | Almost no draw sound, followed by the loudest mechanical release in the set. |
+| **Enchanted Bow** | Sung harmonic tone over the creak, longest ring (255 ms), and a slow-departing arrow. |
+| **Toy Bow** | Thin, high string and a release that finishes in 30 ms. |
 
-## Drive the bow from a game
+## Use in Your Own Project
 
-The draw is two channels, and the sample controller owns them while enabled:
+Assign `BowDraw.csd` to a `CsoundUnity` component. In the demo scene, disable `BowDraw` before taking over the controls. Once `csound.IsInitialized && csound.HasCompiled`, send two values between 0 and 1 to that instance.
 
-- `CsoundUnity.SetChannel("tension", value)`, 0 at rest and 1 at full draw. It sets the pitch and the weight of the creak.
-- `CsoundUnity.SetChannel("movement", value)`, how fast the string is moving right now, 0 when it is still. The creak is gated by this, so a bow held at full draw is silent.
+- `csound.SetChannel("tension", value)` — `0` at rest, `1` at full draw. Controls draw pitch and creak weight.
+- `csound.SetChannel("movement", value)` — current string speed (`0` when still). Gates the creak so holding at full draw is silent.
 
-The shot is a score event, not a channel:
+On release, save the final draw amount in `pull` and the base flight time in seconds in `flightTime`. Send the shot to the same component.
 
 ```csharp
-csound.SendScoreEvent($"i 2 0 {flightTime} {pull}");
+csound.SetChannel("tension", 0f);
+csound.SetChannel("movement", 0f);
+csound.SendScoreEvent(System.FormattableString.Invariant($"i 2 0 {flightTime} {pull}"));
 ```
 
-`p4` is the draw the arrow left with, which scales the release and the flight together. `p3` is the arrow's time of flight, and the sample measures it on screen, dividing the distance left to travel by a speed that comes from the draw. Pass your own flight time and the arrow's departure stretches or shortens with it.
+- `flightTime` (`p3`) is multiplied by **Arrow duration (x)**. The sample derives the base time from screen distance and the draw amount at release.
+- `pull` (`p4`, `0..1`) scales the release snap and arrow flight together.
 
-Under **Control Channels** the three phases are separate. **Draw creak level**, **Draw tone level**, **Draw start pitch**, **Draw pitch rise** and **Draw tone brightness** shape the pull. **Release level**, **Release string pitch**, **Release ring decay** and **Release click level** shape the shot itself. The six **Arrow** channels shape the flight: level, low-pass, duration multiplier, fade strength, and the Doppler drop with the point where it starts and how long it sweeps. Each bow stores all sixteen.
+Under **Control Channels** the three phases are separate: **Draw creak level**, **Draw tone level**, **Draw start pitch**, **Draw pitch rise**, and **Draw tone brightness** shape the pull; **Release level**, **Release string pitch**, **Release ring decay**, and **Release click level** shape the shot; and the seven **Arrow** channels shape the flight (level, low-pass, duration multiplier, fade strength, Doppler drop in semitones, its start and its sweep). Presets in `Resources/Presets/` store all 16 channels without resetting live `tension` or `movement`.
 
-## Synthesis
+## How It Works (`BowDraw.csd`)
 
-The draw runs for the whole session as `instr 1`. A `phasor` at 8 to 24 Hz, irregular by `randomi`, shapes noise into grains, and three resonances colour them: the limb at 142 Hz, the grip at 368 Hz and a band-passed rub that opens as you pull. Over that sits the string under tension, a `poscil` fundamental with its octave, low-passed by the brightness setting, rising in pitch with the draw and wavering with `rspline`.
+- **Draw (`instr 1`)**: Runs for the whole session. A `phasor` at 8–24 Hz (made irregular by `randomi`) shapes noise into grains, coloured by three resonances: the limb at 142 Hz, the grip at 368 Hz, and a band-passed rub that opens as you pull. Over that sits a `poscil` string fundamental with its octave, low-passed by brightness, rising in pitch with draw and wavering with `rspline`.
+- **Release & Flight (`instr 2`)**: A short contact burst excites `repluck` for the string, two modes for the limb and frame, and a band-passed click. The same burst feeds `AirDeparture` from [Shared/UDOs/Elements/Air.udo](../Shared/UDOs/README.md), so the string and arrow leave from one gesture (fading, losing high end, and dropping in pitch).
+- **Output (`instr 99`)**: Uses `Saturate` from `Shared/UDOs/Core/SoftLimit.udo` to keep the sum under control.
 
-The release is `instr 2`. A contact burst of a few milliseconds excites `repluck` for the string, two modes for the limb and the frame, and a band-passed click. The same burst feeds `AirDeparture` from the shared `Air.udo`, so the string and the arrow leave from one gesture: the arrow fades, loses its high end and drops in pitch as it goes.
-
-`instr 99` is the output stage, with `Saturate` from the shared `SoftLimit.udo` keeping the sum under control.
-
-Presets are CsoundUnity preset assets in `Resources/Presets/`. They store the bow, not the draw: the live `tension` and `movement` channels stay where the player left them.
-
-The sample is MIT-licensed. See [LICENSE.md](LICENSE.md).
+MIT-licensed. See [LICENSE.md](LICENSE.md).

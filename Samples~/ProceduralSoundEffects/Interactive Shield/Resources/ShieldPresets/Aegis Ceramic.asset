@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Aegis Ceramic"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Aegis Ceramic"
+  description: "Metal and ceramic (13) — ceramic-steel ballistic armor with taut deflector grid."
+  category: 4
+  sortOrder: 22
+  shieldBody: {fileID: 11400000, guid: 8d77afab535d44ba68b74688f2873f79, type: 2}
+  secondaryBody: {fileID: 0}
+  strikerBody: {fileID: 11400000, guid: 0e92288999ee943aa9b11a4ec356ec74, type: 2}
+  bodySizeScale: 1.1
+  frangibility: 1.15
+  energyPreset: {fileID: 11400000, guid: 19c5f2d2efd04a149fa5d8c6e3c0bd05, type: 2}
+  elementalPreset: {fileID: 0}
+  toughness: 1.25
+  breakForceRef: 6.8
+  startEnergy: 0.85
+  chargeSeconds: 2.2
+  autoRegenDelay: 1.8
+  collapseRegenDelay: 2.8
+  autoRegenRate: 0.25
+  coupling: 0.78
+  impactLevel: 3.23
+  breakLevel: 2.25
+  energyLevel: 0.42
+  elementalLevel: 0.0
+  dischargeGain: 3.38
+  breakOverrides: []
+  energyOverrides:
+  - channel: "humLevel"
+    value: 0.08
+  - channel: "humPitch"
+    value: 60.0
+  - channel: "chargePitch"
+    value: 122.0
+  - channel: "chargeRise"
+    value: 0.75
+  - channel: "coilWave"
+    value: 0.68
+  - channel: "coilPulseWidth"
+    value: 15.0
+  - channel: "holdRipple"
+    value: 0.76
+  - channel: "coil2Level"
+    value: 0.45
+  - channel: "coil2Detune"
+    value: 4.5
+  - channel: "sparkLevel"
+    value: 0.36
+  - channel: "sparkRate"
+    value: 16.0
+  - channel: "sparkTone"
+    value: 0.72
+  - channel: "dischargeLevel"
+    value: 0.96
+  - channel: "dischargeMs"
+    value: 460.0
+  - channel: "dischargePitch"
+    value: 6.0
+  - channel: "dischargeSnap"
+    value: 0.82
+  elementalOverrides: []

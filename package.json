@@ -135,7 +135,7 @@
     },
     {
       "displayName": "Procedural Sound Effects",
-      "description": "Sound effects built from code, shaped by the game while they play rather than triggered and left to run.",
+      "description": "Explore sound effects generated in real time from gameplay. Draw a bow, collide materials or cast a spell in 3D. Adjust the sound as you play and record the result.",
       "path": "Samples~/ProceduralSoundEffects"
     },
     {

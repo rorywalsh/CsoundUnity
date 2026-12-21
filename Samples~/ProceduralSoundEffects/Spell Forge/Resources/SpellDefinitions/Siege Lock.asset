@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 367b2106531bd4acfbf9076d74295744, type: 3}
+  m_Name: Siege Lock
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.SpellDefinition
+  spellName: Siege Lock
+  element: 5
+  auraPreset: {fileID: 11400000, guid: 0600b04ef8dd402098d267efd55e9585, type: 2}
+  chargePreset: {fileID: 11400000, guid: a2ed7f9a6aa1b4bbbb215fef8e12c1bc, type: 2}
+  windupSeconds: 1.6
+  swingSeconds: 0.3
+  burstDelay: 0.22
+  launchColour: 0.72
+  strikerOverride: {fileID: 0}
+  strikerSizeScale: 1

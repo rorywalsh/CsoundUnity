@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Hide Targe"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Hide Targe"
+  description: "Leather (5) — raw stretched-hide targe blessed with a low, warm, intimate healing murmur."
+  category: 1
+  sortOrder: 2
+  shieldBody: {fileID: 11400000, guid: 4c84425ff12da4cc0a3b478c06ff8007, type: 2}
+  secondaryBody: {fileID: 11400000, guid: 2e302737a12684474a7c4cb78d380467, type: 2}
+  strikerBody: {fileID: 11400000, guid: f23c70f85f4b14a68832ba79f4426e14, type: 2}
+  bodySizeScale: 1.05
+  frangibility: 0.95
+  energyPreset: {fileID: 0}
+  elementalPreset: {fileID: 11400000, guid: 646041c9e06dfc102c73f01271f69d9f, type: 2}
+  toughness: 0.85
+  breakForceRef: 7.2
+  startEnergy: 0.6
+  chargeSeconds: 1.5
+  autoRegenDelay: 1.6
+  collapseRegenDelay: 2.5
+  autoRegenRate: 0.28
+  coupling: 0.45
+  impactLevel: 4.2
+  breakLevel: 2.45
+  energyLevel: 0.0
+  elementalLevel: 0.42
+  dischargeGain: 0.0
+  breakOverrides: []
+  energyOverrides: []
+  elementalOverrides:
+  - channel: "pitch"
+    value: 0.72
+  - channel: "brightness"
+    value: 0.52
+  - channel: "detail"
+    value: 0.28
+  - channel: "whistle"
+    value: 0.42

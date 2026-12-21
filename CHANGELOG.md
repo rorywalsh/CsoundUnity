@@ -7,7 +7,7 @@
 - [Fix] (alpha) Slider and Basic Timeline work with their category imported alone, and String Channels reports the waveform actually in use
 - [Change] (alpha) The inspector oscilloscope reads a continuous history written as the audio is produced, so a tone whose period is longer than a DSP block holds still, Frames sets the span it draws, and a stop starts the history again
 - [Change] (alpha) OutputBlock pairs interleaved samples with their format, all parent audio paths expose normalized Csound output, and AudioDisplay offers waveform, spectrum, oscilloscope, Lissajous and raw interleaved views. CsoundUnityAudioChannel reads mono DSP blocks including main_out_N.
-- [Add] Proximity Detector sample with six procedural sensor sounds driven by the distance to a target.
+- [Add] Procedural Sound Effects generates sounds in real time, from bow strings and material impacts to fractures, charges and spells. Interactive Shield routes four generators through a shared bus. Spell Forge mixes independent engines and its 3D arena shares spatial emitters across actors.
 - [Fix] A visionOS build links: the visionOS folder holds libraries built for visionOS, where it held the iOS ones
 - [Add] The low latency audio input plugin for visionOS, device and simulator
 - [Add] An Apple build takes the libraries of the SDK selected in Player Settings, device or simulator

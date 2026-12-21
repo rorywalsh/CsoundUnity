@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Oak Buckler"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Oak Buckler"
+  description: "Wood (1) — plain medieval oak shield, starts unenchanted (hold Recharge for Runic Chimes)."
+  category: 1
+  sortOrder: 1
+  shieldBody: {fileID: 11400000, guid: 7ecc4cbe95a1943248f5f63ed6d8e2e3, type: 2}
+  secondaryBody: {fileID: 0}
+  strikerBody: {fileID: 11400000, guid: 2e302737a12684474a7c4cb78d380467, type: 2}
+  bodySizeScale: 0.95
+  frangibility: 1.05
+  energyPreset: {fileID: 0}
+  elementalPreset: {fileID: 11400000, guid: 10a92c73cee0848a96c15d084ea6e1c8, type: 2}
+  toughness: 0.95
+  breakForceRef: 6.2
+  startEnergy: 0.0
+  chargeSeconds: 1.6
+  autoRegenDelay: 1.8
+  collapseRegenDelay: 2.8
+  autoRegenRate: 0.25
+  coupling: 0.35
+  impactLevel: 2.82
+  breakLevel: 1.05
+  energyLevel: 0.0
+  elementalLevel: 0.4
+  dischargeGain: 0.0
+  breakOverrides: []
+  energyOverrides: []
+  elementalOverrides:
+  - channel: "pitch"
+    value: 1.38
+  - channel: "detail"
+    value: 0.72
+  - channel: "whistle"
+    value: 0.08

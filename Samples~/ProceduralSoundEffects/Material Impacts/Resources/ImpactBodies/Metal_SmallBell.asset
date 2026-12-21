@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 768730073a30f491e86064c6aadd09fa, type: 3}
+  m_Name: Metal_SmallBell
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.ImpactBodyAsset
+  body:
+    material: 0
+    pitch: 1120
+    decay: 0.85
+    brightness: 0.8
+    mass: 0.22
+    hardness: 0.99
+    grain: 0.04
+    level: 1.35
+  breakability: 2
+  _templatePreset: 0
+  _sourcePreset: {fileID: 0}
+  _readBodyBFromPreset: 0
+  _liveFromSourcePreset: 0

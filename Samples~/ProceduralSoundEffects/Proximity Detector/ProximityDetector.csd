@@ -1,17 +1,153 @@
 <Cabbage>
-form caption("Proximity Detector") size(480, 400), pluginId("PrxD")
-hslider bounds(12, 12, 456, 30) channel("rateNear") text("Near rate (Hz)") range(0, 90, 26, 1, 0.1)
-hslider bounds(12, 44, 456, 30) channel("rateFar") text("Far rate (Hz)") range(0, 90, 1, 1, 0.1)
-hslider bounds(12, 76, 456, 30) channel("rateCurve") text("Rate curve") range(0.5, 3, 1.4, 1, 0.01)
-hslider bounds(12, 108, 456, 30) channel("jitter") text("Timing jitter") range(0, 1, 1, 1, 0.01)
-hslider bounds(12, 140, 456, 30) channel("clickTone") text("Click tone (Hz)") range(300, 5000, 2400, 1, 1)
-hslider bounds(12, 172, 456, 30) channel("tailRatio") text("Tail / interval") range(0.001, 2, 0.005, 1, 0.001)
-hslider bounds(12, 204, 456, 30) channel("clickSpread") text("Click detune (cents)") range(0, 60, 45, 1, 1)
-hslider bounds(12, 236, 456, 30) channel("clickLevel") text("Click level") range(0, 1, 0.65, 1, 0.01)
-hslider bounds(12, 268, 456, 30) channel("space") text("Room send") range(0, 1, 0.03, 1, 0.01)
-hslider bounds(12, 300, 456, 30) channel("detectRange") text("Detection range") range(0.05, 1, 0.98, 1, 0.01)
-hslider bounds(12, 332, 456, 30) channel("outputLevel") text("Output level") range(0, 1, 0.8, 1, 0.01)
-hslider bounds(12, 364, 456, 30) channel("outputGainDb") text("Output gain (dB)") range(0, 12, 0, 1, 0.1)
+{
+    "widgets" : [
+        { "type": "form", "caption": "Proximity Detector", "size": {"width": 480, "height": 400} },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 17, "width": 456, "height": 20},
+            "label"   : {"text": "Near rate (Hz)"},
+            "channels": [
+                {
+                    "id"   : "rateNear",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 90, "defaultValue": 26, "skew": 1, "increment": 0.1}
+                }
+            ],
+            "id"      : "rateNear"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 49, "width": 456, "height": 20},
+            "label"   : {"text": "Far rate (Hz)"},
+            "channels": [
+                {
+                    "id"   : "rateFar",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 90, "defaultValue": 1, "skew": 1, "increment": 0.1}
+                }
+            ],
+            "id"      : "rateFar"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 81, "width": 456, "height": 20},
+            "label"   : {"text": "Rate curve"},
+            "channels": [
+                {
+                    "id"   : "rateCurve",
+                    "event": "valueChanged",
+                    "range": {"min": 0.5, "max": 3, "defaultValue": 1.4, "skew": 1, "increment": 0.01}
+                }
+            ],
+            "id"      : "rateCurve"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 113, "width": 456, "height": 20},
+            "label"   : {"text": "Timing jitter"},
+            "channels": [
+                {
+                    "id"   : "jitter",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 1, "defaultValue": 1, "skew": 1, "increment": 0.01}
+                }
+            ],
+            "id"      : "jitter"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 145, "width": 456, "height": 20},
+            "label"   : {"text": "Click tone (Hz)"},
+            "channels": [
+                {
+                    "id"   : "clickTone",
+                    "event": "valueChanged",
+                    "range": {"min": 300, "max": 5000, "defaultValue": 2400, "skew": 1, "increment": 1}
+                }
+            ],
+            "id"      : "clickTone"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 177, "width": 456, "height": 20},
+            "label"   : {"text": "Tail / interval"},
+            "channels": [
+                {
+                    "id"   : "tailRatio",
+                    "event": "valueChanged",
+                    "range": {"min": 0.001, "max": 2, "defaultValue": 0.005, "skew": 1, "increment": 0.001}
+                }
+            ],
+            "id"      : "tailRatio"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 209, "width": 456, "height": 20},
+            "label"   : {"text": "Click detune (cents)"},
+            "channels": [
+                {
+                    "id"   : "clickSpread",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 60, "defaultValue": 45, "skew": 1, "increment": 1}
+                }
+            ],
+            "id"      : "clickSpread"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 241, "width": 456, "height": 20},
+            "label"   : {"text": "Click level"},
+            "channels": [
+                {
+                    "id"   : "clickLevel",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 1, "defaultValue": 0.65, "skew": 1, "increment": 0.01}
+                }
+            ],
+            "id"      : "clickLevel"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 305, "width": 456, "height": 20},
+            "label"   : {"text": "Detection range"},
+            "channels": [
+                {
+                    "id"   : "detectRange",
+                    "event": "valueChanged",
+                    "range": {"min": 0.05, "max": 1, "defaultValue": 0.98, "skew": 1, "increment": 0.01}
+                }
+            ],
+            "id"      : "detectRange"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 337, "width": 456, "height": 20},
+            "label"   : {"text": "Output level"},
+            "channels": [
+                {
+                    "id"   : "outputLevel",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 1, "defaultValue": 0.8, "skew": 1, "increment": 0.01}
+                }
+            ],
+            "id"      : "outputLevel"
+        },
+        {
+            "type"    : "horizontalSlider",
+            "bounds"  : {"left": 12, "top": 369, "width": 456, "height": 20},
+            "label"   : {"text": "Output gain (dB)"},
+            "channels": [
+                {
+                    "id"   : "outputGainDb",
+                    "event": "valueChanged",
+                    "range": {"min": 0, "max": 12, "defaultValue": 0, "skew": 1, "increment": 0.1}
+                }
+            ],
+            "id"      : "outputGainDb"
+        }
+    ],
+    "pluginId": "PrxD"
+}
 </Cabbage>
 <CsoundSynthesizer>
 <CsOptions>
@@ -24,14 +160,13 @@ ksmps = 32
 nchnls = 2
 0dbfs = 1
 
-#include "../Shared/ModePing.udo"
-#include "../Shared/SoftLimit.udo"
+#include "../Shared/UDOs/Core/Modal.udo"
+#include "../Shared/UDOs/Core/SoftLimit.udo"
 
 seed 0
 gkDistance chnexport "distance", 1
 gkDistance init 1
 gaDry init 0
-gaSend init 0
 maxalloc 2, 16
 
 ; Map distance to a click clock. Each tick starts one resonator voice.
@@ -58,32 +193,30 @@ instr 1
         kTone limit chnget:k("clickTone"), 300, 5000
         kSpread limit chnget:k("clickSpread"), 0, 60
         kLevel limit chnget:k("clickLevel"), 0, 1
-        kSpace limit chnget:k("space"), 0, 1
         ; Allow a block for event scheduling before rounding the audible tail to whole blocks.
         kDuration = (1 + ceil(kTail * kr)) / kr
-        schedulek 2, 0, kDuration, kTone, kSpread, kLevel, kSpace, kTail
+        schedulek 2, 0, kDuration, kTone, kSpread, kLevel, kTail
     endif
 endin
 
-; Each voice captures its pitch, level, room send and tail length at the trigger.
+; Each voice captures its pitch, level and tail length at the trigger.
 instr 2
     iDetune random -p5, p5
     iFrequency = p4 * cent(iDetune)
-    aClick = ModePing(iFrequency, p8, p6)
+    aClick = ModePing(iFrequency, p7, p6)
     gaDry += aClick
-    gaSend += aClick * p7
 endin
 
-; Mix the shared click and room buses, then apply the final gain and output level.
+; Mix the shared click bus, then apply the final gain and output level.
 instr 99
     kOutput portk limit(chnget:k("outputLevel"), 0, 1), 0.02
     aOutput interp kOutput
     kGainDb portk limit(chnget:k("outputGainDb"), 0, 12), 0.02
     aGain interp ampdb(kGainDb)
-    aRoomL, aRoomR reverbsc gaSend, gaSend, 0.76, min(6000, sr * 0.4)
-    ; Boost the complete stereo mix before the saturation, so loud peaks bend there and not later.
-    out Saturate((gaDry + aRoomL) * aGain, 0.85) * aOutput, Saturate((gaDry + aRoomR) * aGain, 0.85) * aOutput
-    clear gaDry, gaSend
+    ; Boost the mix before the saturation, so loud peaks bend there and not later.
+    aMix = Saturate(gaDry * aGain, 0.85) * aOutput
+    out aMix, aMix
+    clear gaDry
 endin
 </CsInstruments>
 <CsScore>

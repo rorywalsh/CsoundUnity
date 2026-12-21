@@ -6,9 +6,11 @@ using static Csound.Unity.Samples.ProceduralSoundEffects.ProceduralPanel;
 
 namespace Csound.Unity.Samples.ProceduralSoundEffects
 {
+    /// <summary>Sends distance to ProximityDetector.csd to change the click rate. The preset sets the tone.</summary>
     [RequireComponent(typeof(CsoundUnity))]
     public sealed class ProximityDetector : MonoBehaviour
     {
+        [Tooltip("Optional WAV recorder bar drawn above the panel.")]
         [SerializeField] private SampleRecording _recording = new SampleRecording();
 
         private const float Margin = 28f;
@@ -23,6 +25,7 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
         private static readonly GUIContent PresetsLabel = new GUIContent("Presets");
         private static readonly GUIContent Initialising = new GUIContent("Initialising Csound");
 
+        [Tooltip("Draws the preset buttons. Left empty, plain buttons are used.")]
         [SerializeField] private PanelPresetButton _presetButton;
 
         private CsoundUnity _csound;
@@ -101,7 +104,7 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
         private void OnGUI()
         {
             var input = Event.current;
-            if (input.type == EventType.KeyUp && input.keyCode == KeyCode.H)
+            if (input.type == EventType.KeyUp && input.keyCode == KeyCode.H && !input.alt && !input.control && !input.command)
             {
                 _renderInterface = !_renderInterface;
                 if (!_renderInterface && _distanceControl == GUIUtility.hotControl)
@@ -118,7 +121,7 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
                 _rightLabelStyle = new GUIStyle(_labelStyle) { alignment = TextAnchor.MiddleRight };
             }
 
-            var rows = _presetButton ? (_presets.Length + Columns - 1) / Columns : 0;
+            var rows = (_presets.Length + Columns - 1) / Columns;
             var height = rows == 0 ? 216f : GridTop + rows * RowHeight + 12f;
             if (!PanelLayout.TryBegin(520f, height, 12f, out var layout, SampleRecording.BarHeight)) return;
 
@@ -186,7 +189,10 @@ namespace Csound.Unity.Samples.ProceduralSoundEffects
                 var (preset, label) = _presets[i];
                 var bounds = new Rect(Margin + i % Columns * columnWidth, GridTop + i / Columns * RowHeight,
                     columnWidth - gap, RowHeight - 5f);
-                if (_presetButton.Draw(bounds, label, _csound.CurrentPresetName == preset.presetName))
+                var clicked = _presetButton
+                    ? _presetButton.Draw(bounds, label, _csound.CurrentPresetName == preset.presetName)
+                    : GUI.Button(bounds, label);
+                if (clicked)
                     _csound.SetPreset(preset);
             }
             GUI.enabled = wasEnabled;

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Frost Aegis"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Frost Aegis"
+  description: "Ice + Metal/Glass — orbiting frozen glass harmonics & micro-shards; collapse shatters glacially."
+  category: 3
+  sortOrder: 14
+  shieldBody: {fileID: 11400000, guid: a9b3975b076294bda9d6ac7c10ce0136, type: 2}
+  secondaryBody: {fileID: 11400000, guid: 39b5275763e7d41b48c6aa039b2d5cf7, type: 2}
+  strikerBody: {fileID: 11400000, guid: 7aabd97eb0c174145b6ebd498fbea27e, type: 2}
+  bodySizeScale: 1.1
+  frangibility: 1.1
+  energyPreset: {fileID: 0}
+  elementalPreset: {fileID: 11400000, guid: 4667187ad6e30524b75df41379df5cae, type: 2}
+  toughness: 0.95
+  breakForceRef: 7.0
+  startEnergy: 0.9
+  chargeSeconds: 2.2
+  autoRegenDelay: 1.8
+  collapseRegenDelay: 3.0
+  autoRegenRate: 0.24
+  coupling: 0.78
+  impactLevel: 2.55
+  breakLevel: 2.25
+  energyLevel: 0.0
+  elementalLevel: 0.3
+  dischargeGain: 0.0
+  breakOverrides: []
+  energyOverrides: []
+  elementalOverrides: []

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 367b2106531bd4acfbf9076d74295744, type: 3}
+  m_Name: Void Crown
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.SpellDefinition
+  spellName: Void Crown
+  element: 5
+  auraPreset: {fileID: 11400000, guid: 06a2d98cd3e9e3a8df56e24997e61958, type: 2}
+  chargePreset: {fileID: 11400000, guid: b729591629f1c4741b7e9fb6df679c7e, type: 2}
+  windupSeconds: 1.6
+  swingSeconds: 0.3
+  burstDelay: 0.2
+  launchColour: 1.0
+  strikerOverride: {fileID: 0}
+  strikerSizeScale: 1

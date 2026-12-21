@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Crystal Ward"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Crystal Ward"
+  description: "Glass (2) — singing crystal barrier combining orbiting glass harmonics with clean Crystal Choir."
+  category: 2
+  sortOrder: 11
+  shieldBody: {fileID: 11400000, guid: b781b459c006648698bec5bff0d2947e, type: 2}
+  secondaryBody: {fileID: 0}
+  strikerBody: {fileID: 11400000, guid: 9e286b416daba4713a5e293c1662b4f1, type: 2}
+  bodySizeScale: 1.0
+  frangibility: 1.25
+  energyPreset: {fileID: 11400000, guid: 6a38b815c8f52d8a6cc01c3354ac6399, type: 2}
+  elementalPreset: {fileID: 11400000, guid: 4667187ad6e30524b75df41379df5cae, type: 2}
+  toughness: 0.68
+  breakForceRef: 7.2
+  startEnergy: 0.9
+  chargeSeconds: 2.0
+  autoRegenDelay: 1.5
+  collapseRegenDelay: 2.8
+  autoRegenRate: 0.28
+  coupling: 0.85
+  impactLevel: 2.15
+  breakLevel: 2.55
+  energyLevel: 0.18
+  elementalLevel: 0.32
+  dischargeGain: 2.4
+  breakOverrides: []
+  energyOverrides: []
+  elementalOverrides:
+  - channel: "pitch"
+    value: 1.12
+  - channel: "whistle"
+    value: 0.96
+  - channel: "detail"
+    value: 0.62

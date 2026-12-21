@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Terracotta Ward"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Terracotta Ward"
+  description: "Ceramic (6) — glazed ceramic shield dancing with warm low-mid Runic Chimes (no static pad)."
+  category: 2
+  sortOrder: 8
+  shieldBody: {fileID: 11400000, guid: 2d0c00cbd80a64f62bff9ae96c43b74a, type: 2}
+  secondaryBody: {fileID: 0}
+  strikerBody: {fileID: 11400000, guid: 7ecc4cbe95a1943248f5f63ed6d8e2e3, type: 2}
+  bodySizeScale: 1.05
+  frangibility: 1.2
+  energyPreset: {fileID: 0}
+  elementalPreset: {fileID: 11400000, guid: 10a92c73cee0848a96c15d084ea6e1c8, type: 2}
+  toughness: 0.85
+  breakForceRef: 6.4
+  startEnergy: 0.8
+  chargeSeconds: 1.8
+  autoRegenDelay: 1.6
+  collapseRegenDelay: 2.8
+  autoRegenRate: 0.28
+  coupling: 0.8
+  impactLevel: 2.76
+  breakLevel: 2.38
+  energyLevel: 0.0
+  elementalLevel: 0.42
+  dischargeGain: 0.0
+  breakOverrides: []
+  energyOverrides: []
+  elementalOverrides:
+  - channel: "pitch"
+    value: 0.9
+  - channel: "brightness"
+    value: 0.72
+  - channel: "detail"
+    value: 0.96
+  - channel: "whistle"
+    value: 0.04

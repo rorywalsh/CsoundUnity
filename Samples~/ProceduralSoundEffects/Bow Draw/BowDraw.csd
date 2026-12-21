@@ -227,8 +227,8 @@ ksmps = 32
 nchnls = 2
 0dbfs = 1
 
-#include "../Shared/Air.udo"
-#include "../Shared/SoftLimit.udo"
+#include "../Shared/UDOs/Elements/Air.udo"
+#include "../Shared/UDOs/Core/SoftLimit.udo"
 
 seed 0
 maxalloc 2, 4

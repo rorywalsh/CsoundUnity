@@ -2,14 +2,14 @@
 
 using System;
 using UnityEngine;
-using Csound.Unity.Samples.ProceduralSoundEffects;
 
-namespace Csound.Unity.Samples.BowDraw
+namespace Csound.Unity.Samples.ProceduralSoundEffects
 {
     /// <summary>Tracks bow draw gestures and sends tension, movement and release events to Csound.</summary>
     [RequireComponent(typeof(CsoundUnity))]
     public class BowDraw : MonoBehaviour
     {
+        [Tooltip("Optional WAV recorder bar drawn above the panel.")]
         [SerializeField] private SampleRecording _recording = new SampleRecording();
 
         private const float ContentWidth = 720f;
@@ -30,9 +30,10 @@ namespace Csound.Unity.Samples.BowDraw
         private static readonly Color Stave = new Color32(180, 118, 79, 255);
         private static readonly Vector2 Nock = new Vector2(395f, 226f);
         private static readonly GUIContent TitleLabel = new GUIContent("Bow Draw & Release");
-        private static readonly GUIContent InstructionsLabel = new GUIContent("Drag the arrow left to draw the bow. Let go to shoot.");
+        private static readonly GUIContent InstructionsLabel = new GUIContent("Drag the arrow left. Release to shoot. Press H to hide or show the bow.");
         private static readonly GUIContent PresetsLabel = new GUIContent("Bows");
 
+        [Tooltip("Draws the preset buttons. Left empty, plain buttons are used.")]
         [SerializeField] private PanelPresetButton _presetButton;
 
         private CsoundUnity _csound;
@@ -105,15 +106,30 @@ namespace Csound.Unity.Samples.BowDraw
             _csound.SetChannel("movement", 0f);
         }
 
+        private bool _visible = true;
+
         private void OnGUI()
         {
+            var input = Event.current;
+            if (input.type == EventType.KeyUp && input.keyCode == KeyCode.H && !input.alt && !input.control && !input.command)
+            {
+                _visible = !_visible;
+                if (_dragging)
+                {
+                    CancelPull();
+                    GUIUtility.hotControl = 0;
+                }
+                input.Use();
+            }
+            if (!_visible) return;
+
             if (_title == null)
             {
                 _title = new GUIStyle(GUI.skin.label) { fontSize = 31, fontStyle = FontStyle.Bold };
                 _label = new GUIStyle(GUI.skin.label) { fontSize = 17 };
             }
 
-            var rows = _presetButton ? (_presets.Length + Columns - 1) / Columns : 0;
+            var rows = (_presets.Length + Columns - 1) / Columns;
             var height = rows == 0 ? ContentHeight : GridTop + rows * RowHeight + 12f;
             if (!PanelLayout.TryBegin(ContentWidth, height, Padding, out var layout, SampleRecording.BarHeight))
                 return;
@@ -167,7 +183,10 @@ namespace Csound.Unity.Samples.BowDraw
                 var (preset, label) = _presets[i];
                 var bounds = new Rect(Margin + i % Columns * columnWidth, GridTop + i / Columns * RowHeight,
                     columnWidth - gap, RowHeight - 5f);
-                if (_presetButton.Draw(bounds, label, _csound.CurrentPresetName == preset.presetName))
+                var clicked = _presetButton
+                    ? _presetButton.Draw(bounds, label, _csound.CurrentPresetName == preset.presetName)
+                    : GUI.Button(bounds, label);
+                if (clicked)
                     _csound.SetPreset(preset);
             }
         }

@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Runic Monolith"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Runic Monolith"
+  description: "Stone (3) — carved stone obelisk breathing with a deep pulsing Void Rift ward."
+  category: 2
+  sortOrder: 7
+  shieldBody: {fileID: 11400000, guid: aa7721ed9b587460783b38e06b3cc321, type: 2}
+  secondaryBody: {fileID: 0}
+  strikerBody: {fileID: 11400000, guid: 39b5275763e7d41b48c6aa039b2d5cf7, type: 2}
+  bodySizeScale: 1.2
+  frangibility: 1.1
+  energyPreset: {fileID: 0}
+  elementalPreset: {fileID: 11400000, guid: 06a2d98cd3e9e3a8df56e24997e61958, type: 2}
+  toughness: 1.35
+  breakForceRef: 7.6
+  startEnergy: 0.85
+  chargeSeconds: 3.4
+  autoRegenDelay: 2.5
+  collapseRegenDelay: 3.8
+  autoRegenRate: 0.18
+  coupling: 0.72
+  impactLevel: 2.7
+  breakLevel: 2.35
+  energyLevel: 0.0
+  elementalLevel: 0.44
+  dischargeGain: 0.0
+  breakOverrides: []
+  energyOverrides: []
+  elementalOverrides:
+  - channel: "pitch"
+    value: 0.42
+  - channel: "brightness"
+    value: 0.12
+  - channel: "whistle"
+    value: 0.82
+  - channel: "detail"
+    value: 0.44

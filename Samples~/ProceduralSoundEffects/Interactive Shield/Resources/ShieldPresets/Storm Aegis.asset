@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Storm Aegis"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Storm Aegis"
+  description: "Wind + Metal — howling thunderstorm gusts, distant thunder & lightning sparks; explodes in a Thunderclap!"
+  category: 3
+  sortOrder: 17
+  shieldBody: {fileID: 11400000, guid: 649e2e3d7f4e14e6285b3f842d8fe3be, type: 2}
+  secondaryBody: {fileID: 11400000, guid: 39b5275763e7d41b48c6aa039b2d5cf7, type: 2}
+  strikerBody: {fileID: 11400000, guid: efe4d1f5eefe54096afaf6faacaf4eb1, type: 2}
+  bodySizeScale: 1.1
+  frangibility: 0.9
+  energyPreset: {fileID: 11400000, guid: 7dbf87c4248c341349960bb67ededc54, type: 2}
+  elementalPreset: {fileID: 11400000, guid: 47f48e6560505a58cb13ddcd3ee85462, type: 2}
+  toughness: 1.2
+  breakForceRef: 7.4
+  startEnergy: 0.9
+  chargeSeconds: 1.4
+  autoRegenDelay: 1.4
+  collapseRegenDelay: 2.4
+  autoRegenRate: 0.32
+  coupling: 0.88
+  impactLevel: 2.8
+  breakLevel: 1.05
+  energyLevel: 0.14
+  elementalLevel: 0.38
+  dischargeGain: 2.55
+  breakOverrides: []
+  energyOverrides: []
+  elementalOverrides: []

@@ -1,0 +1,234 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cc83b726b41f0c4ba68dac38255a4dd, type: 3}
+  m_Name: "Cave Rumble"
+  m_EditorClassIdentifier: ''
+  presetName: "Cave Rumble"
+  csoundFileName: ElementalAura.csd
+  editorCsdAsset: {fileID: 102900000, guid: 484948a5eaa36da507bd1a47f4a851c2, type: 3}
+  channels:
+  - type: "combobox"
+    channel: "element"
+    text: ""
+    caption: "Element"
+    min: 0
+    max: 5
+    value: 4
+    skew: 1
+    increment: 1
+    options:
+    - "Fire"
+    - "Ice"
+    - "Water"
+    - "Wind"
+    - "Earth"
+    - "Arcane"
+    zeroBasedOptions: 1
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 12
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: "intensity"
+    text: "Intensity"
+    caption: ""
+    min: 0
+    max: 1
+    value: 0.82
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 44
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: "turbulence"
+    text: "Turbulence"
+    caption: ""
+    min: 0
+    max: 1
+    value: 0.36
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 76
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: "detail"
+    text: "Detail density"
+    caption: ""
+    min: 0
+    max: 1
+    value: 0.26
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 108
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: "pitch"
+    text: "Pitch scale"
+    caption: ""
+    min: 0.4
+    max: 2.5
+    value: 0.56
+    skew: 0.7
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 140
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: "brightness"
+    text: "Brightness"
+    caption: ""
+    min: 0
+    max: 1
+    value: 0.24
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 172
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: "whistle"
+    text: "Resonance / Tone"
+    caption: ""
+    min: 0
+    max: 1
+    value: 0.72
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 204
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: "outputGain"
+    text: "Output gain"
+    caption: ""
+    min: 0
+    max: 1.5
+    value: 1.42
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 268
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: "motion"
+    text: "Orbit motion & width"
+    caption: ""
+    min: 0
+    max: 1
+    value: 0.5
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 300
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: "subWeight"
+    text: "Sub-bass weight"
+    caption: ""
+    min: 0
+    max: 1
+    value: 0.8
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 332
+    width: 456
+    height: 30
+  - type: "hslider"
+    channel: "surgeAir"
+    text: "Surge / burst air shock"
+    caption: ""
+    min: 0
+    max: 1
+    value: 0.45
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: ""
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 364
+    width: 456
+    height: 30
+  _drawChannels: 0

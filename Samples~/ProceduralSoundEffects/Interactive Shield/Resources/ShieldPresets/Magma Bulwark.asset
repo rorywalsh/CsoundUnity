@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Magma Bulwark"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Magma Bulwark"
+  description: "Fire + Stone/Metal — volcanic fumarole with deep viscous lava bubbles; erupts in Fireball."
+  category: 3
+  sortOrder: 13
+  shieldBody: {fileID: 11400000, guid: 8fcdaec1fe5454069bb68664a0dda398, type: 2}
+  secondaryBody: {fileID: 0}
+  strikerBody: {fileID: 11400000, guid: bdacdf54ddef046b2981ad98b0375952, type: 2}
+  bodySizeScale: 1.15
+  frangibility: 1.05
+  energyPreset: {fileID: 0}
+  elementalPreset: {fileID: 11400000, guid: 3ef02a67cf29da03bdf009cff9638b79, type: 2}
+  toughness: 1.55
+  breakForceRef: 7.8
+  startEnergy: 0.85
+  chargeSeconds: 3.6
+  autoRegenDelay: 2.5
+  collapseRegenDelay: 3.8
+  autoRegenRate: 0.16
+  coupling: 0.72
+  impactLevel: 3.0
+  breakLevel: 1.95
+  energyLevel: 0.0
+  elementalLevel: 0.3
+  dischargeGain: 0.0
+  breakOverrides: []
+  energyOverrides: []
+  elementalOverrides: []

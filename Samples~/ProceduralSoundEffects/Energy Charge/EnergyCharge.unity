@@ -119,6 +119,32 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &216400101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1497e79c91fd2428cbf31a1d6b727adf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  recordSeconds: 30
+  fileName: mix
+  addChannelsAndTime: 0
+  outputBase: 0
+  outputFolder: 
+  format: 0
+  bitsPerSample: 32
+  forceSpeakerMode: 0
+  speakerMode: 2
+  startOnPlay: 0
+  stopWhenFull: 1
+  logReport: 1
+  reportLateBlocks: 1
+  lateBlockFactor: 1.5
 --- !u!1 &1036966230
 GameObject:
   m_ObjectHideFlags: 0
@@ -130,6 +156,7 @@ GameObject:
   - component: {fileID: 1036966233}
   - component: {fileID: 1036966232}
   - component: {fileID: 1036966231}
+  - component: {fileID: 216400101}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -240,8 +267,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3d20258c641c94f0ea3dc32cfe3de904, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   logCsoundOutput: 0
   initializeOnAwake: 1
   mute: 0
@@ -258,16 +285,713 @@ MonoBehaviour:
   audioInputRoutes: []
   muteAudioInputRoutes: 0
   _measureDspLoad: 0
-  csoundScore:
+  csoundScore: 
   environmentSettings: []
   _csoundFileGUID: bb1a597894584729a95a657a5b7b5518
-  _csoundString: "<Cabbage>\nform caption(\"Energy Charge\") size(480, 912) pluginId(\"EnCh\")\nhslider bounds(12, 12, 456, 30) channel(\"outputLevel\") text(\"Output level\") range(0, 1, 0.72, 1, 0.01)\nhslider bounds(12, 44, 456, 30) channel(\"chargeLevel\") text(\"Oscillator 1 level\") range(0, 1, 0.56, 1, 0.01)\nhslider bounds(12, 76, 456, 30) channel(\"chargePitch\") text(\"Coil fundamental (Hz)\") range(35, 180, 62, 1, 1)\nhslider bounds(12, 108, 456, 30) channel(\"chargeRise\") text(\"Coil pitch rise (octaves)\") range(0, 3.5, 2.2, 1, 0.05)\nhslider bounds(12, 140, 456, 30) channel(\"chargeCurvePower\") text(\"Charge curve power\") range(-2, 4, 1, 1, 0.01)\nhslider bounds(12, 172, 456, 30) channel(\"chargeDrive\") text(\"Filter sweep\") range(0, 1, 0.54, 1, 0.01)\nhslider bounds(12, 204, 456, 30) channel(\"coilResonance\") text(\"Coil resonance\") range(0, 0.9, 0.7, 1, 0.01)\nhslider bounds(12, 236, 456, 30) channel(\"coilPulseWidth\") text(\"Coil pulse width (%)\") range(10, 50, 28, 1, 1)\nhslider bounds(12, 268, 456, 30) channel(\"coil2Level\") text(\"Oscillator 2 level\") range(0, 1, 0.28, 1, 0.01)\nhslider bounds(12, 300, 456, 30) channel(\"coil2Detune\") text(\"Oscillator 2 detune (Hz)\") range(-20, 20, 3.5, 1, 0.1)\nhslider bounds(12, 332, 456, 30) channel(\"coilJitter\") text(\"Coil jitter (cents)\") range(0, 100, 30, 1, 1)\nhslider bounds(12, 364, 456, 30) channel(\"coilJitterRate\") text(\"Jitter rate (Hz)\") range(0.1, 12, 3.5, 1, 0.1)\nhslider bounds(12, 396, 456, 30) channel(\"fullPitchDepth\") text(\"Full charge pitch depth (cents)\") range(0, 50, 0, 1, 0.1)\nhslider bounds(12, 428, 456, 30) channel(\"fullPitchRate\") text(\"Full charge pitch rate (Hz)\") range(0.2, 8, 0.7, 1, 0.01)\nhslider bounds(12, 460, 456, 30) channel(\"holdRipple\") text(\"Stored charge ripple\") range(0, 1, 0.36, 1, 0.01)\nhslider bounds(12, 492, 456, 30) channel(\"humLevel\") text(\"Mains hum level\") range(0, 1, 0.45, 1, 0.01)\nhslider bounds(12, 524, 456, 30) channel(\"humPitch\") text(\"Mains frequency (Hz)\") range(50, 60, 50, 1, 10)\nhslider bounds(12, 556, 456, 30) channel(\"sparkLevel\") text(\"Spark level\") range(0, 1, 0.41, 1, 0.01)\nhslider bounds(12, 588, 456, 30) channel(\"sparkRate\") text(\"Spark rate (Hz)\") range(0, 80, 31, 1, 1)\nhslider bounds(12, 620, 456, 30) channel(\"sparkTone\") text(\"Spark tone\") range(0, 1, 0.45, 1, 0.01)\ncombobox bounds(12, 652, 456, 30) channel(\"sparkTrigger\") caption(\"Spark trigger\") items(\"Random (dust)\", \"Mains synced\") value(2)\nhslider bounds(12, 684, 456, 30) channel(\"dischargeLevel\") text(\"Discharge level\") range(0, 1, 0.70, 1, 0.01)\nhslider bounds(12, 716, 456, 30) channel(\"dischargeMs\") text(\"Discharge length (ms)\") range(80, 1000, 540, 1, 5)\nhslider bounds(12, 748, 456, 30) channel(\"dischargePitch\") text(\"Discharge pitch offset (semitones)\") range(-24, 24, 0, 1, 1)\nhslider bounds(12, 780, 456, 30) channel(\"dischargeSnap\") text(\"Discharge snap\") range(0, 1, 0.58, 1, 0.01)\nhslider bounds(12, 812, 456, 30) channel(\"coilWave\") text(\"Coil waveform (triangle to pulse)\") range(0, 1, 0, 1, 0.01)\nhslider bounds(12, 844, 456, 30) channel(\"coilSaturation\") text(\"Coil saturation\") range(0, 4, 0.65, 1, 0.01)\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n -d\n</CsOptions>\n<CsInstruments>\n; SPDX-License-Identifier: MIT\n\nksmps = 32\nnchnls = 2\n0dbfs = 1\n\n; Use a clock seed so a fresh performance gets different spark and drift sequences.\nseed 0\n\n; Each spark has 60 ms to ring. The voice cap bounds the cost of dense bursts.\ngiArcVoices = 24\ngiArcSeconds = 0.06\ngaLeft init 0\ngaRight init 0\ngaRoomLeft init 0\ngaRoomRight init 0\n; The discharge reads this memory even after Unity resets the charge.\ngkStoredPitch init 62\n; Bound overlapping discharges and sparks so dense bursts have a fixed voice budget.\nmaxalloc 2, 4\nmaxalloc 3, giArcVoices\n\ngkChargeLevel init 0.56\ngkChargePitch init 62\ngkChargeRise init 2.2\ngkChargeCurvePower init 1\ngkChargeDrive init 0.54\ngkCoilResonance init 0.7\ngkCoilWave init 0\ngkCoilSaturation init 0.65\ngkCoilPulseWidth init 28\ngkCoil2Level init 0.28\ngkCoil2Detune init 3.5\ngkCoilJitter init 30\ngkCoilJitterRate init 3.5\ngkFullPitchDepth init 0\ngkFullPitchRate init 0.7\ngkHoldRipple init 0.36\ngkHumLevel init 0.45\ngkHumPitch init 50\ngkSparkLevel init 0.41\ngkSparkRate init 31\ngkSparkTone init 0.45\ngkSparkTrigger init 2\ngkOutputLevel init 0.72\n\n; Read UI controls at k-rate for immediate macro and preset responsiveness.\n; Smoothing runs at k-rate in the instruments.\ninstr 1\n    gkChargeLevel chnget \"chargeLevel\"\n    gkChargePitch chnget \"chargePitch\"\n    gkChargeRise chnget \"chargeRise\"\n    gkChargeCurvePower chnget \"chargeCurvePower\"\n    gkChargeDrive chnget \"chargeDrive\"\n    gkCoilResonance chnget \"coilResonance\"\n    gkCoilWave chnget \"coilWave\"\n    gkCoilSaturation chnget \"coilSaturation\"\n    gkCoilPulseWidth chnget \"coilPulseWidth\"\n    gkCoil2Level chnget \"coil2Level\"\n    gkCoil2Detune chnget \"coil2Detune\"\n    gkCoilJitter chnget \"coilJitter\"\n    gkCoilJitterRate chnget \"coilJitterRate\"\n    gkFullPitchDepth chnget \"fullPitchDepth\"\n    gkFullPitchRate chnget \"fullPitchRate\"\n    gkHoldRipple chnget \"holdRipple\"\n    gkHumLevel chnget \"humLevel\"\n    gkHumPitch chnget \"humPitch\"\n    gkSparkLevel chnget \"sparkLevel\"\n    gkSparkRate chnget \"sparkRate\"\n    gkSparkTone chnget \"sparkTone\"\n    gkSparkTrigger chnget \"sparkTrigger\"\n    gkOutputLevel chnget \"outputLevel\"\nendin\n\nopcode CoilVoice, ak, kkkkkkki\n    kFreq, kRate, kCents, kPwBase, kLock, kSharedCents, kWave, iVoice xin\n    ; Voice 2 intentionally drifts faster, with a shallower ramp-shape variation.\n    kJitter rspline -1, 1, (0.2 + 0.1 * iVoice) * kRate, (2 + 0.3 * iVoice) * kRate\n    iWidth = 0.16 - 0.03 * iVoice\n    kWidth rspline -iWidth, iWidth, 0.35 + 0.1 * iVoice, 2.4 + 0.4 * iVoice\n    kPw limit kPwBase + kWidth * kLock, 0.05, 0.65\n    kFreqMod = kFreq * cent(kCents * kJitter * kLock + kSharedCents)\n    aTri vco2 1, kFreqMod, 4, kPw\n    aPul vco2 1, kFreqMod, 2, kPw\n    ; The pulse is about 5.5 dB louder. Compensate before crossfading to focus on timbre.\n    aWave interp kWave\n    xout aTri + (aPul * 0.53 - aTri) * aWave, kFreqMod\nendop\n\n; Continuous coil, mains hum and spark emitter.\ninstr 10\n    ; Keep the raw charge for detecting a reset and smooth the copy that drives the sound.\n    kRequestedCharge limit chnget:k(\"charge\"), 0, 1\n    kCharge portk kRequestedCharge, 0.021\n    kCharging portk limit(chnget:k(\"charging\"), 0, 1), 0.035\n    ; Clamp incoming controls before smoothing. The portk time is a half-time in seconds:\n    ; 0.035 halves the remaining distance after 35 ms. The optional last argument is the initial value.\n    kLevel portk limit(gkChargeLevel, 0, 1), 0.025\n    kBase portk limit(gkChargePitch, 35, 180), 0.035, 62\n    ; Rise sets the total climb in octaves. Curve power distributes it across the charge ramp.\n    kRise portk limit(gkChargeRise, 0, 3.5), 0.035, 2.2\n    kCurvePower portk limit(gkChargeCurvePower, -2, 4), 0.035, 1\n    ; Drive sets how much the filter opens with charge. The shape knob is shown as a percentage.\n    kDrive portk limit(gkChargeDrive, 0, 1), 0.032\n    kResonance portk limit(gkCoilResonance, 0, 0.9), 0.035\n    kWave portk limit(gkCoilWave, 0, 1), 0.035\n    kSaturation portk limit(gkCoilSaturation, 0, 4), 0.035, 0.65\n    kPulseWidth portk limit(gkCoilPulseWidth, 10, 50) * 0.01, 0.035, 0.28\n    ; Detune is in Hz so it directly sets the beat rate between unmodulated voices.\n    kSecondLevel portk limit(gkCoil2Level, 0, 1), 0.025\n    kDetuneHz portk limit(gkCoil2Detune, -20, 20), 0.035\n    ; Jitter is random pitch drift. The full-charge LFO gives regular pitch motion near the top.\n    kJitter portk limit(gkCoilJitter, 0, 100), 0.035\n    kJitterRate portk limit(gkCoilJitterRate, 0.1, 12), 0.035, 3.5\n    kFullPitchDepth portk limit(gkFullPitchDepth, 0, 50), 0.035\n    kFullPitchRate portk limit(gkFullPitchRate, 0.2, 8), 0.035, 0.7\n    ; Ripple is amplitude variation. The hum and spark clock share a 50 or 60 Hz setting.\n    kRipple portk limit(gkHoldRipple, 0, 1), 0.035\n    kHumLevel portk limit(gkHumLevel, 0, 1), 0.035\n    kMains = gkHumPitch < 55 ? 50 : 60\n    ; Spark level, event density and brightness are independent. The trigger mode switches discretely.\n    kSpark portk limit(gkSparkLevel, 0, 1), 0.035\n    kRate portk limit(gkSparkRate, 0, 80), 0.035\n    kSparkTone portk limit(gkSparkTone, 0, 1), 0.035\n    kSparkTrigger = gkSparkTrigger\n\n    ; Use the previous k-cycle's spark kick so scheduling stays after the signal path.\n    kArcKick init 0\n    ; Skip audio-rate synthesis while completely discharged to avoid idle DSP cost.\n    if kCharge < 0.0001 && kRequestedCharge == 0 then\n        kArcKick = 0\n        kgoto Idle\n    endif\n\n    ; Normalize the 93% to 98.5% charge window to x = 0..1.\n    ; x*x*(3 - 2*x) is smoothstep, an S-curve with zero slope at both ends. Invert it\n    ; to fade out jitter, shape variation and ripple while the base pitch can still rise.\n    kLockPosition limit (kCharge - 0.93) / 0.055, 0, 1\n    kLock = 1 - kLockPosition * kLockPosition * (3 - 2 * kLockPosition)\n    ; Below 0.5, map the knob to a small positive exponent. For example, -2 maps to 1/12.\n    ; This gives an earlier climb while keeping the curve defined at zero charge.\n    kExponent = kCurvePower >= 0.5 ? kCurvePower : 0.5 / (2 - 2 * kCurvePower)\n    ; The contour is the fraction of the climb in octaves. At half charge, power 1 gives 50%,\n    ; power 0.5 gives about 71%, and power 2 gives 25%. A factor of 2 raises pitch by one octave.\n    kContour = kCharge ^ kExponent\n    kPitch = kBase * (2 ^ (kRise * kContour))\n    ; Fade in one shared sine vibrato as individual pitch drift dies away.\n    kFullPitchLfo lfo 1, kFullPitchRate, 0\n    kFullPitchOffset = kFullPitchLfo * kFullPitchDepth * (1 - kLock)\n    ; Keep 30% of the shape offset at full charge. A knob at 28% settles at 43.4%.\n    kPwBase = 0.5 + (kPulseWidth - 0.5) * (0.3 + 0.7 * kLock)\n    aFirst, kPitch1 CoilVoice kPitch, kJitterRate, kJitter, kPwBase, kLock, kFullPitchOffset, kWave, 0\n    aSecond, kPitch2 CoilVoice max(15, kPitch + kDetuneHz), kJitterRate, kJitter, kPwBase, kLock, kFullPitchOffset, kWave, 1\n    if kRequestedCharge > 0 then\n        ; Latch the modulated pitch until Unity starts charging again.\n        gkStoredPitch = kPitch1\n    endif\n    ; Interpolate the volume controls to audio rate for the sample-by-sample multiplication.\n    aLevel1 interp kLevel\n    aLevel2 interp kSecondLevel\n\n    ; Open the low-pass as energy builds, with a short extra sweep on sparks. The 0.4 * sr cap\n    ; keeps the cutoff below Nyquist at different sample rates. Resonance also grows with charge.\n    kCutoff limit 220 + (1200 + 11100 * kDrive) * kCharge + 2200 * kArcKick, 100, sr * 0.4\n    kRes = min(0.9, 0.14 + kResonance * (0.45 + 0.55 * kCharge))\n    ; Filter the two voices together. Increase the input drive of tanh near full charge\n    ; to round off peaks and add harmonics.\n    aCoil moogladder aFirst * aLevel1 + aSecond * aLevel2, kCutoff, kRes\n    aCoil = tanh(aCoil * (1 + kSaturation * kCharge ^ 3))\n    ; The 0.68 power brings up the coil sooner than a linear gain ramp. Add amplitude ripple\n    ; around that gain, reduce the ripple during the climb, and fade it out near full charge.\n    kRippleShape rspline -1, 1, 2, 8\n    aCoilGain interp 0.72 * kCharge ^ 0.68 * (1 + 0.35 * kRipple * kRippleShape * (1 - 0.7 * kCharging) * kLock)\n\n    ; A narrow pulse adds upper harmonics so the mains hum carries on small speakers.\n    ; The low-pass lets more of those harmonics through as charge increases.\n    kHumPw rspline 0.06, 0.17, 0.3, 1.2\n    aHum vco2 1, kMains, 2, kHumPw\n    aHum butterlp aHum, min(1100 + 2800 * kCharge, sr * 0.4)\n    aHumGain interp 0.2 * kHumLevel * kCharge ^ 0.68\n    aTone = aCoil * aCoilGain + aHum * aHumGain\n    ; Send the same continuous tone to both sides. Individual sparks supply the stereo spread.\n    gaLeft += aTone\n    gaRight += aTone\n\n    ; Spark density scales with the amount of charge. While charging, add a burst term.\n    ; Cubing the random value favours low densities and makes strong bursts rarer.\n    kBurst randomi 0, 1, 7\n    kDensity = kRate * kCharge * (0.55 + kCharging * (0.1 + 1.9 * kBurst ^ 3))\n    ; The 1.45 power keeps individual sparks quieter in the early part of the charge.\n    kArcGain = kSpark * kCharge ^ 1.45\n    ; The mains clock offers two trigger slots per cycle, at 100 or 120 Hz.\n    kCrest metro 2 * kMains\n    kArcCount = 0\n    ; Random mode can trigger at any control tick. Mains-synced mode only triggers on clock ticks.\n    ; Skip very quiet sparks in either mode to avoid spending voices on them.\n    if kSparkTrigger == 1 then\n        kRandomArc dust 1, kDensity\n        kArcCount = (kRandomArc > 0 && kArcGain > 0.001 ? 1 : 0)\n    elseif kCrest == 1 && kArcGain > 0.001 then\n        ; Convert sparks per second to sparks per clock tick. Schedule the whole part and use\n        ; the fraction as the chance of one extra spark: 30 sparks/s at 100 Hz gives a 30% chance per tick.\n        kExpected = kDensity / (2 * kMains)\n        kArcCount = int(kExpected + random:k(0, 1))\n    endif\n    ; A new arc briefly opens the coil filter. The kick decays with an 8 ms time constant,\n    ; and simultaneous arcs share a single kick so they cannot stack the cutoff boost.\n    iArcKickDecay = exp(-1 / (kr * 0.008))\n    kArcKick = max(kArcKick * iArcKickDecay, min(1, kArcCount) * kArcGain)\n    ; Each event launches instr 3 immediately. Its p4, p5 and p6 carry charge, gain and tone.\n    while kArcCount > 0 do\n        schedkwhen 1, 0, giArcVoices, 3, 0, giArcSeconds, kCharge, kArcGain, kSparkTone\n        kArcCount -= 1\n    od\nIdle:\nendin\n\n; Unity triggers the discharge with the released charge in p4. The sweep starts at the latched coil pitch.\ninstr 2\n    iCharge limit p4, 0, 1\n    ; Read the controls once at the start of this voice so editing a slider affects the next discharge.\n    iLevel limit chnget:i(\"dischargeLevel\"), 0, 1\n    ; Convert milliseconds to seconds. A partial charge uses between 55% and 100% of the set duration.\n    iDuration = 0.001 * limit(chnget:i(\"dischargeMs\"), 80, 1000) * (0.55 + 0.45 * iCharge)\n    ; Start from the last coil pitch, then transpose it by the discharge offset in semitones.\n    iPitchOffset limit chnget:i(\"dischargePitch\"), -24, 24\n    iPitch = max(20, i(gkStoredPitch) * semitone(iPitchOffset))\n    iSnap limit chnget:i(\"dischargeSnap\"), 0, 1\n    iTone limit chnget:i(\"sparkTone\"), 0, 1\n    ; Replace the placeholder duration in the host event with the calculated lifetime.\n    p3 = iDuration\n\n    ; Give the discharge a fast exponential fall followed by a quiet tail. The pitch falls\n    ; to 12% of its start, with a 20 Hz floor, and stays there for the final 16% of the voice.\n    kEnv expseg 1, iDuration * 0.7, 0.012, iDuration * 0.3, 0.001\n    kSweep expseg iPitch, iDuration * 0.84, max(20, iPitch * 0.12), iDuration * 0.16, max(20, iPitch * 0.12)\n    ; Keep the ramp shape moving while the pitch falls. Close the low-pass as the envelope falls\n    ; so the body gets darker as well as quieter.\n    kPw rspline 0.08, 0.42, 3, 11\n    aBody vco2 1, kSweep, 4, kPw\n    aBody moogladder aBody, min(300 + 6200 * kEnv, sr * 0.4), 0.45\n    ; Use a 2 ms fade-in to soften the onset of the body.\n    aAttack linseg 0, 0.002, 1, iDuration - 0.002, 1\n    aDecay interp kEnv\n    ; The same decay slows the spark clock and reduces each spark's gain as the discharge fades.\n    kTrig metro 240 * kEnv\n    kArcGain = 0.9 * iSnap * iLevel * sqrt(iCharge) * kEnv\n    if kArcGain > 0.001 then\n        schedkwhen kTrig, 0, giArcVoices, 3, 0, giArcSeconds, iCharge, kArcGain, iTone\n    endif\n    ; Square-root scaling keeps partial discharges more audible than a linear gain ramp.\n    ; The body stays centred and sends a quarter of its signal to the stereo room buses.\n    aOut = aBody * aAttack * aDecay * 0.65 * sqrt(iCharge) * iLevel\n    gaLeft += aOut\n    gaRight += aOut\n    gaRoomLeft += aOut * 0.25\n    gaRoomRight += aOut * 0.25\nendin\n\n; One spark: a short impulse excites a waveguide and two comb resonances with per-voice tuning and pan.\ninstr 3\n    iCharge limit p4, 0, 1\n    ; Vary the loudness at note start so repeated sparks have different accents.\n    iGain = p5 * random:i(0.4, 1)\n    iTone limit p6, 0, 1\n    ; A zero interval gives one impulse. High-pass it and feed a randomly tuned feedback delay\n    ; with a low-pass in the loop. The short ringing response gives the spark a pitched edge.\n    aClick mpulse iGain, 0\n    aClick butterhp aClick, 600\n    aClick wguide1 aClick, cpsoct(random:i(9.5, 13.2)), sr / 4, 0.55\n\n    ; Shorter delays make the arcs brighter at high tone and high charge.\n    iDelayScale = (1.45 - 0.95 * iTone) * (1 - 0.22 * iCharge)\n    iDelay1 = max(1 / sr, random:i(0.00018, 0.0042) * iDelayScale)\n    iDelay2 = max(1 / sr, random:i(0.00018, 0.0042) * iDelayScale)\n    ; Give the two combs different delay lengths to colour the same click. The 13 ms and 7 ms\n    ; arguments are the times to decay by 60 dB. The delay lengths are the last arguments.\n    ; Contract each delay during the spark. Bright arcs sweep further in the same 60 ms.\n    iDelayEnd = 0.85 - 0.26 * iTone - 0.12 * iCharge\n    kDelayRatio linseg 1, p3, iDelayEnd\n    ; The longest possible starting delay is 0.0042 * 1.45 seconds.\n    aComb1 vcomb aClick, 0.013, max(1 / sr, iDelay1 * kDelayRatio), 0.0061\n    aComb2 vcomb aClick, 0.007, max(1 / sr, iDelay2 * kDelayRatio), 0.0061\n    ; Reduce low-end build-up after summing and fade the voice to zero at the end of its note.\n    aArc butterhp (aComb1 + aComb2) * 0.4, 300\n    aEnv linseg 1, p3, 0\n    ; Choose a position and room send once per spark so a burst spreads across the stereo field.\n    aLeft, aRight pan2 aArc * aEnv, random:i(0.12, 0.88)\n    gaLeft += aLeft\n    gaRight += aRight\n    iRoomGain random 0.17, 0.33\n    gaRoomLeft += aLeft * iRoomGain\n    gaRoomRight += aRight * iRoomGain\nendin\n\n; Mix the dry and room buses once per block, then clear them for the next block.\ninstr 99\n    ; Smooth the master gain before applying it sample by sample.\n    kOutput portk limit(gkOutputLevel, 0, 1), 0.025\n    aOutput interp kOutput\n    ; Only signals sent to the room buses excite the reverb. Blend the return with the dry mix\n    ; and use tanh to round off peaks after the two are summed.\n    aRoomLeft, aRoomRight reverbsc gaRoomLeft, gaRoomRight, 0.7, min(6500, sr * 0.4)\n    out 0.88 * tanh(gaLeft + 0.55 * aRoomLeft) * aOutput, 0.88 * tanh(gaRight + 0.55 * aRoomRight) * aOutput\n    ; Clear the input buses for the next block. The reverb keeps its own internal tail.\n    clear gaLeft, gaRight, gaRoomLeft, gaRoomRight\nendin\n</CsInstruments>\n<CsScore>\n; Start the control reader, continuous emitter and master mix at time zero.\ni 1 0 z\ni 10 0 z\ni 99 0 z\n</CsScore>\n</CsoundSynthesizer>\n"
+  _csoundString: "<Cabbage>\n{\n    \"widgets\" : [\n        { \"type\":
+    \"form\", \"caption\": \"Energy Charge\", \"size\": {\"width\": 480,
+    \"height\": 1456} },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 17,
+    \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Output level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"outputLevel\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.72, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"outputLevel\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 49,
+    \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Oscillator 1 level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"chargeLevel\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.56, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"chargeLevel\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 81,
+    \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Coil fundamental (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"chargePitch\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 35, \"max\": 180, \"defaultValue\": 62, \"skew\": 1,
+    \"increment\": 1}\n                }\n            ],\n            \"id\"      :
+    \"chargePitch\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    113, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Coil pitch rise (octaves)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"chargeRise\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 3.5, \"defaultValue\": 2.2, \"skew\": 1,
+    \"increment\": 0.05}\n                }\n            ],\n            \"id\"      :
+    \"chargeRise\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    145, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Charge curve power\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"chargeCurvePower\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": -2, \"max\": 4, \"defaultValue\": 1, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"chargeCurvePower\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    177, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Filter sweep\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"chargeDrive\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.54, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"chargeDrive\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    209, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Coil resonance\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"coilResonance\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 0.9, \"defaultValue\": 0.7, \"skew\": 1,
+    \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
+    \"coilResonance\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    241, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Coil pulse width (%)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"coilPulseWidth\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 10, \"max\": 50, \"defaultValue\": 28, \"skew\": 1, \"increment\":
+    1}\n                }\n            ],\n            \"id\"      :
+    \"coilPulseWidth\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    273, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Oscillator 2 level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"coil2Level\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.28, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"coil2Level\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    305, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Oscillator 2 detune (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"coil2Detune\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": -20, \"max\": 20, \"defaultValue\": 3.5, \"skew\": 1,
+    \"increment\": 0.1}\n                }\n            ],\n            \"id\"      :
+    \"coil2Detune\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    337, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Coil jitter (cents)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"coilJitter\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 100, \"defaultValue\": 30, \"skew\": 1, \"increment\":
+    1}\n                }\n            ],\n            \"id\"      :
+    \"coilJitter\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    369, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Jitter rate (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"coilJitterRate\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0.1, \"max\": 12, \"defaultValue\": 3.5, \"skew\": 1,
+    \"increment\": 0.1}\n                }\n            ],\n            \"id\"      :
+    \"coilJitterRate\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    401, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Full charge pitch depth (cents)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"fullPitchDepth\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 50, \"defaultValue\": 0, \"skew\": 1, \"increment\":
+    0.1}\n                }\n            ],\n            \"id\"      :
+    \"fullPitchDepth\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    433, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Full charge pitch rate (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"fullPitchRate\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0.2, \"max\": 8, \"defaultValue\": 0.7, \"skew\": 1,
+    \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
+    \"fullPitchRate\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    465, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Stored charge ripple\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"holdRipple\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.36, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"holdRipple\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    497, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Mains hum level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"humLevel\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.45, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"humLevel\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    529, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Mains frequency (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"humPitch\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 50, \"max\": 60, \"defaultValue\": 50, \"skew\": 1, \"increment\":
+    10}\n                }\n            ],\n            \"id\"      :
+    \"humPitch\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    561, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Spark level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"sparkLevel\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.41, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"sparkLevel\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    593, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Spark rate (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"sparkRate\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 80, \"defaultValue\": 31, \"skew\": 1, \"increment\":
+    1}\n                }\n            ],\n            \"id\"      :
+    \"sparkRate\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    625, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Spark tone\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"sparkTone\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.45, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"sparkTone\"\n        },\n        {\n            \"type\"    :
+    \"comboBox\",\n            \"bounds\"  : {\"left\": 12, \"top\": 652,
+    \"width\": 456, \"height\": 30},\n            \"caption\" : \"Spark
+    trigger\",\n            \"items\"   : [\"Random (dust)\", \"Mains
+    synced\"],\n            \"channels\": [\n                { \"id\":
+    \"sparkTrigger\", \"event\": \"valueChanged\", \"range\": {\"defaultValue\":
+    1} }\n            ],\n            \"id\"      : \"sparkTrigger\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    689, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Discharge level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"dischargeLevel\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.7, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"dischargeLevel\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    721, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Discharge length (ms)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"dischargeMs\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 80, \"max\": 1200, \"defaultValue\": 540, \"skew\": 1,
+    \"increment\": 5}\n                }\n            ],\n            \"id\"      :
+    \"dischargeMs\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    753, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Discharge pitch offset (semitones)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"dischargePitch\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": -24, \"max\": 24, \"defaultValue\": 0, \"skew\": 1, \"increment\":
+    1}\n                }\n            ],\n            \"id\"      :
+    \"dischargePitch\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    785, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Discharge snap\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"dischargeSnap\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.58, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"dischargeSnap\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    817, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Coil waveform (triangle to pulse)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"coilWave\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"coilWave\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    849, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Coil saturation\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"coilSaturation\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 4, \"defaultValue\": 0.65, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"coilSaturation\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    881, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"FM plasma/metallic depth\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"fmDepth\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"fmDepth\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    913, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"FM modulator ratio\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"fmRatio\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0.5, \"max\": 6, \"defaultValue\": 2, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"fmRatio\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    945, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Oscillator 2 interval (semitones)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"coil2Semi\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": -24, \"max\": 24, \"defaultValue\": 0, \"skew\": 1, \"increment\":
+    1}\n                }\n            ],\n            \"id\"      :
+    \"coil2Semi\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    977, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Sub-octave weight\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"subLevel\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"subLevel\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    1009, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Stereo width\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"stereoWidth\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.35, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"stereoWidth\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    1041, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Plasma / turbine air level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"airLevel\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"airLevel\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    1073, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Air character (turbine to ionized)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"airTone\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.5, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"airTone\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    1105, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Pulse / rotor depth\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"pulseDepth\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"pulseDepth\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    1137, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Pulse base rate (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"pulseRate\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0.8, \"max\": 16, \"defaultValue\": 4.5, \"skew\": 1,
+    \"increment\": 0.1}\n                }\n            ],\n            \"id\"      :
+    \"pulseRate\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    1169, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Pulse shape (throb to chopper)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"pulseShape\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.35, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"pulseShape\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    1201, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Crystal / arcane shimmer\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"shimmerLevel\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"shimmerLevel\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    1233, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Shimmer tone (harmonic to alien)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"shimmerTone\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0.25, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"shimmerTone\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    1265, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Full-charge lock cue level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"lockCueLevel\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"lockCueLevel\"\n        },\n        {\n            \"type\"    :
+    \"comboBox\",\n            \"bounds\"  : {\"left\": 12, \"top\": 1292,
+    \"width\": 456, \"height\": 30},\n            \"caption\" : \"Lock cue
+    style\",\n            \"items\"   : [\"Relay Clack\", \"Crystal Ping\",
+    \"Target Lock\"],\n            \"channels\": [\n                { \"id\":
+    \"lockCueStyle\", \"event\": \"valueChanged\", \"range\": {\"defaultValue\":
+    0} }\n            ],\n            \"id\"      : \"lockCueStyle\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    1329, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Discharge sub-boom\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"dischargeBoom\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"dischargeBoom\"\n        },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
+    1361, \"width\": 456, \"height\": 20},\n            \"label\"   : {\"text\":
+    \"Discharge plasma crack\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"dischargeCrack\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
+    {\"min\": 0, \"max\": 1, \"defaultValue\": 0, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
+    \"dischargeCrack\"\n        },\n        {\n            \"type\"    :
+    \"comboBox\",\n            \"bounds\"  : {\"left\": 12, \"top\": 1388,
+    \"width\": 456, \"height\": 30},\n            \"caption\" : \"Discharge
+    style\",\n            \"items\"   : [\n                \"Coil Plunge\",    \"Railgun
+    Whip\",   \"Turbine Vent\",   \"Crystal Nova\",   \"Void Implosion\",\n                \"Laser
+    Burst\"\n            ],\n            \"channels\": [\n                {
+    \"id\": \"dischargeStyle\", \"event\": \"valueChanged\", \"range\":
+    {\"defaultValue\": 0} }\n            ],\n            \"id\"      :
+    \"dischargeStyle\"\n        }\n    ],\n    \"pluginId\":
+    \"EnCh\"\n}\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n
+    -d\n</CsOptions>\n<CsInstruments>\n; SPDX-License-Identifier: MIT\n;
+    =============================================================================\n;
+    EnergyCharge.csd \u2014 Modular Expressive Energy Charge Host (Csound 7)\n;
+    =============================================================================\n;
+    EnergyCharge.udo provides the coil, air, pulse and shimmer layers, the
+    full-charge\n; cue and the discharge voices. This host connects them to the
+    panel and 3D slots.\n;
+    =============================================================================\n\nksmps
+    = 32\nnchnls = 2\n0dbfs = 1\nseed 0\n\n#include
+    \"../Shared/UDOs/EnergyCharge.udo\"\n\ngiArcVoices      = 24\ngiArcSeconds     =
+    0.06\ngiChargeSlots    = 8\ngiChgCols        = 44\ngiMaxDischargeDur =
+    1.45\n\n; Timing & capacity contract published once at init time (instr 0)
+    so\n; EnergyChargeVoices reads slot count and max discharge duration via
+    GetChannel().\nchnset giChargeSlots,     \"chargeSlots\"\nchnset
+    giMaxDischargeDur, \"maxDischargeDur\"\n\ngaLeft       init 0\ngaRight      init
+    0\ngaOwnedLeft  init 0\ngaOwnedRight init 0\ngaPanelOutL  init
+    0\ngaPanelOutR  init 0\ngaCharge[]   init giChargeSlots\ngaChargeGain init
+    1\ngaDischargeGain init 1\ngkChgPitch[] init giChargeSlots\ngkChgRow[][]
+    init giChargeSlots, giChgCols\n\n; Voice 12 can run one block before writer
+    13. Start at Mains synced so an\n; empty row does not advance the random
+    spark generator before the first preset.\niInitRow = 0\nwhile iInitRow <
+    giChargeSlots do\n  gkChgRow[iInitRow][27] init 1\n  iInitRow +=
+    1\nod\n\ngkPanelPitch init 62\n\nmaxalloc 2,  4\nmaxalloc 3,  giArcVoices\nmaxalloc
+    4,  16\nmaxalloc 5,  giArcVoices\nmaxalloc 6,  4\nmaxalloc 7,  4\nmaxalloc
+    8,  48\nmaxalloc 10, 1\nmaxalloc 11, 16\n; Allow up to giChargeSlots active
+    charges + giChargeSlots fading-out victims during StealFarthest.\nmaxalloc
+    12, giChargeSlots * 2\nmaxalloc 13, 64\nmaxalloc 14, 16\nmaxalloc 15,
+    8\nmaxalloc 98, 1\n\n; --- Cached control channels ---\ngkChargeLevel      init
+    0.56\ngkChargePitch      init 62\ngkChargeRise       init
+    2.2\ngkChargeCurvePower init 1\ngkChargeDrive      init
+    0.54\ngkCoilResonance    init 0.7\ngkCoilWave         init
+    0\ngkCoilSaturation   init 0.65\ngkCoilPulseWidth   init 28\ngkCoil2Level       init
+    0.28\ngkCoil2Detune      init 3.5\ngkCoilJitter       init
+    30\ngkCoilJitterRate   init 3.5\ngkFullPitchDepth   init 0\ngkFullPitchRate    init
+    0.7\ngkHoldRipple       init 0.36\ngkHumLevel         init 0.45\ngkHumPitch         init
+    50\ngkSparkLevel       init 0.41\ngkSparkRate        init 31\ngkSparkTone        init
+    0.45\ngkSparkTrigger     init 1\ngkOutputLevel      init 0.72\n\n; Detail
+    controls\ngkFmDepth          init 0\ngkFmRatio          init
+    2.0\ngkCoil2Semi        init 0\ngkSubLevel         init 0\ngkStereoWidth      init
+    0.35\ngkAirLevel         init 0\ngkAirTone          init 0.50\ngkPulseDepth       init
+    0\ngkPulseRate        init 4.5\ngkPulseShape       init 0.35\ngkShimmerLevel     init
+    0\ngkShimmerTone      init 0.25\ngkLockCueLevel     init 0\ngkLockCueStyle     init
+    0\ngkDischargeBoom    init 0\ngkDischargeCrack   init 0\n\n;
+    -----------------------------------------------------------------------------\n;
+    instr 1: Live k-rate channel reader\n;
+    -----------------------------------------------------------------------------\ninstr
+    1\n  gaChargeGain SpatialMuteGain chnget:k(\"chargeMute\")\n  gaDischargeGain
+    SpatialMuteGain chnget:k(\"dischargeMute\")\n\n  gkChargeLevel      chnget
+    \"chargeLevel\"\n  gkChargePitch      chnget \"chargePitch\"\n  gkChargeRise       chnget
+    \"chargeRise\"\n  gkChargeCurvePower chnget \"chargeCurvePower\"\n  gkChargeDrive      chnget
+    \"chargeDrive\"\n  gkCoilResonance    chnget \"coilResonance\"\n  gkCoilWave         chnget
+    \"coilWave\"\n  gkCoilSaturation   chnget \"coilSaturation\"\n  gkCoilPulseWidth   chnget
+    \"coilPulseWidth\"\n  gkCoil2Level       chnget \"coil2Level\"\n  gkCoil2Detune      chnget
+    \"coil2Detune\"\n  gkCoilJitter       chnget \"coilJitter\"\n  gkCoilJitterRate   chnget
+    \"coilJitterRate\"\n  gkFullPitchDepth   chnget \"fullPitchDepth\"\n  gkFullPitchRate    chnget
+    \"fullPitchRate\"\n  gkHoldRipple       chnget \"holdRipple\"\n  gkHumLevel         chnget
+    \"humLevel\"\n  gkHumPitch         chnget \"humPitch\"\n  gkSparkLevel       chnget
+    \"sparkLevel\"\n  gkSparkRate        chnget \"sparkRate\"\n  gkSparkTone        chnget
+    \"sparkTone\"\n  gkSparkTrigger     chnget \"sparkTrigger\"\n  gkOutputLevel      chnget
+    \"outputLevel\"\n\n  gkFmDepth          chnget \"fmDepth\"\n  gkFmRatio          chnget
+    \"fmRatio\"\n  gkCoil2Semi        chnget \"coil2Semi\"\n  gkSubLevel         chnget
+    \"subLevel\"\n  gkStereoWidth      chnget \"stereoWidth\"\n  gkAirLevel         chnget
+    \"airLevel\"\n  gkAirTone          chnget \"airTone\"\n  gkPulseDepth       chnget
+    \"pulseDepth\"\n  gkPulseRate        chnget \"pulseRate\"\n  gkPulseShape       chnget
+    \"pulseShape\"\n  gkShimmerLevel     chnget \"shimmerLevel\"\n  gkShimmerTone      chnget
+    \"shimmerTone\"\n  gkLockCueLevel     chnget \"lockCueLevel\"\n  gkLockCueStyle     chnget
+    \"lockCueStyle\"\n  gkDischargeBoom    chnget \"dischargeBoom\"\n  gkDischargeCrack   chnget
+    \"dischargeCrack\"\nendin\n\n;
+    -----------------------------------------------------------------------------\n;
+    Helper UDO: Complete stereo charge voice assembling all
+    Shared/UDOs/EnergyCharge.udo\n; layers + spark scheduling + optional
+    full-charge Lock Cue trigger.\n;
+    -----------------------------------------------------------------------------\nopcode
+    RunEnergyCharge(kReqCharge:k, kChargingIn:k, iSparkInstr:i, iVoiceGain:i,
+    iAllowLockCue:i):(a, a, k)\n  kHeldPitch init 62\n  kArcKick   init 0\n  kLockArmed
+    init 1\n\n  kCharge   portk kReqCharge, 0.021\n  kCharging portk
+    kChargingIn, 0.035\n\n  aDryL  = 0\n  aDryR  = 0\n\n  if kCharge < 0.0001 &&
+    kReqCharge == 0 then\n    kArcKick   = 0\n    kLockArmed = 1\n  else\n    kLevel      portk
+    limit(gkChargeLevel, 0, 1), 0.025\n    kBase       portk
+    limit(gkChargePitch, 35, 180), 0.035, 62\n    kRise       portk
+    limit(gkChargeRise, 0, 3.5), 0.035, 2.2\n    kCurvePower portk
+    limit(gkChargeCurvePower, -2, 4), 0.035, 1\n    kDrive      portk
+    limit(gkChargeDrive, 0, 1), 0.032\n    kRes        portk
+    limit(gkCoilResonance, 0, 0.9), 0.035\n    kWave       portk
+    limit(gkCoilWave, 0, 1), 0.035\n    kSat        portk
+    limit(gkCoilSaturation, 0, 4), 0.035, 0.65\n    kPw         portk
+    limit(gkCoilPulseWidth, 10, 50) * 0.01, 0.035, 0.28\n    kSecLvl     portk
+    limit(gkCoil2Level, 0, 1), 0.025\n    kDetHz      portk limit(gkCoil2Detune,
+    -20, 20), 0.035\n    kSemi2      portk limit(gkCoil2Semi, -24, 24), 0.035\n    kSubLvl     portk
+    limit(gkSubLevel, 0, 1), 0.030\n    kFmDep      portk limit(gkFmDepth, 0,
+    1), 0.035\n    kFmRat      portk limit(gkFmRatio <= 0.01 ? 2.0 : gkFmRatio,
+    0.5, 6.0), 0.035, 2.0\n    kWidth      portk limit(gkStereoWidth, 0, 1),
+    0.035, 0.35\n    kJitter     portk limit(gkCoilJitter, 0, 100), 0.035\n    kJitRate    portk
+    limit(gkCoilJitterRate <= 0.01 ? 3.5 : gkCoilJitterRate, 0.1, 12), 0.035,
+    3.5\n    kFullDep    portk limit(gkFullPitchDepth, 0, 50), 0.035\n    kFullRate   portk
+    limit(gkFullPitchRate <= 0.01 ? 0.7 : gkFullPitchRate, 0.2, 8), 0.035, 0.7\n    kRipple     portk
+    limit(gkHoldRipple, 0, 1), 0.035\n    kHumLvl     portk limit(gkHumLevel, 0,
+    1), 0.035\n    kMains      = (gkHumPitch < 55 ? 50 : 60)\n    kSpark      portk
+    limit(gkSparkLevel, 0, 1), 0.035\n    kRate       portk limit(gkSparkRate,
+    0, 80), 0.035\n    kSparkTone  portk limit(gkSparkTone, 0, 1), 0.035\n\n    kAirLvl     portk
+    limit(gkAirLevel, 0, 1), 0.035\n    kAirTone    portk limit(gkAirTone, 0,
+    1), 0.035, 0.5\n    kPulDep     portk limit(gkPulseDepth, 0, 1), 0.035\n    kPulRate    portk
+    limit(gkPulseRate <= 0.01 ? 4.5 : gkPulseRate, 0.8, 16), 0.035, 4.5\n    kPulShp     portk
+    limit(gkPulseShape, 0, 1), 0.035, 0.35\n    kShmLvl     portk
+    limit(gkShimmerLevel, 0, 1), 0.035\n    kShmTone    portk
+    limit(gkShimmerTone, 0, 1), 0.035, 0.25\n\n    ; 1. Stereo dual-oscillator +
+    FM + sub-octave core\n    aCoilL, aCoilR, kPitch1, kLock, kPitch
+    EnergyCoilCore \\\n      kCharge, kCharging, kLevel, kBase, kRise,
+    kCurvePower, \\\n      kDrive, kRes, kWave, kSat, kPw, \\\n      kSecLvl,
+    kDetHz, kSemi2, kSubLvl, kFmDep, kFmRat, kWidth, \\\n      kJitter,
+    kJitRate, kFullDep, kFullRate, kRipple, kArcKick\n\n    if kReqCharge > 0
+    then\n      kHeldPitch = kPitch1\n    endif\n\n    ; 2. Mains hum + stereo
+    ionized/turbine air + stereo crystalline shimmer\n    aHum           EnergyHumLayer    kCharge,
+    kHumLvl, kMains\n    aAirL, aAirR   EnergyPlasmaAir   kCharge, kCharging,
+    kAirLvl, kAirTone, kWidth\n    aShmL, aShmR   EnergyShimmerLayer kCharge,
+    kPitch, kShmLvl, kShmTone\n\n    ; 3. Accelerating rhythmic pulse / stereo
+    rotor modulation on coil + air\n    aPulL, aPulR   EnergyPulseRotor  kCharge,
+    kPulDep, kPulRate, kPulShp, kWidth\n\n    aDryL  = (aCoilL + aAirL) * aPulL
+    + aHum + aShmL\n    aDryR  = (aCoilR + aAirR) * aPulR + aHum + aShmR\n\n    ;
+    4. Electric spark scheduling (Random dust or Mains-synced crest)\n    kBurst   randomi
+    0, 1, 7\n    kDensity = kRate * kCharge * (0.55 + kCharging * (0.10 + 1.90 *
+    (kBurst ^ 3)))\n    kArcGain = kSpark * (kCharge ^ 1.45)\n    kCrest   metro
+    2 * kMains\n    kArcCnt  = 0\n    if gkSparkTrigger == 0 then\n      kRndArc
+    dust 1, kDensity\n      kArcCnt = (kRndArc > 0 && kArcGain > 0.001 ? 1 :
+    0)\n    elseif kCrest == 1 && kArcGain > 0.001 then\n      kExp    =
+    kDensity / (2 * kMains)\n      kArcCnt = int(kExp + random:k(0, 1))\n    endif\n    iKickDec
+    = exp(-1 / (kr * 0.008))\n    kArcKick = max(kArcKick * iKickDec, min(1,
+    kArcCnt) * kArcGain)\n    while kArcCnt > 0 do\n      schedkwhen 1, 0,
+    giArcVoices, iSparkInstr, 0, giArcSeconds, kCharge, kArcGain * iVoiceGain,
+    kSparkTone\n      kArcCnt -= 1\n    od\n\n    ; 5. Tactile one-shot
+    full-charge Lock Cue at ~98.5% (re-arms below 85%)\n    if iAllowLockCue ==
+    1 then\n      if kCharge >= 0.985 && kLockArmed == 1 && gkLockCueLevel >
+    0.01 then\n        kLockArmed = 0\n        kStyleIdx  =
+    limit(round(gkLockCueStyle), 0, 2)\n        schedkwhen 1, 0, 4, 7, 0, 0.55,
+    kPitch, gkLockCueLevel * iVoiceGain, kStyleIdx\n      elseif kCharge < 0.85
+    then\n        kLockArmed = 1\n      endif\n    endif\n  endif\n  xout(aDryL,
+    aDryR, kHeldPitch)\nendop\n\n;
+    -----------------------------------------------------------------------------\n;
+    instr 10: Interactive continuous panel coil\n;
+    -----------------------------------------------------------------------------\ninstr
+    10\n  kCharge   = limit(chnget:k(\"charge\"), 0, 1)\n  kCharging =
+    limit(chnget:k(\"charging\"), 0, 1)\n  aL, aR, kPitch RunEnergyCharge
+    kCharge, kCharging, 3, 1, 1\n  gkPanelPitch = kPitch\n  gaLeft      += aL\n  gaRight     +=
+    aR\nendin\n\n;
+    -----------------------------------------------------------------------------\n;
+    instr 9 / 11: Owned score-triggered charge voice (e.g., polyphonic
+    callers)\n;
+    -----------------------------------------------------------------------------\ninstr
+    9\n  iId = int(p4)\n  if iId >= 1 && iId <= 999 then\n    schedule 11 + iId
+    * 0.001, 0, -1, max(p5, 0.01), chnget:i(\"outputLevel\")\n  endif\n  turnoff\nendin\n\ninstr
+    11\n  xtratim 0.025\n  kElapsed  timeinsts\n  kCharge   = limit(kElapsed /
+    max(p4, 0.01), 0, 1)\n  kReleased release\n  kCharging = (kReleased == 0 &&
+    kCharge < 1 ? 1 : 0)\n  iGain     = (pcount() >= 5 ? limit(p5, 0, 1) :
+    0.72)\n  aL, aR, kPitch RunEnergyCharge kCharge, kCharging, 5, iGain, 0\n  aFade
+    linsegr 1, 0.025, 0\n  gaOwnedLeft  += aL  * aFade * iGain\n  gaOwnedRight
+    += aR  * aFade * iGain\n  kSent init 0\n  if kReleased == 1 && kSent == 0
+    then\n    event \"i\", 4 + frac(p1), 0, 0.1, kCharge, kPitch,
+    chnget:i(\"dischargeLevel\"), \\\n          chnget:i(\"dischargeMs\"),
+    chnget:i(\"dischargePitch\"), chnget:i(\"dischargeSnap\"), \\\n          chnget:i(\"sparkTone\"),
+    iGain\n    kSent = 1\n  endif\nendin\n\n;
+    -----------------------------------------------------------------------------\n;
+    instr 2 / 4 / 6: Coherent Multi-Layer Discharge (Sub-Boom + Crack + Sweep +
+    Air)\n;
+    -----------------------------------------------------------------------------\ninstr
+    2\n  schedule 6, 0, 0.1, p4, i(gkPanelPitch), chnget:i(\"dischargeLevel\"),
+    chnget:i(\"dischargeMs\"), \\\n           chnget:i(\"dischargePitch\"),
+    chnget:i(\"dischargeSnap\"), chnget:i(\"sparkTone\"), 1\n  turnoff\nendin\n\ninstr
+    4, 6\n  iOwned = (int(p1) == 4 ? 1 : 0)\n  iChg   = limit(p4, 0.01, 1)\n  iPitch
+    = max(20, p5)\n  iLvl   = limit(p6, 0, 1)\n  iMs    = limit(p7, 80, 1200)\n  iOff   =
+    limit(p8, -24, 24)\n  iSnap  = limit(p9, 0, 1)\n  iTone  = limit(p10, 0,
+    1)\n  iVG    = p11\n  iSpkIn = (iOwned == 1 ? 5 : 3)\n\n  iFmDep  =
+    limit(chnget:i(\"fmDepth\"), 0, 1)\n  iFmRat  = limit(chnget:i(\"fmRatio\")
+    <= 0.01 ? 2.0 : chnget:i(\"fmRatio\"), 0.5, 6.0)\n  iBoom   =
+    limit(chnget:i(\"dischargeBoom\"), 0, 1)\n  iCrack  =
+    limit(chnget:i(\"dischargeCrack\"), 0, 1)\n  iAir    =
+    limit(chnget:i(\"airLevel\"), 0, 1)\n  iAirTn  =
+    limit(chnget:i(\"airTone\"), 0, 1)\n  iSemi2  =
+    limit(chnget:i(\"coil2Semi\"), -24, 24)\n  iShm    =
+    limit(chnget:i(\"shimmerLevel\"), 0, 1)\n  iShmTn  =
+    limit(chnget:i(\"shimmerTone\"), 0, 1)\n  iPRate  =
+    limit(chnget:i(\"pulseRate\") <= 0.1 ? 4.5 : chnget:i(\"pulseRate\"), 0.8,
+    16)\n  iDisRaw = chnget:i(\"dischargeStyle\")\n  iDisSt  =
+    limit(round(iDisRaw), 0, 5)\n\n  aOutL, aOutR, iDur, kEnv
+    EnergyDischargeVoice \\\n    iChg, iPitch, iLvl, iMs, iOff, iFmDep, iFmRat,
+    iBoom, iCrack, iAir, \\\n    iDisSt, iAirTn, iSemi2, iShm, iShmTn, iPRate\n  p3
+    = iDur\n\n  ; Suppress noisy electrical snap sparks on pure Crystal Nova /
+    Void Implosion unless snap is explicitly high.\n  kTrig    metro 240 *
+    kEnv\n  iSpkMul  = (iDisSt == 3 || iDisSt == 4 ? 0.25 : 1.0)\n  kArcGain =
+    0.90 * iSnap * iSpkMul * iLvl * sqrt(iChg) * kEnv\n  if kArcGain > 0.001
+    then\n    schedkwhen kTrig, 0, giArcVoices, iSpkIn, 0, giArcSeconds, iChg,
+    kArcGain * iVG, iTone\n  endif\n\n  if iOwned == 1 then\n    gaOwnedLeft  +=
+    aOutL * iVG\n    gaOwnedRight += aOutR * iVG\n  else\n    gaLeft      +=
+    aOutL\n    gaRight     += aOutR\n  endif\nendin\n\n;
+    -----------------------------------------------------------------------------\n;
+    instr 3, 5: Stereo Electric Arc Spark\n;
+    -----------------------------------------------------------------------------\ninstr
+    3, 5\n  aL, aR EnergySparkVoice p4, p5, p6, p3\n  if int(p1) == 5 then\n    gaOwnedLeft  +=
+    aL\n    gaOwnedRight += aR\n  else\n    gaLeft      += aL\n    gaRight     +=
+    aR\n  endif\nendin\n\n;
+    -----------------------------------------------------------------------------\n;
+    instr 7: Tactile Full-Charge Lock Cue (Relay Clack / Crystal Ping / Target
+    Lock)\n;
+    -----------------------------------------------------------------------------\ninstr
+    7\n  aL, aR, iDur EnergyLockCue p4, p5, p6\n  p3 = iDur\n  gaLeft      +=
+    aL\n  gaRight     += aR\nendin\n\n;
+    -----------------------------------------------------------------------------\n;
+    instr 8 / 15: Pooled 3D mono spark & lock cue routed strictly to
+    gaCharge[dest-1]\n;
+    -----------------------------------------------------------------------------\ninstr
+    8\n  iDest = limit(int(p7), 1, giChargeSlots)\n  ; Charge and discharge
+    share an emitter. Tag each spark at birth so it follows its own mute.\n  iDischarge
+    = (pcount() >= 8 ? p8 : 0)\n  aL, aR EnergySparkVoice p4, p5, p6, p3\n  if
+    iDischarge == 1 then\n    gaCharge[iDest - 1] += (aL + aR) * 0.5 *
+    gaDischargeGain\n  else\n    gaCharge[iDest - 1] += (aL + aR) * 0.5 *
+    gaChargeGain\n  endif\nendin\n\ninstr 15\n  iDest = limit(int(p7), 1,
+    giChargeSlots)\n  aL, aR, iDur EnergyLockCue p4, p5, p6\n  p3 = iDur\n  gaCharge[iDest
+    - 1] += (aL + aR) * 0.5 * gaChargeGain\nendin\n\n;
+    -----------------------------------------------------------------------------\n;
+    instr 13: Batched parameter writer for pooled 3D charge rows
+    (gkChgRow[row][col..])\n; Combo boxes use the same zero-based indices as the
+    panel and saved presets.\n; p4 = slot (1..8), p5 = startCol (0..43),
+    p6..p(N) = up to 12 values written sequentially.\n; Column layout
+    (0..43):\n;   0:outputLevel  1:chargeLevel   2:chargePitch   3:chargeRise     4:chargeCurvePower\n;   5:chargeDrive  6:coilResonance
+    7:coilWave      8:coilSaturation 9:coilPulseWidth\n;  10:coil2Level  11:coil2Detune  12:coil2Semi    13:subLevel      14:fmDepth\n;  15:fmRatio     16:stereoWidth  17:coilJitter   18:coilJitterRate
+    19:fullPitchDepth\n;  20:fullPitchRate 21:holdRipple 22:humLevel     23:humPitch      24:sparkLevel\n;  25:sparkRate   26:sparkTone    27:sparkTrigger
+    28:airLevel      29:airTone\n;  30:pulseDepth  31:pulseRate    32:pulseShape   33:shimmerLevel  34:shimmerTone\n;  35:lockCueLevel
+    36:lockCueStyle 37:dischargeLevel 38:dischargeMs 39:dischargePitch\n;  40:dischargeSnap
+    41:dischargeBoom 42:dischargeCrack 43:dischargeStyle\n;
+    -----------------------------------------------------------------------------\ninstr
+    13\n  iRow   = limit(int(p4) - 1, 0, giChargeSlots - 1)\n  iCol   =
+    int(p5)\n  iNargs pcount\n  if iNargs >= 6  && iCol     < giChgCols then\n    gkChgRow[iRow][iCol]     =
+    p6\n  endif\n  if iNargs >= 7  && iCol + 1 < giChgCols then\n    gkChgRow[iRow][iCol
+    + 1] = p7\n  endif\n  if iNargs >= 8  && iCol + 2 < giChgCols then\n    gkChgRow[iRow][iCol
+    + 2] = p8\n  endif\n  if iNargs >= 9  && iCol + 3 < giChgCols then\n    gkChgRow[iRow][iCol
+    + 3] = p9\n  endif\n  if iNargs >= 10 && iCol + 4 < giChgCols then\n    gkChgRow[iRow][iCol
+    + 4] = p10\n  endif\n  if iNargs >= 11 && iCol + 5 < giChgCols then\n    gkChgRow[iRow][iCol
+    + 5] = p11\n  endif\n  if iNargs >= 12 && iCol + 6 < giChgCols then\n    gkChgRow[iRow][iCol
+    + 6] = p12\n  endif\n  if iNargs >= 13 && iCol + 7 < giChgCols then\n    gkChgRow[iRow][iCol
+    + 7] = p13\n  endif\n  if iNargs >= 14 && iCol + 8 < giChgCols then\n    gkChgRow[iRow][iCol
+    + 8] = p14\n  endif\n  if iNargs >= 15 && iCol + 9 < giChgCols then\n    gkChgRow[iRow][iCol
+    + 9] = p15\n  endif\n  if iNargs >= 16 && iCol + 10 < giChgCols then\n    gkChgRow[iRow][iCol
+    + 10] = p16\n  endif\n  if iNargs >= 17 && iCol + 11 < giChgCols then\n    gkChgRow[iRow][iCol
+    + 11] = p17\n  endif\n  turnoff\nendin\n\n;
+    -----------------------------------------------------------------------------\n;
+    instr 12: Pooled 3D Mono Dry Charge Voice (fractional 12.01 .. 12.08xx)\n;
+    Reads live `chg<slot>_val` / `chg<slot>_on` / `chg<slot>_gen` control
+    channels\n; and preset row `gkChgRow[slot-1]`. Writes mono dry directly to
+    `gaCharge[slot-1]`\n; (zero 2D master leakage). Supports clean StealFarthest
+    preemption: when `chg<slot>_gen`\n; advances past `p5`, the displaced voice
+    fades out in 20 ms and turns off without\n; colliding with the replacement
+    or triggering maxalloc rejection.\n;   p4 = slot (1..8)\n;   p5 = optional
+    generation token (> 0 enables instant preemption fadeout)\n;
+    -----------------------------------------------------------------------------\ninstr
+    12\n  iNargs pcount\n  iSlot = limit(int(p4), 1, giChargeSlots)\n  iGen  =
+    (iNargs >= 5 ? int(p5) : 0)\n  iRow  = iSlot - 1\n  Sval  sprintf
+    \"chg%d_val\", iSlot\n  Son   sprintf \"chg%d_on\",  iSlot\n  Sgen  sprintf
+    \"chg%d_gen\", iSlot\n\n  kPreemptFade init 1\n  kCurGen      chnget Sgen\n  kPreempted   =
+    (iGen > 0 && kCurGen != iGen ? 1 : 0)\n  if kPreempted > 0.5 then\n    kPreemptFade
+    = max(0, kPreemptFade - 1 / (kr * 0.020))\n    if kPreemptFade <= 0.0001
+    then\n      turnoff\n    endif\n  endif\n\n  kReqCharge  = (kPreempted > 0.5
+    ? 0 : limit(chnget:k(Sval), 0, 1))\n  kChargingIn = (kPreempted > 0.5 ? 0 :
+    limit(chnget:k(Son),  0, 1))\n  kCharge     portk kReqCharge, 0.021\n  kCharging   portk
+    kChargingIn, 0.035\n\n  kHeldPitch init 62\n  kArcKick   init 0\n  kLockArmed
+    init 1\n  kQuiet     init 0\n\n  if kCharge < 0.0005 && kReqCharge <= 0.0001
+    && kChargingIn <= 0.0001 then\n    kQuiet += 1 / kr\n    if kQuiet > 0.22
+    then\n      turnoff\n    endif\n  else\n    kQuiet = 0\n\n    kOutLvl     =
+    limit(gkChgRow[iRow][0], 0, 1)\n    kLevel      portk
+    limit(gkChgRow[iRow][1], 0, 1), 0.020\n    kBase       portk
+    limit(gkChgRow[iRow][2], 35, 180), 0.020, 62\n    kRise       portk
+    limit(gkChgRow[iRow][3], 0, 3.5), 0.020, 2.2\n    kCurvePower portk
+    limit(gkChgRow[iRow][4], -2, 4), 0.020, 1\n    kDrive      portk
+    limit(gkChgRow[iRow][5], 0, 1), 0.020\n    kRes        portk
+    limit(gkChgRow[iRow][6], 0, 0.9), 0.020\n    kWave       portk
+    limit(gkChgRow[iRow][7], 0, 1), 0.020\n    kSat        portk
+    limit(gkChgRow[iRow][8], 0, 4), 0.020, 0.65\n    kPw         portk
+    limit(gkChgRow[iRow][9], 10, 50) * 0.01, 0.020, 0.28\n    kSecLvl     portk
+    limit(gkChgRow[iRow][10], 0, 1), 0.020\n    kDetHz      portk
+    limit(gkChgRow[iRow][11], -20, 20), 0.020\n    kSemi2      portk
+    limit(gkChgRow[iRow][12], -24, 24), 0.020\n    kSubLvl     portk
+    limit(gkChgRow[iRow][13], 0, 1), 0.020\n    kFmDep      portk
+    limit(gkChgRow[iRow][14], 0, 1), 0.020\n    kFmRatRaw   =
+    gkChgRow[iRow][15]\n    kFmRat      portk limit(kFmRatRaw <= 0.01 ? 2.0 :
+    kFmRatRaw, 0.5, 6.0), 0.020, 2.0\n    kWidth      portk
+    limit(gkChgRow[iRow][16], 0, 1), 0.020, 0.35\n    kJitter     portk
+    limit(gkChgRow[iRow][17], 0, 100), 0.020\n    kJitRatRaw  =
+    gkChgRow[iRow][18]\n    kJitRate    portk limit(kJitRatRaw <= 0.01 ? 3.5 :
+    kJitRatRaw, 0.1, 12), 0.020, 3.5\n    kFullDep    portk
+    limit(gkChgRow[iRow][19], 0, 50), 0.020\n    kFullRatRaw =
+    gkChgRow[iRow][20]\n    kFullRate   portk limit(kFullRatRaw <= 0.01 ? 0.7 :
+    kFullRatRaw, 0.2, 8), 0.020, 0.7\n    kRipple     portk
+    limit(gkChgRow[iRow][21], 0, 1), 0.020\n    kHumLvl     portk
+    limit(gkChgRow[iRow][22], 0, 1), 0.020\n    kMains      =
+    (gkChgRow[iRow][23] < 55 ? 50 : 60)\n    kSpark      portk
+    limit(gkChgRow[iRow][24], 0, 1), 0.020\n    kRate       portk
+    limit(gkChgRow[iRow][25], 0, 80), 0.020\n    kSparkTone  portk
+    limit(gkChgRow[iRow][26], 0, 1), 0.020\n    kSparkTrig  =
+    gkChgRow[iRow][27]\n    kAirLvl     portk limit(gkChgRow[iRow][28], 0, 1),
+    0.020\n    kAirTone    portk limit(gkChgRow[iRow][29], 0, 1), 0.020, 0.5\n    kPulDep     portk
+    limit(gkChgRow[iRow][30], 0, 1), 0.020\n    kPulRatRaw  =
+    gkChgRow[iRow][31]\n    kPulRate    portk limit(kPulRatRaw <= 0.01 ? 4.5 :
+    kPulRatRaw, 0.8, 16), 0.020, 4.5\n    kPulShp     portk
+    limit(gkChgRow[iRow][32], 0, 1), 0.020, 0.35\n    kShmLvl     portk
+    limit(gkChgRow[iRow][33], 0, 1), 0.020\n    kShmTone    portk
+    limit(gkChgRow[iRow][34], 0, 1), 0.020, 0.25\n    kLockLvl    =
+    limit(gkChgRow[iRow][35], 0, 1)\n    kLockSt     = gkChgRow[iRow][36]\n\n    aCoilL,
+    aCoilR, kPitch1, kLock, kPitch EnergyCoilCore \\\n      kCharge, kCharging,
+    kLevel, kBase, kRise, kCurvePower, \\\n      kDrive, kRes, kWave, kSat, kPw,
+    \\\n      kSecLvl, kDetHz, kSemi2, kSubLvl, kFmDep, kFmRat, kWidth, \\\n      kJitter,
+    kJitRate, kFullDep, kFullRate, kRipple, kArcKick\n\n    if kReqCharge > 0
+    then\n      kHeldPitch        = kPitch1\n      gkChgPitch[iRow]  = kPitch1\n    endif\n\n    aHum         EnergyHumLayer    kCharge,
+    kHumLvl, kMains\n    aAirL, aAirR EnergyPlasmaAir   kCharge, kCharging,
+    kAirLvl, kAirTone, kWidth\n    aShmL, aShmR EnergyShimmerLayer kCharge,
+    kPitch, kShmLvl, kShmTone\n    aPulL, aPulR EnergyPulseRotor  kCharge,
+    kPulDep, kPulRate, kPulShp, kWidth\n\n    aDryL = (aCoilL + aAirL) * aPulL +
+    aHum + aShmL\n    aDryR = (aCoilR + aAirR) * aPulR + aHum + aShmR\n    gaCharge[iRow]
+    += (aDryL + aDryR) * 0.5 * kOutLvl * kPreemptFade * gaChargeGain\n\n    if
+    kPreempted < 0.5 then\n      kBurst   randomi 0, 1, 7\n      kDensity =
+    kRate * kCharge * (0.55 + kCharging * (0.10 + 1.90 * (kBurst ^ 3)))\n      kArcGain
+    = kSpark * (kCharge ^ 1.45) * kOutLvl\n      kCrest   metro 2 * kMains\n      kArcCnt  =
+    0\n      if kSparkTrig == 0 then\n        kRndArc dust 1, kDensity\n        kArcCnt
+    = (kRndArc > 0 && kArcGain > 0.001 ? 1 : 0)\n      elseif kCrest == 1 &&
+    kArcGain > 0.001 then\n        kExp    = kDensity / (2 * kMains)\n        kArcCnt
+    = int(kExp + random:k(0, 1))\n      endif\n      iKickDec = exp(-1 / (kr *
+    0.008))\n      kArcKick = max(kArcKick * iKickDec, min(1, kArcCnt) *
+    kArcGain)\n      while kArcCnt > 0 do\n        schedkwhen 1, 0, 48, 8, 0,
+    giArcSeconds, kCharge, kArcGain, kSparkTone, iSlot, 0\n        kArcCnt -=
+    1\n      od\n\n      if kCharge >= 0.985 && kLockArmed == 1 && kLockLvl >
+    0.01 then\n        kLockArmed = 0\n        kStyleIdx  =
+    limit(round(kLockSt), 0, 2)\n        schedkwhen 1, 0, 8, 15, 0, 0.55,
+    kPitch, kLockLvl * kOutLvl, kStyleIdx, iSlot\n      elseif kCharge < 0.85
+    then\n        kLockArmed = 1\n      endif\n    endif\n  endif\nendin\n\n;
+    -----------------------------------------------------------------------------\n;
+    instr 14: Pooled 3D Mono Dry Discharge Voice (p4=slot 1..8, p5=charge
+    0..1)\n; Reads the slot's stored preset row `gkChgRow[slot-1]` and last held
+    coil\n; pitch `gkChgPitch[slot-1]`, writing mono dry strictly to
+    `gaCharge[slot-1]`.\n;
+    -----------------------------------------------------------------------------\ninstr
+    14\n  iSlot   = limit(int(p4), 1, giChargeSlots)\n  iRow    = iSlot - 1\n  iChg    =
+    limit(p5, 0.05, 1)\n  iOutLvl = limit(i(gkChgRow, iRow, 0), 0, 1)\n  iPitch  =
+    max(35, i(gkChgPitch, iRow))\n  iLvl    = limit(i(gkChgRow, iRow, 37), 0,
+    1)\n  iMs     = limit(i(gkChgRow, iRow, 38), 80, 1200)\n  iOff    =
+    limit(i(gkChgRow, iRow, 39), -24, 24)\n  iSnap   = limit(i(gkChgRow, iRow,
+    40), 0, 1)\n  iTone   = limit(i(gkChgRow, iRow, 26), 0, 1)\n  iFmDep  =
+    limit(i(gkChgRow, iRow, 14), 0, 1)\n  iFmRaw  = i(gkChgRow, iRow, 15)\n  iFmRat  =
+    limit(iFmRaw <= 0.01 ? 2.0 : iFmRaw, 0.5, 6.0)\n  iBoom   =
+    limit(i(gkChgRow, iRow, 41), 0, 1)\n  iCrack  = limit(i(gkChgRow, iRow, 42),
+    0, 1)\n  iAir    = limit(i(gkChgRow, iRow, 28), 0, 1)\n  iAirTn  =
+    limit(i(gkChgRow, iRow, 29), 0, 1)\n  iSemi2  = limit(i(gkChgRow, iRow, 12),
+    -24, 24)\n  iShm    = limit(i(gkChgRow, iRow, 33), 0, 1)\n  iShmTn  =
+    limit(i(gkChgRow, iRow, 34), 0, 1)\n  iPRaw   = i(gkChgRow, iRow, 31)\n  iPRate  =
+    limit(iPRaw <= 0.1 ? 4.5 : iPRaw, 0.8, 16)\n  iDisRaw = i(gkChgRow, iRow,
+    43)\n  iDisSt  = limit(round(iDisRaw), 0, 5)\n\n  aOutL, aOutR, iDur, kEnv
+    EnergyDischargeVoice \\\n    iChg, iPitch, iLvl, iMs, iOff, iFmDep, iFmRat,
+    iBoom, iCrack, iAir, \\\n    iDisSt, iAirTn, iSemi2, iShm, iShmTn, iPRate\n  p3
+    = iDur\n\n  kTrig    metro 240 * kEnv\n  iSpkMul  = (iDisSt == 3 || iDisSt
+    == 4 ? 0.25 : 1.0)\n  kArcGain = 0.90 * iSnap * iSpkMul * iLvl * sqrt(iChg)
+    * kEnv * iOutLvl\n  if kArcGain > 0.001 then\n    schedkwhen kTrig, 0, 48,
+    8, 0, giArcSeconds, iChg, kArcGain, iTone, iSlot, 1\n  endif\n\n  gaCharge[iRow]
+    += (aOutL + aOutR) * 0.5 * iOutLvl * gaDischargeGain\nendin\n\n;
+    -----------------------------------------------------------------------------\n;
+    instr 98 / 99 / 97: Master Stereo Return, 8 Pooled 3D Channels & Clean
+    Reset\n;
+    -----------------------------------------------------------------------------\ninstr
+    98\n  gaPanelOutL, gaPanelOutR EnergyMasterReturn gaLeft, gaRight,
+    gkOutputLevel\n  clear gaLeft, gaRight\nendin\n\ninstr 99\n  schedule 98, 0,
+    -1\n  aOwnedL, aOwnedR EnergyMasterReturn gaOwnedLeft, gaOwnedRight, 1\n  out
+    limit(gaPanelOutL + aOwnedL, -1, 1), limit(gaPanelOutR + aOwnedR, -1, 1)\n\n  ;
+    Explicit named spatial channels (host parses these literals from CSD
+    text).\n  aChg = Saturate(gaCharge[0], 0.94)\n  chnset aChg, \"charge_1\"\n  aChg
+    = Saturate(gaCharge[1], 0.94)\n  chnset aChg, \"charge_2\"\n  aChg =
+    Saturate(gaCharge[2], 0.94)\n  chnset aChg, \"charge_3\"\n  aChg =
+    Saturate(gaCharge[3], 0.94)\n  chnset aChg, \"charge_4\"\n  aChg =
+    Saturate(gaCharge[4], 0.94)\n  chnset aChg, \"charge_5\"\n  aChg =
+    Saturate(gaCharge[5], 0.94)\n  chnset aChg, \"charge_6\"\n  aChg =
+    Saturate(gaCharge[6], 0.94)\n  chnset aChg, \"charge_7\"\n  aChg =
+    Saturate(gaCharge[7], 0.94)\n  chnset aChg, \"charge_8\"\n\n  clear
+    gaPanelOutL, gaPanelOutR\n  clear gaOwnedLeft, gaOwnedRight\n  clear
+    gaCharge\nendin\n\ninstr 97\n  pset 97, 0, 0.001, 0\n  ; Rapid preset
+    changes can share one control block. Only restart the two singleton voices
+    once.\n  if active:i(97) > 1 then\n    igoto ResetDone\n  endif\n  turnoff3
+    2\n  turnoff2i 2, 0, 0\n  turnoff3 3\n  turnoff2i 3, 0, 0\n  turnoff3 6\n  turnoff2i
+    6, 0, 0\n  turnoff3 7\n  turnoff2i 7, 0, 0\n  turnoff3 10\n  turnoff2i 10,
+    0, 0\n  turnoff3 98\n  turnoff2i 98, 0, 0\n  clear gaLeft, gaRight,
+    gaPanelOutL, gaPanelOutR\n  schedule 10, 0, -1\n  schedule 98, 0,
+    -1\nResetDone:\n  ; Optional request ID. Acknowledge at k-rate, after
+    turnoff3 has cleared pending notes.\n  chnset k(p4), \"presetResetDone\"\n  turnoff\nendin\n</CsInstruments>\n<CsScore>\ni
+    1  0 z\ni 10 0 z\ni 99 0 z\n</CsScore>\n</CsoundSynthesizer>\n"
   _csoundFileName: EnergyCharge.csd
   _csoundAsset: {fileID: 102900000, guid: bb1a597894584729a95a657a5b7b5518, type: 3}
   _channels:
   - type: form
-    channel: ''
-    text: ''
+    channel: 
+    text: 
     caption: Energy Charge
     min: 0
     max: 0
@@ -276,18 +1000,18 @@ MonoBehaviour:
     increment: 0
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 0
     y: 0
     width: 480
-    height: 912
+    height: 1456
   - type: hslider
     channel: outputLevel
     text: Output level
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 0.72
@@ -295,18 +1019,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 12
+    y: 17
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: chargeLevel
     text: Oscillator 1 level
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 0.56
@@ -314,18 +1038,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 44
+    y: 49
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: chargePitch
     text: Coil fundamental (Hz)
-    caption: ''
+    caption: 
     min: 35
     max: 180
     value: 62
@@ -333,18 +1057,18 @@ MonoBehaviour:
     increment: 1
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 76
+    y: 81
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: chargeRise
     text: Coil pitch rise (octaves)
-    caption: ''
+    caption: 
     min: 0
     max: 3.5
     value: 2.2
@@ -352,18 +1076,18 @@ MonoBehaviour:
     increment: 0.05
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 108
+    y: 113
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: chargeCurvePower
     text: Charge curve power
-    caption: ''
+    caption: 
     min: -2
     max: 4
     value: 1
@@ -371,18 +1095,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 140
+    y: 145
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: chargeDrive
     text: Filter sweep
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 0.54
@@ -390,18 +1114,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 172
+    y: 177
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: coilResonance
     text: Coil resonance
-    caption: ''
+    caption: 
     min: 0
     max: 0.9
     value: 0.7
@@ -409,18 +1133,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 204
+    y: 209
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: coilPulseWidth
     text: Coil pulse width (%)
-    caption: ''
+    caption: 
     min: 10
     max: 50
     value: 28
@@ -428,18 +1152,18 @@ MonoBehaviour:
     increment: 1
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 236
+    y: 241
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: coil2Level
     text: Oscillator 2 level
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 0.28
@@ -447,18 +1171,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 268
+    y: 273
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: coil2Detune
     text: Oscillator 2 detune (Hz)
-    caption: ''
+    caption: 
     min: -20
     max: 20
     value: 3.5
@@ -466,18 +1190,18 @@ MonoBehaviour:
     increment: 0.1
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 300
+    y: 305
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: coilJitter
     text: Coil jitter (cents)
-    caption: ''
+    caption: 
     min: 0
     max: 100
     value: 30
@@ -485,18 +1209,18 @@ MonoBehaviour:
     increment: 1
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 332
+    y: 337
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: coilJitterRate
     text: Jitter rate (Hz)
-    caption: ''
+    caption: 
     min: 0.1
     max: 12
     value: 3.5
@@ -504,18 +1228,18 @@ MonoBehaviour:
     increment: 0.1
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 364
+    y: 369
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: fullPitchDepth
     text: Full charge pitch depth (cents)
-    caption: ''
+    caption: 
     min: 0
     max: 50
     value: 0
@@ -523,18 +1247,18 @@ MonoBehaviour:
     increment: 0.1
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 396
+    y: 401
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: fullPitchRate
     text: Full charge pitch rate (Hz)
-    caption: ''
+    caption: 
     min: 0.2
     max: 8
     value: 0.7
@@ -542,18 +1266,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 428
+    y: 433
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: holdRipple
     text: Stored charge ripple
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 0.36
@@ -561,18 +1285,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 460
+    y: 465
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: humLevel
     text: Mains hum level
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 0.45
@@ -580,18 +1304,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 492
+    y: 497
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: humPitch
     text: Mains frequency (Hz)
-    caption: ''
+    caption: 
     min: 50
     max: 60
     value: 50
@@ -599,18 +1323,18 @@ MonoBehaviour:
     increment: 10
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 524
+    y: 529
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: sparkLevel
     text: Spark level
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 0.41
@@ -618,18 +1342,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 556
+    y: 561
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: sparkRate
     text: Spark rate (Hz)
-    caption: ''
+    caption: 
     min: 0
     max: 80
     value: 31
@@ -637,18 +1361,18 @@ MonoBehaviour:
     increment: 1
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 588
+    y: 593
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: sparkTone
     text: Spark tone
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 0.45
@@ -656,28 +1380,28 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 620
+    y: 625
     width: 456
-    height: 30
+    height: 20
   - type: combobox
     channel: sparkTrigger
-    text: ''
+    text: 
     caption: Spark trigger
-    min: 1
-    max: 2
+    min: 0
+    max: 1
     value: 1
     skew: 1
-    increment: 0.001
+    increment: 1
     options:
     - Random (dust)
     - Mains synced
-    zeroBasedOptions: 0
-    channelY: ''
+    zeroBasedOptions: 1
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
@@ -688,7 +1412,7 @@ MonoBehaviour:
   - type: hslider
     channel: dischargeLevel
     text: Discharge level
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 0.7
@@ -696,37 +1420,37 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 684
+    y: 689
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: dischargeMs
     text: Discharge length (ms)
-    caption: ''
+    caption: 
     min: 80
-    max: 1000
+    max: 1200
     value: 540
     skew: 1
     increment: 5
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 716
+    y: 721
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: dischargePitch
     text: Discharge pitch offset (semitones)
-    caption: ''
+    caption: 
     min: -24
     max: 24
     value: 0
@@ -734,18 +1458,18 @@ MonoBehaviour:
     increment: 1
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 748
+    y: 753
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: dischargeSnap
     text: Discharge snap
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 0.58
@@ -753,18 +1477,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 780
+    y: 785
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: coilWave
     text: Coil waveform (triangle to pulse)
-    caption: ''
+    caption: 
     min: 0
     max: 1
     value: 0
@@ -772,18 +1496,18 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 812
+    y: 817
     width: 456
-    height: 30
+    height: 20
   - type: hslider
     channel: coilSaturation
     text: Coil saturation
-    caption: ''
+    caption: 
     min: 0
     max: 4
     value: 0.65
@@ -791,15 +1515,355 @@ MonoBehaviour:
     increment: 0.01
     options: []
     zeroBasedOptions: 0
-    channelY: ''
+    channelY: 
     minY: 0
     maxY: 0
     value2: 0
     x: 12
-    y: 844
+    y: 849
+    width: 456
+    height: 20
+  - type: hslider
+    channel: fmDepth
+    text: FM plasma/metallic depth
+    caption: 
+    min: 0
+    max: 1
+    value: 0
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 881
+    width: 456
+    height: 20
+  - type: hslider
+    channel: fmRatio
+    text: FM modulator ratio
+    caption: 
+    min: 0.5
+    max: 6
+    value: 2
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 913
+    width: 456
+    height: 20
+  - type: hslider
+    channel: coil2Semi
+    text: Oscillator 2 interval (semitones)
+    caption: 
+    min: -24
+    max: 24
+    value: 0
+    skew: 1
+    increment: 1
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 945
+    width: 456
+    height: 20
+  - type: hslider
+    channel: subLevel
+    text: Sub-octave weight
+    caption: 
+    min: 0
+    max: 1
+    value: 0
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 977
+    width: 456
+    height: 20
+  - type: hslider
+    channel: stereoWidth
+    text: Stereo width
+    caption: 
+    min: 0
+    max: 1
+    value: 0.35
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 1009
+    width: 456
+    height: 20
+  - type: hslider
+    channel: airLevel
+    text: Plasma / turbine air level
+    caption: 
+    min: 0
+    max: 1
+    value: 0
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 1041
+    width: 456
+    height: 20
+  - type: hslider
+    channel: airTone
+    text: Air character (turbine to ionized)
+    caption: 
+    min: 0
+    max: 1
+    value: 0.5
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 1073
+    width: 456
+    height: 20
+  - type: hslider
+    channel: pulseDepth
+    text: Pulse / rotor depth
+    caption: 
+    min: 0
+    max: 1
+    value: 0
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 1105
+    width: 456
+    height: 20
+  - type: hslider
+    channel: pulseRate
+    text: Pulse base rate (Hz)
+    caption: 
+    min: 0.8
+    max: 16
+    value: 4.5
+    skew: 1
+    increment: 0.1
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 1137
+    width: 456
+    height: 20
+  - type: hslider
+    channel: pulseShape
+    text: Pulse shape (throb to chopper)
+    caption: 
+    min: 0
+    max: 1
+    value: 0.35
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 1169
+    width: 456
+    height: 20
+  - type: hslider
+    channel: shimmerLevel
+    text: Crystal / arcane shimmer
+    caption: 
+    min: 0
+    max: 1
+    value: 0
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 1201
+    width: 456
+    height: 20
+  - type: hslider
+    channel: shimmerTone
+    text: Shimmer tone (harmonic to alien)
+    caption: 
+    min: 0
+    max: 1
+    value: 0.25
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 1233
+    width: 456
+    height: 20
+  - type: hslider
+    channel: lockCueLevel
+    text: Full-charge lock cue level
+    caption: 
+    min: 0
+    max: 1
+    value: 0
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 1265
+    width: 456
+    height: 20
+  - type: combobox
+    channel: lockCueStyle
+    text: 
+    caption: Lock cue style
+    min: 0
+    max: 2
+    value: 0
+    skew: 1
+    increment: 1
+    options:
+    - Relay Clack
+    - Crystal Ping
+    - Target Lock
+    zeroBasedOptions: 1
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 1292
     width: 456
     height: 30
-  _availableAudioChannels: []
+  - type: hslider
+    channel: dischargeBoom
+    text: Discharge sub-boom
+    caption: 
+    min: 0
+    max: 1
+    value: 0
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 1329
+    width: 456
+    height: 20
+  - type: hslider
+    channel: dischargeCrack
+    text: Discharge plasma crack
+    caption: 
+    min: 0
+    max: 1
+    value: 0
+    skew: 1
+    increment: 0.01
+    options: []
+    zeroBasedOptions: 0
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 1361
+    width: 456
+    height: 20
+  - type: combobox
+    channel: dischargeStyle
+    text: 
+    caption: Discharge style
+    min: 0
+    max: 5
+    value: 0
+    skew: 1
+    increment: 1
+    options:
+    - Coil Plunge
+    - Railgun Whip
+    - Turbine Vent
+    - Crystal Nova
+    - Void Implosion
+    - Laser Burst
+    zeroBasedOptions: 1
+    channelY: 
+    minY: 0
+    maxY: 0
+    value2: 0
+    x: 12
+    y: 1388
+    width: 456
+    height: 30
+  _availableAudioChannels:
+  - charge_1
+  - charge_2
+  - charge_3
+  - charge_4
+  - charge_5
+  - charge_6
+  - charge_7
+  - charge_8
   _unsupportedWidgets: []
   _nchnls: 2
   _audioChannelsToAdd: []
@@ -816,12 +1880,507 @@ MonoBehaviour:
   _drawPresetsImport: 0
   _showRuntimeEnvironmentPath: 0
   _currentPreset: {fileID: 0}
-  _currentPresetName:
+  _currentPresetName: 
   _currentPresetSaveFolder:
   _currentPresetLoadFolder:
   _audioRoutingBufferSize: 512
   _audioPath: 0
   _generatorStartupDelay: 0
+  _includedFiles:
+  - includePath: ../Shared/UDOs/EnergyCharge.udo
+    projectRelativePath: ../Shared/UDOs/EnergyCharge.udo
+    content: "; SPDX-License-Identifier: MIT\n;
+      =============================================================================\n; EnergyCharge.udo \u2014
+      Modular Expressive Energy Charge & Discharge DSP (Csound 7)\n;
+      =============================================================================\n; Zero-global-bus
+      reusable Csound 7 UDO library for sci-fi, arcane, electric,\n; mechanical, and plasma energy build-up,
+      sustained hold, full-charge lock cues,\n; sparks, and multi-layer discharges.\n;\n;
+      Architecture:\n;   1. `EnergyCoilVoice`      : Single anti-aliased tri/pulse `vco2` + FM/PM
+      plasma\n;                               carrier with smoothstep-locked jitter & PWM drift.\n;   2.
+      `EnergyCoilCore`       : Dual-voice stereo coil + harmonic interval +
+      sub-octave\n;                               + stereo `moogladder` sweep + harmonic saturation.\n;   3.
+      `EnergyHumLayer`       : 50/60 Hz mains hum + 2nd-harmonic transformer buzz.\n;   4.
+      `EnergyPlasmaAir`      : Stereo rising ionized-air / turbine / void aspiration.\n;   5.
+      `EnergyPulseRotor`     : Charge-accelerating rhythmic pulse / stereo rotor LFO.\n;   6.
+      `EnergyShimmerLayer`   : High-band crystalline / arcane harmonic micro-pings.\n;   7.
+      `EnergySparkVoice`     : Stereo `wguide1` + contracting dual-`vcomb` electric arc.\n;   8.
+      `EnergyLockCue`        : Full-charge lock feedback (Relay / Crystal / Target Lock).\n;   9.
+      `EnergyDischargeVoice` : Multi-layer discharge (Sub-Boom + Crack + Stereo Sweep).\n;  10.
+      `EnergyMasterReturn`   : Auto-gating master sum + soft saturation ceiling.\n;
+      =============================================================================\n#ifndef
+      CSU_ENERGY_CHARGE_UDO\n#define CSU_ENERGY_CHARGE_UDO ##\n\n#include \"Core/SoftLimit.udo\"\n; Preload
+      nested dependencies for the Csound CLI relative path resolver.\n#include \"Core/Spatial.udo\"\n#include
+      \"Elements/Air.udo\"\n\n;
+      -----------------------------------------------------------------------------\n; 1. EnergyCoilVoice\n;
+      Anti-aliased triangle-to-pulse `vco2` oscillator blended with optional FM/PM\n; plasma/metallic
+      modulation. Smoothstep `kLock` fades out random jitter & PWM\n; drift as the coil locks into full
+      charge.\n; -----------------------------------------------------------------------------\nopcode
+      EnergyCoilVoice(kFreq:k, kRate:k, kCents:k, kPwBase:k, kLock:k, kSharedCents:k, kWave:k, kFmDepth:k,
+      kFmRatio:k, kCharge:k, iVoice:i):(a, k)\n  kJitter  rspline -1, 1, (0.20 + 0.10 * iVoice) * max(kRate,
+      0.05), (2.0 + 0.30 * iVoice) * max(kRate, 0.05)\n  iWidth   = 0.16 - 0.03 * iVoice\n  kWidth   rspline
+      -iWidth, iWidth, 0.35 + 0.10 * iVoice, 2.4 + 0.40 * iVoice\n  kPw      = limit(kPwBase + kWidth * kLock,
+      0.05, 0.65)\n  kFreqMod = limit(kFreq * cent(kCents * kJitter * kLock + kSharedCents), 15, sr *
+      0.38)\n\n  aTri     vco2 1, kFreqMod, 4, kPw\n  aPul     vco2 1, kFreqMod, 2, kPw\n  ; Compensate pulse
+      loudness (+5.5 dB over triangle) before crossfading so wave morph focuses on timbre.\n  aWave    interp
+      kWave\n  aBase    = aTri + (aPul * 0.53 - aTri) * aWave\n\n  ; Optional FM/PM plasma/bell/metallic
+      layer: blooms nonlinearly with charge (kCharge^1.45)\n  ; so early charge starts pure and grows
+      fierce/crystalline near full charge.\n  kFmEff   = limit(kFmDepth, 0, 1) * (kCharge ^
+      1.35)\n  aOut     = aBase\n  if kFmEff > 0.002 then\n    kModF  = limit(kFreqMod * limit(kFmRatio, 0.25,
+      8.0), 15, sr * 0.38)\n    kIdx   = kFmEff * (1.2 + 5.2 * kCharge) * (1.0 + 0.06 *
+      iVoice)\n    aMod   poscil kIdx * kModF, kModF\n    aFm    poscil 0.82, limit(kFreqMod + aMod, 15, sr *
+      0.42)\n    ; Crossfade smoothly into FM richness without losing fundamental body.\n    aFmW   interp
+      limit(kFmEff * 0.85, 0, 0.85)\n    aOut   = aBase * (1 - aFmW * 0.45) + aFm *
+      aFmW\n  endif\n\n  xout(aOut, kFreqMod)\nendop\n\n;
+      -----------------------------------------------------------------------------\n; 2. EnergyCoilCore\n;
+      Stereo dual-oscillator charge core with:\n;   - Harmonic interval (`kCoil2Semi`, -24..+24 st) + linear
+      beat detune (`kCoil2Detune` Hz)\n;   - Clean sub-octave weight (`kSubLevel`) for heavy
+      reactors/cannons/voids\n;   - FM plasma/metallic/crystal texture (`kFmDepth`, `kFmRatio`)\n;   -
+      Charge-expanding stereo width (`kStereoWidth`, decorrelated L/R pan & filter spread)\n; Returns
+      `(aCoilL, aCoilR, kHeldPitch, kLock, kPitch)`.\n;
+      -----------------------------------------------------------------------------\nopcode
+      EnergyCoilCore(kCharge:k, kCharging:k, kLevel:k, kBase:k, kRise:k, kCurvePower:k,
+      \\\n                      kDrive:k, kResonance:k, kWave:k, kSaturation:k, kPulseWidth:k,
+      \\\n                      kSecondLevel:k, kDetuneHz:k, kCoil2Semi:k, kSubLevel:k,
+      \\\n                      kFmDepth:k, kFmRatio:k, kStereoWidth:k, \\\n                      kJitter:k,
+      kJitterRate:k, kFullPitchDepth:k, kFullPitchRate:k, \\\n                      kRipple:k, kArcKick:k):(a,
+      a, k, k, k)\n  ; Smoothstep lock window (93%..98.5%): stabilizes jitter & ripple right at full
+      charge.\n  kLockPos  = limit((kCharge - 0.93) / 0.055, 0, 1)\n  kLock     = 1 - kLockPos * kLockPos * (3
+      - 2 * kLockPos)\n  kExponent = (kCurvePower >= 0.5 ? kCurvePower : 0.5 / (2 - 2 *
+      kCurvePower))\n  kContour  = kCharge ^ kExponent\n  kPitch    = kBase * (2 ^ (kRise * kContour))\n\n  ;
+      Full-charge shared vibrato fades in as random jitter locks down.\n  kFullLfo  lfo 1, max(kFullPitchRate,
+      0.05), 0\n  kFullOff  = kFullLfo * kFullPitchDepth * (1 - kLock)\n  kPwBase   = 0.5 + (kPulseWidth -
+      0.5) * (0.3 + 0.7 * kLock)\n\n  kPitch2In = max(15, kPitch * semitone(limit(kCoil2Semi, -24, 24)) +
+      kDetuneHz)\n  aFirst, kPitch1 EnergyCoilVoice kPitch,    kJitterRate, kJitter, kPwBase, kLock, kFullOff,
+      kWave, kFmDepth, kFmRatio, kCharge, 0\n  aSecond, kPitch2 EnergyCoilVoice kPitch2In, kJitterRate,
+      kJitter, kPwBase, kLock, kFullOff, kWave, kFmDepth, kFmRatio, kCharge, 1\n\n  ; Optional clean
+      sub-octave body (stays centered for solid low-end weight).\n  aSub     poscil 0.65, limit(kPitch * 0.5,
+      18, sr * 0.25)\n  aSubLvl  interp limit(kSubLevel, 0, 1)\n  aLevel1  interp kLevel\n  aLevel2  interp
+      kSecondLevel\n\n  ; The stereo spread grows with charge.\n  kWid     = limit(kStereoWidth, 0, 1) * (0.28
+      + 0.72 * kCharge)\n  aW       interp kWid\n  aMixL    = aFirst * aLevel1 * (1.0 + 0.28 * aW) + aSecond *
+      aLevel2 * (1.0 - 0.42 * aW) + aSub * aSubLvl\n  aMixR    = aFirst * aLevel1 * (1.0 - 0.28 * aW) +
+      aSecond * aLevel2 * (1.0 + 0.42 * aW) + aSub * aSubLvl\n\n  ; Stereo moogladder sweep with subtle L/R
+      cutoff offset for spacious depth.\n  kCutBase = 220 + (1200 + 11100 * kDrive) * kCharge + 2200 *
+      kArcKick\n  kCutL    = limit(kCutBase * (1.0 - 0.07 * kWid), 100, sr * 0.40)\n  kCutR    =
+      limit(kCutBase * (1.0 + 0.07 * kWid), 100, sr * 0.40)\n  kRes     = min(0.90, 0.14 + kResonance * (0.45
+      + 0.55 * kCharge))\n\n  aCoilL   moogladder aMixL, kCutL, kRes\n  aCoilR   moogladder aMixR, kCutR,
+      kRes\n  kSatDrv  = 1 + kSaturation * (kCharge ^ 3)\n  aCoilL   = tanh(aCoilL * kSatDrv)\n  aCoilR   =
+      tanh(aCoilR * kSatDrv)\n\n  kRipShp  rspline -1, 1, 2, 8\n  kGainK   = 0.72 * (kCharge ^ 0.68) * (1 +
+      0.35 * kRipple * kRipShp * (1 - 0.7 * kCharging) * kLock)\n  aGain    interp kGainK\n\n  xout(aCoilL *
+      aGain, aCoilR * aGain, kPitch1, kLock, kPitch)\nendop\n\n;
+      -----------------------------------------------------------------------------\n; 3. EnergyHumLayer\n;
+      50/60 Hz mains hum + 2nd-harmonic transformer buzz that thickens\n; under load as charge rises.\n;
+      -----------------------------------------------------------------------------\nopcode
+      EnergyHumLayer(kCharge:k, kHumLevel:k, kMains:k):a\n  kHumPw   rspline 0.06, 0.17, 0.3,
+      1.2\n  kHumPw   = limit(kHumPw, 0.02, 0.45)\n  aHum1    vco2 1, kMains, 2, kHumPw\n  aHum2    poscil
+      0.32 * (kCharge ^ 1.2), kMains * 2\n  aHum     butterlp aHum1 + aHum2, min(1100 + 2800 * kCharge, sr *
+      0.40)\n  aHumGain interp 0.20 * kHumLevel * (kCharge ^ 0.68)\n  xout(aHum * aHumGain)\nendop\n\n;
+      -----------------------------------------------------------------------------\n; 4. EnergyPlasmaAir\n;
+      Stereo ionized-air / turbine / void-aspiration layer.\n; Sweeps twin resonant stereo bands upwards with
+      `kCharge`, morphing via `kAirTone`:\n;   0.0..0.35 : Deep turbine / gravitational intake / reactor air
+      rush\n;   0.35..0.7 : Ionized plasma hiss / repulsor jet wash\n;   0.7..1.0  : High-voltage corona /
+      laser beam whistle / arcane wind\n;
+      -----------------------------------------------------------------------------\nopcode
+      EnergyPlasmaAir(kCharge:k, kCharging:k, kAirLevel:k, kAirTone:k, kStereoWidth:k):(a, a)\n  aOutL =
+      0\n  aOutR = 0\n  if kAirLevel > 0.001 && kCharge > 0.0005 then\n    aN1      noise 1,
+      0\n    aN2      noise 1, 0\n    kTone    = limit(kAirTone, 0, 1)\n    kSwirlL  rspline 0.86, 1.16, 1.4,
+      5.2\n    kSwirlR  rspline 0.86, 1.16, 1.6, 5.8\n    ; Band 1: main rising air/turbine body (260 Hz ->
+      4200 Hz).\n    kFc1     = limit((260 + 1800 * kTone) * (1.0 + (1.8 + 2.4 * kTone) * (kCharge ^ 1.25)),
+      180, sr * 0.38)\n    kBw1     = limit(kFc1 * (0.65 - 0.35 * kTone), 90, 2600)\n    aAir1L   butterbp
+      aN1, limit(kFc1 * kSwirlL, 140, sr * 0.39), kBw1\n    aAir1R   butterbp aN2, limit(kFc1 * kSwirlR, 140,
+      sr * 0.39), kBw1\n\n    ; Band 2: upper ionized corona / jet-whine harmonic tracking steeper with
+      charge.\n    kFc2     = limit(kFc1 * (1.95 + 0.90 * kTone), 480, sr * 0.40)\n    kBw2     = limit(kFc2 *
+      (0.42 - 0.22 * kTone), 110, 2200)\n    aAir2L   butterbp aN1, limit(kFc2 * kSwirlR, 300, sr * 0.41),
+      kBw2\n    aAir2R   butterbp aN2, limit(kFc2 * kSwirlL, 300, sr * 0.41), kBw2\n\n    ; Bring the intake
+      forward while charging.\n    kEnv     = limit(kAirLevel, 0, 1) * (kCharge ^ 0.95) * (0.78 + 0.34 *
+      kCharging) * 0.42\n    aEnv     interp kEnv\n    kMid     = 1.0 - 0.65 * limit(kStereoWidth, 0,
+      1)\n    aRawL    = (aAir1L * 0.85 + aAir2L * (0.35 + 0.55 * kTone)) * aEnv\n    aRawR    = (aAir1R *
+      0.85 + aAir2R * (0.35 + 0.55 * kTone)) * aEnv\n    aMono    = (aRawL + aRawR) * 0.5\n    aOutL    =
+      aRawL * (1 - kMid) + aMono * kMid\n    aOutR    = aRawR * (1 - kMid) + aMono *
+      kMid\n  endif\n  xout(aOutL, aOutR)\nendop\n\n;
+      -----------------------------------------------------------------------------\n; 5. EnergyPulseRotor\n;
+      Charge-accelerating rhythmic pulse / turbine rotor / stutter modulator.\n; Rate accelerates smoothly
+      with charge (`0.38x -> 2.35x` of `kPulseRate`),\n; and `kPulseShape` morphs from smooth breathing throb
+      (0) to sharp chopper/lock\n; gate (1) with optional stereo phase rotation (`kStereoWidth`).\n; Returns
+      `(aModL, aModR)` gain multipliers in `(0.08 .. 1.15)`.\n;
+      -----------------------------------------------------------------------------\nopcode
+      EnergyPulseRotor(kCharge:k, kPulseDepth:k, kPulseRate:k, kPulseShape:k, kStereoWidth:k):(a, a)\n  aModL
+      = 1\n  aModR = 1\n  kDep  = limit(kPulseDepth, 0, 1)\n  if kDep > 0.001 then\n    kRateEff =
+      limit(kPulseRate * (0.38 + 1.97 * (kCharge ^ 1.30)), 0.4, 38.0)\n    kPhL     phasor kRateEff\n    ; A
+      quarter-cycle offset moves the pulse between the speakers.\n    kPhR     = frac(kPhL + 0.22 *
+      limit(kStereoWidth, 0, 1))\n    kSinL    = 0.5 + 0.5 * sin(kPhL * 6.2831853)\n    kSinR    = 0.5 + 0.5 *
+      sin(kPhR * 6.2831853)\n    ; Morph smooth sine pulse (0) -> sharp energetic chopper/stutter
+      (1).\n    kExp     = 1.0 + 4.5 * limit(kPulseShape, 0, 1)\n    kWaveL   = kSinL ^ kExp\n    kWaveR   =
+      kSinR ^ kExp\n    ; Keep minimum floor so modulation feels rhythmic without dead silence
+      clicks.\n    kGainL   = (1 - kDep * 0.88) + kDep * 1.06 * kWaveL\n    kGainR   = (1 - kDep * 0.88) +
+      kDep * 1.06 * kWaveR\n    aModL    interp kGainL\n    aModR    interp kGainR\n  endif\n  xout(aModL,
+      aModR)\nendop\n\n; -----------------------------------------------------------------------------\n; 6.
+      EnergyShimmerLayer\n; High-band crystalline / arcane harmonic micro-pings tracking the coil's pitch.\n;
+      `kShimmerTone` morphs from pure celestial harmonic ratios (0: 2x, 3x, 4x, 6x)\n; to shimmering
+      alien/crystal inharmonic partials (1: 2.32x, 3.76x, 5.41x, 7.18x).\n;
+      -----------------------------------------------------------------------------\nopcode
+      EnergyShimmerLayer(kCharge:k, kPitch:k, kShimmerLevel:k, kShimmerTone:k):(a, a)\n  aOutL = 0\n  aOutR =
+      0\n  kLvl  = limit(kShimmerLevel, 0, 1)\n  if kLvl > 0.001 && kCharge >= 0.12 then\n    kActive =
+      limit((kCharge - 0.12) / 0.88, 0, 1)\n    kDen    = 6.0 + 34.0 * (kActive ^ 1.35)\n    aImpL   dust
+      0.75, kDen\n    aImpR   dust 0.75, kDen * 1.07\n\n    kInh    = limit(kShimmerTone, 0, 1)\n    kR1     =
+      2.00 + 0.32 * kInh\n    kR2     = 3.00 + 0.76 * kInh\n    kR3     = 4.00 + 1.41 * kInh\n    kR4     =
+      6.00 + 1.18 * kInh\n\n    ; Clamp partials comfortably inside crystalline register (900 Hz ..
+      0.38*sr).\n    kBase   = limit(kPitch * 2.0, 420, 2200)\n    kF1     = limit(kBase * kR1, 850,  sr *
+      0.36)\n    kF2     = limit(kBase * kR2, 1250, sr * 0.37)\n    kF3     = limit(kBase * kR3, 1750, sr *
+      0.38)\n    kF4     = limit(kBase * kR4, 2400, sr * 0.39)\n\n    kQ      = 28.0 + 26.0 *
+      kActive\n    aL      = mode(aImpL, kF1, kQ) * 0.55 + mode(aImpL, kF3, kQ * 1.15) * 0.45\n    aR      =
+      mode(aImpR, kF2, kQ) * 0.55 + mode(aImpR, kF4, kQ * 1.15) * 0.45\n    aGain   interp kLvl * (kActive ^
+      1.20) * 0.30\n    aOutL   = aL * aGain\n    aOutR   = aR * aGain\n  endif\n  xout(aOutL,
+      aOutR)\nendop\n\n; -----------------------------------------------------------------------------\n; 7.
+      EnergySparkVoice\n; Single stereo electric arc: high-passed impulse -> `wguide1` -> contracting\n; dual
+      `vcomb` resonances with random stereo pan.\n;
+      -----------------------------------------------------------------------------\nopcode
+      EnergySparkVoice(iCharge:i, iGainIn:i, iToneIn:i, iDur:i):(a, a)\n  iChg        = limit(iCharge, 0,
+      1)\n  iGain       = iGainIn * random:i(0.42, 1.0)\n  iTone       = limit(iToneIn, 0,
+      1)\n  aClick      mpulse iGain, 0\n  aClick      butterhp aClick, 600\n  aClick      wguide1 aClick,
+      cpsoct(random:i(9.5, 13.2)), sr / 4, 0.55\n\n  iDelayScale = (1.45 - 0.95 * iTone) * (1 - 0.22 *
+      iChg)\n  iDelay1     = max(1 / sr, random:i(0.00018, 0.0042) * iDelayScale)\n  iDelay2     = max(1 / sr,
+      random:i(0.00018, 0.0042) * iDelayScale)\n  iDelayEnd   = 0.85 - 0.26 * iTone - 0.12 *
+      iChg\n  kDelayRatio linseg 1, iDur, iDelayEnd\n\n  aComb1      vcomb aClick, 0.013, max(1 / sr, iDelay1
+      * kDelayRatio), 0.0061\n  aComb2      vcomb aClick, 0.007, max(1 / sr, iDelay2 * kDelayRatio),
+      0.0061\n  aArc        butterhp (aComb1 + aComb2) * 0.42, 300\n  aEnv        linseg 1, iDur, 0\n  aL,
+      aR      pan2 aArc * aEnv, random:i(0.12, 0.88)\n  xout(aL, aR)\nendop\n\n;
+      -----------------------------------------------------------------------------\n; 8. EnergyLockCue\n;
+      Tactile full-charge confirmation cue triggered once as charge locks at ~99%:\n;   iStyle == 0 :
+      Mechanical/Capacitor Relay Clack (crisp switch + coil snap)\n;   iStyle == 1 : Crystalline Harmonic Lock
+      Ping (pure fifth/octave chime)\n;   iStyle == 2 : Sci-Fi Target Lock Double-Chirp (fast rising harmonic
+      lock-on)\n; Returns `(aL, aR, iDur)`.\n;
+      -----------------------------------------------------------------------------\nopcode
+      EnergyLockCue(iPitch:i, iLevel:i, iStyle:i):(a, a, i)\n  iLvl  = limit(iLevel, 0, 1)\n  iSt   =
+      limit(round(iStyle), 0, 2)\n  iF0   = limit(iPitch * 2.0, 420, 2400)\n  aOutL = 0\n  aOutR =
+      0\n  iDur  = 0.14\n\n  if iSt == 0 then\n    ; Mechanical relay/capacitor lock clack: crisp dual-click +
+      metallic housing ping.\n    iDur  = 0.14\n    aN    noise 1, 0\n    aE1   expseg 1, 0.0008, 0.35, 0.004,
+      0.001\n    aE2   delay aE1 * 0.72, 0.014\n    aClk  butterbp aN * (aE1 + aE2), 2600, 1800\n    aPing
+      mode mpulse(1.4, 0), limit(iF0 * 1.5, 900, 3600), 18\n    aSig  = (aClk * 1.15 + aPing * 0.45) * iLvl *
+      0.55\n    aOutL = aSig\n    aOutR = aSig * 0.94\n  elseif iSt == 1 then\n    ; Crystalline fifth+octave
+      lock chime (radiant arcane / plasma-ready confirmation).\n    iDur  = 0.52\n    aE1   expseg 0.001,
+      0.003, 1.0, 0.12, 0.28, 0.38, 0.0005\n    aE2   delay aE1 * 0.75, 0.032\n    aC1   poscil aE1 * 0.42,
+      limit(iF0 * 2.0, 900, 4200)\n    aC2   poscil aE2 * 0.38, limit(iF0 * 3.0, 1350, 6200)\n    aC3   poscil
+      aE2 * 0.24, limit(iF0 * 4.0, 1800, 8200)\n    aOutL = (aC1 + aC2 * 0.75 + aC3 * 0.55) * iLvl *
+      0.52\n    aOutR = (aC1 * 0.85 + aC2 + aC3 * 0.80) * iLvl * 0.52\n  else\n    ; Two short rising tones
+      signal full charge.\n    iDur  = 0.24\n    aE1   linseg 0, 0.003, 1, 0.042, 0.8, 0.015,
+      0\n    aE2   linseg 0, 0.068, 0, 0.003, 1, 0.095, 0.4, 0.065, 0\n    aB1   poscil aE1 * 0.45, limit(iF0
+      * 2.0, 1000, 3400)\n    aB2   poscil aE2 * 0.50, limit(iF0 * 2.667, 1330, 4500)\n    aOutL = (aB1 + aB2)
+      * iLvl * 0.48\n    aOutR = aOutL * 0.96\n  endif\n  xout(aOutL, aOutR, iDur)\nendop\n\n;
+      -----------------------------------------------------------------------------\n; 9.
+      EnergyDischargeVoice\n; Multi-archetype coherent discharge starting from the exact latched coil
+      pitch:\n;   iStyle == 0 : Coil Plunge     (classic downward coil sweep + optional snap/boom)\n;   iStyle
+      == 1 : Railgun Whip    (supersonic ballistic pitch-whip + plasma crack + FM bite)\n;   iStyle == 2 :
+      Turbine Vent    (decelerating rotor spool-down + pressurized AirDeparture vent)\n;   iStyle == 3 :
+      Crystal Nova    (radiant harmonic bloom + stereo crystalline bell shower)\n;   iStyle == 4 : Void
+      Implosion  (75 ms reverse gravity suction -> cavernous sub detonation)\n;   iStyle == 5 : Laser
+      Burst     (tight chirped triple sci-fi pulse burst, crisp & surgical)\n; Also responds to `iAirTone`,
+      `iCoil2Semi`, `iShimmer`, `iShimmerTone`, `iPulseRate`\n; so every discharge sounds unmistakably born
+      from its charge timbre.\n; Returns `(aL, aR, iDur, kEnv)` so caller can also drive spark bursts
+      cleanly.\n; -----------------------------------------------------------------------------\nopcode
+      EnergyDischargeVoice(iCharge:i, iStartPitch:i, iLevel:i, iMs:i, iPitchOffSemi:i,
+      \\\n                            iFmDepth:i, iFmRatio:i, iBoom:i, iCrack:i, iAir:i,
+      \\\n                            iStyle:i, iAirTone:i, iCoil2Semi:i, iShimmer:i, iShimmerTone:i,
+      iPulseRate:i):(a, a, i, k)\n  iChg   = limit(iCharge, 0.01, 1)\n  iLvl   = limit(iLevel, 0,
+      1)\n  iSt    = limit(round(iStyle), 0, 5)\n  iDur   = 0.001 * limit(iMs, 80, 1200) * (0.55 + 0.45 *
+      iChg)\n  iF0    = max(24, iStartPitch * semitone(limit(iPitchOffSemi, -24, 24)))\n  iRoot  =
+      sqrt(iChg)\n  iATone = limit(iAirTone, 0, 1)\n  iSemi  = limit(iCoil2Semi, -24, 24)\n  iShm   =
+      limit(iShimmer, 0, 1)\n  iShmT  = limit(iShimmerTone, 0, 1)\n  iPRate = limit(iPulseRate <= 0.1 ? 4.5 :
+      iPulseRate, 0.8, 16)\n\n  aCoreL = 0\n  aCoreR = 0\n  kEnv   expseg 1, iDur * 0.70, 0.012, iDur * 0.30,
+      0.001\n\n  if iSt == 0 then\n    ; --- STYLE 0: COIL PLUNGE (Classic downward electric coil discharge)
+      ---\n    kSweep expseg iF0, iDur * 0.84, max(20, iF0 * 0.12), iDur * 0.16, max(20, iF0 *
+      0.12)\n    kPwL   rspline 0.08, 0.42, 3, 11\n    kPwR   rspline 0.08, 0.42, 3.5, 12\n    aBodyL vco2 1,
+      kSweep, 4, limit(kPwL, 0.03, 0.48)\n    aBodyR vco2 1, kSweep * 1.008, 4, limit(kPwR, 0.03,
+      0.48)\n    if iFmDepth > 0.02 then\n      kModF  = limit(kSweep * limit(iFmRatio, 0.25, 8.0), 20, sr *
+      0.38)\n      aMod   poscil kModF * limit(iFmDepth, 0, 1) * 4.2 * kEnv, kModF\n      aFmR   poscil 0.72,
+      limit(kSweep + aMod, 20, sr * 0.42)\n      aBodyL = aBodyL * 0.65 + aFmR * 0.55\n      aBodyR = aBodyR *
+      0.65 + aFmR * 0.55\n    endif\n    kCut   = min(300 + 6800 * kEnv, sr * 0.40)\n    aBodyL moogladder
+      aBodyL, kCut, 0.45\n    aBodyR moogladder aBodyR, kCut * 1.04, 0.45\n    aAtk   linseg 0, 0.002, 1,
+      max(0.01, iDur - 0.002), 1\n    aDec   interp kEnv\n    aCoreL = aBodyL * aAtk * aDec * 0.62\n    aCoreR
+      = aBodyR * aAtk * aDec * 0.62\n\n  elseif iSt == 1 then\n    ; --- STYLE 1: RAILGUN WHIP (Supersonic
+      ballistic pitch-whip + metallic FM snap) ---\n    ; Fast 24 ms ballistic whip from high overtone down
+      through coil pitch -> metallic plasma recoil.\n    aWhipF expseg limit(iF0 * 9.5, 2200, 7600), 0.024,
+      limit(iF0 * 0.85, 90, 900), max(0.04, iDur - 0.024), max(38, iF0 * 0.16)\n    aWhipE expseg 0.001,
+      0.001, 1.0, 0.028, 0.42, max(0.04, iDur - 0.029), 0.0008\n    aModW  poscil aWhipF * limit(iFmRatio,
+      0.5, 6.0) * (1.8 + 4.5 * limit(iFmDepth, 0, 1)) * aWhipE, limit(aWhipF * limit(iFmRatio, 0.5, 6.0), 40,
+      sr * 0.40)\n    aW1    poscil aWhipE * 0.85, limit(aWhipF + aModW, 30, sr * 0.42)\n    aW2    poscil
+      aWhipE * 0.68, limit(aWhipF * 1.014 - aModW * 0.85, 30, sr * 0.42)\n    ; Tight supersonic shockwave
+      crackle right behind the whip\n    aZapN1 noise 1, 0\n    aZapN2 noise 1, 0\n    aZapE  expseg 1, 0.004,
+      0.55, 0.045, 0.02, max(0.03, iDur - 0.049), 0.0005\n    aZapL  butterbp aZapN1 * aZapE, limit(3200 +
+      2800 * iATone, 1200, 7500), 2200\n    aZapR  butterbp aZapN2 * aZapE, limit(3550 + 2800 * iATone, 1200,
+      7800), 2200\n    iZapWeight = 0.85\n    iArcDrive  = 1.45\n    iArcTrim   = 0.66\n    aCoreL = tanh((aW1
+      + aZapL * iZapWeight) * iArcDrive) * iArcTrim\n    aCoreR = tanh((aW2 + aZapR * iZapWeight) * iArcDrive)
+      * iArcTrim\n\n  elseif iSt == 2 then\n    ; --- STYLE 2: TURBINE VENT (Decelerating rotor spool-down +
+      pressurized vent rush) ---\n    kSpool expseg iF0 * 1.15, iDur * 0.88, max(24, iF0 * 0.18), iDur * 0.12,
+      max(22, iF0 * 0.15)\n    kRotF  expseg iPRate * 2.4, iDur * 0.90, max(1.2, iPRate * 0.35), iDur * 0.10,
+      1.0\n    kRotPh phasor kRotF\n    kRotL  = 0.58 + 0.42 * sin(kRotPh * 6.2831853)\n    kRotR  = 0.58 +
+      0.42 * sin((kRotPh + 0.25) * 6.2831853)\n    aTurbL vco2 0.72, kSpool, 4, 0.30\n    aTurbR vco2 0.72,
+      kSpool * semitone(iSemi * 0.5) * 1.006, 4, 0.34\n    kTCut  = limit(360 + (2200 + 3800 * iATone) * (kEnv
+      ^ 0.75), 140, sr * 0.38)\n    aTurbL butterlp aTurbL, kTCut\n    aTurbR butterlp aTurbR, kTCut *
+      1.06\n    ; Pressurized steam/jet valve burst (frequency-shaped strongly by `iATone`:\n    ; dark
+      hydraulic/reactor pressure dump at 0.15..0.30 -> bright jet exhaust at 0.50..0.90)\n    aVN1   noise 1,
+      0\n    aVN2   noise 1, 0\n    kVCut  expseg limit(480 + 4200 * (iATone ^ 1.35), 340, 6200), iDur * 0.85,
+      limit(160 + 680 * iATone, 140, 1400), iDur * 0.15, 160\n    aVentL butterbp aVN1, kVCut, kVCut * (0.65 +
+      0.25 * iATone)\n    aVentR butterbp aVN2, kVCut * 1.07, kVCut * (0.65 + 0.25 * iATone)\n    aVentL
+      butterlp aVentL, limit(1600 + 8200 * iATone, 1200, sr * 0.40)\n    aVentR butterlp aVentR, limit(1750 +
+      8200 * iATone, 1200, sr * 0.40)\n    aVEnv  expseg 0.001, 0.008, 1.0, iDur * 0.55, 0.34, max(0.04, iDur
+      * 0.44), 0.001\n    aRL    interp kRotL\n    aRR    interp kRotR\n    aCoreL = (aTurbL * 0.55 + aVentL *
+      0.95) * aVEnv * aRL * 0.74\n    aCoreR = (aTurbR * 0.55 + aVentR * 0.95) * aVEnv * aRR *
+      0.74\n\n  elseif iSt == 3 then\n    ; --- STYLE 3: CRYSTAL NOVA (Radiant harmonic bloom + stereo
+      crystalline bell shower) ---\n    ; A rising chord with bell partials.\n    iDur   = max(iDur,
+      0.55)\n    kNEnv  expseg 0.001, 0.006, 1.0, iDur * 0.35, 0.42, max(0.08, iDur * 0.64),
+      0.0008\n    iHarm2 = semitone(iSemi != 0 ? iSemi : 7)\n    iR1    = 2.00 + 0.32 * iShmT\n    iR2    =
+      3.00 + 0.76 * iShmT\n    iR3    = 4.00 + 1.41 * iShmT\n    kChF1  expseg limit(iF0 * 1.0, 120, 1800),
+      0.055, limit(iF0 * 1.5, 180, 2600), max(0.08, iDur - 0.055), limit(iF0 * 1.48, 180,
+      2600)\n    aC1    poscil kNEnv * 0.42, kChF1\n    aC2    poscil kNEnv * 0.36, limit(kChF1 * iHarm2, 160,
+      sr * 0.38)\n    aC3    poscil (kNEnv ^ 1.4) * 0.30, limit(kChF1 * iR1, 400, sr *
+      0.39)\n    aC4    poscil (kNEnv ^ 1.6) * 0.24, limit(kChF1 * iR2, 600, sr * 0.40)\n    ; Dust impulses
+      excite narrow resonances.\n    aSpL   dust 0.9, 55 * (0.25 + 0.75 * kNEnv)\n    aSpR   dust 0.9, 58 *
+      (0.25 + 0.75 * kNEnv)\n    iB1    = limit(iF0 * iR1 * 2.0, 1100, sr * 0.36)\n    iB2    = limit(iF0 *
+      iR2 * 2.0, 1650, sr * 0.38)\n    iB3    = limit(iF0 * iR3 * 1.8, 2300, sr * 0.39)\n    aShL   =
+      (mode(aSpL, iB1, 48) * 0.55 + mode(aSpL, iB3, 55) * 0.45) * (0.35 + 0.65 * iShm)\n    aShR   =
+      (mode(aSpR, iB2, 50) * 0.55 + mode(aSpR, iB3 * 1.07, 55) * 0.45) * (0.35 + 0.65 * iShm)\n    ; Delicate
+      airy high sheen\n    aHN1   noise 1, 0\n    aHN2   noise 1, 0\n    aAirL  butterbp aHN1, limit(4200 +
+      2600 * iATone, 2600, 8200), 1800\n    aAirR  butterbp aHN2, limit(4600 + 2600 * iATone, 2600, 8600),
+      1800\n    aCoreL = (aC1 + aC2 * 0.65 + aC3 + aShL * 0.58 + aAirL * kNEnv * 0.24) * 0.72\n    aCoreR =
+      (aC1 * 0.85 + aC2 + aC4 + aShR * 0.58 + aAirR * kNEnv * 0.24) * 0.72\n\n  elseif iSt == 4 then\n    ;
+      --- STYLE 4: VOID IMPLOSION (75 ms reverse suction -> seismic sub detonation) ---\n    iDur   =
+      max(iDur, 0.78)\n    iSucT  = 0.078\n    iDetT  = max(0.15, iDur - iSucT)\n    ; The reverse swell
+      leaves a short gap before the impact.\n    aSucE  linseg 0.02, iSucT * 0.82, 0.92, iSucT * 0.18, 0.0,
+      iDetT, 0.0\n    kSucF  expseg max(65, iF0 * 2.8), iSucT, 32, iDetT, 28\n    aSucN  noise 1,
+      0\n    aSucB  butterbp aSucN, limit(kSucF * 4.5, 180, 3200), 380\n    aSucS  = (poscil(0.55, kSucF) +
+      aSucB * 0.75) * aSucE\n    ; The low impact and stereo FM ripple enter together.\n    aDetE  linseg 0,
+      iSucT + 0.012, 0, 0.005, 1.0, iDetT * 0.28, 0.48, iDetT * 0.70, 0.001\n    aDetF  expseg 128, iSucT +
+      0.012, 128, 0.055, 42, max(0.08, iDetT - 0.067), 24\n    ; [Design] Drive sets colour before saturation.
+      Trim balances the saturated layer.\n    iBassDrive = 1.85\n    iBassTrim  = 0.82\n    aSubD  =
+      tanh(poscil(aDetE * 1.15, aDetF) * iBassDrive) * iBassTrim\n    aFmM   poscil aDetF * 1.5 * 3.8 * aDetE,
+      aDetF * 1.5\n    aRipL  poscil aDetE * 0.42, limit(aDetF * 2.0 + aFmM, 24, sr * 0.35)\n    aRipR  poscil
+      aDetE * 0.42, limit(aDetF * 2.03 - aFmM * 0.9, 24, sr * 0.35)\n    aRipL  butterlp aRipL,
+      1450\n    aRipR  butterlp aRipR, 1580\n    aCoreL = (aSucS * 0.75 + aSubD + aRipL) * 0.76\n    aCoreR =
+      (aSucS * 0.75 + aSubD + aRipR) * 0.76\n\n  else\n    ; --- STYLE 5: LASER BURST (Surgical tight triple
+      chirped sci-fi pulse burst) ---\n    iStep  = min(0.058, iDur * 0.24)\n    aE1    expseg 0.001, 0.001,
+      1.0, iStep * 0.75, 0.04, iStep * 0.25, 0.0005\n    aE2    delay aE1 * 0.84, iStep *
+      1.05\n    aE3    delay aE1 * 0.62, iStep * 2.15\n    aGate  = aE1 + aE2 + aE3\n    ; Per-pulse crisp
+      downward laser chirp via fast repeating phase\n    kChF1  expseg limit(iF0 * 5.2, 1600, 5800), iStep *
+      0.9, limit(iF0 * 0.95, 220, 950), max(0.04, iDur - iStep * 0.9), 220\n    aChF2  delay a(kChF1), iStep *
+      1.05\n    aChF3  delay a(kChF1), iStep * 2.15\n    aP1    poscil aE1 * 0.75, limit(kChF1, 180, sr *
+      0.40)\n    aP2    poscil aE2 * 0.72, limit(aChF2, 180, sr * 0.40)\n    aP3    poscil aE3 * 0.68,
+      limit(aChF3, 180, sr * 0.40)\n    ; Crisp high-band sizzle gated tightly to the 3
+      bursts\n    aLN1   noise 1, 0\n    aLN2   noise 1, 0\n    aSzL   butterbp aLN1 * aGate, 4800,
+      2400\n    aSzR   butterbp aLN2 * aGate, 5200, 2400\n    aPulse = tanh((aP1 + aP2 + aP3) *
+      1.65)\n    aCoreL = (aPulse * 0.65 + aSzL * 0.55) * 0.78\n    aCoreR = (aPulse * 0.62 + aSzR * 0.55) *
+      0.78\n  endif\n\n  ; The discharge style sets the relative levels of boom, crack and air.\n  ; Sub-Boom:
+      skipped on Void Implosion (already built-in after suction) and reduced on Crystal/Laser.\n  aBoom  =
+      0\n  iBmW   = (iSt == 4 ? 0.0 : (iSt == 3 || iSt == 5 ? 0.35 : 1.0))\n  if iBoom * iBmW > 0.005
+      then\n    aBoomF expseg limit(max(iF0 * 0.45, 110), 85, 175), min(0.070, iDur * 0.32), 36, max(0.04,
+      iDur * 0.68), 28\n    aBoomE expseg 0.001, 0.002, 1.0, min(0.085, iDur * 0.35), 0.28, max(0.04, iDur *
+      0.65), 0.001\n    iBoomDrive = 1.45\n    iBoomTrim  = 0.52\n    aBoom  = tanh(poscil(aBoomE, aBoomF) *
+      iBoomDrive) * iBoomTrim * limit(iBoom, 0, 1) * iBmW\n  endif\n\n  ; A higher air tone brightens the
+      release crack.\n  aCrkL  = 0\n  aCrkR  = 0\n  iCkW   = (iSt == 4 ? 0.0 : (iSt == 3 ? 0.25 : 1.0))\n  if
+      iCrack * iCkW > 0.005 then\n    aN1    noise 1, 0\n    aN2    noise 1, 0\n    aCrkE  expseg 1, 0.0010,
+      0.58, 0.011, 0.025, 0.045, 0.0005\n    iHpC   = limit(700 + 2100 * iATone, 650,
+      3200)\n    aCrkL  butterhp aN1 * aCrkE, iHpC\n    aCrkR  butterhp aN2 * aCrkE, iHpC *
+      1.12\n    aCrkL  butterlp aCrkL, min(5500 + 6500 * iATone, sr * 0.43)\n    aCrkR  butterlp aCrkR,
+      min(5800 + 6500 * iATone, sr * 0.43)\n    aCrkL  = aCrkL * 0.58 * limit(iCrack, 0, 1) *
+      iCkW\n    aCrkR  = aCrkR * 0.58 * limit(iCrack, 0, 1) * iCkW\n  endif\n\n  ; The air tone sets the
+      starting cutoff and pitch drop of the departing air.\n  aWashL = 0\n  aWashR = 0\n  iAirW  = (iSt == 2 ?
+      0.85 : (iSt == 4 ? 0.30 : (iSt == 5 ? 0.22 : 0.45)))\n  if iAir * iAirW > 0.005 then\n    aNa    noise
+      1, 0\n    iCut0  = limit(650 + (4600 * iATone) * (0.55 + 0.45 * iChg), 550, 6600)\n    aWashL, aWashR
+      AirDeparture aNa, iDur, 0.014, iCut0, 0.14 + 0.14 * iATone, 2.0 + 1.8 * iATone, 7.5, iDur * 0.04, iDur *
+      0.65, iAirW * limit(iAir, 0, 1), 0.42, 0.58, iDur * 1.8\n  endif\n\n  iScale = iRoot * iLvl\n  aOutL  =
+      (aCoreL + aBoom + aCrkL + aWashL) * iScale\n  aOutR  = (aCoreR + aBoom + aCrkR + aWashR) *
+      iScale\n  xout(aOutL, aOutR, iDur, kEnv)\nendop\n\n;
+      -----------------------------------------------------------------------------\n; 10.
+      EnergyMasterReturn\n; Auto-gating master sum + unity-gain SoftLimitPair ceiling\n; (no output at all
+      once the charge has been idle for 3.2 s).\n;
+      -----------------------------------------------------------------------------\nopcode
+      EnergyMasterReturn(aDryL:a, aDryR:a, kGain:k):(a, a)\n  kSigPeak maxk abs(aDryL) + abs(aDryR), 1,
+      1\n  kTailSec init 0\n  if kSigPeak > 1e-6 then\n    kTailSec = 3.2\n  elseif kTailSec > 0
+      then\n    kTailSec = max(0, kTailSec - 1 / kr)\n  endif\n\n  if kTailSec <= 0 then\n    aL = 0\n    aR =
+      0\n  else\n    kOut      portk limit(kGain, 0, 1), 0.025\n    aOut      interp kOut\n    kGateFade =
+      limit(kTailSec * 4.0, 0, 1)\n    aMixL     = aDryL * aOut * kGateFade\n    aMixR     = aDryR * aOut *
+      kGateFade\n    aL, aR    SoftLimitPair aMixL, aMixR, 0.92\n  endif\n  xout(aL, aR)\nendop\n\n#endif\n"
+  - includePath: Core/SoftLimit.udo
+    projectRelativePath: ../Shared/UDOs/Core/SoftLimit.udo
+    content: "; One behaviour: a ceiling that bends instead of clipping.\n; Leaf of the Procedural Sound Effects
+      library, includes nothing.\n\n#ifndef CSU_SOFTLIMIT_UDO\n#define CSU_SOFTLIMIT_UDO ##\n\n; Small signals
+      keep unity gain, loud ones lean on the ceiling and never cross it.\nopcode SoftLimit(sig:a,
+      ceiling:i):a\n  xout(ceiling * tanh(sig / ceiling))\nendop\n\n; The ceiling the samples of this library
+      share.\nopcode SoftLimit(sig:a):a\n  ; [Design] Headroom for this mix, expressed as a fraction of full
+      scale.\n  iDefaultCeiling = 0.92\n  xout(SoftLimit(sig, iDefaultCeiling))\nendop\n\n; A pair, with the
+      DC the curve would otherwise leave behind removed first.\nopcode SoftLimitPair(left:a, right:a,
+      ceiling:i):(a,a)\n  xout(SoftLimit(dcblock2(left), ceiling), SoftLimit(dcblock2(right),
+      ceiling))\nendop\n\n; The same curve used as a colour instead of a ceiling: the bend starts at any
+      level, so\n; quiet passages come out softer too. A voice or a bus wants this, a master output wants\n;
+      SoftLimit.\nopcode Saturate(sig:a, ceiling:i):a\n  xout(ceiling * tanh(sig))\nendop\n\n#endif\n"
+  - includePath: Core/Spatial.udo
+    projectRelativePath: ../Shared/UDOs/Core/Spatial.udo
+    content: "; SPDX-License-Identifier: MIT\n; Stereo motion, distance cues and moving-source delay. No channel or
+      bus dependencies.\n#ifndef CSU_CORE_SPATIAL_UDO\n#define CSU_CORE_SPATIAL_UDO ##\n\n;
+      -----------------------------------------------------------------------------\n; ElemOrbitField\n; Three
+      asynchronous polyrhythmic stereo orbits (irrational ratios + slow drift)\n; so orbiting immersion feels
+      organic rather than a mechanical single LFO.\n;
+      -----------------------------------------------------------------------------\nopcode
+      ElemOrbitField(kTurb:k, kMotion:k):(k, k, k, k)\n  kMot      = limit(kMotion, 0, 1)\n  kSpinBase = (0.10
+      + 0.92 * (kTurb ^ 1.25)) * (0.45 + 1.10 * kMot)\n  kDrift1   rspline 0.86, 1.14, 0.12,
+      0.38\n  kDrift2   rspline 0.84, 1.16, 0.15, 0.44\n  kDrift3   rspline 0.85, 1.15, 0.18,
+      0.52\n  kOrbPh1   phasor kSpinBase * 0.63 * kDrift1\n  kOrbPh2   phasor kSpinBase * 1.00 *
+      kDrift2\n  kOrbPh3   phasor -kSpinBase * 1.618 * kDrift3\n  ; [Model] 2*pi converts each phasor cycle to
+      radians. The orbit rates above are [Design].\n  kOrbS1    = sin(6.2831853 * kOrbPh1)\n  kOrbS2    =
+      sin(6.2831853 * kOrbPh2)\n  kOrbS3    = sin(6.2831853 * kOrbPh3)\n  kOrbC2    = cos(6.2831853 *
+      kOrbPh2)\n  xout(kOrbS1, kOrbS2, kOrbS3, kOrbC2)\nendop\n\n;
+      -----------------------------------------------------------------------------\n; FractureSpatialITD\n;
+      Distance low-pass + constant-power pan + microsecond interaural time delay\n; (up to ~0.66 ms) so shards
+      decorrelate genuinely in stereo.\n;
+      -----------------------------------------------------------------------------\nopcode
+      FractureSpatialITD(aDry:a, iPan:i, iDist:i, iWidth:i, iLpMax:i, iLpScale:i):(a, a)\n  iP   = limit(iPan,
+      0.02, 0.98)\n  aFar tone aDry, limit(iLpMax / (1 + iLpScale * iDist), 1200, iLpMax)\n  aOut = aFar / (1
+      + 2.0 * iDist)\n  iITD = max(0.00003, abs(iP - 0.5) * iWidth * 0.001)\n  aDl  delay aOut, iITD\n  iLg  =
+      sqrt(1 - iP)\n  iRg  = sqrt(iP)\n  aL   = (iP < 0.5 ? aOut : aDl) * iLg\n  aR   = (iP < 0.5 ? aDl  :
+      aOut) * iRg\n  xout(aL, aR)\nendop\n\n; The 10 ms ramp keeps a live mute from clicking. Each call follows its own switch.\nopcode SpatialMuteGain(kMuted:k):a\n    iStep = 1 / (0.010 * kr)\n    kGain init 1\n    kTarget = (kMuted > 0.5 ? 0 : 1)\n    kGain += limit(kTarget - kGain, -iStep, iStep)\n    xout(interp(kGain, 0, 0, 1))\nendop\n\n; kTravel is the changing propagation time in seconds. kActive
+      gates the delayed signal.\n; iTravel is that time at note start, which the host knows and the channel
+      may not carry yet.\nopcode FlightDoppler, a, akki\n    aVoice, kTravel, kActive, iTravel xin\n    ; A
+      delay time that moves reads the line at a rate other than the one it is written at, and\n    ; that is
+      the pitch shift this opcode exists for. Both lags therefore open at the propagation\n    ; time the
+      source already has, so the only movement they turn into pitch is its own.\n    iSeed = limit(iTravel,
+      0.001, 0.99)\n    kFirst portk kTravel, 0.02, iSeed\n    kSmooth portk kFirst, 0.02, iSeed\n    aDelay
+      interp limit:k(kSmooth, 0.001, 0.99)\n    aBuffer delayr 1\n    aMoved deltapx aDelay, 32\n    delayw
+      aVoice\n    ; The gate opens from closed: it is the fade that keeps a launch from clicking.\n    kGate
+      portk kActive, 0.012\n    iFlightTrim = 0.75\n    xout aMoved * interp(kGate) *
+      iFlightTrim\nendop\n\n#endif\n"
+  - includePath: Elements/Air.udo
+    projectRelativePath: ../Shared/UDOs/Elements/Air.udo
+    content: "; SPDX-License-Identifier: MIT\n; Air (element 3). Wind in the aura presets. Includes passing and
+      departing sounds.\n#ifndef CSU_ELEMENTS_AIR_UDO\n#define CSU_ELEMENTS_AIR_UDO ##\n\n#ifndef
+      CSU_CORE_SPATIAL_UDO\n#include \"../Core/Spatial.udo\"\n#endif\n#ifndef CSU_SOFTLIMIT_UDO\n#include
+      \"../Core/SoftLimit.udo\"\n#endif\n\n; How close the object is over one pass, and where it
+      is.\n;   dur    length of the pass in seconds\n;   peak   where the closest point falls, 0 to 1 of the
+      duration\n;   sharp  0 a long smear, 1 a tight crack\n; Returns the level curve, which leans past the
+      peak the way a real pass does; a symmetric\n; curve for brightness, so the lean does not fight the
+      Doppler; and the signed distance from\n; the closest point, counted in rise widths.\nopcode
+      AirFlightEnv(dur:i, peak:i, sharp:i):(k,k,k)\n  iRise = 0.02 + 0.45 * (1 - sharp)\n  iFall = iRise *
+      1.8\n  kT line 0, dur, 1\n  kD = (kT - peak) / iRise\n  kLean = kD < 0 ? 1 : iFall /
+      iRise\n  xout(exp(-(kD * kD) / (2 * kLean * kLean)), exp(-(kD * kD) / 2), kD)\nendop\n\n; One pass, the
+      whole object.\n;   tone   band centre at the closest point, in Hz\n;   size   0 thin air, 1 a heavy
+      body\n;   dopp   semitones the pass rises before the closest point and drops after it\n;   amp    level
+      at the closest point\n;   var    spread of the per pass random, so repeats do not
+      match\n;   spin   depth of the turn of a tumbling blade\n;   air    hiss that is not part of the band,
+      the sound of passing close\n;   dir    -1 right to left, 1 left to right\n;   width  how far out of the
+      centre the pass travels\nopcode AirFlight(dur:i, peak:i, sharp:i, tone:i, size:i, dopp:i, amp:i, var:i,
+      spin:i, air:i, dir:i, width:i):(a,a)\n  iSpread random -0.3, 0.3\n  iCentre = tone * (1 + var *
+      iSpread)\n  kEnv, kBright, kD AirFlightEnv dur, peak, sharp\n\n  ; 1.6 puts most of the shift inside the
+      part of the pass that is loud enough to hear.\n  kShift = 2 ^ (-dopp * tanh(kD * 1.6) / 12)\n  kBand =
+      iCentre * kShift * (0.35 + 0.65 * kBright)\n\n  aNoise noise amp, 0\n  aAir butterbp aNoise,
+      limit(kBand, 40, sr * 0.45), limit(kBand * 0.9, 20, sr * 0.3)\n  aBody butterbp aNoise, limit(kBand *
+      0.22, 30, sr * 0.45), limit(kBand * 0.3, 20, sr * 0.3)\n  ; A narrow low band carries little energy, so
+      the body needs the make-up to meet the air, and\n  ; the pair needs its own make-up for amp to read as
+      the level that comes out.\n  aOut = (aAir * (1 - size) + aBody * size * 2.2) * 2.5\n\n  if air > 0
+      then\n    aHiss butterhp aNoise, 2000\n    aOut += aHiss * air * 0.5\n  endif\n\n  kTurn = 1\n  if spin
+      > 0 then\n    kPhase phasor 3.5 / dur\n    kTurn = 1 - spin * 0.55 * (0.5 + 0.5 * cos(6.28318 *
+      kPhase))\n  endif\n\n  aOut = aOut * kEnv * kTurn\n\n  ; The pass crosses the field: dir says which way,
+      width how far out it goes.\n  kPan = 0.5 + 0.5 * dir * width * tanh(kD * 1.2)\n  xout(SoftLimit(aOut *
+      sqrt(1 - kPan)), SoftLimit(aOut * sqrt(kPan)))\nendop\n\n; The plain pass, straight down the
+      middle.\nopcode AirFlight(dur:i, peak:i, sharp:i, tone:i, size:i, dopp:i, amp:i):(a,a)\n  aL, aR
+      AirFlight dur, peak, sharp, tone, size, dopp, amp, 0, 0, 0, 0, 0\n  xout(aL, aR)\nendop\n\n; Something
+      that leaves from where the listener stands and does not come back: an arrow, a\n; thrown stone, a round
+      going downrange. The distance only grows, so level, top end and pitch\n; only fall.\n;   exc       the
+      excitation, normally noise; the caller owns it, so a voice can share a stream\n;   dur       how long
+      the object stays audible\n;   attack    the launch ramp, in seconds\n;   cut       low pass corner at
+      the moment of release, in Hz\n;   cutRatio  the fraction of that corner left at the far
+      end\n;   fade      how steeply distance takes the level away, 1 a drift, 8 a quick
+      vanish\n;   dopp      semitones the pitch drops over the sweep\n;   dopStart  seconds before the drop
+      begins\n;   dopSweep  seconds the drop takes\n;   amp       level at full attack and zero
+      distance\n;   panFrom   where it is at release, 0 left, 1 right\n;   panTo     where it is when it fades
+      out\n;   tail      seconds the far corner is held; expseg carries the curve on past its last
+      point,\n;             so this has to outlast the note or the top end keeps falling\nopcode
+      AirDeparture(exc:a, dur:i, attack:i, cut:i, cutRatio:i, fade:i, dopp:i, dopStart:i, dopSweep:i, amp:i,
+      panFrom:i, panTo:i, tail:i):(a,a)\n  aPhase line 0, dur, 1\n  aAttack limit aPhase / attack, 0,
+      1\n  aDistance limit 1 - aPhase, 0, 1\n  aGain = aAttack * aDistance ^ fade\n  iFar = cut *
+      cutRatio\n  kDistanceCut expseg cut, dur, iFar, tail, iFar\n  kSemis linseg 0, dopStart, 0, dopSweep,
+      -dopp\n  kCut = limit(kDistanceCut * semitone(kSemis), 30, sr * 0.4)\n  aFlight butterhp exc,
+      60\n  aFlight butterlp aFlight, kCut\n  aFlight butterlp aFlight, kCut\n  ; A band at the centre of what
+      is left, so a deep Doppler reads as a body going away and not\n  ; only as a hiss losing its
+      top.\n  kCentre = limit(0.63 * kCut, 20, sr * 0.4)\n  aFocus butterbp aFlight, kCentre, 0.7 *
+      kCentre\n  aFlight += aFocus * (dopp / 12)\n  kPan linseg panFrom, dur, panTo\n  aL, aR pan2 aFlight *
+      aGain * amp, kPan\n  xout(aL, aR)\nendop\n\n; The plain departure, with the launch, the fade and the
+      Doppler timing of an arrow.\nopcode AirDeparture(dur:i, cut:i, dopp:i, amp:i):(a,a)\n  aNoise noise 1,
+      0\n  aL, aR AirDeparture aNoise, dur, 0.065, cut, 145 / 420, 3.4, dopp, dur * 0.045, dur * 0.46, amp,
+      0.55, 0.93, dur * 4\n  xout(aL, aR)\nendop\n\n;
+      -----------------------------------------------------------------------------\n; ElemWindBed (Element
+      3)\n; Wide-dynamic squall gusts + orbiting Doppler air streams + singing Karman/\n; Aeolian whistles +
+      storm-front driving rain bursts + gust pressure sub-buffet.\n;
+      -----------------------------------------------------------------------------\nopcode
+      ElemWindBed(kAmp:k, kTurb:k, kDet:k, kPit:k, kBrt:k, kWh:k, kMotion:k, kSubW:k):(a, a)\n  aN1 noise 1,
+      0\n  aN2 noise 1, 0\n  aN3 noise 1, 0\n\n  kOrbS1, kOrbS2, kOrbS3, kOrbC2 ElemOrbitField kTurb,
+      kMotion\n  kSlowL   rspline 0.22, 1.0, 0.22 + 0.55 * kTurb, 0.85 + 2.1 * kTurb\n  kSlowL   =
+      limit(kSlowL, 0.05, 1.0)\n  kSquall1 rspline 0.0, 1.0, 0.16 + 0.35 * kTurb, 0.55 + 1.25 *
+      kTurb\n  kSquall2 rspline 0.0, 1.0, 0.19 + 0.38 * kTurb, 0.62 + 1.35 * kTurb\n  kSquall1 =
+      limit(kSquall1, 0.0, 1.0)\n  kSquall2 = limit(kSquall2, 0.0, 1.0)\n  kGEnv1   = 0.12 + 0.88 * (kSquall1
+      ^ 1.8)\n  kGEnv2   = 0.12 + 0.88 * (kSquall2 ^ 1.8)\n\n  kWOrbD  = (0.25 + 0.75 * kTurb) * (0.35 + 0.65
+      * limit(kMotion, 0, 1))\n  kWDop1  = 1 + 0.055 * kOrbS1 * kWOrbD\n  kWDop2  = 1 + 0.065 * kOrbS2 *
+      kWOrbD\n  kWDop3  = 1 + 0.055 * kOrbS3 * kWOrbD\n\n  ; Low-frequency gust buffeting on
+      ears/mic\n  kFBuf   = limit(110 * kPit, 44, 250)\n  aBufL   butterlp aN1 * kGEnv1,
+      kFBuf\n  aBufR   butterlp aN2 * kGEnv2, kFBuf * 1.08\n  kBufMul = 2.1 + 1.8 * limit(kSubW, 0, 1)\n\n  ;
+      Dual orbiting airflow streams\n  kFWind1 = limit((170 + 880 * kGEnv1 + 520 * kBrt) * kPit * kWDop1, 85,
+      4200)\n  kFWind2 = limit((280 + 960 * kGEnv2 + 680 * kBrt) * kPit * kWDop3, 120,
+      4800)\n  aWd1    butterbp aN1 * (0.20 + 1.35 * kGEnv1), kFWind1, kFWind1 * 0.72\n  aWd2    butterbp aN2
+      * (0.20 + 1.35 * kGEnv2), kFWind2, kFWind2 * 0.68\n\n  ; Singing Karman/Aeolian whistles blooming during
+      gust crests\n  kFWh1   = limit((250 + 760 * kGEnv1 + 140 * kSlowL) * kPit * kWDop2, 120,
+      3400)\n  kFWh2   = limit(kFWh1 * 1.498 * kWDop3, 190, 4800)\n  kWhEnv  = (0.06 + 1.15 * (kSquall1 ^
+      1.55)) * kWh\n  aWh1    mode aN1 * 0.080 * kWhEnv, kFWh1, 28\n  aWh2    mode aN2 * 0.056 * kWhEnv,
+      kFWh2, 34\n\n  ; Storm-front driving rain bursts\n  kRainAmt = limit((kDet - 0.15) * 1.18, 0, 1) * (0.35
+      + 0.85 * kGEnv2)\n  kFRain   = limit((3400 + 3600 * kBrt) * kPit, 1800, sr * 0.40)\n  aRainL   butterbp
+      aN3 * kRainAmt, kFRain, kFRain * 0.85\n  aRainR   butterbp aN1 * kRainAmt, kFRain * 1.11, kFRain *
+      0.85\n\n  kWP1  = limit(0.5 + 0.38 * kOrbS1 * kWOrbD, 0.05, 0.95)\n  kWP2  = limit(0.5 + 0.42 * kOrbS2 *
+      kWOrbD, 0.05, 0.95)\n  kWP3  = limit(0.5 + 0.44 * kOrbS3 * kWOrbD, 0.05, 0.95)\n  ; [Design] The steady
+      wind, gusts and whistle have independent mix weights.\n  iWindWeight     = 1.30\n  iGustWeight     =
+      0.90\n  iWhistleWeight  = 1.25\n  iOvertoneWeight = 1.15\n  iRainWeight     = 0.72\n  iDrive          =
+      1.12\n  iOutputTrim     = 0.56\n  aOutL = tanh((aBufL * kBufMul + aWd1 * sqrt(1 - kWP1) * iWindWeight +
+      aWd2 * sqrt(1 - kWP3) * iGustWeight \\\n            + aWh1 * sqrt(1 - kWP2) * iWhistleWeight + aWh2 *
+      sqrt(1 - kWP3) * iOvertoneWeight \\\n            + aRainL * iRainWeight) * iDrive) * iOutputTrim *
+      kAmp\n  aOutR = tanh((aBufR * kBufMul + aWd1 * sqrt(kWP1)     * iWindWeight + aWd2 * sqrt(kWP3)     *
+      iGustWeight \\\n            + aWh1 * sqrt(kWP2)     * iWhistleWeight + aWh2 * sqrt(kWP3)     *
+      iOvertoneWeight \\\n            + aRainR * iRainWeight) * iDrive) * iOutputTrim * kAmp\n  xout(aOutL,
+      aOutR)\nendop\n\n; Distant rolling sky thunder for stormy Wind presets\nopcode
+      ElemThunderRumbleVoice(iAmpIn:i, iPit:i):(a, a, i)\n  iAmp  = iAmpIn * random:i(0.45,
+      1.0)\n  iPan  random 0.15, 0.85\n  iDur  random 1.5, 2.6\n  aN1   noise 1, 0\n  aN2   noise 1,
+      0\n  kEnv1 expseg 0.01, 0.08, 1.0, iDur * 0.45, 0.45, max(0.1, iDur * 0.55 - 0.08),
+      0.001\n  aR1   butterhp butterlp(aN1 * kEnv1, limit(160 * iPit, 75, 280)), 22\n  aR2   delay
+      butterhp(butterlp(aN2 * expseg(0.01, 0.12, 0.85, iDur * 0.65, 0.002), limit(115 * iPit, 55, 210)), 20),
+      random:i(0.18, 0.42)\n  aOut  = tanh((aR1 * 5.0 + aR2 * 5.2) * iAmp) * 0.52\n  aL, aR pan2 aOut,
+      iPan\n  xout(aL, aR, iDur)\nendop\n\nopcode ElemAirSurge(aN1:a, aN2:a, iStr:i, iPit:i, iAir:i):(a, a,
+      i)\n  ; Wind Gust Whip: passing Doppler AirDeparture squall + twin Aeolian whistles\n  iDur =
+      0.76\n  kEnv expseg 0.01, 0.07, 1.0, 0.69, 0.002\n  kFc  expseg limit(300 * iPit, 130, 1100), 0.14,
+      limit(1850 * iPit, 550, 4800), 0.62, limit(340 * iPit, 140, 1300)\n  aWh1 mode aN1 * kEnv * 0.11,
+      limit(kFc * 0.58, 180, 3200), 22\n  aWh2 mode aN2 * kEnv * 0.08, limit(kFc * 0.87, 260, 4400),
+      26\n  aW1, aW2 AirDeparture aN2, iDur, 0.020, limit(1600 * iPit, 650, 4800), 0.18, 2.6, 8.5, 0.055,
+      0.52, 0.75 * iAir, 0.32, 0.68, 0.9\n  iGustWeight  = 1.45\n  iNearWhistle = 1.15\n  iFarWhistle  =
+      0.65\n  iAirWeight   = 1.35\n  iOutputTrim  = 0.70\n  aL   = tanh((butterbp(aN1 * kEnv, kFc, kFc * 0.68)
+      * iGustWeight + aWh1 * iNearWhistle \\\n            + aWh2 * iFarWhistle + aW1 * iAirWeight) * iStr) *
+      iOutputTrim\n  aR   = tanh((butterbp(aN2 * kEnv, kFc * 1.08, kFc * 0.68) * iGustWeight + aWh1 *
+      iFarWhistle \\\n            + aWh2 * iNearWhistle + aW2 * iAirWeight) * iStr) * iOutputTrim\n  xout(aL,
+      aR, iDur)\nendop\n\nopcode ElemAirBurst(aN1:a, aN2:a, iStr:i, iPit:i, iAir:i):(a, a, i)\n  ; Thunderclap
+      (Farnell Practical 17): jagged double crack + shock boom + 5 rolling sky echoes + gale gust\n  iDur   =
+      2.10\n  aCrk1  = butterbp(aN1 * expseg(1, 0.004, 0.55, 0.075, 0.001), 1950, 1800) * 2.4\n  aCrk2  =
+      delay(butterbp(aN2 * expseg(1, 0.003, 0.45, 0.060, 0.001), 2400, 2000), 0.042) * 1.8\n  aBoomL =
+      butterhp(butterlp(aN1 * expseg(1, 0.06, 0.80, 0.68, 0.002), 220), 24) * 7.2\n  aBoomR =
+      butterhp(butterlp(aN2 * expseg(1, 0.06, 0.80, 0.68, 0.002), 235), 24) * 7.2\n  aE1    =
+      delay(butterhp(butterlp(aN2 * expseg(0.01, 0.025, 1.0, 0.55, 0.002), 480), 26), 0.11) * 5.0\n  aE2    =
+      delay(butterhp(butterlp(aN1 * expseg(0.01, 0.035, 0.95, 0.72, 0.002), 300), 26), 0.27) * 5.6\n  aE3    =
+      delay(butterhp(butterlp(aN2 * expseg(0.01, 0.045, 0.90, 0.88, 0.002), 200), 24), 0.49) * 6.2\n  aE4    =
+      delay(butterhp(butterlp(aN1 * expseg(0.01, 0.060, 0.80, 1.05, 0.002), 140), 24), 0.78) * 6.8\n  aE5    =
+      delay(butterhp(butterlp(aN2 * expseg(0.01, 0.080, 0.65, 1.15, 0.002), 95),  22), 1.12) * 7.2\n  aW1, aW2
+      AirDeparture aN1, 1.4, 0.022, limit(1400 * iPit, 550, 3800), 0.14, 2.0, 7.0, 0.03, 0.95, 0.35 * iAir,
+      0.36, 0.64, 1.8\n  ; Alternate the louder echo between channels as the thunder recedes.\n  iCrackWeight
+      = 0.95\n  iEchoWeight  = 1.05\n  iOutputTrim  = 0.94\n  aL     = tanh((aCrk1 * iCrackWeight + aCrk2 *
+      0.70 + aBoomL + aE1 * 0.65 + aE2 * iEchoWeight + aE3 * 0.60 \\\n            + aE4 * iEchoWeight + aE5 *
+      0.75 + aW1) * iStr) * iOutputTrim\n  aR     = tanh((aCrk1 * 0.75 + aCrk2 * iCrackWeight + aBoomR + aE1 *
+      iEchoWeight + aE2 * 0.65 \\\n            + aE3 * iEchoWeight + aE4 * 0.60 + aE5 * 1.00 + aW2) * iStr) *
+      iOutputTrim\n  xout(aL, aR, iDur)\nendop\n\nopcode ElemAirFlight(aAir:a, iPit:i, iOpen:i, iDet:i, iWh:i,
+      kGust:k):a\n  ; Wind: a moving squall and its Aeolian whistle.\n  kWind = (170 + 880 * kGust + 520 *
+      iOpen) * iPit\n  aWind butterbp aAir, kWind, kWind * 0.72\n  aWhistle mode aAir, (250 + 760 * kGust) *
+      iPit, 28\n  aRain butterhp aAir, 3600\n  aBody = (aWind * 0.6 + aWhistle * 0.044 * iWh) * (0.35 + kGust)
+      + aRain * iDet * 0.13\n  xout(aBody)\nendop\n\n#endif\n"
+  _includeRootDir: .
   webGLAssetsList: []
   _webGLSpatialization: 1
 --- !u!82 &1218611536
@@ -946,8 +2505,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b32955582e254a658a610d40f69e7de4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _recording:
+    _recorder: {fileID: 216400101}
   _chargeSeconds: 2.8
   _cancelSeconds: 0.85
   _renderInterface: 1

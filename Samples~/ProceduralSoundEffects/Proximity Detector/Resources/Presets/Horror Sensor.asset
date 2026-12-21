@@ -188,25 +188,6 @@ MonoBehaviour:
     width: 456
     height: 30
   - type: hslider
-    channel: space
-    text: Room send
-    caption: ''
-    min: 0
-    max: 1
-    value: 0.32
-    skew: 1
-    increment: 0.01
-    options: []
-    zeroBasedOptions: 0
-    channelY: ''
-    minY: 0
-    maxY: 0
-    value2: 0
-    x: 12
-    y: 268
-    width: 456
-    height: 30
-  - type: hslider
     channel: detectRange
     text: Detection range
     caption: ''

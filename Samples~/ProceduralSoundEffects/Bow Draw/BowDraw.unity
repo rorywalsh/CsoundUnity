@@ -119,6 +119,32 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &216400101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036966230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1497e79c91fd2428cbf31a1d6b727adf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  recordSeconds: 30
+  fileName: mix
+  addChannelsAndTime: 0
+  outputBase: 0
+  outputFolder: 
+  format: 0
+  bitsPerSample: 32
+  forceSpeakerMode: 0
+  speakerMode: 2
+  startOnPlay: 0
+  stopWhenFull: 1
+  logReport: 1
+  reportLateBlocks: 1
+  lateBlockFactor: 1.5
 --- !u!1 &1036966230
 GameObject:
   m_ObjectHideFlags: 0
@@ -146,25 +172,6 @@ AudioListener:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1036966230}
   m_Enabled: 1
---- !u!114 &216400101
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1036966230}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1497e79c91fd2428cbf31a1d6b727adf, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  startOnPlay: 0
-  format: 0
-  bitsPerSample: 32
-  addChannelsAndTime: 0
-  recordSeconds: 30
-  stopWhenFull: 1
-  forceSpeakerMode: 0
 --- !u!20 &1036966232
 Camera:
   m_ObjectHideFlags: 0
@@ -260,11 +267,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3d20258c641c94f0ea3dc32cfe3de904, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   logCsoundOutput: 0
   initializeOnAwake: 1
   mute: 0
+  pauseProcessing: 0
   processClipAudio: 0
   loudVolumeWarning: 1
   loudWarningThreshold: 10
@@ -273,180 +281,164 @@ MonoBehaviour:
   controlRate: 1500
   ksmps: 32
   updateOutputBuffer: 0
+  fadeInSeconds: 0
   audioInputRoutes: []
   muteAudioInputRoutes: 0
   _measureDspLoad: 0
-  csoundScore:
+  csoundScore: 
   environmentSettings: []
   _csoundFileGUID: 37e1cbb5f5184a9483ac3078a826582c
-  _csoundString: "; Cabbage2\u21923: horizontalSlider height set to 20px and
-    centred vertically (16 widget(s))\n<Cabbage>\n{\n    \"widgets\" : [\n        {
-    \"type\": \"form\", \"caption\": \"Bow Draw & Release\", \"size\":
-    {\"width\": 456, \"height\": 532} },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 17,
-    \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Draw creak level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
-    \"drawCreakLevel\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 0, \"max\": 1.4, \"defaultValue\": 1.11, \"skew\": 1,
-    \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
+  _csoundString: "; Cabbage2\u21923: horizontalSlider height set to 20px and centred vertically (16
+    widget(s))\n<Cabbage>\n{\n    \"widgets\" : [\n        { \"type\": \"form\", \"caption\": \"Bow Draw &
+    Release\", \"size\": {\"width\": 456, \"height\": 532} },\n        {\n            \"type\"    :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 17, \"width\": 432, \"height\":
+    20},\n            \"label\"   : {\"text\": \"Draw creak level\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"drawCreakLevel\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 0, \"max\": 1.4, \"defaultValue\": 1.11,
+    \"skew\": 1, \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
     \"drawCreakLevel\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 49,
-    \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Draw tone level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
-    \"drawToneLevel\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 0, \"max\": 0.24, \"defaultValue\": 0.134, \"skew\": 1,
-    \"increment\": 0.001}\n                }\n            ],\n            \"id\"      :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 49, \"width\": 432, \"height\":
+    20},\n            \"label\"   : {\"text\": \"Draw tone level\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"drawToneLevel\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 0, \"max\": 0.24, \"defaultValue\": 0.134,
+    \"skew\": 1, \"increment\": 0.001}\n                }\n            ],\n            \"id\"      :
     \"drawToneLevel\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 81,
-    \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Draw start pitch (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
-    \"drawBasePitch\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 70, \"max\": 280, \"defaultValue\": 95, \"skew\": 1,
-    \"increment\": 1}\n                }\n            ],\n            \"id\"      :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 81, \"width\": 432, \"height\":
+    20},\n            \"label\"   : {\"text\": \"Draw start pitch (Hz)\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"drawBasePitch\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 70, \"max\": 280, \"defaultValue\": 95,
+    \"skew\": 1, \"increment\": 1}\n                }\n            ],\n            \"id\"      :
     \"drawBasePitch\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
-    113, \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Draw pitch rise (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 113, \"width\": 432,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Draw pitch rise
+    (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
     \"drawPitchRise\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 0, \"max\": 500, \"defaultValue\": 203, \"skew\": 1,
-    \"increment\": 1}\n                }\n            ],\n            \"id\"      :
+    {\"min\": 0, \"max\": 500, \"defaultValue\": 203, \"skew\": 1, \"increment\":
+    1}\n                }\n            ],\n            \"id\"      :
     \"drawPitchRise\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
-    145, \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Draw tone brightness\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 145, \"width\": 432,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Draw tone
+    brightness\"},\n            \"channels\": [\n                {\n                    \"id\"   :
     \"drawBrightness\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 0.25, \"max\": 2, \"defaultValue\": 1.84, \"skew\": 1,
-    \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
+    {\"min\": 0.25, \"max\": 2, \"defaultValue\": 1.84, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
     \"drawBrightness\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
-    187, \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Release level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
-    \"releaseLevel\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 0, \"max\": 0.9, \"defaultValue\": 0.7, \"skew\": 1,
-    \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 187, \"width\": 432,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Release level\"},\n            \"channels\":
+    [\n                {\n                    \"id\"   : \"releaseLevel\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 0, \"max\": 0.9, \"defaultValue\": 0.7,
+    \"skew\": 1, \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
     \"releaseLevel\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
-    219, \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Release string pitch (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 219, \"width\": 432,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Release string pitch
+    (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
     \"releasePitch\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 100, \"max\": 350, \"defaultValue\": 182, \"skew\": 1,
-    \"increment\": 1}\n                }\n            ],\n            \"id\"      :
+    {\"min\": 100, \"max\": 350, \"defaultValue\": 182, \"skew\": 1, \"increment\":
+    1}\n                }\n            ],\n            \"id\"      :
     \"releasePitch\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
-    251, \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Release ring decay (ms)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 251, \"width\": 432,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Release ring decay
+    (ms)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
     \"releaseDecayMs\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 25, \"max\": 260, \"defaultValue\": 125, \"skew\": 1,
-    \"increment\": 1}\n                }\n            ],\n            \"id\"      :
+    {\"min\": 25, \"max\": 260, \"defaultValue\": 125, \"skew\": 1, \"increment\":
+    1}\n                }\n            ],\n            \"id\"      :
     \"releaseDecayMs\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
-    283, \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Release click level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 283, \"width\": 432,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Release click
+    level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
     \"releaseClick\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 0, \"max\": 0.8, \"defaultValue\": 0.52, \"skew\": 1,
-    \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
+    {\"min\": 0, \"max\": 0.8, \"defaultValue\": 0.52, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
     \"releaseClick\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
-    323, \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Arrow flight level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 323, \"width\": 432,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Arrow flight
+    level\"},\n            \"channels\": [\n                {\n                    \"id\"   :
     \"flightLevel\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 0, \"max\": 1.8, \"defaultValue\": 1.13, \"skew\": 1,
-    \"increment\": 0.01}\n                }\n            ],\n            \"id\"      :
+    {\"min\": 0, \"max\": 1.8, \"defaultValue\": 1.13, \"skew\": 1, \"increment\":
+    0.01}\n                }\n            ],\n            \"id\"      :
     \"flightLevel\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
-    351, \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Arrow low-pass (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 351, \"width\": 432,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Arrow low-pass
+    (Hz)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
     \"flightCutoff\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 140, \"max\": 1800, \"defaultValue\": 1037, \"skew\": 0.6,
-    \"increment\": 1}\n                }\n            ],\n            \"id\"      :
+    {\"min\": 140, \"max\": 1800, \"defaultValue\": 1037, \"skew\": 0.6, \"increment\":
+    1}\n                }\n            ],\n            \"id\"      :
     \"flightCutoff\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
-    379, \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Arrow duration (x)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 379, \"width\": 432,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Arrow duration
+    (x)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
     \"flightDuration\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 0.25, \"max\": 2, \"defaultValue\": 0.7, \"skew\": 1,
-    \"increment\": 0.05}\n                }\n            ],\n            \"id\"      :
+    {\"min\": 0.25, \"max\": 2, \"defaultValue\": 0.7, \"skew\": 1, \"increment\":
+    0.05}\n                }\n            ],\n            \"id\"      :
     \"flightDuration\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
-    407, \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Arrow fade strength\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 407, \"width\": 432,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Arrow fade
+    strength\"},\n            \"channels\": [\n                {\n                    \"id\"   :
     \"flightFade\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 1.4, \"max\": 8, \"defaultValue\": 3.4, \"skew\": 1,
-    \"increment\": 0.1}\n                }\n            ],\n            \"id\"      :
+    {\"min\": 1.4, \"max\": 8, \"defaultValue\": 3.4, \"skew\": 1, \"increment\":
+    0.1}\n                }\n            ],\n            \"id\"      :
     \"flightFade\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
-    435, \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Arrow Doppler drop (semitones)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 435, \"width\": 432,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Arrow Doppler drop
+    (semitones)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
     \"flightDoppler\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
     {\"min\": 0, \"max\": 16, \"defaultValue\": 12, \"skew\": 1, \"increment\":
     1}\n                }\n            ],\n            \"id\"      :
     \"flightDoppler\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
-    463, \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Arrow Doppler start (%)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
-    \"flightDopplerStart\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 1, \"max\": 30, \"defaultValue\": 4.5, \"skew\": 1, \"increment\":
-    0.5}\n                }\n            ],\n            \"id\"      :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 463, \"width\": 432,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Arrow Doppler start
+    (%)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"flightDopplerStart\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 1, \"max\": 30, \"defaultValue\": 4.5,
+    \"skew\": 1, \"increment\": 0.5}\n                }\n            ],\n            \"id\"      :
     \"flightDopplerStart\"\n        },\n        {\n            \"type\"    :
-    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\":
-    491, \"width\": 432, \"height\": 20},\n            \"label\"   : {\"text\":
-    \"Arrow Doppler sweep (%)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
-    \"flightDopplerSweep\",\n                    \"event\": \"valueChanged\",\n                    \"range\":
-    {\"min\": 5, \"max\": 65, \"defaultValue\": 46, \"skew\": 1, \"increment\":
-    1}\n                }\n            ],\n            \"id\"      :
+    \"horizontalSlider\",\n            \"bounds\"  : {\"left\": 12, \"top\": 491, \"width\": 432,
+    \"height\": 20},\n            \"label\"   : {\"text\": \"Arrow Doppler sweep
+    (%)\"},\n            \"channels\": [\n                {\n                    \"id\"   :
+    \"flightDopplerSweep\",\n                    \"event\":
+    \"valueChanged\",\n                    \"range\": {\"min\": 5, \"max\": 65, \"defaultValue\": 46,
+    \"skew\": 1, \"increment\": 1}\n                }\n            ],\n            \"id\"      :
     \"flightDopplerSweep\"\n        }\n    ],\n    \"pluginId\":
-    \"BwDr\"\n}\n\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n
-    -d\n</CsOptions>\n<CsInstruments>\n; SPDX-License-Identifier: MIT\n\nksmps =
-    32\nnchnls = 2\n0dbfs = 1\n\n#include \"../Shared/Air.udo\"\n#include
-    \"../Shared/SoftLimit.udo\"\n\nseed 0\nmaxalloc 2, 4\ngaL init 0\ngaR init
-    0\n\ninstr 1\n    kPull portk limit(chnget:k(\"tension\"), 0, 1), 0.035\n    kMotion
-    portk limit(chnget:k(\"movement\"), 0, 1), 0.045\n    kCreakLevel portk
-    limit(chnget:k(\"drawCreakLevel\"), 0, 1.4), 0.03, 1.11\n    kToneLevel
-    portk limit(chnget:k(\"drawToneLevel\"), 0, 0.24), 0.03, 0.134\n    kBasePitch
-    portk limit(chnget:k(\"drawBasePitch\"), 70, 280), 0.03, 95\n    kPitchRise
-    portk limit(chnget:k(\"drawPitchRise\"), 0, 500), 0.03, 203\n    kBrightness
-    portk limit(chnget:k(\"drawBrightness\"), 0.25, 2), 0.03, 1.84\n\n    kIrregular
-    randomi 0.64, 1.36, 12\n    aPhase phasor (8 + 16 * kPull) * kIrregular\n    aPulse
-    = 19 * aPhase * (1 - aPhase) ^ 7\n    aNoise noise 1, 0\n    aGrain = aNoise
-    * aPulse\n    aLimb mode aGrain, 142, 4.8\n    aGrip mode aGrain, 368, 6.2\n    aRub
-    butterbp aGrain, 790 + 460 * kPull, 730\n    aCreakGain interp kCreakLevel *
-    kMotion * (0.038 + 0.17 * kPull ^ 1.65)\n    aCreak = (0.37 * aLimb + 0.57 *
-    aGrip + 0.21 * aRub) * aCreakGain\n\n    kWaver rspline 0.975, 1.025, 5,
-    11\n    kStringPitch = (kBasePitch + kPitchRise * kPull ^ 1.35) * kWaver\n    aFundamental
-    poscil 1, kStringPitch\n    aOvertone poscil 0.34, 2 * kStringPitch\n    aTension
-    butterlp aFundamental + aOvertone, min(kBrightness * (315 + 1080 * kPull ^
-    2), sr * 0.4)\n    aTensionGain interp kToneLevel * kMotion * kPull ^ 1.2\n    aDraw
-    = aCreak + aTension * aTensionGain * (0.7 + 0.3 * aPulse)\n    gaL +=
-    aDraw\n    gaR += aDraw\nendin\n\ninstr 2\n    iPull limit p4, 0, 1\n    iReleaseLevel
-    limit chnget:i(\"releaseLevel\"), 0, 0.9\n    iReleasePitch limit
-    chnget:i(\"releasePitch\"), 100, 350\n    iReleaseDecay =
-    limit(chnget:i(\"releaseDecayMs\"), 25, 260) * 0.001\n    iReflection = 0.87
-    ^ (0.115 / iReleaseDecay)\n    iReleaseClick limit
-    chnget:i(\"releaseClick\"), 0, 0.8\n    iFlightLevel limit
-    chnget:i(\"flightLevel\"), 0, 1.8\n    iFlightCutoff limit
-    chnget:i(\"flightCutoff\"), 140, 1800\n    iFlightDuration = p3 *
-    limit(chnget:i(\"flightDuration\"), 0.25, 2)\n    iFlightFade limit
-    chnget:i(\"flightFade\"), 1.4, 8\n    iDopplerDrop limit
-    chnget:i(\"flightDoppler\"), 0, 16\n    iDopplerStart = iFlightDuration *
-    limit(chnget:i(\"flightDopplerStart\"), 1, 30) * 0.01\n    iDopplerSweep =
-    iFlightDuration * limit(chnget:i(\"flightDopplerSweep\"), 5, 65) * 0.01\n    p3
-    = max(max(p3, iFlightDuration), 0.028 + iReleaseDecay + 0.048)\n    aNoise
-    noise 1, 0\n    aContact linseg 0, 0.0007, 1, 0.0032, 0.19, 0.0045, 0\n    aStrike
-    = aNoise * aContact\n    aClick butterbp aStrike, 3200 + 520 * iPull, 3900\n    aString
-    repluck 0, 0.62, iReleasePitch, 0.21, iReflection, aStrike * 0.55\n    aString
-    butterhp aString, 110\n    aLimb mode aStrike, 136, 4\n    aFrame mode
-    aStrike, 388, 6.4\n    aRing linseg 1, 0.028, 1, iReleaseDecay, 0.015,
-    0.048, 0\n    iStrength = sqrt(iPull)\n    aRelease = iReleaseLevel *
-    iStrength * (0.36 * aString * aRing + 0.30 * aLimb + 0.17 * aFrame +
-    iReleaseClick * aClick)\n\n    ; The arrow shares the release noise, so one
-    stream excites both the string and the flight.\n    iFlightAmp =
-    iFlightLevel * (0.30 + 0.50 * iPull) * iStrength\n    aFlightL, aFlightR
-    AirDeparture aNoise, iFlightDuration, 0.065, iFlightCutoff, 145 / 420,
-    iFlightFade, iDopplerDrop, iDopplerStart, iDopplerSweep, iFlightAmp, 0.55,
-    0.93, p3\n    gaL += aRelease + aFlightL\n    gaR += aRelease +
-    aFlightR\nendin\n\ninstr 99\n    out Saturate(gaL, 0.9), Saturate(gaR,
-    0.9)\n    clear gaL, gaR\nendin\n</CsInstruments>\n<CsScore>\nf 0 z\ni 1 0
-    z\ni 99 0 z\n</CsScore>\n</CsoundSynthesizer>\n"
+    \"BwDr\"\n}\n\n</Cabbage>\n<CsoundSynthesizer>\n<CsOptions>\n-n -d\n</CsOptions>\n<CsInstruments>\n;
+    SPDX-License-Identifier: MIT\n\nksmps = 32\nnchnls = 2\n0dbfs = 1\n\n#include
+    \"../Shared/UDOs/Elements/Air.udo\"\n#include \"../Shared/UDOs/Core/SoftLimit.udo\"\n\nseed 0\nmaxalloc
+    2, 4\ngaL init 0\ngaR init 0\n\ninstr 1\n    kPull portk limit(chnget:k(\"tension\"), 0, 1),
+    0.035\n    kMotion portk limit(chnget:k(\"movement\"), 0, 1), 0.045\n    kCreakLevel portk
+    limit(chnget:k(\"drawCreakLevel\"), 0, 1.4), 0.03, 1.11\n    kToneLevel portk
+    limit(chnget:k(\"drawToneLevel\"), 0, 0.24), 0.03, 0.134\n    kBasePitch portk
+    limit(chnget:k(\"drawBasePitch\"), 70, 280), 0.03, 95\n    kPitchRise portk
+    limit(chnget:k(\"drawPitchRise\"), 0, 500), 0.03, 203\n    kBrightness portk
+    limit(chnget:k(\"drawBrightness\"), 0.25, 2), 0.03, 1.84\n\n    kIrregular randomi 0.64, 1.36,
+    12\n    aPhase phasor (8 + 16 * kPull) * kIrregular\n    aPulse = 19 * aPhase * (1 - aPhase) ^
+    7\n    aNoise noise 1, 0\n    aGrain = aNoise * aPulse\n    aLimb mode aGrain, 142, 4.8\n    aGrip mode
+    aGrain, 368, 6.2\n    aRub butterbp aGrain, 790 + 460 * kPull, 730\n    aCreakGain interp kCreakLevel *
+    kMotion * (0.038 + 0.17 * kPull ^ 1.65)\n    aCreak = (0.37 * aLimb + 0.57 * aGrip + 0.21 * aRub) *
+    aCreakGain\n\n    kWaver rspline 0.975, 1.025, 5, 11\n    kStringPitch = (kBasePitch + kPitchRise *
+    kPull ^ 1.35) * kWaver\n    aFundamental poscil 1, kStringPitch\n    aOvertone poscil 0.34, 2 *
+    kStringPitch\n    aTension butterlp aFundamental + aOvertone, min(kBrightness * (315 + 1080 * kPull ^
+    2), sr * 0.4)\n    aTensionGain interp kToneLevel * kMotion * kPull ^ 1.2\n    aDraw = aCreak + aTension
+    * aTensionGain * (0.7 + 0.3 * aPulse)\n    gaL += aDraw\n    gaR += aDraw\nendin\n\ninstr 2\n    iPull
+    limit p4, 0, 1\n    iReleaseLevel limit chnget:i(\"releaseLevel\"), 0, 0.9\n    iReleasePitch limit
+    chnget:i(\"releasePitch\"), 100, 350\n    iReleaseDecay = limit(chnget:i(\"releaseDecayMs\"), 25, 260) *
+    0.001\n    iReflection = 0.87 ^ (0.115 / iReleaseDecay)\n    iReleaseClick limit
+    chnget:i(\"releaseClick\"), 0, 0.8\n    iFlightLevel limit chnget:i(\"flightLevel\"), 0,
+    1.8\n    iFlightCutoff limit chnget:i(\"flightCutoff\"), 140, 1800\n    iFlightDuration = p3 *
+    limit(chnget:i(\"flightDuration\"), 0.25, 2)\n    iFlightFade limit chnget:i(\"flightFade\"), 1.4,
+    8\n    iDopplerDrop limit chnget:i(\"flightDoppler\"), 0, 16\n    iDopplerStart = iFlightDuration *
+    limit(chnget:i(\"flightDopplerStart\"), 1, 30) * 0.01\n    iDopplerSweep = iFlightDuration *
+    limit(chnget:i(\"flightDopplerSweep\"), 5, 65) * 0.01\n    p3 = max(max(p3, iFlightDuration), 0.028 +
+    iReleaseDecay + 0.048)\n    aNoise noise 1, 0\n    aContact linseg 0, 0.0007, 1, 0.0032, 0.19, 0.0045,
+    0\n    aStrike = aNoise * aContact\n    aClick butterbp aStrike, 3200 + 520 * iPull, 3900\n    aString
+    repluck 0, 0.62, iReleasePitch, 0.21, iReflection, aStrike * 0.55\n    aString butterhp aString,
+    110\n    aLimb mode aStrike, 136, 4\n    aFrame mode aStrike, 388, 6.4\n    aRing linseg 1, 0.028, 1,
+    iReleaseDecay, 0.015, 0.048, 0\n    iStrength = sqrt(iPull)\n    aRelease = iReleaseLevel * iStrength *
+    (0.36 * aString * aRing + 0.30 * aLimb + 0.17 * aFrame + iReleaseClick * aClick)\n\n    ; The arrow
+    shares the release noise, so one stream excites both the string and the flight.\n    iFlightAmp =
+    iFlightLevel * (0.30 + 0.50 * iPull) * iStrength\n    aFlightL, aFlightR AirDeparture aNoise,
+    iFlightDuration, 0.065, iFlightCutoff, 145 / 420, iFlightFade, iDopplerDrop, iDopplerStart,
+    iDopplerSweep, iFlightAmp, 0.55, 0.93, p3\n    gaL += aRelease + aFlightL\n    gaR += aRelease +
+    aFlightR\nendin\n\ninstr 99\n    out Saturate(gaL, 0.9), Saturate(gaR, 0.9)\n    clear gaL,
+    gaR\nendin\n</CsInstruments>\n<CsScore>\nf 0 z\ni 1 0 z\ni 99 0 z\n</CsScore>\n</CsoundSynthesizer>\n"
   _csoundFileName: BowDraw.csd
   _csoundAsset: {fileID: 102900000, guid: 37e1cbb5f5184a9483ac3078a826582c, type: 3}
   _channels:
@@ -773,118 +765,8 @@ MonoBehaviour:
     y: 491
     width: 432
     height: 20
-  _includedFiles:
-  - includePath: ../Shared/Air.udo
-    projectRelativePath: "Assets/Samples/CsoundUnity/4.0.0-alpha.3/Procedural Sound Effects/Shared/Air.udo"
-    content: "; Everything that moves through air: a pass going by, something
-      leaving, and the envelopes\n; their distance draws.\n; Builds on
-      SoftLimit.\n\n#ifndef CSU_AIR_UDO\n#define CSU_AIR_UDO ##\n\n#include
-      \"SoftLimit.udo\"\n\n; How close the object is over one pass, and where it
-      is.\n;   dur    length of the pass in seconds\n;   peak   where the
-      closest point falls, 0 to 1 of the duration\n;   sharp  0 a long smear, 1
-      a tight crack\n; Returns the level curve, which leans past the peak the
-      way a real pass does; a symmetric\n; curve for brightness, so the lean
-      does not fight the Doppler; and the signed distance from\n; the closest
-      point, counted in rise widths.\nopcode AirFlightEnv(dur:i, peak:i,
-      sharp:i):(k,k,k)\n  iRise = 0.02 + 0.45 * (1 - sharp)\n  iFall = iRise *
-      1.8\n  kT line 0, dur, 1\n  kD = (kT - peak) / iRise\n  kLean = kD < 0 ? 1
-      : iFall / iRise\n  xout(exp(-(kD * kD) / (2 * kLean * kLean)), exp(-(kD *
-      kD) / 2), kD)\nendop\n\n; One pass, the whole object.\n;   tone   band
-      centre at the closest point, in Hz\n;   size   0 thin air, 1 a heavy
-      body\n;   dopp   semitones the pass rises before the closest point and
-      drops after it\n;   amp    level at the closest point\n;   var    spread
-      of the per pass random, so repeats do not match\n;   spin   depth of the
-      turn of a tumbling blade\n;   air    hiss that is not part of the band,
-      the sound of passing close\n;   dir    -1 right to left, 1 left to
-      right\n;   width  how far out of the centre the pass travels\nopcode
-      AirFlight(dur:i, peak:i, sharp:i, tone:i, size:i, dopp:i, amp:i, var:i,
-      spin:i, air:i, dir:i, width:i):(a,a)\n  iSpread random -0.3, 0.3\n  iCentre
-      = tone * (1 + var * iSpread)\n  kEnv, kBright, kD AirFlightEnv dur, peak,
-      sharp\n\n  ; 1.6 puts most of the shift inside the part of the pass that
-      is loud enough to hear.\n  kShift = 2 ^ (-dopp * tanh(kD * 1.6) / 12)\n  kBand
-      = iCentre * kShift * (0.35 + 0.65 * kBright)\n\n  aNoise noise amp, 0\n  aAir
-      butterbp aNoise, limit(kBand, 40, sr * 0.45), limit(kBand * 0.9, 20, sr *
-      0.3)\n  aBody butterbp aNoise, limit(kBand * 0.22, 30, sr * 0.45),
-      limit(kBand * 0.3, 20, sr * 0.3)\n  ; A narrow low band carries little
-      energy, so the body needs the make-up to meet the air, and\n  ; the pair
-      needs its own make-up for amp to read as the level that comes out.\n  aOut
-      = (aAir * (1 - size) + aBody * size * 2.2) * 2.5\n\n  if air > 0 then\n    aHiss
-      butterhp aNoise, 2000\n    aOut += aHiss * air * 0.5\n  endif\n\n  kTurn =
-      1\n  if spin > 0 then\n    kPhase phasor 3.5 / dur\n    kTurn = 1 - spin *
-      0.55 * (0.5 + 0.5 * cos(6.28318 * kPhase))\n  endif\n\n  aOut = aOut *
-      kEnv * kTurn\n\n  ; The pass crosses the field: dir says which way, width
-      how far out it goes.\n  kPan = 0.5 + 0.5 * dir * width * tanh(kD * 1.2)\n  xout(SoftLimit(aOut
-      * sqrt(1 - kPan)), SoftLimit(aOut * sqrt(kPan)))\nendop\n\n; The plain
-      pass, straight down the middle.\nopcode AirFlight(dur:i, peak:i, sharp:i,
-      tone:i, size:i, dopp:i, amp:i):(a,a)\n  aL, aR AirFlight dur, peak, sharp,
-      tone, size, dopp, amp, 0, 0, 0, 0, 0\n  xout(aL, aR)\nendop\n\n; Something
-      that leaves from where the listener stands and does not come back: an
-      arrow, a\n; thrown stone, a round going downrange. The distance only
-      grows, so level, top end and pitch\n; only fall.\n;   exc       the
-      excitation, normally noise; the caller owns it, so a voice can share a
-      stream\n;   dur       how long the object stays audible\n;   attack    the
-      launch ramp, in seconds\n;   cut       low pass corner at the moment of
-      release, in Hz\n;   cutRatio  the fraction of that corner left at the far
-      end\n;   fade      how steeply distance takes the level away, 1 a drift, 8
-      a quick vanish\n;   dopp      semitones the pitch drops over the sweep\n;   dopStart  seconds
-      before the drop begins\n;   dopSweep  seconds the drop takes\n;   amp       level
-      at full attack and zero distance\n;   panFrom   where it is at release, 0
-      left, 1 right\n;   panTo     where it is when it fades out\n;   tail      seconds
-      the far corner is held; expseg carries the curve on past its last
-      point,\n;             so this has to outlast the note or the top end keeps
-      falling\nopcode AirDeparture(exc:a, dur:i, attack:i, cut:i, cutRatio:i,
-      fade:i, dopp:i, dopStart:i, dopSweep:i, amp:i, panFrom:i, panTo:i,
-      tail:i):(a,a)\n  aPhase line 0, dur, 1\n  aAttack limit aPhase / attack,
-      0, 1\n  aDistance limit 1 - aPhase, 0, 1\n  aGain = aAttack * aDistance ^
-      fade\n  iFar = cut * cutRatio\n  kDistanceCut expseg cut, dur, iFar, tail,
-      iFar\n  kSemis linseg 0, dopStart, 0, dopSweep, -dopp\n  kCut =
-      limit(kDistanceCut * semitone(kSemis), 30, sr * 0.4)\n  aFlight butterhp
-      exc, 60\n  aFlight butterlp aFlight, kCut\n  aFlight butterlp aFlight,
-      kCut\n  ; A band at the centre of what is left, so a deep Doppler reads as
-      a body going away and not\n  ; only as a hiss losing its top.\n  kCentre =
-      limit(0.63 * kCut, 20, sr * 0.4)\n  aFocus butterbp aFlight, kCentre, 0.7
-      * kCentre\n  aFlight += aFocus * (dopp / 12)\n  kPan linseg panFrom, dur,
-      panTo\n  aL, aR pan2 aFlight * aGain * amp, kPan\n  xout(aL,
-      aR)\nendop\n\n; The plain departure, with the launch, the fade and the
-      Doppler timing of an arrow.\nopcode AirDeparture(dur:i, cut:i, dopp:i,
-      amp:i):(a,a)\n  aNoise noise 1, 0\n  aL, aR AirDeparture aNoise, dur,
-      0.065, cut, 145 / 420, 3.4, dopp, dur * 0.045, dur * 0.46, amp, 0.55,
-      0.93, dur * 4\n  xout(aL, aR)\nendop\n\n#endif\n"
-  - includePath: SoftLimit.udo
-    projectRelativePath: "Assets/Samples/CsoundUnity/4.0.0-alpha.3/Procedural Sound Effects/Shared/SoftLimit.udo"
-    content: "; One behaviour: a ceiling that bends instead of clipping.\n; Leaf
-      of the Procedural Sound Effects library, includes nothing.\n\n#ifndef
-      CSU_SOFTLIMIT_UDO\n#define CSU_SOFTLIMIT_UDO ##\n\n; Small signals keep
-      unity gain, loud ones lean on the ceiling and never cross it.\nopcode
-      SoftLimit(sig:a, ceiling:i):a\n  xout(ceiling * tanh(sig /
-      ceiling))\nendop\n\n; The ceiling the samples of this library
-      share.\nopcode SoftLimit(sig:a):a\n  xout(SoftLimit(sig,
-      0.92))\nendop\n\n; A pair, with the DC the curve would otherwise leave
-      behind removed first.\nopcode SoftLimitPair(left:a, right:a,
-      ceiling:i):(a,a)\n  xout(SoftLimit(dcblock2(left), ceiling),
-      SoftLimit(dcblock2(right), ceiling))\nendop\n\n; The same curve used as a
-      colour instead of a ceiling: the bend starts at any level, so\n; quiet
-      passages come out softer too. A voice or a bus wants this, a master output
-      wants\n; SoftLimit.\nopcode Saturate(sig:a, ceiling:i):a\n  xout(ceiling *
-      tanh(sig))\nendop\n\n#endif\n"
-  - includePath: ../Shared/SoftLimit.udo
-    projectRelativePath: "Assets/Samples/CsoundUnity/4.0.0-alpha.3/Procedural Sound Effects/Shared/SoftLimit.udo"
-    content: "; One behaviour: a ceiling that bends instead of clipping.\n; Leaf
-      of the Procedural Sound Effects library, includes nothing.\n\n#ifndef
-      CSU_SOFTLIMIT_UDO\n#define CSU_SOFTLIMIT_UDO ##\n\n; Small signals keep
-      unity gain, loud ones lean on the ceiling and never cross it.\nopcode
-      SoftLimit(sig:a, ceiling:i):a\n  xout(ceiling * tanh(sig /
-      ceiling))\nendop\n\n; The ceiling the samples of this library
-      share.\nopcode SoftLimit(sig:a):a\n  xout(SoftLimit(sig,
-      0.92))\nendop\n\n; A pair, with the DC the curve would otherwise leave
-      behind removed first.\nopcode SoftLimitPair(left:a, right:a,
-      ceiling:i):(a,a)\n  xout(SoftLimit(dcblock2(left), ceiling),
-      SoftLimit(dcblock2(right), ceiling))\nendop\n\n; The same curve used as a
-      colour instead of a ceiling: the bend starts at any level, so\n; quiet
-      passages come out softer too. A voice or a bus wants this, a master output
-      wants\n; SoftLimit.\nopcode Saturate(sig:a, ceiling:i):a\n  xout(ceiling *
-      tanh(sig))\nendop\n\n#endif\n"
   _availableAudioChannels: []
+  _unsupportedWidgets: []
   _nchnls: 2
   _audioChannelsToAdd: []
   _audioChannelsToRemove: []
@@ -904,9 +786,193 @@ MonoBehaviour:
   _currentPresetSaveFolder:
   _currentPresetLoadFolder:
   _audioRoutingBufferSize: 512
-  webGLAssetsList: []
   _audioPath: 0
   _generatorStartupDelay: 0
+  _includedFiles:
+  - includePath: ../Shared/UDOs/Elements/Air.udo
+    projectRelativePath: ../Shared/UDOs/Elements/Air.udo
+    content: "; SPDX-License-Identifier: MIT\n; Air (element 3). Wind in the aura presets. Includes passing and
+      departing sounds.\n#ifndef CSU_ELEMENTS_AIR_UDO\n#define CSU_ELEMENTS_AIR_UDO ##\n\n#ifndef
+      CSU_CORE_SPATIAL_UDO\n#include \"../Core/Spatial.udo\"\n#endif\n#ifndef CSU_SOFTLIMIT_UDO\n#include
+      \"../Core/SoftLimit.udo\"\n#endif\n\n; How close the object is over one pass, and where it
+      is.\n;   dur    length of the pass in seconds\n;   peak   where the closest point falls, 0 to 1 of the
+      duration\n;   sharp  0 a long smear, 1 a tight crack\n; Returns the level curve, which leans past the
+      peak the way a real pass does; a symmetric\n; curve for brightness, so the lean does not fight the
+      Doppler; and the signed distance from\n; the closest point, counted in rise widths.\nopcode
+      AirFlightEnv(dur:i, peak:i, sharp:i):(k,k,k)\n  iRise = 0.02 + 0.45 * (1 - sharp)\n  iFall = iRise *
+      1.8\n  kT line 0, dur, 1\n  kD = (kT - peak) / iRise\n  kLean = kD < 0 ? 1 : iFall /
+      iRise\n  xout(exp(-(kD * kD) / (2 * kLean * kLean)), exp(-(kD * kD) / 2), kD)\nendop\n\n; One pass, the
+      whole object.\n;   tone   band centre at the closest point, in Hz\n;   size   0 thin air, 1 a heavy
+      body\n;   dopp   semitones the pass rises before the closest point and drops after it\n;   amp    level
+      at the closest point\n;   var    spread of the per pass random, so repeats do not
+      match\n;   spin   depth of the turn of a tumbling blade\n;   air    hiss that is not part of the band,
+      the sound of passing close\n;   dir    -1 right to left, 1 left to right\n;   width  how far out of the
+      centre the pass travels\nopcode AirFlight(dur:i, peak:i, sharp:i, tone:i, size:i, dopp:i, amp:i, var:i,
+      spin:i, air:i, dir:i, width:i):(a,a)\n  iSpread random -0.3, 0.3\n  iCentre = tone * (1 + var *
+      iSpread)\n  kEnv, kBright, kD AirFlightEnv dur, peak, sharp\n\n  ; 1.6 puts most of the shift inside the
+      part of the pass that is loud enough to hear.\n  kShift = 2 ^ (-dopp * tanh(kD * 1.6) / 12)\n  kBand =
+      iCentre * kShift * (0.35 + 0.65 * kBright)\n\n  aNoise noise amp, 0\n  aAir butterbp aNoise,
+      limit(kBand, 40, sr * 0.45), limit(kBand * 0.9, 20, sr * 0.3)\n  aBody butterbp aNoise, limit(kBand *
+      0.22, 30, sr * 0.45), limit(kBand * 0.3, 20, sr * 0.3)\n  ; A narrow low band carries little energy, so
+      the body needs the make-up to meet the air, and\n  ; the pair needs its own make-up for amp to read as
+      the level that comes out.\n  aOut = (aAir * (1 - size) + aBody * size * 2.2) * 2.5\n\n  if air > 0
+      then\n    aHiss butterhp aNoise, 2000\n    aOut += aHiss * air * 0.5\n  endif\n\n  kTurn = 1\n  if spin
+      > 0 then\n    kPhase phasor 3.5 / dur\n    kTurn = 1 - spin * 0.55 * (0.5 + 0.5 * cos(6.28318 *
+      kPhase))\n  endif\n\n  aOut = aOut * kEnv * kTurn\n\n  ; The pass crosses the field: dir says which way,
+      width how far out it goes.\n  kPan = 0.5 + 0.5 * dir * width * tanh(kD * 1.2)\n  xout(SoftLimit(aOut *
+      sqrt(1 - kPan)), SoftLimit(aOut * sqrt(kPan)))\nendop\n\n; The plain pass, straight down the
+      middle.\nopcode AirFlight(dur:i, peak:i, sharp:i, tone:i, size:i, dopp:i, amp:i):(a,a)\n  aL, aR
+      AirFlight dur, peak, sharp, tone, size, dopp, amp, 0, 0, 0, 0, 0\n  xout(aL, aR)\nendop\n\n; Something
+      that leaves from where the listener stands and does not come back: an arrow, a\n; thrown stone, a round
+      going downrange. The distance only grows, so level, top end and pitch\n; only fall.\n;   exc       the
+      excitation, normally noise; the caller owns it, so a voice can share a stream\n;   dur       how long
+      the object stays audible\n;   attack    the launch ramp, in seconds\n;   cut       low pass corner at
+      the moment of release, in Hz\n;   cutRatio  the fraction of that corner left at the far
+      end\n;   fade      how steeply distance takes the level away, 1 a drift, 8 a quick
+      vanish\n;   dopp      semitones the pitch drops over the sweep\n;   dopStart  seconds before the drop
+      begins\n;   dopSweep  seconds the drop takes\n;   amp       level at full attack and zero
+      distance\n;   panFrom   where it is at release, 0 left, 1 right\n;   panTo     where it is when it fades
+      out\n;   tail      seconds the far corner is held; expseg carries the curve on past its last
+      point,\n;             so this has to outlast the note or the top end keeps falling\nopcode
+      AirDeparture(exc:a, dur:i, attack:i, cut:i, cutRatio:i, fade:i, dopp:i, dopStart:i, dopSweep:i, amp:i,
+      panFrom:i, panTo:i, tail:i):(a,a)\n  aPhase line 0, dur, 1\n  aAttack limit aPhase / attack, 0,
+      1\n  aDistance limit 1 - aPhase, 0, 1\n  aGain = aAttack * aDistance ^ fade\n  iFar = cut *
+      cutRatio\n  kDistanceCut expseg cut, dur, iFar, tail, iFar\n  kSemis linseg 0, dopStart, 0, dopSweep,
+      -dopp\n  kCut = limit(kDistanceCut * semitone(kSemis), 30, sr * 0.4)\n  aFlight butterhp exc,
+      60\n  aFlight butterlp aFlight, kCut\n  aFlight butterlp aFlight, kCut\n  ; A band at the centre of what
+      is left, so a deep Doppler reads as a body going away and not\n  ; only as a hiss losing its
+      top.\n  kCentre = limit(0.63 * kCut, 20, sr * 0.4)\n  aFocus butterbp aFlight, kCentre, 0.7 *
+      kCentre\n  aFlight += aFocus * (dopp / 12)\n  kPan linseg panFrom, dur, panTo\n  aL, aR pan2 aFlight *
+      aGain * amp, kPan\n  xout(aL, aR)\nendop\n\n; The plain departure, with the launch, the fade and the
+      Doppler timing of an arrow.\nopcode AirDeparture(dur:i, cut:i, dopp:i, amp:i):(a,a)\n  aNoise noise 1,
+      0\n  aL, aR AirDeparture aNoise, dur, 0.065, cut, 145 / 420, 3.4, dopp, dur * 0.045, dur * 0.46, amp,
+      0.55, 0.93, dur * 4\n  xout(aL, aR)\nendop\n\n;
+      -----------------------------------------------------------------------------\n; ElemWindBed (Element
+      3)\n; Wide-dynamic squall gusts + orbiting Doppler air streams + singing Karman/\n; Aeolian whistles +
+      storm-front driving rain bursts + gust pressure sub-buffet.\n;
+      -----------------------------------------------------------------------------\nopcode
+      ElemWindBed(kAmp:k, kTurb:k, kDet:k, kPit:k, kBrt:k, kWh:k, kMotion:k, kSubW:k):(a, a)\n  aN1 noise 1,
+      0\n  aN2 noise 1, 0\n  aN3 noise 1, 0\n\n  kOrbS1, kOrbS2, kOrbS3, kOrbC2 ElemOrbitField kTurb,
+      kMotion\n  kSlowL   rspline 0.22, 1.0, 0.22 + 0.55 * kTurb, 0.85 + 2.1 * kTurb\n  kSlowL   =
+      limit(kSlowL, 0.05, 1.0)\n  kSquall1 rspline 0.0, 1.0, 0.16 + 0.35 * kTurb, 0.55 + 1.25 *
+      kTurb\n  kSquall2 rspline 0.0, 1.0, 0.19 + 0.38 * kTurb, 0.62 + 1.35 * kTurb\n  kSquall1 =
+      limit(kSquall1, 0.0, 1.0)\n  kSquall2 = limit(kSquall2, 0.0, 1.0)\n  kGEnv1   = 0.12 + 0.88 * (kSquall1
+      ^ 1.8)\n  kGEnv2   = 0.12 + 0.88 * (kSquall2 ^ 1.8)\n\n  kWOrbD  = (0.25 + 0.75 * kTurb) * (0.35 + 0.65
+      * limit(kMotion, 0, 1))\n  kWDop1  = 1 + 0.055 * kOrbS1 * kWOrbD\n  kWDop2  = 1 + 0.065 * kOrbS2 *
+      kWOrbD\n  kWDop3  = 1 + 0.055 * kOrbS3 * kWOrbD\n\n  ; Low-frequency gust buffeting on
+      ears/mic\n  kFBuf   = limit(110 * kPit, 44, 250)\n  aBufL   butterlp aN1 * kGEnv1,
+      kFBuf\n  aBufR   butterlp aN2 * kGEnv2, kFBuf * 1.08\n  kBufMul = 2.1 + 1.8 * limit(kSubW, 0, 1)\n\n  ;
+      Dual orbiting airflow streams\n  kFWind1 = limit((170 + 880 * kGEnv1 + 520 * kBrt) * kPit * kWDop1, 85,
+      4200)\n  kFWind2 = limit((280 + 960 * kGEnv2 + 680 * kBrt) * kPit * kWDop3, 120,
+      4800)\n  aWd1    butterbp aN1 * (0.20 + 1.35 * kGEnv1), kFWind1, kFWind1 * 0.72\n  aWd2    butterbp aN2
+      * (0.20 + 1.35 * kGEnv2), kFWind2, kFWind2 * 0.68\n\n  ; Singing Karman/Aeolian whistles blooming during
+      gust crests\n  kFWh1   = limit((250 + 760 * kGEnv1 + 140 * kSlowL) * kPit * kWDop2, 120,
+      3400)\n  kFWh2   = limit(kFWh1 * 1.498 * kWDop3, 190, 4800)\n  kWhEnv  = (0.06 + 1.15 * (kSquall1 ^
+      1.55)) * kWh\n  aWh1    mode aN1 * 0.080 * kWhEnv, kFWh1, 28\n  aWh2    mode aN2 * 0.056 * kWhEnv,
+      kFWh2, 34\n\n  ; Storm-front driving rain bursts\n  kRainAmt = limit((kDet - 0.15) * 1.18, 0, 1) * (0.35
+      + 0.85 * kGEnv2)\n  kFRain   = limit((3400 + 3600 * kBrt) * kPit, 1800, sr * 0.40)\n  aRainL   butterbp
+      aN3 * kRainAmt, kFRain, kFRain * 0.85\n  aRainR   butterbp aN1 * kRainAmt, kFRain * 1.11, kFRain *
+      0.85\n\n  kWP1  = limit(0.5 + 0.38 * kOrbS1 * kWOrbD, 0.05, 0.95)\n  kWP2  = limit(0.5 + 0.42 * kOrbS2 *
+      kWOrbD, 0.05, 0.95)\n  kWP3  = limit(0.5 + 0.44 * kOrbS3 * kWOrbD, 0.05, 0.95)\n  ; [Design] The steady
+      wind, gusts and whistle have independent mix weights.\n  iWindWeight     = 1.30\n  iGustWeight     =
+      0.90\n  iWhistleWeight  = 1.25\n  iOvertoneWeight = 1.15\n  iRainWeight     = 0.72\n  iDrive          =
+      1.12\n  iOutputTrim     = 0.56\n  aOutL = tanh((aBufL * kBufMul + aWd1 * sqrt(1 - kWP1) * iWindWeight +
+      aWd2 * sqrt(1 - kWP3) * iGustWeight \\\n            + aWh1 * sqrt(1 - kWP2) * iWhistleWeight + aWh2 *
+      sqrt(1 - kWP3) * iOvertoneWeight \\\n            + aRainL * iRainWeight) * iDrive) * iOutputTrim *
+      kAmp\n  aOutR = tanh((aBufR * kBufMul + aWd1 * sqrt(kWP1)     * iWindWeight + aWd2 * sqrt(kWP3)     *
+      iGustWeight \\\n            + aWh1 * sqrt(kWP2)     * iWhistleWeight + aWh2 * sqrt(kWP3)     *
+      iOvertoneWeight \\\n            + aRainR * iRainWeight) * iDrive) * iOutputTrim * kAmp\n  xout(aOutL,
+      aOutR)\nendop\n\n; Distant rolling sky thunder for stormy Wind presets\nopcode
+      ElemThunderRumbleVoice(iAmpIn:i, iPit:i):(a, a, i)\n  iAmp  = iAmpIn * random:i(0.45,
+      1.0)\n  iPan  random 0.15, 0.85\n  iDur  random 1.5, 2.6\n  aN1   noise 1, 0\n  aN2   noise 1,
+      0\n  kEnv1 expseg 0.01, 0.08, 1.0, iDur * 0.45, 0.45, max(0.1, iDur * 0.55 - 0.08),
+      0.001\n  aR1   butterhp butterlp(aN1 * kEnv1, limit(160 * iPit, 75, 280)), 22\n  aR2   delay
+      butterhp(butterlp(aN2 * expseg(0.01, 0.12, 0.85, iDur * 0.65, 0.002), limit(115 * iPit, 55, 210)), 20),
+      random:i(0.18, 0.42)\n  aOut  = tanh((aR1 * 5.0 + aR2 * 5.2) * iAmp) * 0.52\n  aL, aR pan2 aOut,
+      iPan\n  xout(aL, aR, iDur)\nendop\n\nopcode ElemAirSurge(aN1:a, aN2:a, iStr:i, iPit:i, iAir:i):(a, a,
+      i)\n  ; Wind Gust Whip: passing Doppler AirDeparture squall + twin Aeolian whistles\n  iDur =
+      0.76\n  kEnv expseg 0.01, 0.07, 1.0, 0.69, 0.002\n  kFc  expseg limit(300 * iPit, 130, 1100), 0.14,
+      limit(1850 * iPit, 550, 4800), 0.62, limit(340 * iPit, 140, 1300)\n  aWh1 mode aN1 * kEnv * 0.11,
+      limit(kFc * 0.58, 180, 3200), 22\n  aWh2 mode aN2 * kEnv * 0.08, limit(kFc * 0.87, 260, 4400),
+      26\n  aW1, aW2 AirDeparture aN2, iDur, 0.020, limit(1600 * iPit, 650, 4800), 0.18, 2.6, 8.5, 0.055,
+      0.52, 0.75 * iAir, 0.32, 0.68, 0.9\n  iGustWeight  = 1.45\n  iNearWhistle = 1.15\n  iFarWhistle  =
+      0.65\n  iAirWeight   = 1.35\n  iOutputTrim  = 0.70\n  aL   = tanh((butterbp(aN1 * kEnv, kFc, kFc * 0.68)
+      * iGustWeight + aWh1 * iNearWhistle \\\n            + aWh2 * iFarWhistle + aW1 * iAirWeight) * iStr) *
+      iOutputTrim\n  aR   = tanh((butterbp(aN2 * kEnv, kFc * 1.08, kFc * 0.68) * iGustWeight + aWh1 *
+      iFarWhistle \\\n            + aWh2 * iNearWhistle + aW2 * iAirWeight) * iStr) * iOutputTrim\n  xout(aL,
+      aR, iDur)\nendop\n\nopcode ElemAirBurst(aN1:a, aN2:a, iStr:i, iPit:i, iAir:i):(a, a, i)\n  ; Thunderclap
+      (Farnell Practical 17): jagged double crack + shock boom + 5 rolling sky echoes + gale gust\n  iDur   =
+      2.10\n  aCrk1  = butterbp(aN1 * expseg(1, 0.004, 0.55, 0.075, 0.001), 1950, 1800) * 2.4\n  aCrk2  =
+      delay(butterbp(aN2 * expseg(1, 0.003, 0.45, 0.060, 0.001), 2400, 2000), 0.042) * 1.8\n  aBoomL =
+      butterhp(butterlp(aN1 * expseg(1, 0.06, 0.80, 0.68, 0.002), 220), 24) * 7.2\n  aBoomR =
+      butterhp(butterlp(aN2 * expseg(1, 0.06, 0.80, 0.68, 0.002), 235), 24) * 7.2\n  aE1    =
+      delay(butterhp(butterlp(aN2 * expseg(0.01, 0.025, 1.0, 0.55, 0.002), 480), 26), 0.11) * 5.0\n  aE2    =
+      delay(butterhp(butterlp(aN1 * expseg(0.01, 0.035, 0.95, 0.72, 0.002), 300), 26), 0.27) * 5.6\n  aE3    =
+      delay(butterhp(butterlp(aN2 * expseg(0.01, 0.045, 0.90, 0.88, 0.002), 200), 24), 0.49) * 6.2\n  aE4    =
+      delay(butterhp(butterlp(aN1 * expseg(0.01, 0.060, 0.80, 1.05, 0.002), 140), 24), 0.78) * 6.8\n  aE5    =
+      delay(butterhp(butterlp(aN2 * expseg(0.01, 0.080, 0.65, 1.15, 0.002), 95),  22), 1.12) * 7.2\n  aW1, aW2
+      AirDeparture aN1, 1.4, 0.022, limit(1400 * iPit, 550, 3800), 0.14, 2.0, 7.0, 0.03, 0.95, 0.35 * iAir,
+      0.36, 0.64, 1.8\n  ; Alternate the louder echo between channels as the thunder recedes.\n  iCrackWeight
+      = 0.95\n  iEchoWeight  = 1.05\n  iOutputTrim  = 0.94\n  aL     = tanh((aCrk1 * iCrackWeight + aCrk2 *
+      0.70 + aBoomL + aE1 * 0.65 + aE2 * iEchoWeight + aE3 * 0.60 \\\n            + aE4 * iEchoWeight + aE5 *
+      0.75 + aW1) * iStr) * iOutputTrim\n  aR     = tanh((aCrk1 * 0.75 + aCrk2 * iCrackWeight + aBoomR + aE1 *
+      iEchoWeight + aE2 * 0.65 \\\n            + aE3 * iEchoWeight + aE4 * 0.60 + aE5 * 1.00 + aW2) * iStr) *
+      iOutputTrim\n  xout(aL, aR, iDur)\nendop\n\nopcode ElemAirFlight(aAir:a, iPit:i, iOpen:i, iDet:i, iWh:i,
+      kGust:k):a\n  ; Wind: a moving squall and its Aeolian whistle.\n  kWind = (170 + 880 * kGust + 520 *
+      iOpen) * iPit\n  aWind butterbp aAir, kWind, kWind * 0.72\n  aWhistle mode aAir, (250 + 760 * kGust) *
+      iPit, 28\n  aRain butterhp aAir, 3600\n  aBody = (aWind * 0.6 + aWhistle * 0.044 * iWh) * (0.35 + kGust)
+      + aRain * iDet * 0.13\n  xout(aBody)\nendop\n\n#endif\n"
+  - includePath: ../Core/Spatial.udo
+    projectRelativePath: ../Shared/UDOs/Core/Spatial.udo
+    content: "; SPDX-License-Identifier: MIT\n; Stereo motion, distance cues and moving-source delay. No channel or
+      bus dependencies.\n#ifndef CSU_CORE_SPATIAL_UDO\n#define CSU_CORE_SPATIAL_UDO ##\n\n;
+      -----------------------------------------------------------------------------\n; ElemOrbitField\n; Three
+      asynchronous polyrhythmic stereo orbits (irrational ratios + slow drift)\n; so orbiting immersion feels
+      organic rather than a mechanical single LFO.\n;
+      -----------------------------------------------------------------------------\nopcode
+      ElemOrbitField(kTurb:k, kMotion:k):(k, k, k, k)\n  kMot      = limit(kMotion, 0, 1)\n  kSpinBase = (0.10
+      + 0.92 * (kTurb ^ 1.25)) * (0.45 + 1.10 * kMot)\n  kDrift1   rspline 0.86, 1.14, 0.12,
+      0.38\n  kDrift2   rspline 0.84, 1.16, 0.15, 0.44\n  kDrift3   rspline 0.85, 1.15, 0.18,
+      0.52\n  kOrbPh1   phasor kSpinBase * 0.63 * kDrift1\n  kOrbPh2   phasor kSpinBase * 1.00 *
+      kDrift2\n  kOrbPh3   phasor -kSpinBase * 1.618 * kDrift3\n  ; [Model] 2*pi converts each phasor cycle to
+      radians. The orbit rates above are [Design].\n  kOrbS1    = sin(6.2831853 * kOrbPh1)\n  kOrbS2    =
+      sin(6.2831853 * kOrbPh2)\n  kOrbS3    = sin(6.2831853 * kOrbPh3)\n  kOrbC2    = cos(6.2831853 *
+      kOrbPh2)\n  xout(kOrbS1, kOrbS2, kOrbS3, kOrbC2)\nendop\n\n;
+      -----------------------------------------------------------------------------\n; FractureSpatialITD\n;
+      Distance low-pass + constant-power pan + microsecond interaural time delay\n; (up to ~0.66 ms) so shards
+      decorrelate genuinely in stereo.\n;
+      -----------------------------------------------------------------------------\nopcode
+      FractureSpatialITD(aDry:a, iPan:i, iDist:i, iWidth:i, iLpMax:i, iLpScale:i):(a, a)\n  iP   = limit(iPan,
+      0.02, 0.98)\n  aFar tone aDry, limit(iLpMax / (1 + iLpScale * iDist), 1200, iLpMax)\n  aOut = aFar / (1
+      + 2.0 * iDist)\n  iITD = max(0.00003, abs(iP - 0.5) * iWidth * 0.001)\n  aDl  delay aOut, iITD\n  iLg  =
+      sqrt(1 - iP)\n  iRg  = sqrt(iP)\n  aL   = (iP < 0.5 ? aOut : aDl) * iLg\n  aR   = (iP < 0.5 ? aDl  :
+      aOut) * iRg\n  xout(aL, aR)\nendop\n\n; The 10 ms ramp keeps a live mute from clicking. Each call follows its own switch.\nopcode SpatialMuteGain(kMuted:k):a\n    iStep = 1 / (0.010 * kr)\n    kGain init 1\n    kTarget = (kMuted > 0.5 ? 0 : 1)\n    kGain += limit(kTarget - kGain, -iStep, iStep)\n    xout(interp(kGain, 0, 0, 1))\nendop\n\n; kTravel is the changing propagation time in seconds. kActive
+      gates the delayed signal.\n; iTravel is that time at note start, which the host knows and the channel
+      may not carry yet.\nopcode FlightDoppler, a, akki\n    aVoice, kTravel, kActive, iTravel xin\n    ; A
+      delay time that moves reads the line at a rate other than the one it is written at, and\n    ; that is
+      the pitch shift this opcode exists for. Both lags therefore open at the propagation\n    ; time the
+      source already has, so the only movement they turn into pitch is its own.\n    iSeed = limit(iTravel,
+      0.001, 0.99)\n    kFirst portk kTravel, 0.02, iSeed\n    kSmooth portk kFirst, 0.02, iSeed\n    aDelay
+      interp limit:k(kSmooth, 0.001, 0.99)\n    aBuffer delayr 1\n    aMoved deltapx aDelay, 32\n    delayw
+      aVoice\n    ; The gate opens from closed: it is the fade that keeps a launch from clicking.\n    kGate
+      portk kActive, 0.012\n    iFlightTrim = 0.75\n    xout aMoved * interp(kGate) *
+      iFlightTrim\nendop\n\n#endif\n"
+  - includePath: ../Core/SoftLimit.udo
+    projectRelativePath: ../Shared/UDOs/Core/SoftLimit.udo
+    content: "; One behaviour: a ceiling that bends instead of clipping.\n; Leaf of the Procedural Sound Effects
+      library, includes nothing.\n\n#ifndef CSU_SOFTLIMIT_UDO\n#define CSU_SOFTLIMIT_UDO ##\n\n; Small signals
+      keep unity gain, loud ones lean on the ceiling and never cross it.\nopcode SoftLimit(sig:a,
+      ceiling:i):a\n  xout(ceiling * tanh(sig / ceiling))\nendop\n\n; The ceiling the samples of this library
+      share.\nopcode SoftLimit(sig:a):a\n  ; [Design] Headroom for this mix, expressed as a fraction of full
+      scale.\n  iDefaultCeiling = 0.92\n  xout(SoftLimit(sig, iDefaultCeiling))\nendop\n\n; A pair, with the
+      DC the curve would otherwise leave behind removed first.\nopcode SoftLimitPair(left:a, right:a,
+      ceiling:i):(a,a)\n  xout(SoftLimit(dcblock2(left), ceiling), SoftLimit(dcblock2(right),
+      ceiling))\nendop\n\n; The same curve used as a colour instead of a ceiling: the bend starts at any
+      level, so\n; quiet passages come out softer too. A voice or a bus wants this, a master output wants\n;
+      SoftLimit.\nopcode Saturate(sig:a, ceiling:i):a\n  xout(ceiling * tanh(sig))\nendop\n\n#endif\n"
+  _includeRootDir: .
+  webGLAssetsList: []
+  _webGLSpatialization: 1
 --- !u!82 &1218611536
 AudioSource:
   m_ObjectHideFlags: 0
@@ -1029,8 +1095,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9fe7b57982ce4963b006feaef9c9ccce, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   _recording:
     _recorder: {fileID: 216400101}
   _presetButton: {fileID: 1002, guid: cdd6388248744ec8b174368f762a60cb, type: 3}

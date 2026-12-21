@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Starfighter"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Starfighter"
+  description: "Metal and glass (11) — spacecraft alloy canopy with bright singing deflector."
+  category: 5
+  sortOrder: 23
+  shieldBody: {fileID: 11400000, guid: 39b5275763e7d41b48c6aa039b2d5cf7, type: 2}
+  secondaryBody: {fileID: 11400000, guid: b781b459c006648698bec5bff0d2947e, type: 2}
+  strikerBody: {fileID: 11400000, guid: 912d85a5537124f3c8850f11b4c1f26a, type: 2}
+  bodySizeScale: 0.95
+  frangibility: 1.0
+  energyPreset: {fileID: 11400000, guid: 0b26657148504eb089cfa7f1d45b2576, type: 2}
+  elementalPreset: {fileID: 0}
+  toughness: 1.05
+  breakForceRef: 7.2
+  startEnergy: 1.0
+  chargeSeconds: 1.7
+  autoRegenDelay: 1.5
+  collapseRegenDelay: 2.6
+  autoRegenRate: 0.32
+  coupling: 0.92
+  impactLevel: 2.61
+  breakLevel: 2.29
+  energyLevel: 0.28
+  elementalLevel: 0.0
+  dischargeGain: 3.05
+  breakOverrides: []
+  energyOverrides:
+  - channel: "humLevel"
+    value: 0.0
+  - channel: "chargePitch"
+    value: 148.0
+  - channel: "chargeRise"
+    value: 1.65
+  - channel: "coilWave"
+    value: 0.55
+  - channel: "coilResonance"
+    value: 0.86
+  - channel: "coil2Level"
+    value: 0.78
+  - channel: "coil2Detune"
+    value: 12.5
+  - channel: "coilJitter"
+    value: 52.0
+  - channel: "coilJitterRate"
+    value: 5.5
+  - channel: "sparkLevel"
+    value: 0.42
+  - channel: "sparkRate"
+    value: 24.0
+  - channel: "sparkTone"
+    value: 0.88
+  - channel: "dischargeLevel"
+    value: 1.0
+  - channel: "dischargeMs"
+    value: 440.0
+  - channel: "dischargePitch"
+    value: 3.0
+  - channel: "dischargeSnap"
+    value: 0.92
+  elementalOverrides: []

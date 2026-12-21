@@ -367,7 +367,7 @@ You can share Csound code such as User Defined Opcodes across multiple CSDs with
 
 ```csound
 <CsInstruments>
-#include "../Shared/ProceduralAudio.udo"
+#include "../Shared/UDOs/Core/SoftLimit.udo"
 
 instr 1
     ...

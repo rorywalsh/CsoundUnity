@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Studded Buckler"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Studded Buckler"
+  description: "Metal and leather (14) — studded steel-boss buckler with bright high-octave crystalline sparkles."
+  category: 1
+  sortOrder: 4
+  shieldBody: {fileID: 11400000, guid: 4c84425ff12da4cc0a3b478c06ff8007, type: 2}
+  secondaryBody: {fileID: 11400000, guid: 39b5275763e7d41b48c6aa039b2d5cf7, type: 2}
+  strikerBody: {fileID: 11400000, guid: 1b01f42e72e3c42f988f0f613ae57214, type: 2}
+  bodySizeScale: 1.0
+  frangibility: 0.95
+  energyPreset: {fileID: 0}
+  elementalPreset: {fileID: 11400000, guid: 646041c9e06dfc102c73f01271f69d9f, type: 2}
+  toughness: 1.05
+  breakForceRef: 6.8
+  startEnergy: 0.7
+  chargeSeconds: 1.4
+  autoRegenDelay: 1.5
+  collapseRegenDelay: 2.4
+  autoRegenRate: 0.3
+  coupling: 0.58
+  impactLevel: 3.1
+  breakLevel: 2.15
+  energyLevel: 0.0
+  elementalLevel: 0.36
+  dischargeGain: 0.0
+  breakOverrides: []
+  energyOverrides: []
+  elementalOverrides:
+  - channel: "pitch"
+    value: 1.72
+  - channel: "brightness"
+    value: 0.94
+  - channel: "detail"
+    value: 0.88
+  - channel: "whistle"
+    value: 0.56

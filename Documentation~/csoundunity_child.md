@@ -142,9 +142,16 @@ sound in sixteen places at once, and the seventeenth caller has to be told somet
 new voice is usually better than cutting a ringing one, because the cut is heard and the absence
 often is not.
 
-The **Procedural Sound Effects** samples run five such pools at once, up to 56 children over four
-shared instances, with the actors themselves holding no `CsoundUnity` and no `AudioSource`. See
-[Samples](samples.md).
+**Spell Forge 3D** in [Procedural Sound Effects](samples.md) runs five pools across four shared
+instances. Its 56 children move between actors and projectiles. Each new actor draws on the same
+pool, so check the in-game counters if a sound is missing.
+
+Unity has a budget of its own, and a pool spends it all at once. A child plays a carrier clip that
+never stops, so it holds one of Unity's real voices for as long as it exists, silent channel or not,
+and so does every instance. **Project Settings > Audio > Max Real Voices** defaults to **32**. Above
+that limit Unity virtualises the least audible sources, and a virtualised source stops running its
+audio callbacks: whatever the orchestra writes into its channel is not heard. Count one voice per
+instance and one per child, then raise the limit before the scene needs it.
 
 ### Doppler does nothing here
 

@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Polymer Guard"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Polymer Guard"
+  description: "Plastic (4) — ballistic polymer riot shield with sharp stun-arc crackle."
+  category: 4
+  sortOrder: 20
+  shieldBody: {fileID: 11400000, guid: 44de59ddd4249435582a3b8da70c39d0, type: 2}
+  secondaryBody: {fileID: 0}
+  strikerBody: {fileID: 11400000, guid: c9dc22d0ebdb04c69bf8aaa153ac5699, type: 2}
+  bodySizeScale: 1.05
+  frangibility: 1.0
+  energyPreset: {fileID: 11400000, guid: bbd8c8a46bbb46d98c7c9dd6098140a3, type: 2}
+  elementalPreset: {fileID: 0}
+  toughness: 0.92
+  breakForceRef: 6.2
+  startEnergy: 0.75
+  chargeSeconds: 1.2
+  autoRegenDelay: 1.4
+  collapseRegenDelay: 2.2
+  autoRegenRate: 0.32
+  coupling: 0.82
+  impactLevel: 3.47
+  breakLevel: 1.28
+  energyLevel: 0.58
+  elementalLevel: 0.0
+  dischargeGain: 4.65
+  breakOverrides: []
+  energyOverrides:
+  - channel: "humLevel"
+    value: 0.0
+  - channel: "chargeLevel"
+    value: 0.14
+  - channel: "chargePitch"
+    value: 96.0
+  - channel: "coilWave"
+    value: 0.92
+  - channel: "coilPulseWidth"
+    value: 14.0
+  - channel: "sparkLevel"
+    value: 1.0
+  - channel: "sparkRate"
+    value: 72.0
+  - channel: "sparkTone"
+    value: 0.62
+  - channel: "sparkTrigger"
+    value: 1.0
+  - channel: "dischargeLevel"
+    value: 1.0
+  - channel: "dischargeMs"
+    value: 340.0
+  - channel: "dischargePitch"
+    value: -4.0
+  - channel: "dischargeSnap"
+    value: 1.0
+  elementalOverrides: []

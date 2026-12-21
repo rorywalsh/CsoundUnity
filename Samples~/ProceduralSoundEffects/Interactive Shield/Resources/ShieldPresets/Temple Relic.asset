@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Temple Relic"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Temple Relic"
+  description: "Wood and ceramic (9) — sacred temple relic singing with evolving vocal Astral Choir & Sacred Bell."
+  category: 2
+  sortOrder: 9
+  shieldBody: {fileID: 11400000, guid: 8d77afab535d44ba68b74688f2873f79, type: 2}
+  secondaryBody: {fileID: 11400000, guid: 01f75598538274f8c8f9f25e4c64c9f2, type: 2}
+  strikerBody: {fileID: 11400000, guid: e824ef4f207ba4e4299ac52f6325b94f, type: 2}
+  bodySizeScale: 1.0
+  frangibility: 1.05
+  energyPreset: {fileID: 11400000, guid: b2963e5e126af77d07eab8dac106cdb9, type: 2}
+  elementalPreset: {fileID: 11400000, guid: 2838f6ce078a22abb3c566b0cbdf3fe3, type: 2}
+  toughness: 0.92
+  breakForceRef: 6.4
+  startEnergy: 0.85
+  chargeSeconds: 2.1
+  autoRegenDelay: 1.8
+  collapseRegenDelay: 3.0
+  autoRegenRate: 0.24
+  coupling: 0.82
+  impactLevel: 3.2
+  breakLevel: 1.38
+  energyLevel: 0.16
+  elementalLevel: 0.42
+  dischargeGain: 2.4
+  breakOverrides: []
+  energyOverrides: []
+  elementalOverrides:
+  - channel: "pitch"
+    value: 1.04
+  - channel: "whistle"
+    value: 0.94
+  - channel: "detail"
+    value: 0.46

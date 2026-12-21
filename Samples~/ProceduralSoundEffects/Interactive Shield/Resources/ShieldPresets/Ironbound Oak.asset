@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afcdea6d84f8b0dfa94ed7377a1589c, type: 3}
+  m_Name: "Ironbound Oak"
+  m_EditorClassIdentifier: Assembly-CSharp::Csound.Unity.Samples.ProceduralSoundEffects.InteractiveShieldPreset
+  presetName: "Ironbound Oak"
+  description: "Metal and wood (10) — steel-banded oak shield blessed with a solemn low Astral Choir."
+  category: 1
+  sortOrder: 5
+  shieldBody: {fileID: 11400000, guid: 7ecc4cbe95a1943248f5f63ed6d8e2e3, type: 2}
+  secondaryBody: {fileID: 11400000, guid: 39b5275763e7d41b48c6aa039b2d5cf7, type: 2}
+  strikerBody: {fileID: 11400000, guid: a5699b06ebe3d4d4081e101c5468948d, type: 2}
+  bodySizeScale: 1.05
+  frangibility: 1.05
+  energyPreset: {fileID: 0}
+  elementalPreset: {fileID: 11400000, guid: 2838f6ce078a22abb3c566b0cbdf3fe3, type: 2}
+  toughness: 1.25
+  breakForceRef: 6.6
+  startEnergy: 0.65
+  chargeSeconds: 2.4
+  autoRegenDelay: 2.0
+  collapseRegenDelay: 3.0
+  autoRegenRate: 0.22
+  coupling: 0.52
+  impactLevel: 3.12
+  breakLevel: 1.22
+  energyLevel: 0.0
+  elementalLevel: 0.42
+  dischargeGain: 0.0
+  breakOverrides: []
+  energyOverrides: []
+  elementalOverrides:
+  - channel: "pitch"
+    value: 0.78
+  - channel: "whistle"
+    value: 0.96
+  - channel: "detail"
+    value: 0.36
