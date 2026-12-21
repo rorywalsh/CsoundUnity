@@ -56,10 +56,13 @@ Recommended `ksmps` values for common Unity buffer sizes:
 
 ### Callbacks ###
 
-The IAudioGenerator path fires two additional callbacks per audio block, accessible via `CsoundBridgeRegistry`:
+The IAudioGenerator path fires three additional callbacks per audio block, accessible via `CsoundBridgeRegistry`:
 
 - `OnSpinFillCallback` — called before each `PerformKsmps`, used by Audio Input Routing to fill the spin buffer
-- `OnKsmpsCallback` — called after each `PerformKsmps`, used to read the output buffer
+- `CaptureOutputSegment`, registered with `RegisterOutputCallback` — called after each
+  `PerformKsmps`, used to read the output buffer and keep `namedAudioChannelDataDict` populated
+- `PerformanceFinishedCallback`, registered with `RegisterPerformanceFinishedCallback` — called
+  when `CsoundRealtime.Process` sees the score end
 
 These are internal hooks used by the routing system; most users will not need to interact with them directly.
 
@@ -103,7 +106,8 @@ Listed here so the next person does not have to go digging through the Unity ass
 
 - **`ProcessorInstance.Pipe`** — `SendData<T>()` and `GetAvailableData<T>()` move unmanaged structs
   between the control thread and the audio thread without allocating. This is Unity's intended channel
-  for both directions. CsoundUnity still uses a `ConcurrentQueue` going down (see `CsoundCommand`) and
+  for both directions. CsoundUnity still uses a `ConcurrentQueue` going down (see `AudioChannelCommand`, which carries
+    the named audio channels added or removed while Csound runs) and
   `CsoundSharedBuffer` coming back up. `Update()` is a no-op in both `CsoundRealtime` and
   `CsoundControl`
 - **Nested generators** — `CreateInstance` takes a `nestedFormat`, and `RealtimeContext.Process()`
