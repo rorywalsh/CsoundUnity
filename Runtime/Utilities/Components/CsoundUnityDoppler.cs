@@ -166,27 +166,14 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
         private IEnumerator Start()
         {
-            if (_csound == null)
-                _csound = GetComponentInParent<CsoundUnity>();
-
-#if !UNITY_WEBGL || UNITY_EDITOR
-            // On a CsoundUnityChild the instance is somewhere else in the scene, held by reference,
-            // and that is the one whose orchestra has to make the shift.
-            if (_csound == null)
-            {
-                var child = GetComponent<CsoundUnityChild>();
-                if (child != null && child.csoundUnityGameObject != null)
-                    _csound = child.csoundUnityGameObject.GetComponent<CsoundUnity>();
-            }
-#endif
-
-            if (_csound == null)
+            if (!ResolveCsound())
             {
                 Debug.LogError($"CsoundUnityDoppler {name}: no CsoundUnity found. Assign it in the inspector.");
                 yield break;
             }
 
-            yield return new WaitUntil(() => _csound.IsInitialized);
+            yield return new WaitUntil(() => !_csound || _csound.IsInitialized);
+            if (!_csound) yield break;
 
             ResolvePrefix();
             FindListener();
@@ -195,6 +182,7 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
         private void Update()
         {
+            if (!_listener || !_csound || !_csound.IsInitialized) _isInitialized = false;
             // The listener can be destroyed and replaced between scenes, and a scene can start without
             // one at all. Looking for it costs a scene search, so once a second is enough.
             if (_listener == null)
@@ -205,13 +193,71 @@ namespace Csound.Unity.Utilities.MonoBehaviours
                 FindListener();
                 _havePositions = false;
                 if (_listener == null) return;
-                if (_csound != null && _csound.IsInitialized) _isInitialized = true;
             }
 
             if (_csound == null || !_csound.IsInitialized) return;
 
+            _isInitialized = true;
             Measure();
             Send();
+        }
+
+        #endregion
+
+        #region Public API
+
+        /// <summary>
+        /// Routes measurements to a specific instance and voice, even without a child audio source.
+        /// Call <see cref="Publish"/> after positioning the emitter to send the first measurement immediately.
+        /// </summary>
+        /// <param name="host">The instance running the delay line.</param>
+        /// <param name="channelPrefix">For example, flight_2 writes to flight_2delay.</param>
+        public void Bind(CsoundUnity host, string channelPrefix)
+        {
+            _csound = host;
+            _channelPrefix = channelPrefix;
+            _havePositions = false;
+            _isInitialized = false;
+            ResolvePrefix();
+        }
+
+        /// <summary>
+        /// Measures and publishes the channels at once, from where the source is now.
+        /// </summary>
+        /// <remarks>
+        /// For a source that has just been placed rather than moved: a pooled emitter parented onto
+        /// a new owner, or a teleport. An orchestra that reads the delay at note start would
+        /// otherwise open the voice on the position the emitter had a frame earlier, and a delay
+        /// time that then slides into place reads the delay line slower than it is written, which
+        /// is heard as a downward glide. The speeds come out at zero and the ratio at one, because
+        /// a jump is not movement through the air.
+        /// <para>
+        /// Safe from the frame the component is added, before its own Start has run. It writes
+        /// nothing while the orchestra is still compiling or while the scene has no AudioListener,
+        /// since neither leaves a distance to publish; <see cref="IsInitialized"/> says whether the
+        /// last call got through.
+        /// </para>
+        /// </remarks>
+        public void Publish()
+        {
+            _isInitialized = false;
+            if (!ResolveCsound() || !_csound.IsInitialized) return;
+
+            // Everything this needs is looked up here rather than taken from Start, which resolves
+            // it only after waiting for the orchestra: a pool writes the delay on the frame it
+            // builds an emitter, and asking then would otherwise reach four empty channel names.
+            ResolvePrefix();
+
+            if (_listener == null)
+            {
+                FindListener();
+                if (_listener == null) return;
+            }
+
+            _havePositions = false;
+            Measure();
+            Send();
+            _isInitialized = true;
         }
 
         #endregion
@@ -244,11 +290,31 @@ namespace Csound.Unity.Utilities.MonoBehaviours
             }
 #endif
 
-            // Precompute the four full channel names once so Update() never allocates strings.
+            // The four full channel names are built here so Update() never allocates strings.
             _resolvedDistanceChannel = Named(_distanceChannel);
             _resolvedDelayChannel    = Named(_delayChannel);
             _resolvedClosingChannel  = Named(_closingChannel);
             _resolvedRatioChannel    = Named(_ratioChannel);
+        }
+
+        /// <summary>Finds the instance whose orchestra makes the shift, if it is not already known.</summary>
+        /// <returns><c>true</c> once <see cref="_csound"/> points at one.</returns>
+        private bool ResolveCsound()
+        {
+            if (_csound == null) _csound = GetComponentInParent<CsoundUnity>();
+
+#if !UNITY_WEBGL || UNITY_EDITOR
+            // On a CsoundUnityChild the instance is somewhere else in the scene, held by reference,
+            // and that is the one whose orchestra has to make the shift.
+            if (_csound == null)
+            {
+                var child = GetComponent<CsoundUnityChild>();
+                if (child != null && child.csoundUnityGameObject != null)
+                    _csound = child.csoundUnityGameObject.GetComponent<CsoundUnity>();
+            }
+#endif
+
+            return _csound != null;
         }
 
         /// <summary>One channel's full name: the prefix, then what the field says.</summary>
