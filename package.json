@@ -1,7 +1,7 @@
 {
   "name": "com.csound.csoundunity",
   "displayName": "CsoundUnity",
-  "version": "4.0.0-alpha.3",
+  "version": "4.0.0-alpha.4",
   "license": "MIT",
   "author": {
     "name": "The CsoundUnity contributors",
@@ -16,6 +16,12 @@
     "url": "https://github.com/rorywalsh/CsoundUnity.git"
   },
   "dependencies": {
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.unity.modules.unitywebrequestaudio": "1.0.0",
     "com.unity.ugui": "1.0.0"
   },
   "description": "CsoundUnity is a fully integrated audio middleware. \nIt extends Unity's audio API by creating Csound-based AudioSource objects that can interact and exist alongside regular AudioSource objects. \nWith CsoundUnity, games developers have at their fingertips one of the most powerful synthesis systems in existence. \n\nPlease visit homepage: https://rorywalsh.github.io/CsoundUnity/ \n\nThis interface would not have been possible without Richard Henninger's .NET interface to the Csound API.",

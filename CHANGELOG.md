@@ -1,5 +1,9 @@
-## [Unreleased]
+## [4.0.0-alpha.4] - 2026-12-21
 
+- [Fix] The package declares the Unity modules it uses, so it compiles in a project that was built without them: audio, IMGUI, JSON serialize, UnityWebRequest with its audio handler, and Android JNI
+- [Change] (alpha) Publishing a child's output block is opt-in: `CsoundUnityChild.updateOutputBuffer` gates `OutputBuffer` and `OutputBlock`, which stay empty while it is off, so an inspector that is not drawing them costs nothing
+- [Add] A **Signal Scanner** sample: a tunable receiver and a directional antenna recover a voice from radio interference, with Unity sending `tuning` and `alignment` while the orchestra repeats grains of recent speech, flutters, mutes or squelches as reception weakens
+- [Change] (alpha) **Show Unity Audio Meters** is a toggle that remembers its state, and Unity's VU and DSP time meters stay off until it is on, because they repaint the inspector continuously
 - [Add] Named audio channels can be added and removed while the orchestra runs, and `CsoundUnityChild.SetAudioChannel(slot, name)` selects one by name: the slot keeps that name when earlier channels are removed, stays silent while it is absent, and takes the first block when it comes back
 - [Fix] (alpha) Audio input routes: a destination the instance cannot write is refused and reported, the routing block covers whole ksmps periods, and a ksmps that does not divide the DSP buffer is reported
 - [Fix] (alpha) FLooper sample: the flanger sounds, and no preset clips
@@ -14,29 +18,30 @@
 - [Change] The iOS libraries ship as a device archive and a simulator archive, in place of the XCFrameworks
 - [Change] An iOS build requires iOS 15, a visionOS build visionOS 1.0
 - [Add] A MIDI source connected after the scene starts is picked up, on macOS, iOS and visionOS
-- [Fix] A Cabbage 3 csd whose widget section is a JSON array, rather than an object, is read as Cabbage 3
+- [Fix] (alpha) A Cabbage 3 csd whose widget section is a JSON array, rather than an object, is read as Cabbage 3
 - [Add] `MacroControl` maps one slider to several Csound widget channels with per-channel offsets and ranges. Energy Charge demonstrates how to recapture the slider reference after loading a preset.
 - [Add] `#include` files (`.udo`, `.orc`, `.inc`) inside `<CsInstruments>` are resolved in the Editor, watched for changes, and expanded in memory so shared opcodes work across all platforms including Android and WebGL
 - [Fix] On WebGL, `Stop()` tears down the Csound instance and asset URLs with colons load intact
 - [Fix] (alpha) **Preset on start** applies in a WebGL build too
-- [Fix] CoreMIDI and WinMM input callbacks handle invalid packets, x86_64 alignment, and teardown safely
+- [Fix] (alpha) CoreMIDI and WinMM input callbacks handle invalid packets, x86_64 alignment, and teardown safely
 - [Fix] Native Csound string marshaling uses UTF-8 across channels, orchestras, score events, and environment paths
 - [Change] MIDI input and dispatch queue value-type messages to avoid per-message heap allocations
 - [Change] Android native libraries are stripped of debug symbols to reduce package size
-- [Fix] Native audio input synchronizes `Close()` with in-flight callbacks and drains input while paused
-- [Fix] `CsoundWorker` runs under IL2CPP and joins its performance thread before freeing native handles
+- [Fix] (alpha) Native audio input synchronizes `Close()` with in-flight callbacks and drains input while paused
+- [Fix] (alpha) `CsoundWorker` runs under IL2CPP and joins its performance thread before freeing native handles
 - [Fix] `LogCsoundMessages()` drains the full Csound message buffer and teardown synchronizes with the audio thread
 - [Fix] `CsoundUnityChild` recovers across disable, re-enable, and late parent initialization
-- [Fix] `AudioOutputRecorder` streams WAV and AIFF files in chunks and synchronizes stop with the audio callback
+- [Fix] (alpha) `AudioOutputRecorder` streams WAV and AIFF files in chunks and synchronizes stop with the audio callback
 - [Fix] `WaveformDrawer` draws the full duration of stereo AudioClips
-- [Fix] `CsoundUnityDoppler` initializes when an AudioListener appears late
-- [Fix] Timelines format score events independently of the system locale and keep clip timing aligned
-- [Fix] Timelines assemblies compile only when `com.unity.timeline` is installed
+- [Fix] (alpha) `CsoundUnityDoppler` initializes when an AudioListener appears late
+- [Fix] (alpha) Timelines format score events independently of the system locale and keep clip timing aligned
+- [Fix] (alpha) Timelines assemblies compile only when `com.unity.timeline` is installed
 - [Fix] The CSD parser tolerates malformed attributes and strips inline comments on `chnset` audio channels
-- [Fix] JSON export and clipboard operations destroy temporary preset objects
+- [Fix] (alpha) JSON export and clipboard operations destroy temporary preset objects
 - [Fix] `CsoundFileWatcher` avoids reload race conditions
 - [Change] Inspectors, Audio Monitor, and Timelines editors reduce per-frame overhead and throttle Play Mode repaints
 - [Change] (alpha) A play mode transition with a CsoundUnity selected puts the inspector selection aside and back, so no component header is drawn for an object the transition destroyed
+- [Add] (alpha) `CsoundUnityDoppler.Bind(host, prefix)` points an emitter at the instance and the channel prefix it drives, with no child audio source needed, and `Publish()` sends the channels at once from where the source is now, for one that has just been placed rather than moved: a pooled emitter parented onto a new owner, or a teleport. An orchestra that reads the propagation delay when a note starts would otherwise open the voice on the position the source had a frame earlier
 
 ## [4.0.0-alpha.3] - 2026-11-28
 
@@ -111,7 +116,6 @@
 - [Add] A sequencer clip carries a **clip id**, so a saved state finds its clip however the timeline is reordered or the clip renamed
 - [Add] **CsoundUnityTimelineDebugMonitor**: an on-screen panel for a Timeline while it runs. It names the director, where the playhead is and how long the timeline lasts, then lists every Csound track with its channel and the clip under the playhead, and says which ones are muted, which have no CsoundUnity bound and which have one that never initialised
 - [Add] **CsoundUnityDoppler**: Unity's Doppler cannot shift what Csound synthesises, since it works by resampling a clip, so this component sends the distance, the closing speed and a frequency ratio into channels and the orchestra makes the shift itself. With a delay line it also gets the propagation delay, which Unity never had
-- [Add] (alpha) `CsoundUnityDoppler.Publish()` sends the channels at once, from where the source is now, for one that has just been placed rather than moved: a pooled emitter parented onto a new owner, or a teleport. An orchestra that reads the propagation delay when a note starts would otherwise open the voice on the position the source had a frame earlier
 - [Fix] Docs: `dopplerLevel` is left alone in the CsoundUnityChild example. Unity's Doppler shifts a pitch by resampling an AudioClip, and CsoundUnity writes its audio in the filter callback, so the level does nothing to what Csound synthesises, on either audio path. With **Process Audio Clip** ON it does reach the clip going into Csound
 - [Add] A **Doppler** sample: a sound that passes by, with the shift and the propagation delay made in the orchestra, and the preset synth behind it, so the same flyby can be an engine, an alarm or a wind storm, changed while it runs
 - [Add] A **Diagnostics** sample: three scenes that report what the package is doing. One exercises the public API and prints what every method answered, one records where each Csound channel lands on the speakers, and one walks the listener past a sound with the Doppler level on a button
