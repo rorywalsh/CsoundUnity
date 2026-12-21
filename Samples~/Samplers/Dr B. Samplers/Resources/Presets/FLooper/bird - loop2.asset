@@ -15,16 +15,6 @@ MonoBehaviour:
   presetName: bird - loop2
   csoundFileName: CAB-RCB-flooper.csd
   channels:
-  - type: 
-    channel: form
-    text: 
-    caption: 
-    min: 0
-    max: 0
-    value: 0
-    skew: 0
-    increment: 0
-    options: []
   - type: button
     channel: trigger
     text: Trigger

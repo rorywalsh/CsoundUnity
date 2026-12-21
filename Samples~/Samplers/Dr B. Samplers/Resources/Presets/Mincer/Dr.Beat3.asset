@@ -15,29 +15,9 @@ MonoBehaviour:
   presetName: Dr.Beat3
   csoundFileName: CAB-RCB-mincer.csd
   channels:
-  - type: 
-    channel: form
-    text: 
-    caption: 
-    min: 0
-    max: 0
-    value: 0
-    skew: 0
-    increment: 0
-    options: []
   - type: button
     channel: trigger
     text: Trigger
-    caption: 
-    min: 0
-    max: 0
-    value: 0
-    skew: 0
-    increment: 0
-    options: []
-  - type: 
-    channel: label44
-    text: 
     caption: 
     min: 0
     max: 0
@@ -64,16 +44,6 @@ MonoBehaviour:
     - Perotin
     - Sheila
     - Drum
-  - type: groupbox
-    channel: groupbox1
-    text: Time
-    caption: 
-    min: 0
-    max: 0
-    value: 0
-    skew: 0
-    increment: 0
-    options: []
   - type: rslider
     channel: time
     text: Time
@@ -83,16 +53,6 @@ MonoBehaviour:
     value: 5.879999
     skew: 1
     increment: 0.01
-    options: []
-  - type: groupbox
-    channel: groupbox2
-    text: Pitch
-    caption: 
-    min: 0
-    max: 0
-    value: 0
-    skew: 0
-    increment: 0
     options: []
   - type: rslider
     channel: pitch

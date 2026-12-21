@@ -15,16 +15,6 @@ MonoBehaviour:
   presetName: swishy
   csoundFileName: CAB-RCB-pvsBlur.csd
   channels:
-  - type: 
-    channel: form
-    text: 
-    caption: 
-    min: 0
-    max: 0
-    value: 0
-    skew: 0
-    increment: 0
-    options: []
   - type: button
     channel: trigger
     text: Trigger
@@ -32,16 +22,6 @@ MonoBehaviour:
     min: 0
     max: 0
     value: 1
-    skew: 0
-    increment: 0
-    options: []
-  - type: 
-    channel: label4
-    text: 
-    caption: 
-    min: 0
-    max: 0
-    value: 0
     skew: 0
     increment: 0
     options: []
@@ -62,16 +42,6 @@ MonoBehaviour:
     - 2048
     - 4096
     - 8192
-  - type: 
-    channel: label44
-    text: 
-    caption: 
-    min: 0
-    max: 0
-    value: 0
-    skew: 0
-    increment: 0
-    options: []
   - type: combobox
     channel: sound
     text: Drums1, Brahms, Cage, Bus, Pad, Drums2
@@ -88,16 +58,6 @@ MonoBehaviour:
     - Bus
     - Pad
     - Drums2
-  - type: groupbox
-    channel: groupbox1
-    text: Blur Time
-    caption: 
-    min: 0
-    max: 0
-    value: 0
-    skew: 0
-    increment: 0
-    options: []
   - type: rslider
     channel: blurTime
     text: Time
@@ -108,16 +68,6 @@ MonoBehaviour:
     skew: 1
     increment: 0.01
     options: []
-  - type: groupbox
-    channel: groupbox2
-    text: Blur Rate
-    caption: 
-    min: 0
-    max: 0
-    value: 0
-    skew: 0
-    increment: 0
-    options: []
   - type: rslider
     channel: blurRate
     text: Rate
@@ -127,16 +77,6 @@ MonoBehaviour:
     value: 0.44
     skew: 1
     increment: 0.01
-    options: []
-  - type: groupbox
-    channel: groupbox3
-    text: Blur Depth
-    caption: 
-    min: 0
-    max: 0
-    value: 0
-    skew: 0
-    increment: 0
     options: []
   - type: rslider
     channel: blurDepth
@@ -197,16 +137,6 @@ MonoBehaviour:
     value: 0.6899999
     skew: 1
     increment: 0.01
-    options: []
-  - type: 
-    channel: label66
-    text: 
-    caption: 
-    min: 0
-    max: 0
-    value: 0
-    skew: 0
-    increment: 0
     options: []
   - type: checkbox
     channel: loop
