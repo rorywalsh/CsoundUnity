@@ -367,7 +367,7 @@ You can share Csound code such as User Defined Opcodes across multiple CSDs with
 
 ```csound
 <CsInstruments>
-#include "../Shared/ProceduralAudio.udo"
+#include "../Shared/UDOs/Core/SoftLimit.udo"
 
 instr 1
     ...
@@ -397,7 +397,7 @@ WriteAudioFileUtils.WriteAudioFile(clip, Path.Combine(Application.persistentData
 The extension decides the format. Pass `fallbackToWav: true` to accept a path with no extension or
 an unknown one, and `bitsPerSample` for anything other than 16. `WriteWav` and `WriteAif` take a
 float array directly when there is no clip to hand, for instance the samples read out of
-`OutputBuffer` or out of a named audio channel.
+`OutputBlock.Samples` or out of a named audio channel. For interleaved data, use the channel count from the same valid block.
 
 It returns `false` rather than throwing when the write fails.
 

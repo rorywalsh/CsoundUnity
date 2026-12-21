@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.3</span>
+   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.4</span>
    </div>
   </td>
  </tr>
@@ -121,6 +121,19 @@ Inheritance diagram for Csound.Unity.Utilities.MonoBehaviours.AudioDisplay:</div
   <img src="class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_display.png" alt=""/>
  </div></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:aa19b64022b7d6796f50b6876766700e4" id="r_aa19b64022b7d6796f50b6876766700e4"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#aa19b64022b7d6796f50b6876766700e4">OutputView</a> { <br />
+&#160;&#160;<a class="el" href="#aa19b64022b7d6796f50b6876766700e4a70588cbb4058e97a020c6057aeefa3ea">Waveform</a>
+, <a class="el" href="#aa19b64022b7d6796f50b6876766700e4aad081a3afa4dbeceff069a0dcd010a8b">Oscilloscope</a>
+, <a class="el" href="#aa19b64022b7d6796f50b6876766700e4a8e041d8838ade8fe2c4eae2c703ff04c">Lissajous</a>
+, <a class="el" href="#aa19b64022b7d6796f50b6876766700e4ae8821fff4c63bee746b18e152921532b">RawInterleaved</a>
+, <br />
+&#160;&#160;<a class="el" href="#aa19b64022b7d6796f50b6876766700e4ac0d49cbee3b571a77b483aaceb20270f">Spectrum</a>
+<br />
+ }</td></tr>
+<tr class="memdesc:aa19b64022b7d6796f50b6876766700e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Projection of the interleaved Csound output onto the line.  <a href="#aa19b64022b7d6796f50b6876766700e4">More...</a><br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ac7f52ee22da95e0a93fe97a9b7d67d1a" id="r_ac7f52ee22da95e0a93fe97a9b7d67d1a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac7f52ee22da95e0a93fe97a9b7d67d1a">SetCsound</a> (<a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html">CsoundUnity</a> csoundUnity)</td></tr>
@@ -133,12 +146,12 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-properties" class="groupheader"><a id="properties" name="properties"></a>
 Properties</h2></td></tr>
 <tr class="memitem:ac333d55f86f5cd7ebd9f156a0da22d68" id="r_ac333d55f86f5cd7ebd9f156a0da22d68"><td class="memItemLeft">float[]&#160;</td><td class="memItemRight"><a class="el" href="#ac333d55f86f5cd7ebd9f156a0da22d68">CurrentSamples</a><code> [get]</code></td></tr>
-<tr class="memdesc:ac333d55f86f5cd7ebd9f156a0da22d68"><td class="mdescLeft">&#160;</td><td class="mdescRight">The current sample data being displayed (waveform or spectrum depending on mode). Updated every frame. Do not modify the returned array directly.  <br /></td></tr>
+<tr class="memdesc:ac333d55f86f5cd7ebd9f156a0da22d68"><td class="mdescLeft">&#160;</td><td class="mdescRight">Csound views retain time-domain samples even when drawing a spectrum. Other spectrum modes return magnitudes. CsoundUnityOutput retains every interleaved channel. Copy before modifying or retaining.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-events" class="groupheader"><a id="events" name="events"></a>
 Events</h2></td></tr>
 <tr class="memitem:ae31475583c53dee97846759719244fb1" id="r_ae31475583c53dee97846759719244fb1"><td class="memItemLeft">Action&lt; float[]&gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae31475583c53dee97846759719244fb1">OnDataUpdated</a></td></tr>
-<tr class="memdesc:ae31475583c53dee97846759719244fb1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fired every frame after the display data has been updated. The array contains the current samples (waveform or spectrum depending on mode). Subscribe to this to forward data to a shader, external visualizer, etc.  <br /></td></tr>
+<tr class="memdesc:ae31475583c53dee97846759719244fb1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fired every frame after the display data has been updated. CsoundUnityOutput supplies the complete interleaved block for every view. Subscribe to this to forward data to a shader, external visualizer, etc.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Visualises audio data as a waveform or frequency spectrum using a <a class="el" href="">LineRenderer</a>. </p>
@@ -156,7 +169,36 @@ Events</h2></td></tr>
  FFT is computed at most once every <code>_fftUpdateRate</code> frames (default 4). All internal buffers are statically or per-instance allocated — no per-frame GC. The <a class="el" href="class_csound_1_1_unity_1_1_utilities_1_1_f_f_t_utils.html">FFTUtils</a> scratch buffers are static (shared across instances) but the result is immediately copied into a per-instance buffer, so multiple simultaneous displays are fully independent. </p>
 <p><b>Extending the display:</b><br  />
  Subscribe to <a class="el" href="#ae31475583c53dee97846759719244fb1">OnDataUpdated</a> to receive the current sample array every frame after the LineRenderer has been updated — useful for forwarding data to a shader, a secondary visualiser, or any external consumer. </p>
-</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+</div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
+<a id="aa19b64022b7d6796f50b6876766700e4" name="aa19b64022b7d6796f50b6876766700e4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa19b64022b7d6796f50b6876766700e4">&#9670;&#160;</a></span>OutputView</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="#aa19b64022b7d6796f50b6876766700e4">Csound.Unity.Utilities.MonoBehaviours.AudioDisplay.OutputView</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Projection of the interleaved Csound output onto the line. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="aa19b64022b7d6796f50b6876766700e4a70588cbb4058e97a020c6057aeefa3ea" name="aa19b64022b7d6796f50b6876766700e4a70588cbb4058e97a020c6057aeefa3ea"></a>Waveform&#160;</td><td class="fielddoc"><p>One channel across the entire block. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aa19b64022b7d6796f50b6876766700e4aad081a3afa4dbeceff069a0dcd010a8b" name="aa19b64022b7d6796f50b6876766700e4aad081a3afa4dbeceff069a0dcd010a8b"></a>Oscilloscope&#160;</td><td class="fielddoc"><p>One trace aligned to a rising zero crossing on the trigger channel. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aa19b64022b7d6796f50b6876766700e4a8e041d8838ade8fe2c4eae2c703ff04c" name="aa19b64022b7d6796f50b6876766700e4a8e041d8838ade8fe2c4eae2c703ff04c"></a>Lissajous&#160;</td><td class="fielddoc"><p>Two channels plotted against each other, one point per frame. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aa19b64022b7d6796f50b6876766700e4ae8821fff4c63bee746b18e152921532b" name="aa19b64022b7d6796f50b6876766700e4ae8821fff4c63bee746b18e152921532b"></a>RawInterleaved&#160;</td><td class="fielddoc"><p>All samples in memory order, including adjacent channels. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aa19b64022b7d6796f50b6876766700e4ac0d49cbee3b571a77b483aaceb20270f" name="aa19b64022b7d6796f50b6876766700e4ac0d49cbee3b571a77b483aaceb20270f"></a>Spectrum&#160;</td><td class="fielddoc"><p>Magnitude spectrum of one selected output channel. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a8f29215eaee49fe548f58b5ab73ba37e" name="a8f29215eaee49fe548f58b5ab73ba37e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8f29215eaee49fe548f58b5ab73ba37e">&#9670;&#160;</a></span>SetChannel()</h2>
 
@@ -183,7 +225,7 @@ Events</h2></td></tr>
 <p>Sets the Csound audio channel name to read from (CsoundUnityAudioChannel mode). </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">csoundAudioChannel</td><td>Name of the named audio channel to display.</td></tr>
+    <tr><td class="paramname">csoundAudioChannel</td><td>Published channel name, including main_out_0, main_out_1, etc.</td></tr>
   </table>
   </dd>
 </dl>
@@ -277,7 +319,7 @@ Events</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>The current sample data being displayed (waveform or spectrum depending on mode). Updated every frame. Do not modify the returned array directly. </p>
+<p>Csound views retain time-domain samples even when drawing a spectrum. Other spectrum modes return magnitudes. CsoundUnityOutput retains every interleaved channel. Copy before modifying or retaining. </p>
 
 </div>
 </div>
@@ -294,7 +336,7 @@ Events</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Fired every frame after the display data has been updated. The array contains the current samples (waveform or spectrum depending on mode). Subscribe to this to forward data to a shader, external visualizer, etc. </p>
+<p>Fired every frame after the display data has been updated. CsoundUnityOutput supplies the complete interleaved block for every view. Subscribe to this to forward data to a shader, external visualizer, etc. </p>
 <p>Note: the array is reused internally — copy it if you need to store it.</p>
 
 </div>

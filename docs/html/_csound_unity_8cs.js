@@ -10,7 +10,8 @@ var _csound_unity_8cs =
       [ "Csound.Unity.AudioRouteResult.AddedWithCycle", "namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7aea2b08f4941bf9db7f326e6861f5ac45", null ],
       [ "Csound.Unity.AudioRouteResult.RejectedCycle", "namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7ac88d87bd47ec46b53ab55407e5ac7d12", null ],
       [ "Csound.Unity.AudioRouteResult.InvalidSource", "namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7a33872bcfd1ce59b09f3595a807df12e2", null ],
-      [ "Csound.Unity.AudioRouteResult.AlreadyExists", "namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7a89b69484680b18e9179e826c6e023805", null ]
+      [ "Csound.Unity.AudioRouteResult.AlreadyExists", "namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7a89b69484680b18e9179e826c6e023805", null ],
+      [ "Csound.Unity.AudioRouteResult.InvalidDestination", "namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7a734ba20165168b58d05bc13a726a8e0c", null ]
     ] ],
     [ "Csound.Unity.EnvironmentPathOrigin", "namespace_csound_1_1_unity.html#a2b26b1bfd2192de03dd079f3d4270963", [
       [ "Csound.Unity.EnvironmentPathOrigin.PersistentDataPath", "namespace_csound_1_1_unity.html#a2b26b1bfd2192de03dd079f3d4270963aa719b7977a39d032029f3567d4499e0b", null ],

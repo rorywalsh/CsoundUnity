@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.3</span>
+   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.4</span>
    </div>
   </td>
  </tr>
@@ -121,14 +121,81 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:a360cc52b78cfadec00d6e32dba403873"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes an audio file from the provided AudioClip to the specified destination. The output format is determined by the file extension of <em>destination</em> ; WAV and AIFF are supported.  <br /></td></tr>
 <tr class="memitem:af0485e72f39af6cdc4f2754350a661d8" id="r_af0485e72f39af6cdc4f2754350a661d8"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#af0485e72f39af6cdc4f2754350a661d8">WriteAif</a> (float[] samples, string destination, int channels, int frequency, int bitsPerSample)</td></tr>
 <tr class="memdesc:af0485e72f39af6cdc4f2754350a661d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes audio data to an AIFF (Audio Interchange File Format) file.  <br /></td></tr>
+<tr class="memitem:a418441abfaebb8592a7d8edae25f3ecc" id="r_a418441abfaebb8592a7d8edae25f3ecc"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#a418441abfaebb8592a7d8edae25f3ecc">WriteAif</a> (float[] samples, int sampleCount, string destination, int channels, int frequency, int bitsPerSample)</td></tr>
+<tr class="memdesc:a418441abfaebb8592a7d8edae25f3ecc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the first <em>sampleCount</em>  samples of <em>samples</em>  to an AIFF (Audio Interchange File Format) file without allocating a trimmed copy.  <br /></td></tr>
 <tr class="memitem:a13eb93c6ab217cd8fb728c5c1cba5a2b" id="r_a13eb93c6ab217cd8fb728c5c1cba5a2b"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#a13eb93c6ab217cd8fb728c5c1cba5a2b">WriteWav</a> (float[] samples, string destination, int channels, int frequency, int bitsPerSample)</td></tr>
 <tr class="memdesc:a13eb93c6ab217cd8fb728c5c1cba5a2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes audio data to a WAV (Waveform Audio File Format) file.  <br /></td></tr>
+<tr class="memitem:a934aa602e7659d89b176a6bf8fe31692" id="r_a934aa602e7659d89b176a6bf8fe31692"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#a934aa602e7659d89b176a6bf8fe31692">WriteWav</a> (float[] samples, int sampleCount, string destination, int channels, int frequency, int bitsPerSample)</td></tr>
+<tr class="memdesc:a934aa602e7659d89b176a6bf8fe31692"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the first <em>sampleCount</em>  samples of <em>samples</em>  to a WAV (Waveform Audio File Format) file without allocating a trimmed copy.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Utility class for writing WAV and AIFF audio files from <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> AudioClip data. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a418441abfaebb8592a7d8edae25f3ecc" name="a418441abfaebb8592a7d8edae25f3ecc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a418441abfaebb8592a7d8edae25f3ecc">&#9670;&#160;</a></span>WriteAif() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Csound.Unity.Utilities.WriteAudioFileUtils.WriteAif </td>
+          <td>(</td>
+          <td class="paramtype">float[]</td>          <td class="paramname"><span class="paramname"><em>samples</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>sampleCount</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>destination</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>channels</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>frequency</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>bitsPerSample</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Writes the first <em>sampleCount</em>  samples of <em>samples</em>  to an AIFF (Audio Interchange File Format) file without allocating a trimmed copy. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">samples</td><td>Buffer containing interleaved audio samples.</td></tr>
+    <tr><td class="paramname">sampleCount</td><td>Number of samples from <em>samples</em>  to write.</td></tr>
+    <tr><td class="paramname">destination</td><td>The destination path for the AIFF file.</td></tr>
+    <tr><td class="paramname">channels</td><td>The number of audio channels.</td></tr>
+    <tr><td class="paramname">frequency</td><td>The sample rate in Hertz (Hz).</td></tr>
+    <tr><td class="paramname">bitsPerSample</td><td>The number of bits per sample (8, 16, 24 or 32).</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if the writing succeeds; false otherwise.</dd></dl>
+
+</div>
+</div>
 <a id="af0485e72f39af6cdc4f2754350a661d8" name="af0485e72f39af6cdc4f2754350a661d8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af0485e72f39af6cdc4f2754350a661d8">&#9670;&#160;</a></span>WriteAif()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af0485e72f39af6cdc4f2754350a661d8">&#9670;&#160;</a></span>WriteAif() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -176,7 +243,7 @@ Static Public Member Functions</h2></td></tr>
     <tr><td class="paramname">destination</td><td>The destination path for the AIFF file.</td></tr>
     <tr><td class="paramname">channels</td><td>The number of audio channels.</td></tr>
     <tr><td class="paramname">frequency</td><td>The sample rate in Hertz (Hz).</td></tr>
-    <tr><td class="paramname">bitsPerSample</td><td>The number of bits per sample.</td></tr>
+    <tr><td class="paramname">bitsPerSample</td><td>The number of bits per sample (8, 16, 24 or 32).</td></tr>
   </table>
   </dd>
 </dl>
@@ -235,8 +302,71 @@ Static Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a934aa602e7659d89b176a6bf8fe31692" name="a934aa602e7659d89b176a6bf8fe31692"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a934aa602e7659d89b176a6bf8fe31692">&#9670;&#160;</a></span>WriteWav() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Csound.Unity.Utilities.WriteAudioFileUtils.WriteWav </td>
+          <td>(</td>
+          <td class="paramtype">float[]</td>          <td class="paramname"><span class="paramname"><em>samples</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>sampleCount</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>destination</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>channels</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>frequency</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>bitsPerSample</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Writes the first <em>sampleCount</em>  samples of <em>samples</em>  to a WAV (Waveform Audio File Format) file without allocating a trimmed copy. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">samples</td><td>Buffer containing interleaved audio samples.</td></tr>
+    <tr><td class="paramname">sampleCount</td><td>Number of samples from <em>samples</em>  to write.</td></tr>
+    <tr><td class="paramname">destination</td><td>The destination path for the WAV file.</td></tr>
+    <tr><td class="paramname">channels</td><td>The number of audio channels.</td></tr>
+    <tr><td class="paramname">frequency</td><td>The sample rate in Hertz (Hz).</td></tr>
+    <tr><td class="paramname">bitsPerSample</td><td>The number of bits per sample (8, 16, 24 or 32).</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if the writing succeeds; false otherwise.</dd></dl>
+
+</div>
+</div>
 <a id="a13eb93c6ab217cd8fb728c5c1cba5a2b" name="a13eb93c6ab217cd8fb728c5c1cba5a2b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a13eb93c6ab217cd8fb728c5c1cba5a2b">&#9670;&#160;</a></span>WriteWav()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a13eb93c6ab217cd8fb728c5c1cba5a2b">&#9670;&#160;</a></span>WriteWav() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -284,7 +414,7 @@ Static Public Member Functions</h2></td></tr>
     <tr><td class="paramname">destination</td><td>The destination path for the WAV file.</td></tr>
     <tr><td class="paramname">channels</td><td>The number of audio channels.</td></tr>
     <tr><td class="paramname">frequency</td><td>The sample rate in Hertz (Hz).</td></tr>
-    <tr><td class="paramname">bitsPerSample</td><td>The number of bits per sample.</td></tr>
+    <tr><td class="paramname">bitsPerSample</td><td>The number of bits per sample (8, 16, 24 or 32).</td></tr>
   </table>
   </dd>
 </dl>

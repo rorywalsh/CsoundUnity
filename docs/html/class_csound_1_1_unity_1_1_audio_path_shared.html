@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.3</span>
+   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.4</span>
    </div>
   </td>
  </tr>
@@ -125,6 +125,10 @@ Static Package Functions</h2></td></tr>
 <tr class="memdesc:a7cbe68123a5d54787f0599f805655fef"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many channels <a class="el" href="namespace_csound_1_1_unity.html">Unity</a>'s output has, which is what a carrier clip has to cover and what a mono bed is spread over.  <br /></td></tr>
 <tr class="memitem:a7c4e8f2cbba3c34bfdadddcdef7895ea" id="r_a7c4e8f2cbba3c34bfdadddcdef7895ea"><td class="memItemLeft">static float&#160;</td><td class="memItemRight"><a class="el" href="#a7c4e8f2cbba3c34bfdadddcdef7895ea">BlendOutput</a> (float bed, float mix, float blend, int carrierChannels)</td></tr>
 <tr class="memdesc:a7c4e8f2cbba3c34bfdadddcdef7895ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">What one output channel carries, from the channel-per-speaker bed and from the whole source summed into one signal, according to how far the AudioSource is spatialized.  <br /></td></tr>
+<tr class="memitem:a70ae961f3ab5f78d3e0648d40e2a4429" id="r_a70ae961f3ab5f78d3e0648d40e2a4429"><td class="memItemLeft">static float&#160;</td><td class="memItemRight"><a class="el" href="#a70ae961f3ab5f78d3e0648d40e2a4429">BlendInvNorm</a> (float blend, int carrierChannels)</td></tr>
+<tr class="memdesc:a70ae961f3ab5f78d3e0648d40e2a4429"><td class="mdescLeft">&#160;</td><td class="mdescRight">Precomputes the inverse normalization denominator for <a class="el" href="#aea469ad5aae9d1db7913984d54c726a6">BlendOutputPrecomputed</a> once per audio block so the per-sample loop avoids a float division.  <br /></td></tr>
+<tr class="memitem:aea469ad5aae9d1db7913984d54c726a6" id="r_aea469ad5aae9d1db7913984d54c726a6"><td class="memItemLeft">static float&#160;</td><td class="memItemRight"><a class="el" href="#aea469ad5aae9d1db7913984d54c726a6">BlendOutputPrecomputed</a> (float bed, float mix, float blend, float invNorm)</td></tr>
+<tr class="memdesc:aea469ad5aae9d1db7913984d54c726a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hot-path variant of <a class="el" href="#a7c4e8f2cbba3c34bfdadddcdef7895ea">BlendOutput</a> that multiplies by a block-precomputed <em>invNorm</em>  from <a class="el" href="#a70ae961f3ab5f78d3e0648d40e2a4429">BlendInvNorm</a> instead of dividing per sample.  <br /></td></tr>
 <tr class="memitem:a7c3d45d44aeeea84e2fcc71a4ba80376" id="r_a7c3d45d44aeeea84e2fcc71a4ba80376"><td class="memItemLeft">static float&#160;</td><td class="memItemRight"><a class="el" href="#a7c3d45d44aeeea84e2fcc71a4ba80376">SpreadDivisor</a> (int sourceChannels, int outputChannels, float blend)</td></tr>
 <tr class="memdesc:a7c3d45d44aeeea84e2fcc71a4ba80376"><td class="mdescLeft">&#160;</td><td class="mdescRight">What to divide a bed by on the paths <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> pans itself, where the same signal in several channels is not free: <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> maps a generator's channels one to one when nothing is spatialized, and <b>sums</b> them when something is, so a mono bed written into every channel comes out multiplied by the width of the output.  <br /></td></tr>
 <tr class="memitem:a9e50c466e6e9a18589a4cd601101dfad" id="r_a9e50c466e6e9a18589a4cd601101dfad"><td class="memItemLeft">static float&#160;</td><td class="memItemRight"><a class="el" href="#a9e50c466e6e9a18589a4cd601101dfad">GuardSample</a> (float value, float limit, ref float peak)</td></tr>
@@ -163,6 +167,37 @@ Static Package Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The Csound channel that feeds one of <a class="el" href="namespace_csound_1_1_unity.html">Unity</a>'s output channels, or -1 when the orchestra has nothing for it. A mono orchestra is one signal, so it plays from every speaker; a wider one maps one to one, and the speakers past <em>nchnls</em>  stay silent. </p>
+
+</div>
+</div>
+<a id="a70ae961f3ab5f78d3e0648d40e2a4429" name="a70ae961f3ab5f78d3e0648d40e2a4429"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70ae961f3ab5f78d3e0648d40e2a4429">&#9670;&#160;</a></span>BlendInvNorm()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float Csound.Unity.AudioPathShared.BlendInvNorm </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>blend</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>carrierChannels</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Precomputes the inverse normalization denominator for <a class="el" href="#aea469ad5aae9d1db7913984d54c726a6">BlendOutputPrecomputed</a> once per audio block so the per-sample loop avoids a float division. </p>
 
 </div>
 </div>
@@ -205,6 +240,47 @@ Static Package Functions</h2></td></tr>
 
 <p>What one output channel carries, from the channel-per-speaker bed and from the whole source summed into one signal, according to how far the AudioSource is spatialized. </p>
 <p>A position in the scene has one signal at it, not a channel per speaker, so a spatialized instance puts <em>mix</em>  in every channel and lets <a class="el" href="namespace_csound_1_1_unity.html">Unity</a>'s panner place it. The carrier clip is all ones, so what the filter receives is the gain <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> wants applied: 1 per channel when nothing is spatialized, and the panner's gain times <em>carrierChannels</em>  when everything is, because the panner sums the carrier's channels into the point. Dividing by that same interpolation is what keeps the level steady across the blend, and it is a plain scaling, so volume, mute and distance survive it. Exact at both ends of the blend, approximate in between. </p>
+
+</div>
+</div>
+<a id="aea469ad5aae9d1db7913984d54c726a6" name="aea469ad5aae9d1db7913984d54c726a6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea469ad5aae9d1db7913984d54c726a6">&#9670;&#160;</a></span>BlendOutputPrecomputed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float Csound.Unity.AudioPathShared.BlendOutputPrecomputed </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>bed</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>mix</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>blend</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>invNorm</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Hot-path variant of <a class="el" href="#a7c4e8f2cbba3c34bfdadddcdef7895ea">BlendOutput</a> that multiplies by a block-precomputed <em>invNorm</em>  from <a class="el" href="#a70ae961f3ab5f78d3e0648d40e2a4429">BlendInvNorm</a> instead of dividing per sample. </p>
 
 </div>
 </div>

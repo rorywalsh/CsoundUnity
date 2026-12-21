@@ -16,5 +16,6 @@ var searchData=
   ['tryenteraudio_13',['TryEnterAudio',['../class_csound_1_1_unity_1_1_csound_unity_bridge.html#af6198bb122a499be457e06b0ee478292',1,'Csound::Unity::CsoundUnityBridge']]],
   ['trygetcabbageblock_14',['TryGetCabbageBlock',['../class_csound_1_1_unity_1_1_cabbage3_parser.html#a7e00b8dc5edaa5f7c467b1cd8106371e',1,'Csound::Unity::Cabbage3Parser']]],
   ['tryprebuildchips_15',['TryPreBuildChips',['../class_csound_1_1_unity_1_1_timelines_1_1_sequencer_u_i_base.html#a541cd36ff22e28b794fa4e5abed0047a',1,'Csound::Unity::Timelines::SequencerUIBase']]],
-  ['trytake_16',['TryTake',['../struct_csound_1_1_unity_1_1_timelines_1_1_csound_unity_shared_beat_cursor.html#abddade24a0eb075d1cefe128dc9c3c53',1,'Csound::Unity::Timelines::CsoundUnitySharedBeatCursor']]]
+  ['tryreadblock_16',['TryReadBlock',['../class_csound_1_1_unity_1_1_csound_shared_buffer.html#add828f7f1c18b762d8d03cd3f7ad8cca',1,'Csound::Unity::CsoundSharedBuffer']]],
+  ['trytake_17',['TryTake',['../struct_csound_1_1_unity_1_1_timelines_1_1_csound_unity_shared_beat_cursor.html#abddade24a0eb075d1cefe128dc9c3c53',1,'Csound::Unity::Timelines::CsoundUnitySharedBeatCursor']]]
 ];

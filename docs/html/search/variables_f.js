@@ -28,5 +28,6 @@ var searchData=
   ['previousbeat_25',['PreviousBeat',['../struct_csound_1_1_unity_1_1_timelines_1_1_csound_unity_shared_beat_clock_1_1_frame.html#aaacc451bec3c024e27003138d97f9405',1,'Csound::Unity::Timelines::CsoundUnitySharedBeatClock::Frame']]],
   ['previousbpm_26',['PreviousBpm',['../struct_csound_1_1_unity_1_1_timelines_1_1_csound_unity_shared_beat_clock_1_1_frame.html#af06e567013bbbee00903e111fbe7c340',1,'Csound::Unity::Timelines::CsoundUnitySharedBeatClock::Frame']]],
   ['previoustime_27',['PreviousTime',['../struct_csound_1_1_unity_1_1_timelines_1_1_csound_unity_shared_beat_clock_1_1_frame.html#a5348dc6eb1eaa6f995c39c6c1da02450',1,'Csound::Unity::Timelines::CsoundUnitySharedBeatClock::Frame']]],
-  ['processclipaudio_28',['processClipAudio',['../class_csound_1_1_unity_1_1_csound_unity.html#a3ecadfc136c49f6a82c2bb547e777fe8',1,'Csound::Unity::CsoundUnity']]]
+  ['processclipaudio_28',['processClipAudio',['../class_csound_1_1_unity_1_1_csound_unity.html#a3ecadfc136c49f6a82c2bb547e777fe8',1,'Csound::Unity::CsoundUnity']]],
+  ['projectrelativepath_29',['projectRelativePath',['../struct_csound_1_1_unity_1_1_included_csound_file.html#aa0ec66a71cdf0ffaccabcd32aa5d3aa0',1,'Csound::Unity::IncludedCsoundFile']]]
 ];

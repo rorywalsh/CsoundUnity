@@ -17,9 +17,12 @@ own.
 
 ### CsoundUnityDoppler
 
-Put it on the GameObject that carries the CsoundUnity (or anywhere above it: it looks up the
-hierarchy) and it writes the geometry between that object and the AudioListener into channels, every
-frame.
+Put it on the same GameObject as CsoundUnity or on a descendant. It searches up the hierarchy
+for the host and writes the geometry between the moving object and the AudioListener every frame.
+
+For a pooled emitter outside that hierarchy, call `doppler.Bind(host, "flight_2");` before
+`Start`. After positioning the emitter, call `doppler.Publish();` before triggering its note
+so the first audio block can use the new `flight_2delay`.
 
 | Field | What it sends |
 |---|---|

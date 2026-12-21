@@ -33,10 +33,11 @@ var searchData=
   ['frame_30',['Frame',['../struct_csound_1_1_unity_1_1_timelines_1_1_csound_unity_shared_beat_clock_1_1_frame.html',1,'Csound::Unity::Timelines::CsoundUnitySharedBeatClock']]],
   ['framecount_31',['FrameCount',['../struct_csound_1_1_unity_1_1_csound_pvs_channel_info.html#a9deb05974aa3091a124b0f57b5c87d28',1,'Csound::Unity::CsoundPvsChannelInfo']]],
   ['framelength_32',['FrameLength',['../struct_csound_1_1_unity_1_1_csound_pvs_channel_info.html#a4cf4fee5010b829b7f1eb06badfb799c',1,'Csound::Unity::CsoundPvsChannelInfo']]],
-  ['framescaptured_33',['FramesCaptured',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#a5c51274a1bef9a30bfa26d2b31c88f68',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]],
-  ['framesconsumed_34',['FramesConsumed',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#aec4b9217f772a1a46e16c01359a4e923',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]],
-  ['framesdropped_35',['FramesDropped',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#a94767fc7c6dcb6e1de730e3f3ce309f7',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]],
-  ['framesmissing_36',['FramesMissing',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#a2cfa14b7a96fceff3e248e9f60a93c1d',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]],
-  ['freezecallbackinheap_37',['FreezeCallbackInHeap',['../class_csound_1_1_unity_1_1_csound_worker.html#ae37f583ccf0cb9cd77d5a3926d217cfe',1,'Csound::Unity::CsoundWorker']]],
-  ['frequency_38',['Frequency',['../struct_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_note_event.html#ad62a1be2f923e8b81b1722d217b33764',1,'Csound::Unity::Timelines::CsoundUnityTimelineNoteEvent']]]
+  ['frames_33',['Frames',['../struct_csound_1_1_unity_1_1_audio_output_block.html#afbd47a3857a70885e9d1483db84aa3ac',1,'Csound::Unity::AudioOutputBlock']]],
+  ['framescaptured_34',['FramesCaptured',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#a5c51274a1bef9a30bfa26d2b31c88f68',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]],
+  ['framesconsumed_35',['FramesConsumed',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#aec4b9217f772a1a46e16c01359a4e923',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]],
+  ['framesdropped_36',['FramesDropped',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#a94767fc7c6dcb6e1de730e3f3ce309f7',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]],
+  ['framesmissing_37',['FramesMissing',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#a2cfa14b7a96fceff3e248e9f60a93c1d',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]],
+  ['freezecallbackinheap_38',['FreezeCallbackInHeap',['../class_csound_1_1_unity_1_1_csound_worker.html#ae37f583ccf0cb9cd77d5a3926d217cfe',1,'Csound::Unity::CsoundWorker']]],
+  ['frequency_39',['Frequency',['../struct_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_note_event.html#ad62a1be2f923e8b81b1722d217b33764',1,'Csound::Unity::Timelines::CsoundUnityTimelineNoteEvent']]]
 ];

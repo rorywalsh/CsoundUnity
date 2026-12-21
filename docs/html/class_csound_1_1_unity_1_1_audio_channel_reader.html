@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.3</span>
+   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.4</span>
    </div>
   </td>
  </tr>
@@ -123,6 +123,7 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pac-methods" class="groupheader"><a id="pac-methods" name="pac-methods"></a>
 Package Functions</h2></td></tr>
 <tr class="memitem:a956ccc417fb41678f3a81649bc79ea62" id="r_a956ccc417fb41678f3a81649bc79ea62"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a956ccc417fb41678f3a81649bc79ea62">AudioChannelReader</a> (<a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html">CsoundUnity</a> csound, string channelName)</td></tr>
+<tr class="memitem:a0c3ca3675932518e4eddedf0ff052982" id="r_a0c3ca3675932518e4eddedf0ff052982"><td class="memItemLeft"><a class="el" href="struct_csound_1_1_unity_1_1_audio_output_block.html">AudioOutputBlock</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0c3ca3675932518e4eddedf0ff052982">ReadForDisplay</a> (<a class="el" href="class_csound_1_1_unity_1_1_output_block_cache.html">OutputBlockCache</a> cache)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-properties" class="groupheader"><a id="properties" name="properties"></a>
 Properties</h2></td></tr>
@@ -137,7 +138,7 @@ Properties</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Reads the audio a <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html">CsoundUnity</a> instance publishes on one of its named audio channels, one finished block at a time, from any thread. </p>
-<p>Obtain one from <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html#aa250f389c7f420f876e82a6241430725">CsoundUnity.GetAudioChannelReader</a>. Each reader keeps its own position in the stream, so several readers on the same channel all see every block: a meter, a visualiser and a gameplay script do not take blocks away from one another. </p>
+<p>Obtain one from <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html#aa250f389c7f420f876e82a6241430725">CsoundUnity.GetAudioChannelReader</a>. Each reader keeps its own position in the stream, so each reader can take the latest block independently: a meter, a visualiser and a gameplay script do not take blocks away from one another. </p>
 <p>What arrives is always a block the producer had finished writing. That costs one DSP buffer of latency, and it is the reason to read here rather than from <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html#a08303b8dc58a01ccabd322308678eee1">CsoundUnity.namedAudioChannelDataDict</a>, which is the live working array and can be observed half-written. </p>
 <p>A reader survives <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html#ac065afc3345b39311e7a2d5b8a7f2253">CsoundUnity.Stop</a> and <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html#ab97de4218d1b169b09b617d670ca7fc8">CsoundUnity.Restart</a>: it resolves the channel by name on every read, so it picks up again when the instance does. </p>
 <div class="fragment"><div class="line"><span class="keyword">private</span> <a class="code hl_function" href="#a956ccc417fb41678f3a81649bc79ea62">AudioChannelReader</a> _reader;</div>
@@ -157,8 +158,8 @@ Properties</h2></td></tr>
 <div class="line">    <span class="keywordflow">for</span> (var i = 0; i &lt; n; i++) sum += _block[i] * _block[i];</div>
 <div class="line">    _level = Mathf.Sqrt(sum / n);</div>
 <div class="line">}</div>
-<div class="ttc" id="aclass_csound_1_1_unity_1_1_audio_channel_reader_html_a33a6a9d2d222921430bd46b1f5acdf55"><div class="ttname"><a href="#a33a6a9d2d222921430bd46b1f5acdf55">Csound.Unity.AudioChannelReader.Read</a></div><div class="ttdeci">int Read(float[] destination)</div><div class="ttdoc">Copies the most recently published block into destination . Safe to call from any thread,...</div><div class="ttdef"><b>Definition</b> AudioChannelReader.cs:113</div></div>
-<div class="ttc" id="aclass_csound_1_1_unity_1_1_audio_channel_reader_html_a956ccc417fb41678f3a81649bc79ea62"><div class="ttname"><a href="#a956ccc417fb41678f3a81649bc79ea62">Csound.Unity.AudioChannelReader.AudioChannelReader</a></div><div class="ttdeci">AudioChannelReader(CsoundUnity csound, string channelName)</div><div class="ttdef"><b>Definition</b> AudioChannelReader.cs:67</div></div>
+<div class="ttc" id="aclass_csound_1_1_unity_1_1_audio_channel_reader_html_a33a6a9d2d222921430bd46b1f5acdf55"><div class="ttname"><a href="#a33a6a9d2d222921430bd46b1f5acdf55">Csound.Unity.AudioChannelReader.Read</a></div><div class="ttdeci">int Read(float[] destination)</div><div class="ttdoc">Copies the most recently published block into destination . Safe to call from any thread,...</div><div class="ttdef"><b>Definition</b> AudioChannelReader.cs:124</div></div>
+<div class="ttc" id="aclass_csound_1_1_unity_1_1_audio_channel_reader_html_a956ccc417fb41678f3a81649bc79ea62"><div class="ttname"><a href="#a956ccc417fb41678f3a81649bc79ea62">Csound.Unity.AudioChannelReader.AudioChannelReader</a></div><div class="ttdeci">AudioChannelReader(CsoundUnity csound, string channelName)</div><div class="ttdef"><b>Definition</b> AudioChannelReader.cs:85</div></div>
 </div><!-- fragment --> </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a956ccc417fb41678f3a81649bc79ea62" name="a956ccc417fb41678f3a81649bc79ea62"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a956ccc417fb41678f3a81649bc79ea62">&#9670;&#160;</a></span>AudioChannelReader()</h2>
@@ -221,6 +222,31 @@ Properties</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The number of samples copied; 0 when nothing new has been published since the last call, in which case <em>destination</em>  is left alone; and -1 when the producer overtook the copy, in which case <em>destination</em>  holds a partial block and must not be used. The next call retries, so a -1 costs one block, not the stream. </dd></dl>
+
+</div>
+</div>
+<a id="a0c3ca3675932518e4eddedf0ff052982" name="a0c3ca3675932518e4eddedf0ff052982"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c3ca3675932518e4eddedf0ff052982">&#9670;&#160;</a></span>ReadForDisplay()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="struct_csound_1_1_unity_1_1_audio_output_block.html">AudioOutputBlock</a> Csound.Unity.AudioChannelReader.ReadForDisplay </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_csound_1_1_unity_1_1_output_block_cache.html">OutputBlockCache</a></td>          <td class="paramname"><span class="paramname"><em>cache</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

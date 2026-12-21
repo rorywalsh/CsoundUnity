@@ -25,6 +25,7 @@ var dir_55a0fb9efc8a3e62e0ba3aa05a49280d =
     [ "CsoundUnity.cs", "_csound_unity_8cs.html", "_csound_unity_8cs" ],
     [ "CsoundUnity.CsdParse.cs", "_csound_unity_8_csd_parse_8cs.html", "_csound_unity_8_csd_parse_8cs" ],
     [ "CsoundUnity.Generator.cs", "_csound_unity_8_generator_8cs.html", "_csound_unity_8_generator_8cs" ],
+    [ "CsoundUnity.Includes.cs", "_csound_unity_8_includes_8cs.html", "_csound_unity_8_includes_8cs" ],
     [ "CsoundUnity.Performance.cs", "_csound_unity_8_performance_8cs.html", "_csound_unity_8_performance_8cs" ],
     [ "CsoundUnity.Presets.cs", "_csound_unity_8_presets_8cs.html", "_csound_unity_8_presets_8cs" ],
     [ "CsoundUnity.PvsChannels.cs", "_csound_unity_8_pvs_channels_8cs.html", "_csound_unity_8_pvs_channels_8cs" ],

@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.3</span>
+   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.4</span>
    </div>
   </td>
  </tr>
@@ -122,14 +122,14 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pac-methods" class="groupheader"><a id="pac-methods" name="pac-methods"></a>
 Package Functions</h2></td></tr>
-<tr class="memitem:ac9d5bddd9123bc43963a6473d126825e" id="r_ac9d5bddd9123bc43963a6473d126825e"><td class="memItemLeft">delegate void&#160;</td><td class="memItemRight"><a class="el" href="#ac9d5bddd9123bc43963a6473d126825e">MessageCallbackProxy</a> (IntPtr csound, Int32 attr, string format, IntPtr valist)</td></tr>
-<tr class="memitem:ae70570c4bb1aa5ecda41b59d24fc7936" id="r_ae70570c4bb1aa5ecda41b59d24fc7936"><td class="memItemLeft">delegate void&#160;</td><td class="memItemRight"><a class="el" href="#ae70570c4bb1aa5ecda41b59d24fc7936">MessageStrCallbackProxy</a> (IntPtr csound, Int32 attr, string message)</td></tr>
+<tr class="memitem:aeffd899e672f70752e39f0ca41c1b04b" id="r_aeffd899e672f70752e39f0ca41c1b04b"><td class="memItemLeft">delegate void&#160;</td><td class="memItemRight"><a class="el" href="#aeffd899e672f70752e39f0ca41c1b04b">MessageCallbackProxy</a> (IntPtr csound, Int32 attr, IntPtr format, IntPtr valist)</td></tr>
+<tr class="memitem:ae9f8670a6ceb096dd7a5c86271f06580" id="r_ae9f8670a6ceb096dd7a5c86271f06580"><td class="memItemLeft">delegate void&#160;</td><td class="memItemRight"><a class="el" href="#ae9f8670a6ceb096dd7a5c86271f06580">MessageStrCallbackProxy</a> (IntPtr csound, Int32 attr, IntPtr message)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The P/Invoke layer: the Csound 7 C API as it is reached from C#. The platform's library name and the callback delegates live here; <a class="el" href="">Csound.NativeMethods</a> holds the entry points themselves. Code outside the package should use <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html">CsoundUnity</a> rather than calling these. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ac9d5bddd9123bc43963a6473d126825e" name="ac9d5bddd9123bc43963a6473d126825e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac9d5bddd9123bc43963a6473d126825e">&#9670;&#160;</a></span>MessageCallbackProxy()</h2>
+<a id="aeffd899e672f70752e39f0ca41c1b04b" name="aeffd899e672f70752e39f0ca41c1b04b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeffd899e672f70752e39f0ca41c1b04b">&#9670;&#160;</a></span>MessageCallbackProxy()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -150,7 +150,7 @@ Package Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
+          <td class="paramtype">IntPtr</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -167,8 +167,8 @@ Package Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ae70570c4bb1aa5ecda41b59d24fc7936" name="ae70570c4bb1aa5ecda41b59d24fc7936"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae70570c4bb1aa5ecda41b59d24fc7936">&#9670;&#160;</a></span>MessageStrCallbackProxy()</h2>
+<a id="ae9f8670a6ceb096dd7a5c86271f06580" name="ae9f8670a6ceb096dd7a5c86271f06580"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae9f8670a6ceb096dd7a5c86271f06580">&#9670;&#160;</a></span>MessageStrCallbackProxy()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -189,7 +189,7 @@ Package Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>message</em></span>&#160;)</td>
+          <td class="paramtype">IntPtr</td>          <td class="paramname"><span class="paramname"><em>message</em></span>&#160;)</td>
         </tr>
       </table>
   </td>

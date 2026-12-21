@@ -14,10 +14,11 @@ var searchData=
   ['csoundfilename_11',['csoundFileName',['../class_csound_1_1_unity_1_1_csound_unity.html#afe77c7da08ee8b8463f107474b5b9002',1,'Csound::Unity::CsoundUnity']]],
   ['csoundstring_12',['csoundString',['../class_csound_1_1_unity_1_1_csound_unity.html#a088117ae6887285c536a9af12a897b55',1,'Csound::Unity::CsoundUnity']]],
   ['csoundvalue_13',['CsoundValue',['../class_csound_1_1_unity_1_1_csound_channel_controller.html#a481f18fe97a777d44662ea4197a8ce68',1,'Csound::Unity::CsoundChannelController']]],
-  ['currentbeat_14',['CurrentBeat',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_controller.html#a337555a05e62b8bb67129558c230ba13',1,'Csound::Unity::Timelines::CsoundUnityTimelineController']]],
-  ['currentbpm_15',['CurrentBpm',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_controller.html#a13df08c5cba060a1b476ec831dc75f12',1,'Csound.Unity.Timelines.CsoundUnityTimelineController.CurrentBpm'],['../interface_csound_1_1_unity_1_1_timelines_1_1_i_tempo_provider.html#a56c580a55ea93e3320e81fd2d05961cb',1,'Csound.Unity.Timelines.ITempoProvider.CurrentBpm']]],
-  ['currentpreset_16',['CurrentPreset',['../class_csound_1_1_unity_1_1_csound_unity.html#a3ea036e3316a14d820362ff52cb5d430',1,'Csound::Unity::CsoundUnity']]],
-  ['currentpresetname_17',['CurrentPresetName',['../class_csound_1_1_unity_1_1_csound_unity.html#a10424c9f34b17a965bc03f19fce38845',1,'Csound::Unity::CsoundUnity']]],
-  ['currentsamples_18',['CurrentSamples',['../class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_display.html#ac333d55f86f5cd7ebd9f156a0da22d68',1,'Csound::Unity::Utilities::MonoBehaviours::AudioDisplay']]],
-  ['cushionframes_19',['CushionFrames',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#a393167d468a4e2fd952fe38bfe2a165d',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]]
+  ['current_14',['Current',['../class_csound_1_1_unity_1_1_output_block_cache.html#aae234be5b87938a27b43dde6346cb5c7',1,'Csound::Unity::OutputBlockCache']]],
+  ['currentbeat_15',['CurrentBeat',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_controller.html#a337555a05e62b8bb67129558c230ba13',1,'Csound::Unity::Timelines::CsoundUnityTimelineController']]],
+  ['currentbpm_16',['CurrentBpm',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_controller.html#a13df08c5cba060a1b476ec831dc75f12',1,'Csound.Unity.Timelines.CsoundUnityTimelineController.CurrentBpm'],['../interface_csound_1_1_unity_1_1_timelines_1_1_i_tempo_provider.html#a56c580a55ea93e3320e81fd2d05961cb',1,'Csound.Unity.Timelines.ITempoProvider.CurrentBpm']]],
+  ['currentpreset_17',['CurrentPreset',['../class_csound_1_1_unity_1_1_csound_unity.html#a3ea036e3316a14d820362ff52cb5d430',1,'Csound::Unity::CsoundUnity']]],
+  ['currentpresetname_18',['CurrentPresetName',['../class_csound_1_1_unity_1_1_csound_unity.html#a10424c9f34b17a965bc03f19fce38845',1,'Csound::Unity::CsoundUnity']]],
+  ['currentsamples_19',['CurrentSamples',['../class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_display.html#ac333d55f86f5cd7ebd9f156a0da22d68',1,'Csound::Unity::Utilities::MonoBehaviours::AudioDisplay']]],
+  ['cushionframes_20',['CushionFrames',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#a393167d468a4e2fd952fe38bfe2a165d',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]]
 ];

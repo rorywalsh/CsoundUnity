@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.3</span>
+   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.4</span>
    </div>
   </td>
  </tr>
@@ -182,6 +182,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aa9e2af0d90e052aa065a753ce8f243c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The <a class="el" href="class_csound_1_1_unity_1_1_csound_unity_bridge.html" title="The managed wrapper around one native Csound instance: it creates Csound, compiles the csd,...">CsoundUnityBridge</a> constructor sets up the Csound Global Environment Variables set by the user. Then it creates an instance of Csound and compiles the full csdFile passed as a string. Then it starts Csound.  <br /></td></tr>
 <tr class="memitem:a062252b6d347c7f66923e3ec2007acae" id="r_a062252b6d347c7f66923e3ec2007acae"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a062252b6d347c7f66923e3ec2007acae">EnqueueMidiMessage</a> (byte[] data)</td></tr>
 <tr class="memdesc:a062252b6d347c7f66923e3ec2007acae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueues a raw <a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> message to be delivered to Csound on the next ksmps cycle. Can be called from any thread.  <br /></td></tr>
+<tr class="memitem:a8ec0486a8a26ae8ae233e9ed3e820a91" id="r_a8ec0486a8a26ae8ae233e9ed3e820a91"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8ec0486a8a26ae8ae233e9ed3e820a91">EnqueueMidiMessage</a> (byte status)</td></tr>
+<tr class="memdesc:a8ec0486a8a26ae8ae233e9ed3e820a91"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueues a 1-byte <a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> message without heap allocation. Can be called from any thread.  <br /></td></tr>
+<tr class="memitem:ab59da2756262badc70e6b830c8db30c1" id="r_ab59da2756262badc70e6b830c8db30c1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab59da2756262badc70e6b830c8db30c1">EnqueueMidiMessage</a> (byte status, byte data1)</td></tr>
+<tr class="memdesc:ab59da2756262badc70e6b830c8db30c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueues a 2-byte <a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> message without heap allocation. Can be called from any thread.  <br /></td></tr>
+<tr class="memitem:a9e42b2ecf418d63b769304f6f0fef94e" id="r_a9e42b2ecf418d63b769304f6f0fef94e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9e42b2ecf418d63b769304f6f0fef94e">EnqueueMidiMessage</a> (byte status, byte data1, byte data2)</td></tr>
+<tr class="memdesc:a9e42b2ecf418d63b769304f6f0fef94e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueues a 3-byte <a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> message without heap allocation. Can be called from any thread.  <br /></td></tr>
 <tr class="memitem:a8100652e361d969181b64fcce3b00742" id="r_a8100652e361d969181b64fcce3b00742"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a8100652e361d969181b64fcce3b00742">LoadPlugins</a> (string dir)</td></tr>
 <tr class="memdesc:a8100652e361d969181b64fcce3b00742"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads all Csound plugins found in the specified directory. Not available on iOS; use the conditional compilation guard before calling.  <br /></td></tr>
 <tr class="memitem:a4604dd311071ffd8a7bb48f1762ace6c" id="r_a4604dd311071ffd8a7bb48f1762ace6c"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a4604dd311071ffd8a7bb48f1762ace6c">GetVersion</a> ()</td></tr>
@@ -336,6 +342,7 @@ Static Protected Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pac-methods" class="groupheader"><a id="pac-methods" name="pac-methods"></a>
 Package Functions</h2></td></tr>
+<tr class="memitem:a46d40ef44dd72d1db8dfbee693d1dbf0" id="r_a46d40ef44dd72d1db8dfbee693d1dbf0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a46d40ef44dd72d1db8dfbee693d1dbf0">EnqueueMidiMessage</a> (<a class="el" href="struct_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_message.html">Csound.Unity.MIDI.Internal.MidiMessage</a> message)</td></tr>
 <tr class="memitem:af6198bb122a499be457e06b0ee478292" id="r_af6198bb122a499be457e06b0ee478292"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#af6198bb122a499be457e06b0ee478292">TryEnterAudio</a> ()</td></tr>
 <tr class="memdesc:af6198bb122a499be457e06b0ee478292"><td class="mdescLeft">&#160;</td><td class="mdescRight">Claims this bridge for the duration of one audio callback. Returns <code>false</code> when the instance is being destroyed, reset or awaiting start, and the caller must produce silence without touching the bridge at all.  <br /></td></tr>
 <tr class="memitem:a8bfedab30205bb0c5d39325a9afb1af6" id="r_a8bfedab30205bb0c5d39325a9afb1af6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8bfedab30205bb0c5d39325a9afb1af6">ExitAudio</a> ()</td></tr>
@@ -346,8 +353,8 @@ Package Functions</h2></td></tr>
 Static Package Functions</h2></td></tr>
 <tr class="memitem:a6738d3c10d114eddf3c84b0b0f50ee50" id="r_a6738d3c10d114eddf3c84b0b0f50ee50"><td class="memItemLeft">static IDictionary&lt; string, <a class="el" href="class_csound_1_1_unity_1_1_csound_unity_bridge_1_1_channel_info.html">ChannelInfo</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6738d3c10d114eddf3c84b0b0f50ee50">GetChannelList</a> (IntPtr csoundHandle)</td></tr>
 <tr class="memdesc:a6738d3c10d114eddf3c84b0b0f50ee50"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lists the channels allocated on a raw Csound handle. <a class="el" href="class_csound_1_1_unity_1_1_csound_worker.html#a77b5420d22db6c8eb717e97805ad430f">CsoundWorker.ScanCsdForChannels</a> calls it for the temporary instance it manages, and <a class="el" href="#a36d701e9dab504237ddbf6c22a2e722f">GetChannelList()</a> for this one.  <br /></td></tr>
-<tr class="memitem:afc64e0ace66a4a832e46254ce2233e21" id="r_afc64e0ace66a4a832e46254ce2233e21"><td class="memItemLeft">static string&#160;</td><td class="memItemRight"><a class="el" href="#afc64e0ace66a4a832e46254ce2233e21">CharPtr2String</a> (IntPtr pString)</td></tr>
-<tr class="memdesc:afc64e0ace66a4a832e46254ce2233e21"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts the char* for an ascii "c" string represented by the provided IntPtr into a managed string. Usually used for values returning a const char * from a csound routine. Using this method avoids pInvoke's default automatic attempted deletion of the returned char[] when string is expressly given as a marshalling type.  <br /></td></tr>
+<tr class="memitem:a1c0b8bef6a146d10fa0b25e2d45bd271" id="r_a1c0b8bef6a146d10fa0b25e2d45bd271"><td class="memItemLeft">static unsafe string&#160;</td><td class="memItemRight"><a class="el" href="#a1c0b8bef6a146d10fa0b25e2d45bd271">CharPtr2String</a> (IntPtr pString)</td></tr>
+<tr class="memdesc:a1c0b8bef6a146d10fa0b25e2d45bd271"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a null-terminated UTF-8 C string represented by <em>pString</em>  into a managed string without freeing the native buffer.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pac-attribs" class="groupheader"><a id="pac-attribs" name="pac-attribs"></a>
 Package Attributes</h2></td></tr>
@@ -610,8 +617,8 @@ Properties</h2></td></tr>
 
 </div>
 </div>
-<a id="afc64e0ace66a4a832e46254ce2233e21" name="afc64e0ace66a4a832e46254ce2233e21"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afc64e0ace66a4a832e46254ce2233e21">&#9670;&#160;</a></span>CharPtr2String()</h2>
+<a id="a1c0b8bef6a146d10fa0b25e2d45bd271" name="a1c0b8bef6a146d10fa0b25e2d45bd271"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c0b8bef6a146d10fa0b25e2d45bd271">&#9670;&#160;</a></span>CharPtr2String()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -620,7 +627,7 @@ Properties</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">string Csound.Unity.CsoundUnityBridge.CharPtr2String </td>
+          <td class="memname">unsafe string Csound.Unity.CsoundUnityBridge.CharPtr2String </td>
           <td>(</td>
           <td class="paramtype">IntPtr</td>          <td class="paramname"><span class="paramname"><em>pString</em></span></td><td>)</td>
           <td></td>
@@ -633,7 +640,7 @@ Properties</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Converts the char* for an ascii "c" string represented by the provided IntPtr into a managed string. Usually used for values returning a const char * from a csound routine. Using this method avoids pInvoke's default automatic attempted deletion of the returned char[] when string is expressly given as a marshalling type. </p>
+<p>Converts a null-terminated UTF-8 C string represented by <em>pString</em>  into a managed string without freeing the native buffer. </p>
 
 </div>
 </div>
@@ -837,8 +844,123 @@ Properties</h2></td></tr>
 
 </div>
 </div>
+<a id="a8ec0486a8a26ae8ae233e9ed3e820a91" name="a8ec0486a8a26ae8ae233e9ed3e820a91"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8ec0486a8a26ae8ae233e9ed3e820a91">&#9670;&#160;</a></span>EnqueueMidiMessage() <span class="overload">[1/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Csound.Unity.CsoundUnityBridge.EnqueueMidiMessage </td>
+          <td>(</td>
+          <td class="paramtype">byte</td>          <td class="paramname"><span class="paramname"><em>status</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Enqueues a 1-byte <a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> message without heap allocation. Can be called from any thread. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">status</td><td><a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> status byte.</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ab59da2756262badc70e6b830c8db30c1" name="ab59da2756262badc70e6b830c8db30c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab59da2756262badc70e6b830c8db30c1">&#9670;&#160;</a></span>EnqueueMidiMessage() <span class="overload">[2/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Csound.Unity.CsoundUnityBridge.EnqueueMidiMessage </td>
+          <td>(</td>
+          <td class="paramtype">byte</td>          <td class="paramname"><span class="paramname"><em>status</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">byte</td>          <td class="paramname"><span class="paramname"><em>data1</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Enqueues a 2-byte <a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> message without heap allocation. Can be called from any thread. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">status</td><td><a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> status byte.</td></tr>
+    <tr><td class="paramname">data1</td><td>First <a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> data byte.</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a9e42b2ecf418d63b769304f6f0fef94e" name="a9e42b2ecf418d63b769304f6f0fef94e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e42b2ecf418d63b769304f6f0fef94e">&#9670;&#160;</a></span>EnqueueMidiMessage() <span class="overload">[3/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Csound.Unity.CsoundUnityBridge.EnqueueMidiMessage </td>
+          <td>(</td>
+          <td class="paramtype">byte</td>          <td class="paramname"><span class="paramname"><em>status</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">byte</td>          <td class="paramname"><span class="paramname"><em>data1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">byte</td>          <td class="paramname"><span class="paramname"><em>data2</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Enqueues a 3-byte <a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> message without heap allocation. Can be called from any thread. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">status</td><td><a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> status byte.</td></tr>
+    <tr><td class="paramname">data1</td><td>First <a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> data byte.</td></tr>
+    <tr><td class="paramname">data2</td><td>Second <a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> data byte.</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a062252b6d347c7f66923e3ec2007acae" name="a062252b6d347c7f66923e3ec2007acae"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a062252b6d347c7f66923e3ec2007acae">&#9670;&#160;</a></span>EnqueueMidiMessage()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a062252b6d347c7f66923e3ec2007acae">&#9670;&#160;</a></span>EnqueueMidiMessage() <span class="overload">[4/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -863,10 +985,35 @@ Properties</h2></td></tr>
 <p>Enqueues a raw <a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> message to be delivered to Csound on the next ksmps cycle. Can be called from any thread. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">data</td><td>1–3 <a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> bytes (status [, data1 [, data2]])</td></tr>
+    <tr><td class="paramname">data</td><td><a class="el" href="namespace_csound_1_1_unity_1_1_m_i_d_i.html">MIDI</a> bytes (status [, data1 [, data2]] or SysEx).</td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a46d40ef44dd72d1db8dfbee693d1dbf0" name="a46d40ef44dd72d1db8dfbee693d1dbf0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a46d40ef44dd72d1db8dfbee693d1dbf0">&#9670;&#160;</a></span>EnqueueMidiMessage() <span class="overload">[5/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Csound.Unity.CsoundUnityBridge.EnqueueMidiMessage </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_message.html">Csound.Unity.MIDI.Internal.MidiMessage</a></td>          <td class="paramname"><span class="paramname"><em>message</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

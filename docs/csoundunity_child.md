@@ -52,8 +52,9 @@ Both paths of this component follow that rule and come out at the same level, an
 
 <img src="images/setupCsoundUnityChild.gif" alt="CsoundUnityChild" width="900" height="926"/>
 
-**Be aware that the support for audio channels is still limited**: they're parsed from the csd file, meaning that if you're using variables the CsoundUnityEditor parser won't recognize them.   
-The following example will find an audioChannel named "*Sname*", instead of its expected value of "*audioChannel_1*":  
+### Channels registered at runtime
+
+The CSD parser recognises literal names in `chnset`. When an instrument computes the name, register the resulting string from C#. In this example the first channel is `audioChannel_01`.
 
 ```csound
 ;csd file
@@ -67,17 +68,24 @@ outs aOut*kEnv, aOut*kEnv
 endin
 ```
 
-You can also create the CsoundUnity children with code, for more advanced setups.
-You can get the available audio channels from CsoundUnity with:
+Once the parent has initialised, register and select the channel on the main thread. Both calls can run in the same frame.
 
 ```csharp
-// C# code
-var audioChannels = csoundUnity.availableAudioChannels;
+var child = gameObject.AddComponent<CsoundUnityChild>();
+child.Init(csoundUnity);
+csoundUnity.AddAudioChannel("audioChannel_01");
+child.SetAudioChannel(0, "audioChannel_01");
 ```
 
-To be able to initialize a child, you should call `CsoundUnityChild.Init(CsoundUnity csound, AudioChannels audioChannels)`, to set the reference to the CsoundUnity instance that has available audio channels, and to define the channel setup to use (MONO or STEREO).
-Then you must specify the audio channel you want to use with `SetAudioChannel(int channel, int audioChannel)`: the channel parameter is the LEFT (0) or RIGHT (1) channel, the audioChannel parameter is the index of the *CsoundUnity.availableAudioChannels* you want to use.
-See the example that follows:
+For stereo, use `child.Init(csoundUnity, CsoundUnityChild.AudioChannels.STEREO)` and select a name for each output slot, 0 for left and 1 for right. A slot can also be bound before registration. It stays silent until the parent publishes audio for that name.
+
+Call `csoundUnity.RemoveAudioChannel("audioChannel_01")` when you no longer need the channel. The audio thread applies the change at its next update. Other slots keep their signals. Registering the same name again reconnects any children and readers still following it. Removal stops Unity collecting the channel and leaves the Csound instrument running.
+
+For frequent triggers, register a fixed set of names once and reuse them. Registering new channels allocates working buffers.
+
+### Selecting channels by index
+
+`csoundUnity.availableAudioChannels` reflects additions and removals immediately. Treat it as a read-only snapshot and fetch it again after changing the list. `SetAudioChannel(int channel, int audioChannel)` resolves the current index to a name. The selection follows that name when indices shift, just like a selection made in the Inspector.
 
 ```csharp
 // C# code  
@@ -120,6 +128,30 @@ IEnumerator Start()
     }
 }
 ```
+
+### Pooling children onto moving objects
+
+A child is bound to an audio channel, and that binding survives a reparent: the component keeps
+reading the same channel wherever its GameObject ends up. A fixed pool follows from this. Create
+once as many children as the orchestra has dry channels, then move the one you lease onto whatever
+should be heard, start a note that writes into its channel, and leave it there until the tail has
+finished.
+
+The budget belongs to the orchestra, not to the scene: a csd writing `impact_1` to `impact_16` can
+sound in sixteen places at once, and the seventeenth caller has to be told something. Dropping the
+new voice is usually better than cutting a ringing one, because the cut is heard and the absence
+often is not.
+
+**Spell Forge 3D** in [Procedural Sound Effects](samples.md) runs five pools across four shared
+instances. Its 56 children move between actors and projectiles. Each new actor draws on the same
+pool, so check the in-game counters if a sound is missing.
+
+Unity has a budget of its own, and a pool spends it all at once. A child plays a carrier clip that
+never stops, so it holds one of Unity's real voices for as long as it exists, silent channel or not,
+and so does every instance. **Project Settings > Audio > Max Real Voices** defaults to **32**. Above
+that limit Unity virtualises the least audible sources, and a virtualised source stops running its
+audio callbacks: whatever the orchestra writes into its channel is not heard. Count one voice per
+instance and one per child, then raise the limit before the scene needs it.
 
 ### Doppler does nothing here
 

@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.3</span>
+   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.4</span>
    </div>
   </td>
  </tr>
@@ -217,9 +217,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aaa1f0e910ca46e1ae52d93921264c103" id="r_aaa1f0e910ca46e1ae52d93921264c103"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aaa1f0e910ca46e1ae52d93921264c103">GetAudioChannel</a> (string channel, <a class="el" href="_csound_generator_control_8cs.html#a26f76793c8f8860c52002ea2de6a6937">MYFLT</a>[] dest)</td></tr>
 <tr class="memdesc:aaa1f0e910ca46e1ae52d93921264c103"><td class="mdescLeft">&#160;</td><td class="mdescRight">Zero-allocation overload: reads the named audio channel directly into <em>dest</em>  without any managed or native heap allocation. Prefer this on hot audio-thread paths (e.g. inside <code>OnAudioFilterRead</code> or a ksmps callback) to avoid GC pressure and the periodic audio dropouts it causes.  <br /></td></tr>
 <tr class="memitem:ad9b54791c36e56fca3ffbfe5ff17a7e8" id="r_ad9b54791c36e56fca3ffbfe5ff17a7e8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad9b54791c36e56fca3ffbfe5ff17a7e8">AddAudioChannel</a> (string channel)</td></tr>
-<tr class="memdesc:ad9b54791c36e56fca3ffbfe5ff17a7e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add an audio channel to the list that can be used in <a class="el" href="class_csound_1_1_unity_1_1_csound_unity_child.html" title="CsoundUnityChild is a component that can output AudioChannels found in the csd of the associated Csou...">CsoundUnityChild</a>.  <br /></td></tr>
+<tr class="memdesc:ad9b54791c36e56fca3ffbfe5ff17a7e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers a named channel on the main thread. A child can select it immediately. Audio becomes available after the producer publishes its first completed block.  <br /></td></tr>
 <tr class="memitem:a19b96733d5cceef3ec7603fed8026377" id="r_a19b96733d5cceef3ec7603fed8026377"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a19b96733d5cceef3ec7603fed8026377">RemoveAudioChannel</a> (string channel)</td></tr>
-<tr class="memdesc:a19b96733d5cceef3ec7603fed8026377"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes an audio channel from the list that can be used in <a class="el" href="class_csound_1_1_unity_1_1_csound_unity_child.html" title="CsoundUnityChild is a component that can output AudioChannels found in the csd of the associated Csou...">CsoundUnityChild</a>.  <br /></td></tr>
+<tr class="memdesc:a19b96733d5cceef3ec7603fed8026377"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unregisters a named channel on the main thread. Its readers fall silent when the audio thread applies the removal and resume if the name is registered again.  <br /></td></tr>
 <tr class="memitem:aee00dc79e2258459ba86e4051a781ca9" id="r_aee00dc79e2258459ba86e4051a781ca9"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#aee00dc79e2258459ba86e4051a781ca9">GetAudioChannelSample</a> (string channel, int sample)</td></tr>
 <tr class="memdesc:aee00dc79e2258459ba86e4051a781ca9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a sample from a <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html" title="Runs Csound inside a scene: compiles a .csd, performs it while the scene plays, and exposes its chann...">CsoundUnity</a> audio channel This is useful if you want to update an AudioSource using the OnAudioFilterRead callback Internally it uses the <a class="el" href="#a08303b8dc58a01ccabd322308678eee1">namedAudioChannelDataDict</a> buffer, that is usually used to update <a class="el" href="class_csound_1_1_unity_1_1_csound_unity_child.html" title="CsoundUnityChild is a component that can output AudioChannels found in the csd of the associated Csou...">CsoundUnityChild</a> scripts Using this together with <a class="el" href="#ad9b54791c36e56fca3ffbfe5ff17a7e8">AddAudioChannel(string)</a> and <a class="el" href="#a19b96733d5cceef3ec7603fed8026377">RemoveAudioChannel(string)</a> allows you to create new audio channels at runtime.  <br /></td></tr>
 <tr class="memitem:ae00d7e82699668c05f937d7db3160913" id="r_ae00d7e82699668c05f937d7db3160913"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae00d7e82699668c05f937d7db3160913">ResetDspLoadStatistics</a> ()</td></tr>
@@ -278,6 +278,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aa250f389c7f420f876e82a6241430725"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a reader for the audio this instance publishes on a named audio channel: one finished block at a time, readable from any thread.  <br /></td></tr>
 <tr class="memitem:af30081b5c56f2175d4ea1b907f04513d" id="r_af30081b5c56f2175d4ea1b907f04513d"><td class="memItemLeft">GeneratorInstance&#160;</td><td class="memItemRight"><a class="el" href="#af30081b5c56f2175d4ea1b907f04513d">CreateInstance</a> (ControlContext context, AudioFormat? nestedFormat=null, ProcessorInstance.CreationParameters creationParameters=default)</td></tr>
 <tr class="memdesc:af30081b5c56f2175d4ea1b907f04513d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> when <code>AudioSource.generator = this</code> is set (or when a scene with a serialized generator reference is loaded). Creates the unmanaged <a class="el" href="struct_csound_1_1_unity_1_1_csound_realtime.html">CsoundRealtime</a> and <a class="el" href="struct_csound_1_1_unity_1_1_csound_control.html">CsoundControl</a> structs and hands them to <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> via <code>context.AllocateGenerator</code>.  <br /></td></tr>
+<tr class="memitem:a1f18d57467b4f349c7a88789dd905600" id="r_a1f18d57467b4f349c7a88789dd905600"><td class="memItemLeft">string&#160;</td><td class="memItemRight"><a class="el" href="#a1f18d57467b4f349c7a88789dd905600">BuildEffectiveCsdString</a> ()</td></tr>
+<tr class="memdesc:a1f18d57467b4f349c7a88789dd905600"><td class="mdescLeft">&#160;</td><td class="mdescRight">The CSD text ready to pass to Csound: the stored one verbatim, with zero allocations, while no file was resolved from an <code>&amp;#35;include</code>; otherwise a copy whose resolved directives inside <code>&lt;CsInstruments&gt;</code> are expanded in memory. A directive no resolved file answers for is left untouched, so runtime <code>INCDIR</code>/<code>CS_UDO_DIR</code> lookups continue to work unchanged.  <br /></td></tr>
 <tr class="memitem:a73a7f40571628b882087660dc1dd0b2d" id="r_a73a7f40571628b882087660dc1dd0b2d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a73a7f40571628b882087660dc1dd0b2d">SetCsd</a> (string guid)</td></tr>
 <tr class="memdesc:a73a7f40571628b882087660dc1dd0b2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the CSD from a project asset, identified by its AssetDatabase GUID.  <br /></td></tr>
 <tr class="memitem:a4f884d1fb3547e1d589e786a0720ddc0" id="r_a4f884d1fb3547e1d589e786a0720ddc0"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a4f884d1fb3547e1d589e786a0720ddc0">LoadCsdFromString</a> (string csdContent, bool startNow=true)</td></tr>
@@ -443,7 +445,7 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:af556031ac530cae30ef41347fcae2184" id="r_af556031ac530cae30ef41347fcae2184"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#af556031ac530cae30ef41347fcae2184">ksmps</a> = 32</td></tr>
 <tr class="memdesc:af556031ac530cae30ef41347fcae2184"><td class="mdescLeft">&#160;</td><td class="mdescRight">Intended ksmps value. Stored so that when the audio device changes (sr changes) the control rate is recomputed as kr = sr / ksmps rather than being rounded from the old kr, which would yield a different ksmps.  <br /></td></tr>
 <tr class="memitem:ab18fa46130916632dca2645c707c326a" id="r_ab18fa46130916632dca2645c707c326a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab18fa46130916632dca2645c707c326a">updateOutputBuffer</a> = false</td></tr>
-<tr class="memdesc:ab18fa46130916632dca2645c707c326a"><td class="mdescLeft">&#160;</td><td class="mdescRight">When true, the full Csound output buffer (all <code>nchnls</code> channels) is copied into <a class="el" href="#a2567bcce10d513757d61131eccaea3ba">OutputBuffer</a> each DSP block, making it available to visualisers and external audio routing. Off by default to avoid the per-block copy overhead.  <br /></td></tr>
+<tr class="memdesc:ab18fa46130916632dca2645c707c326a"><td class="mdescLeft">&#160;</td><td class="mdescRight">When true, the full Csound output buffer (all <code>nchnls</code> channels) is copied into <a class="el" href="#a2567bcce10d513757d61131eccaea3ba">OutputBuffer</a> each DSP block, making it available to visualisers and main-thread analysis. Off by default to avoid the per-block copy overhead.  <br /></td></tr>
 <tr class="memitem:aac3e4a168a2230dd56473007a77d22ba" id="r_aac3e4a168a2230dd56473007a77d22ba"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#aac3e4a168a2230dd56473007a77d22ba">fadeInSeconds</a> = 0f</td></tr>
 <tr class="memdesc:aac3e4a168a2230dd56473007a77d22ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ramps the output up from silence over this many seconds when Csound starts, masking the transient of chained sources that have not filled their buffers yet. <b>0 disables it</b>, which is the default: playback starts at full level.  <br /></td></tr>
 <tr class="memitem:a0558e4e9ce36fc68ed975b2ebac59f97" id="r_a0558e4e9ce36fc68ed975b2ebac59f97"><td class="memItemLeft">List&lt; <a class="el" href="class_csound_1_1_unity_1_1_audio_input_route.html">AudioInputRoute</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0558e4e9ce36fc68ed975b2ebac59f97">audioInputRoutes</a> = new List&lt;<a class="el" href="class_csound_1_1_unity_1_1_audio_input_route.html">AudioInputRoute</a>&gt;()</td></tr>
@@ -465,7 +467,7 @@ Public Attributes</h2></td></tr>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a41efb6221aebf5e750ff4ba569cdb4bb" id="r_a41efb6221aebf5e750ff4ba569cdb4bb"><td class="memItemLeft">const string&#160;</td><td class="memItemRight"><a class="el" href="#a41efb6221aebf5e750ff4ba569cdb4bb">packageName</a> = &quot;com.csound.csoundunity&quot;</td></tr>
 <tr class="memdesc:a41efb6221aebf5e750ff4ba569cdb4bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name of this package.  <br /></td></tr>
-<tr class="memitem:ae5ebb3d1ac7068884d5e6cb85d4f5927" id="r_ae5ebb3d1ac7068884d5e6cb85d4f5927"><td class="memItemLeft">const string&#160;</td><td class="memItemRight"><a class="el" href="#ae5ebb3d1ac7068884d5e6cb85d4f5927">packageVersion</a> = &quot;4.0.0-alpha.3&quot;</td></tr>
+<tr class="memitem:ae5ebb3d1ac7068884d5e6cb85d4f5927" id="r_ae5ebb3d1ac7068884d5e6cb85d4f5927"><td class="memItemLeft">const string&#160;</td><td class="memItemRight"><a class="el" href="#ae5ebb3d1ac7068884d5e6cb85d4f5927">packageVersion</a> = &quot;4.0.0-alpha.4&quot;</td></tr>
 <tr class="memdesc:ae5ebb3d1ac7068884d5e6cb85d4f5927"><td class="mdescLeft">&#160;</td><td class="mdescRight">The version of this package.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pac-methods" class="groupheader"><a id="pac-methods" name="pac-methods"></a>
@@ -476,6 +478,11 @@ Package Functions</h2></td></tr>
 <tr class="memitem:a3730ee1e06687d14a6f60a023eba4702" id="r_a3730ee1e06687d14a6f60a023eba4702"><td class="memItemLeft"><a class="el" href="class_csound_1_1_unity_1_1_csound_shared_buffer.html">CsoundSharedBuffer</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3730ee1e06687d14a6f60a023eba4702">GetPublishedAudioChannel</a> (string channelName)</td></tr>
 <tr class="memdesc:a3730ee1e06687d14a6f60a023eba4702"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the published snapshot buffer for <em>channelName</em> , or <code>null</code> if this instance has never published that channel.  <br /></td></tr>
 <tr class="memitem:a2b7379455e1924168d7880b6409ca431" id="r_a2b7379455e1924168d7880b6409ca431"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a2b7379455e1924168d7880b6409ca431">TryApplyPreset</a> (<a class="el" href="class_csound_1_1_unity_1_1_csound_unity_preset.html">CsoundUnityPreset</a> preset)</td></tr>
+<tr class="memitem:a192a98305a34bb524ff218e144fb74b9" id="r_a192a98305a34bb524ff218e144fb74b9"><td class="memItemLeft">string&#160;</td><td class="memItemRight"><a class="el" href="#a192a98305a34bb524ff218e144fb74b9">InitialChannelsForWebGL</a> ()</td></tr>
+<tr class="memdesc:a192a98305a34bb524ff218e144fb74b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The control channels and the values Csound starts from, as "channel=value" lines, for the bridge to set before performance begins. An instrument that reads a channel at init time reads it on the first pass, which in the browser happens before any callback reaches C#, so the preset the scene stores has to be in here: on every other platform it is applied by <code>SetPreset</code> while Csound waits.  <br /></td></tr>
+<tr class="memitem:a49c8470365e307648f65835c5d900b48" id="r_a49c8470365e307648f65835c5d900b48"><td class="memItemLeft">Dictionary&lt; string, <a class="el" href="class_csound_1_1_unity_1_1_csound_channel_controller.html">CsoundChannelController</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a49c8470365e307648f65835c5d900b48">PresetValuesForWebGL</a> ()</td></tr>
+<tr class="memdesc:a49c8470365e307648f65835c5d900b48"><td class="mdescLeft">&#160;</td><td class="mdescRight">The stored preset's channels by name, or null when there is no preset to apply. The csd has to match, the same way <code>TryApplyPreset</code> requires, so a preset this instance would refuse does not reach Csound through the back door.  <br /></td></tr>
+<tr class="memitem:aaa6d9fc985e9b456a1aecce09d1826b5" id="r_aaa6d9fc985e9b456a1aecce09d1826b5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aaa6d9fc985e9b456a1aecce09d1826b5">SendMidiMessage</a> (<a class="el" href="struct_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_message.html">Csound.Unity.MIDI.Internal.MidiMessage</a> message)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pac-static-methods" class="groupheader"><a id="pac-static-methods" name="pac-static-methods"></a>
 Static Package Functions</h2></td></tr>
@@ -505,7 +512,7 @@ Properties</h2></td></tr>
 <tr class="memitem:abce8aaa2895fbcc74156c421e0d6e3b6" id="r_abce8aaa2895fbcc74156c421e0d6e3b6"><td class="memItemLeft">List&lt; <a class="el" href="class_csound_1_1_unity_1_1_csound_channel_controller.html">CsoundChannelController</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#abce8aaa2895fbcc74156c421e0d6e3b6">channels</a><code> [get]</code></td></tr>
 <tr class="memdesc:abce8aaa2895fbcc74156c421e0d6e3b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">list to hold channel data  <br /></td></tr>
 <tr class="memitem:a2d9098b13a0fb93d4a02d1944ab38084" id="r_a2d9098b13a0fb93d4a02d1944ab38084"><td class="memItemLeft">List&lt; string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2d9098b13a0fb93d4a02d1944ab38084">availableAudioChannels</a><code> [get]</code></td></tr>
-<tr class="memdesc:a2d9098b13a0fb93d4a02d1944ab38084"><td class="mdescLeft">&#160;</td><td class="mdescRight">list to hold available audioChannels names  <br /></td></tr>
+<tr class="memdesc:a2d9098b13a0fb93d4a02d1944ab38084"><td class="mdescLeft">&#160;</td><td class="mdescRight">Current named channels. Treat the list as read-only. Adding or removing a channel replaces it on the main thread, so a previously obtained list remains a snapshot.  <br /></td></tr>
 <tr class="memitem:a548021d9361f391d03a5faa5c4203ad2" id="r_a548021d9361f391d03a5faa5c4203ad2"><td class="memItemLeft">List&lt; string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a548021d9361f391d03a5faa5c4203ad2">unsupportedWidgets</a><code> [get]</code></td></tr>
 <tr class="memdesc:a548021d9361f391d03a5faa5c4203ad2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cabbage widgets present in the current csd that the parser does not build a channel for. Empty when everything in the csd is supported.  <br /></td></tr>
 <tr class="memitem:a9b14f8d0c5db9c4cfcbd70f69e356bd4" id="r_a9b14f8d0c5db9c4cfcbd70f69e356bd4"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a9b14f8d0c5db9c4cfcbd70f69e356bd4">IsInitialized</a><code> [get]</code></td></tr>
@@ -528,10 +535,14 @@ Properties</h2></td></tr>
 <tr class="memdesc:a3ea036e3316a14d820362ff52cb5d430"><td class="mdescLeft">&#160;</td><td class="mdescRight">The preset currently applied to this instance, or <code>null</code> if none is.  <br /></td></tr>
 <tr class="memitem:a10424c9f34b17a965bc03f19fce38845" id="r_a10424c9f34b17a965bc03f19fce38845"><td class="memItemLeft">string&#160;</td><td class="memItemRight"><a class="el" href="#a10424c9f34b17a965bc03f19fce38845">CurrentPresetName</a><code> [get]</code></td></tr>
 <tr class="memdesc:a10424c9f34b17a965bc03f19fce38845"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name of the current preset, or empty if none is set.  <br /></td></tr>
+<tr class="memitem:a66ec1a89545f118b7c4ec8224a073f61" id="r_a66ec1a89545f118b7c4ec8224a073f61"><td class="memItemLeft"><a class="el" href="struct_csound_1_1_unity_1_1_audio_output_block.html">AudioOutputBlock</a>&#160;</td><td class="memItemRight"><a class="el" href="#a66ec1a89545f118b7c4ec8224a073f61">OutputBlock</a><code> [get]</code></td></tr>
+<tr class="memdesc:a66ec1a89545f118b7c4ec8224a073f61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latest complete block of all Csound spout channels normalized by 0dbfs before <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> mapping and startup fade. Read once on the main thread to obtain matching samples and format. The block is invalid while capture is off or awaiting data. Slow readers can skip blocks.  <br /></td></tr>
 <tr class="memitem:a2567bcce10d513757d61131eccaea3ba" id="r_a2567bcce10d513757d61131eccaea3ba"><td class="memItemLeft">float[]&#160;</td><td class="memItemRight"><a class="el" href="#a2567bcce10d513757d61131eccaea3ba">OutputBuffer</a><code> [get]</code></td></tr>
-<tr class="memdesc:a2567bcce10d513757d61131eccaea3ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">The most recently completed DSP output buffer. Contains interleaved samples for all Csound output channels when <a class="el" href="#ab18fa46130916632dca2645c707c326a">updateOutputBuffer</a> is true; otherwise the array holds the single-channel <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> output.  <br /></td></tr>
+<tr class="memdesc:a2567bcce10d513757d61131eccaea3ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Borrowed interleaved samples from <a class="el" href="#a66ec1a89545f118b7c4ec8224a073f61">OutputBlock</a>, or an empty array. Read on the main thread. Copy before modifying or retaining across reads.  <br /></td></tr>
 <tr class="memitem:a5c31c1677240fd70511ed52c94aceca3" id="r_a5c31c1677240fd70511ed52c94aceca3"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a5c31c1677240fd70511ed52c94aceca3">OutputChannels</a><code> [get]</code></td></tr>
-<tr class="memdesc:a5c31c1677240fd70511ed52c94aceca3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of audio channels interleaved in <a class="el" href="#a2567bcce10d513757d61131eccaea3ba">OutputBuffer</a> (equals Csound's <code>nchnls</code> when <a class="el" href="#ab18fa46130916632dca2645c707c326a">updateOutputBuffer</a> is true), or 1 before the first block has been published.  <br /></td></tr>
+<tr class="memdesc:a5c31c1677240fd70511ed52c94aceca3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Channel count of the block <a class="el" href="#a66ec1a89545f118b7c4ec8224a073f61">OutputBlock</a> or <a class="el" href="#a2567bcce10d513757d61131eccaea3ba">OutputBuffer</a> handed back last, or one before the first of them is read. Reading this takes no new block, so samples read just before it still describe the same one, and <a class="el" href="#a66ec1a89545f118b7c4ec8224a073f61">OutputBlock</a> hands back both at once.  <br /></td></tr>
+<tr class="memitem:a0ae5d9ea79d3ea3d90d78d89ac784612" id="r_a0ae5d9ea79d3ea3d90d78d89ac784612"><td class="memItemLeft"><a class="el" href="class_csound_1_1_unity_1_1_csound_shared_buffer.html">CsoundSharedBuffer</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0ae5d9ea79d3ea3d90d78d89ac784612">OutputPublisher</a><code> [get]</code></td></tr>
+<tr class="memdesc:a0ae5d9ea79d3ea3d90d78d89ac784612"><td class="mdescLeft">&#160;</td><td class="mdescRight">The buffer <a class="el" href="#a66ec1a89545f118b7c4ec8224a073f61">OutputBlock</a> reads from, for a consumer that needs its continuous history rather than one block.  <br /></td></tr>
 <tr class="memitem:aac541e0f8fa19b0e8c9778da75db0bcb" id="r_aac541e0f8fa19b0e8c9778da75db0bcb"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#aac541e0f8fa19b0e8c9778da75db0bcb">StartupFadeFrames</a><code> [get]</code></td></tr>
 <tr class="memdesc:aac541e0f8fa19b0e8c9778da75db0bcb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Length of the startup fade in output frames, or 0 when <a class="el" href="#aac3e4a168a2230dd56473007a77d22ba">fadeInSeconds</a> leaves it off. Plain arithmetic over a sample rate cached on the main thread, so the audio paths can ask for it without calling into <a class="el" href="namespace_csound_1_1_unity.html">Unity</a>.  <br /></td></tr>
 <tr class="memitem:ac2a485ed0774cd036cad8a7584a489b6" id="r_ac2a485ed0774cd036cad8a7584a489b6"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#ac2a485ed0774cd036cad8a7584a489b6">LastLoudPeak</a><code> [get]</code></td></tr>
@@ -547,11 +558,14 @@ Properties</h2></td></tr>
 <tr class="memdesc:ad66ba7a1daecfd8907e0e9a6d4036dca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Csound must run at the system audio rate.  <br /></td></tr>
 <tr class="memitem:a9ab2b15028cb31040b71d8e77aee36e8" id="r_a9ab2b15028cb31040b71d8e77aee36e8"><td class="memItemLeft">DiscreteTime?&#160;</td><td class="memItemRight"><a class="el" href="#a9ab2b15028cb31040b71d8e77aee36e8">length</a><code> [get]</code></td></tr>
 <tr class="memdesc:a9ab2b15028cb31040b71d8e77aee36e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Infinite generator — length is unknown.  <br /></td></tr>
+<tr class="memitem:a11c6e9830953f4c97a5168860b16c825" id="r_a11c6e9830953f4c97a5168860b16c825"><td class="memItemLeft">IReadOnlyList&lt; <a class="el" href="struct_csound_1_1_unity_1_1_included_csound_file.html">IncludedCsoundFile</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a11c6e9830953f4c97a5168860b16c825">IncludedFiles</a><code> [get]</code></td></tr>
+<tr class="memdesc:a11c6e9830953f4c97a5168860b16c825"><td class="mdescLeft">&#160;</td><td class="mdescRight">Files resolved from <code>&amp;#35;include</code> directives inside <code>&lt;CsInstruments&gt;</code>. Read-only view used by the Editor inspector and <code>CsoundFileWatcher</code>.  <br /></td></tr>
 <tr class="memitem:a1d9af6041f1efafcf24c1d03f63a7ab9" id="r_a1d9af6041f1efafcf24c1d03f63a7ab9"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a1d9af6041f1efafcf24c1d03f63a7ab9">WebGLSpatialization</a><code> [get, set]</code></td></tr>
 <tr class="memdesc:a1d9af6041f1efafcf24c1d03f63a7ab9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the position is sent to the csd on WebGL.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-events" class="groupheader"><a id="events" name="events"></a>
 Events</h2></td></tr>
+<tr class="memitem:a7df2ac95fe18b3305712c39b2815d546" id="r_a7df2ac95fe18b3305712c39b2815d546"><td class="memItemLeft">Action&#160;</td><td class="memItemRight"><a class="el" href="#a7df2ac95fe18b3305712c39b2815d546">AudioChannelsChanged</a></td></tr>
 <tr class="memitem:ad9b8bfd95bbc1dac3f06dfbdc660e761" id="r_ad9b8bfd95bbc1dac3f06dfbdc660e761"><td class="memItemLeft"><a class="el" href="#a618bd5944223690413b04e215fcdd897">CsoundInitialized</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad9b8bfd95bbc1dac3f06dfbdc660e761">OnCsoundInitialized</a></td></tr>
 <tr class="memdesc:ad9b8bfd95bbc1dac3f06dfbdc660e761"><td class="mdescLeft">&#160;</td><td class="mdescRight">An event that will be executed when Csound is initialized.  <br /></td></tr>
 <tr class="memitem:accc702aab696e53804a5da5009b74b67" id="r_accc702aab696e53804a5da5009b74b67"><td class="memItemLeft"><a class="el" href="#af51db7c87e27a47c8b387a68d4f8d795">ChannelsUpdated</a>&#160;</td><td class="memItemRight"><a class="el" href="#accc702aab696e53804a5da5009b74b67">OnChannelsUpdated</a></td></tr>
@@ -700,10 +714,10 @@ Events</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Add an audio channel to the list that can be used in <a class="el" href="class_csound_1_1_unity_1_1_csound_unity_child.html" title="CsoundUnityChild is a component that can output AudioChannels found in the csd of the associated Csou...">CsoundUnityChild</a>. </p>
+<p>Registers a named channel on the main thread. A child can select it immediately. Audio becomes available after the producer publishes its first completed block. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">channel</td><td>The channel to be added</td></tr>
+    <tr><td class="paramname">channel</td><td>The name written by the orchestra.</td></tr>
   </table>
   </dd>
 </dl>
@@ -774,6 +788,8 @@ Events</h2></td></tr>
 <a class="el" href="namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7ac88d87bd47ec46b53ab55407e5ac7d12">AudioRouteResult.RejectedCycle</a> — cycle detected and route was NOT added. </li>
 <li>
 <a class="el" href="namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7a33872bcfd1ce59b09f3595a807df12e2">AudioRouteResult.InvalidSource</a> — <em>source</em>  is <code>null</code>; route was NOT added. </li>
+<li>
+<a class="el" href="namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7a734ba20165168b58d05bc13a726a8e0c">AudioRouteResult.InvalidDestination</a> is returned when <em>destSpinChannel</em>  names no writable spin channel; route was NOT added. </li>
 </ul>
 </dd></dl>
 
@@ -888,6 +904,34 @@ Events</h2></td></tr>
 
 </div>
 </div>
+<a id="a1f18d57467b4f349c7a88789dd905600" name="a1f18d57467b4f349c7a88789dd905600"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1f18d57467b4f349c7a88789dd905600">&#9670;&#160;</a></span>BuildEffectiveCsdString()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">string Csound.Unity.CsoundUnity.BuildEffectiveCsdString </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The CSD text ready to pass to Csound: the stored one verbatim, with zero allocations, while no file was resolved from an <code>&amp;#35;include</code>; otherwise a copy whose resolved directives inside <code>&lt;CsInstruments&gt;</code> are expanded in memory. A directive no resolved file answers for is left untouched, so runtime <code>INCDIR</code>/<code>CS_UDO_DIR</code> lookups continue to work unchanged. </p>
+<dl class="section return"><dt>Returns</dt><dd>The CSD text to compile.</dd></dl>
+
+</div>
+</div>
 <a id="af51db7c87e27a47c8b387a68d4f8d795" name="af51db7c87e27a47c8b387a68d4f8d795"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af51db7c87e27a47c8b387a68d4f8d795">&#9670;&#160;</a></span>ChannelsUpdated()</h2>
 
@@ -988,7 +1032,7 @@ Events</h2></td></tr>
 <p>Parse, and compile the given orchestra from an ASCII string, also evaluating any global space code (i-time only) this can be called during performance to compile a new orchestra. This sample shows how to use CompileOrc. </p>
 <div class="fragment"><div class="line"><span class="keywordtype">string</span> orc = <span class="stringliteral">&quot;instr 1 \n a1 rand 0dbfs/4 \n out a1 \nendin\n&quot;</span>;</div>
 <div class="line"><a class="code hl_function" href="#a82ff68e5e4e3df6f8332a6466c23ef5c">CompileOrc</a>(orc);</div>
-<div class="ttc" id="aclass_csound_1_1_unity_1_1_csound_unity_html_a82ff68e5e4e3df6f8332a6466c23ef5c"><div class="ttname"><a href="#a82ff68e5e4e3df6f8332a6466c23ef5c">Csound.Unity.CsoundUnity.CompileOrc</a></div><div class="ttdeci">int CompileOrc(string orcStr)</div><div class="ttdoc">Parse, and compile the given orchestra from an ASCII string, also evaluating any global space code (i...</div><div class="ttdef"><b>Definition</b> CsoundUnity.Performance.cs:387</div></div>
+<div class="ttc" id="aclass_csound_1_1_unity_1_1_csound_unity_html_a82ff68e5e4e3df6f8332a6466c23ef5c"><div class="ttname"><a href="#a82ff68e5e4e3df6f8332a6466c23ef5c">Csound.Unity.CsoundUnity.CompileOrc</a></div><div class="ttdeci">int CompileOrc(string orcStr)</div><div class="ttdoc">Parse, and compile the given orchestra from an ASCII string, also evaluating any global space code (i...</div><div class="ttdef"><b>Definition</b> CsoundUnity.Performance.cs:389</div></div>
 </div><!-- fragment --> <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">orcStr</td><td>The orchestra string to compile.</td></tr>
@@ -3035,6 +3079,33 @@ Events</h2></td></tr>
 
 </div>
 </div>
+<a id="a192a98305a34bb524ff218e144fb74b9" name="a192a98305a34bb524ff218e144fb74b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a192a98305a34bb524ff218e144fb74b9">&#9670;&#160;</a></span>InitialChannelsForWebGL()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">string Csound.Unity.CsoundUnity.InitialChannelsForWebGL </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The control channels and the values Csound starts from, as "channel=value" lines, for the bridge to set before performance begins. An instrument that reads a channel at init time reads it on the first pass, which in the browser happens before any callback reaches C#, so the preset the scene stores has to be in here: on every other platform it is applied by <code>SetPreset</code> while Csound waits. </p>
+
+</div>
+</div>
 <a id="a4af55008c01f71b8c67c459f063f0a95" name="a4af55008c01f71b8c67c459f063f0a95"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4af55008c01f71b8c67c459f063f0a95">&#9670;&#160;</a></span>Initialize()</h2>
 
@@ -3469,8 +3540,8 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
 <div class="line">{</div>
 <div class="line">    <a class="code hl_function" href="#a3389378bc890562d087af7cc61fdf227">SetPreset</a>(loadedPreset);</div>
 <div class="line">});</div>
-<div class="ttc" id="aclass_csound_1_1_unity_1_1_csound_unity_html_a3389378bc890562d087af7cc61fdf227"><div class="ttname"><a href="#a3389378bc890562d087af7cc61fdf227">Csound.Unity.CsoundUnity.SetPreset</a></div><div class="ttdeci">CsoundUnityPreset SetPreset(string presetName, string presetData)</div><div class="ttdoc">Set a CsoundUnityPreset to this CsoundUnity instance using a presetName and presetData....</div><div class="ttdef"><b>Definition</b> CsoundUnity.Presets.cs:344</div></div>
-<div class="ttc" id="aclass_csound_1_1_unity_1_1_csound_unity_html_a7c51f3efac88e44085812b798429b3d9"><div class="ttname"><a href="#a7c51f3efac88e44085812b798429b3d9">Csound.Unity.CsoundUnity.LoadPreset</a></div><div class="ttdeci">void LoadPreset(string path, Action&lt; CsoundUnityPreset &gt; onPresetLoaded=null)</div><div class="ttdoc">Loads a preset from a JSON file. The JSON file should represent a CsoundUnityPreset.</div><div class="ttdef"><b>Definition</b> CsoundUnity.Presets.cs:493</div></div>
+<div class="ttc" id="aclass_csound_1_1_unity_1_1_csound_unity_html_a3389378bc890562d087af7cc61fdf227"><div class="ttname"><a href="#a3389378bc890562d087af7cc61fdf227">Csound.Unity.CsoundUnity.SetPreset</a></div><div class="ttdeci">CsoundUnityPreset SetPreset(string presetName, string presetData)</div><div class="ttdoc">Set a CsoundUnityPreset to this CsoundUnity instance using a presetName and presetData....</div><div class="ttdef"><b>Definition</b> CsoundUnity.Presets.cs:359</div></div>
+<div class="ttc" id="aclass_csound_1_1_unity_1_1_csound_unity_html_a7c51f3efac88e44085812b798429b3d9"><div class="ttname"><a href="#a7c51f3efac88e44085812b798429b3d9">Csound.Unity.CsoundUnity.LoadPreset</a></div><div class="ttdeci">void LoadPreset(string path, Action&lt; CsoundUnityPreset &gt; onPresetLoaded=null)</div><div class="ttdoc">Loads a preset from a JSON file. The JSON file should represent a CsoundUnityPreset.</div><div class="ttdef"><b>Definition</b> CsoundUnity.Presets.cs:514</div></div>
 </div><!-- fragment --> <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">path</td><td>The path must point to an existing JSON file</td></tr>
@@ -3975,6 +4046,33 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
 
 </div>
 </div>
+<a id="a49c8470365e307648f65835c5d900b48" name="a49c8470365e307648f65835c5d900b48"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49c8470365e307648f65835c5d900b48">&#9670;&#160;</a></span>PresetValuesForWebGL()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Dictionary&lt; string, <a class="el" href="class_csound_1_1_unity_1_1_csound_channel_controller.html">CsoundChannelController</a> &gt; Csound.Unity.CsoundUnity.PresetValuesForWebGL </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The stored preset's channels by name, or null when there is no preset to apply. The csd has to match, the same way <code>TryApplyPreset</code> requires, so a preset this instance would refuse does not reach Csound through the back door. </p>
+
+</div>
+</div>
 <a id="a9d4da490b927ca6060b73482546deb9e" name="a9d4da490b927ca6060b73482546deb9e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9d4da490b927ca6060b73482546deb9e">&#9670;&#160;</a></span>RemoveAllAudioInputRoutes()</h2>
 
@@ -4025,10 +4123,10 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
 </table>
 </div><div class="memdoc">
 
-<p>Removes an audio channel from the list that can be used in <a class="el" href="class_csound_1_1_unity_1_1_csound_unity_child.html" title="CsoundUnityChild is a component that can output AudioChannels found in the csd of the associated Csou...">CsoundUnityChild</a>. </p>
+<p>Unregisters a named channel on the main thread. Its readers fall silent when the audio thread applies the removal and resume if the name is registered again. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">channel</td><td>The channel to be removed</td></tr>
+    <tr><td class="paramname">channel</td><td>The name to remove.</td></tr>
   </table>
   </dd>
 </dl>
@@ -4522,7 +4620,7 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
 </div>
 </div>
 <a id="a45f5bc88734047cfeb7f1eb3eb17c969" name="a45f5bc88734047cfeb7f1eb3eb17c969"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a45f5bc88734047cfeb7f1eb3eb17c969">&#9670;&#160;</a></span>SendMidiMessage()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a45f5bc88734047cfeb7f1eb3eb17c969">&#9670;&#160;</a></span>SendMidiMessage() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -4551,6 +4649,31 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="aaa6d9fc985e9b456a1aecce09d1826b5" name="aaa6d9fc985e9b456a1aecce09d1826b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa6d9fc985e9b456a1aecce09d1826b5">&#9670;&#160;</a></span>SendMidiMessage() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Csound.Unity.CsoundUnity.SendMidiMessage </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_message.html">Csound.Unity.MIDI.Internal.MidiMessage</a></td>          <td class="paramname"><span class="paramname"><em>message</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -5910,7 +6033,7 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const string Csound.Unity.CsoundUnity.packageVersion = &quot;4.0.0-alpha.3&quot;</td>
+          <td class="memname">const string Csound.Unity.CsoundUnity.packageVersion = &quot;4.0.0-alpha.4&quot;</td>
         </tr>
       </table>
   </td>
@@ -5971,7 +6094,7 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
       </table>
 </div><div class="memdoc">
 
-<p>When true, the full Csound output buffer (all <code>nchnls</code> channels) is copied into <a class="el" href="#a2567bcce10d513757d61131eccaea3ba">OutputBuffer</a> each DSP block, making it available to visualisers and external audio routing. Off by default to avoid the per-block copy overhead. </p>
+<p>When true, the full Csound output buffer (all <code>nchnls</code> channels) is copied into <a class="el" href="#a2567bcce10d513757d61131eccaea3ba">OutputBuffer</a> each DSP block, making it available to visualisers and main-thread analysis. Off by default to avoid the per-block copy overhead. </p>
 
 </div>
 </div>
@@ -6036,7 +6159,7 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
 </table>
 </div><div class="memdoc">
 
-<p>list to hold available audioChannels names </p>
+<p>Current named channels. Treat the list as read-only. Adding or removing a channel replaces it on the main thread, so a previously obtained list remains a snapshot. </p>
 
 </div>
 </div>
@@ -6307,6 +6430,30 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
 
 </div>
 </div>
+<a id="a11c6e9830953f4c97a5168860b16c825" name="a11c6e9830953f4c97a5168860b16c825"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11c6e9830953f4c97a5168860b16c825">&#9670;&#160;</a></span>IncludedFiles</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">IReadOnlyList&lt;<a class="el" href="struct_csound_1_1_unity_1_1_included_csound_file.html">IncludedCsoundFile</a>&gt; Csound.Unity.CsoundUnity.IncludedFiles</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel get">get</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Files resolved from <code>&amp;#35;include</code> directives inside <code>&lt;CsInstruments&gt;</code>. Read-only view used by the Editor inspector and <code>CsoundFileWatcher</code>. </p>
+
+</div>
+</div>
 <a id="aab4f51a0eaa7f8531721946ef1338491" name="aab4f51a0eaa7f8531721946ef1338491"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aab4f51a0eaa7f8531721946ef1338491">&#9670;&#160;</a></span>isFinite</h2>
 
@@ -6525,6 +6672,30 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
 
 </div>
 </div>
+<a id="a66ec1a89545f118b7c4ec8224a073f61" name="a66ec1a89545f118b7c4ec8224a073f61"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a66ec1a89545f118b7c4ec8224a073f61">&#9670;&#160;</a></span>OutputBlock</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="struct_csound_1_1_unity_1_1_audio_output_block.html">AudioOutputBlock</a> Csound.Unity.CsoundUnity.OutputBlock</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel get">get</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Latest complete block of all Csound spout channels normalized by 0dbfs before <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> mapping and startup fade. Read once on the main thread to obtain matching samples and format. The block is invalid while capture is off or awaiting data. Slow readers can skip blocks. </p>
+
+</div>
+</div>
 <a id="a2567bcce10d513757d61131eccaea3ba" name="a2567bcce10d513757d61131eccaea3ba"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2567bcce10d513757d61131eccaea3ba">&#9670;&#160;</a></span>OutputBuffer</h2>
 
@@ -6545,8 +6716,7 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
 </table>
 </div><div class="memdoc">
 
-<p>The most recently completed DSP output buffer. Contains interleaved samples for all Csound output channels when <a class="el" href="#ab18fa46130916632dca2645c707c326a">updateOutputBuffer</a> is true; otherwise the array holds the single-channel <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> output. </p>
-<p>Reading this property pulls the latest block published by the audio thread, so the returned array is always a complete block and never one being rewritten underneath the caller. When no new block has been produced since the last read the previous contents are returned unchanged, so polling faster than the DSP rate is free. Read it from the main thread. </p>
+<p>Borrowed interleaved samples from <a class="el" href="#a66ec1a89545f118b7c4ec8224a073f61">OutputBlock</a>, or an empty array. Read on the main thread. Copy before modifying or retaining across reads. </p>
 
 </div>
 </div>
@@ -6570,8 +6740,31 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
 </table>
 </div><div class="memdoc">
 
-<p>Number of audio channels interleaved in <a class="el" href="#a2567bcce10d513757d61131eccaea3ba">OutputBuffer</a> (equals Csound's <code>nchnls</code> when <a class="el" href="#ab18fa46130916632dca2645c707c326a">updateOutputBuffer</a> is true), or 1 before the first block has been published. </p>
-<p>Read straight from the published block rather than cached when the buffer is fetched, so that reading this before <a class="el" href="#a2567bcce10d513757d61131eccaea3ba">OutputBuffer</a> cannot hand back a stale count. </p>
+<p>Channel count of the block <a class="el" href="#a66ec1a89545f118b7c4ec8224a073f61">OutputBlock</a> or <a class="el" href="#a2567bcce10d513757d61131eccaea3ba">OutputBuffer</a> handed back last, or one before the first of them is read. Reading this takes no new block, so samples read just before it still describe the same one, and <a class="el" href="#a66ec1a89545f118b7c4ec8224a073f61">OutputBlock</a> hands back both at once. </p>
+
+</div>
+</div>
+<a id="a0ae5d9ea79d3ea3d90d78d89ac784612" name="a0ae5d9ea79d3ea3d90d78d89ac784612"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ae5d9ea79d3ea3d90d78d89ac784612">&#9670;&#160;</a></span>OutputPublisher</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="class_csound_1_1_unity_1_1_csound_shared_buffer.html">CsoundSharedBuffer</a> Csound.Unity.CsoundUnity.OutputPublisher</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel get">get</span><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The buffer <a class="el" href="#a66ec1a89545f118b7c4ec8224a073f61">OutputBlock</a> reads from, for a consumer that needs its continuous history rather than one block. </p>
 
 </div>
 </div>
@@ -6696,6 +6889,28 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
 </div>
 </div>
 <a name="doc-event-members" id="doc-event-members"></a><h2 id="header-doc-event-members" class="groupheader">Event Documentation</h2>
+<a id="a7df2ac95fe18b3305712c39b2815d546" name="a7df2ac95fe18b3305712c39b2815d546"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7df2ac95fe18b3305712c39b2815d546">&#9670;&#160;</a></span>AudioChannelsChanged</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Action Csound.Unity.CsoundUnity.AudioChannelsChanged</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="accc702aab696e53804a5da5009b74b67" name="accc702aab696e53804a5da5009b74b67"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#accc702aab696e53804a5da5009b74b67">&#9670;&#160;</a></span>OnChannelsUpdated</h2>
 
@@ -6783,6 +6998,7 @@ Not running — started now via <a class="el" href="#a4af55008c01f71b8c67c459f06
 <li>Runtime/<a class="el" href="_csound_unity_8cs.html">CsoundUnity.cs</a></li>
 <li>Runtime/<a class="el" href="_csound_unity_8_csd_parse_8cs.html">CsoundUnity.CsdParse.cs</a></li>
 <li>Runtime/<a class="el" href="_csound_unity_8_generator_8cs.html">CsoundUnity.Generator.cs</a></li>
+<li>Runtime/<a class="el" href="_csound_unity_8_includes_8cs.html">CsoundUnity.Includes.cs</a></li>
 <li>Runtime/<a class="el" href="_csound_unity_8_presets_8cs.html">CsoundUnity.Presets.cs</a></li>
 <li>Runtime/<a class="el" href="_csound_unity_8_web_g_l_8cs.html">CsoundUnity.WebGL.cs</a></li>
 <li>Runtime/MIDI/<a class="el" href="_csound_unity_8_midi_8cs.html">CsoundUnity.Midi.cs</a></li>

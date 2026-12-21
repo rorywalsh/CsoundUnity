@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.3</span>
+   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.4</span>
    </div>
   </td>
  </tr>
@@ -143,7 +143,7 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a441dcd79b9780fc7f4087e3454cfd1f2af15830fac8aa58501cfb124070e287bc">RawSamplesSpectrum</a>
 <br />
  }</td></tr>
-<tr class="memdesc:a441dcd79b9780fc7f4087e3454cfd1f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defines the audio source used by <a class="el" href="class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_display.html">AudioDisplay</a> to retrieve signal data. Modes ending in "Spectrum" perform FFT and display the frequency spectrum. All other modes display the raw waveform.  <a href="#a441dcd79b9780fc7f4087e3454cfd1f2">More...</a><br /></td></tr>
+<tr class="memdesc:a441dcd79b9780fc7f4087e3454cfd1f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defines the audio source used by <a class="el" href="class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_display.html">AudioDisplay</a> to retrieve signal data. Modes ending in "Spectrum" perform FFT and display the frequency spectrum. CsoundUnityOutput offers several projections of the same interleaved block.  <a href="#a441dcd79b9780fc7f4087e3454cfd1f2">More...</a><br /></td></tr>
 <tr class="memitem:ae12a1bb4bbed891df1f5f2743fb9b9ff" id="r_ae12a1bb4bbed891df1f5f2743fb9b9ff"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#ae12a1bb4bbed891df1f5f2743fb9b9ff">SpectrumWeighting</a> { <a class="el" href="#ae12a1bb4bbed891df1f5f2743fb9b9ffa745e3db6a7ffd50e1a72b39482f0882d">Flat</a>
 , <a class="el" href="#ae12a1bb4bbed891df1f5f2743fb9b9ffa8b2972385ed28d0e199ae2985d6fea4c">Quadratic</a>
  }</td></tr>
@@ -162,7 +162,7 @@ Enumerations</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Defines the audio source used by <a class="el" href="class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_display.html">AudioDisplay</a> to retrieve signal data. Modes ending in "Spectrum" perform FFT and display the frequency spectrum. All other modes display the raw waveform. </p>
+<p>Defines the audio source used by <a class="el" href="class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_display.html">AudioDisplay</a> to retrieve signal data. Modes ending in "Spectrum" perform FFT and display the frequency spectrum. CsoundUnityOutput offers several projections of the same interleaved block. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a441dcd79b9780fc7f4087e3454cfd1f2a244dc02c3901b73f184e7051b90e11e8" name="a441dcd79b9780fc7f4087e3454cfd1f2a244dc02c3901b73f184e7051b90e11e8"></a>AudioListener&#160;</td><td class="fielddoc"><p>Reads spectrum data from the scene's AudioListener using <a class="el" href="namespace_csound_1_1_unity.html">Unity</a>'s native FFT. Shows the frequency spectrum of the entire scene's mixed audio output. No additional setup required. </p>
 </td></tr>
@@ -170,12 +170,9 @@ Enumerations</h2></td></tr>
 <p><b>Limitation:</b> does NOT reflect audio injected via <code>OnAudioFilterRead</code> — GetSpectrumData reads the clip's source signal, not the post-filter output. Use <a class="el" href="">RawSamplesSpectrum</a> if audio is injected via OnAudioFilterRead.</p>
 <p>Assign the AudioSource in the inspector, or leave empty to use the one on this GameObject. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a441dcd79b9780fc7f4087e3454cfd1f2a3e7cd19f4fb5f27eb5290ccf2e5cbeea" name="a441dcd79b9780fc7f4087e3454cfd1f2a3e7cd19f4fb5f27eb5290ccf2e5cbeea"></a>CsoundUnityOutput&#160;</td><td class="fielddoc"><p>Reads raw samples from the <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html#a2567bcce10d513757d61131eccaea3ba">CsoundUnity.OutputBuffer</a> property and displays them as a <b>waveform</b> (no FFT). The buffer size equals ksmps. </p>
-<p>Requires <code>updateOutputBuffer</code> to be enabled on the <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html" title="Runs Csound inside a scene: compiles a .csd, performs it while the scene plays, and exposes its chann...">CsoundUnity</a> component.</p>
-<p>Assign the <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html" title="Runs Csound inside a scene: compiles a .csd, performs it while the scene plays, and exposes its chann...">CsoundUnity</a> instance in the inspector. </p>
+<tr><td class="fieldname"><a id="a441dcd79b9780fc7f4087e3454cfd1f2a3e7cd19f4fb5f27eb5290ccf2e5cbeea" name="a441dcd79b9780fc7f4087e3454cfd1f2a3e7cd19f4fb5f27eb5290ccf2e5cbeea"></a>CsoundUnityOutput&#160;</td><td class="fielddoc"><p>Reads the complete interleaved Csound output with <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html#a66ec1a89545f118b7c4ec8224a073f61">CsoundUnity.OutputBlock</a>. Enable <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html#ab18fa46130916632dca2645c707c326a">CsoundUnity.updateOutputBuffer</a> on the assigned instance. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a441dcd79b9780fc7f4087e3454cfd1f2a1ac0a785652a119285d92d05d5a265f6" name="a441dcd79b9780fc7f4087e3454cfd1f2a1ac0a785652a119285d92d05d5a265f6"></a>CsoundUnityAudioChannel&#160;</td><td class="fielddoc"><p>Reads raw samples from a named <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html" title="Runs Csound inside a scene: compiles a .csd, performs it while the scene plays, and exposes its chann...">CsoundUnity</a> audio channel (written in Csound with <code>chnseta</code>) and displays them as a <b>waveform</b> (no FFT). Buffer size equals ksmps. </p>
-<p>Assign the <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html" title="Runs Csound inside a scene: compiles a .csd, performs it while the scene plays, and exposes its chann...">CsoundUnity</a> instance and the channel name in the inspector.</p>
+<tr><td class="fieldname"><a id="a441dcd79b9780fc7f4087e3454cfd1f2a1ac0a785652a119285d92d05d5a265f6" name="a441dcd79b9780fc7f4087e3454cfd1f2a1ac0a785652a119285d92d05d5a265f6"></a>CsoundUnityAudioChannel&#160;</td><td class="fielddoc"><p>Displays the latest mono DSP block from a published orchestra channel or <code>main_out_N</code>. Main outputs are normalized by 0dbfs. Orchestra channels retain their original scale. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a441dcd79b9780fc7f4087e3454cfd1f2a9d2f30b98e6ada47a66dc8c97caac0b3" name="a441dcd79b9780fc7f4087e3454cfd1f2a9d2f30b98e6ada47a66dc8c97caac0b3"></a>RawSamples&#160;</td><td class="fielddoc"><p>Displays samples provided externally via <a class="el" href="class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_display.html#a35e52fab87214f391a5720f3aacd8610">AudioDisplay.SetSamples</a> as a <b>waveform</b> (no FFT). Call <code>SetSamples</code> every frame with fresh data. </p>
 </td></tr>

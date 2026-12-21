@@ -8,6 +8,7 @@ var annotated_dup =
         [ "MIDI", "namespace_csound_1_1_unity_1_1_m_i_d_i.html", [
           [ "Internal", "namespace_csound_1_1_unity_1_1_m_i_d_i_1_1_internal.html", [
             [ "IMidiReceiver", "interface_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_i_midi_receiver.html", "interface_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_i_midi_receiver" ],
+            [ "MidiMessage", "struct_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_message.html", "struct_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_message" ],
             [ "MidiPacketSplitter", "class_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_packet_splitter.html", "class_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_packet_splitter" ]
           ] ]
         ] ],
@@ -90,8 +91,10 @@ var annotated_dup =
           [ "SceneObjectUtils", "class_csound_1_1_unity_1_1_utilities_1_1_scene_object_utils.html", "class_csound_1_1_unity_1_1_utilities_1_1_scene_object_utils" ],
           [ "WriteAudioFileUtils", "class_csound_1_1_unity_1_1_utilities_1_1_write_audio_file_utils.html", "class_csound_1_1_unity_1_1_utilities_1_1_write_audio_file_utils" ]
         ] ],
+        [ "AudioChannelCursor", "struct_csound_1_1_unity_1_1_audio_channel_cursor.html", "struct_csound_1_1_unity_1_1_audio_channel_cursor" ],
         [ "AudioChannelReader", "class_csound_1_1_unity_1_1_audio_channel_reader.html", "class_csound_1_1_unity_1_1_audio_channel_reader" ],
         [ "AudioInputRoute", "class_csound_1_1_unity_1_1_audio_input_route.html", "class_csound_1_1_unity_1_1_audio_input_route" ],
+        [ "AudioOutputBlock", "struct_csound_1_1_unity_1_1_audio_output_block.html", "struct_csound_1_1_unity_1_1_audio_output_block" ],
         [ "AudioPathShared", "class_csound_1_1_unity_1_1_audio_path_shared.html", "class_csound_1_1_unity_1_1_audio_path_shared" ],
         [ "Cabbage3Bounds", "class_csound_1_1_unity_1_1_cabbage3_bounds.html", "class_csound_1_1_unity_1_1_cabbage3_bounds" ],
         [ "Cabbage3Channel", "class_csound_1_1_unity_1_1_cabbage3_channel.html", "class_csound_1_1_unity_1_1_cabbage3_channel" ],
@@ -132,7 +135,9 @@ var annotated_dup =
         [ "CsoundWorker", "class_csound_1_1_unity_1_1_csound_worker.html", "class_csound_1_1_unity_1_1_csound_worker" ],
         [ "EnvironmentSettings", "class_csound_1_1_unity_1_1_environment_settings.html", "class_csound_1_1_unity_1_1_environment_settings" ],
         [ "INativeAudioInputProvider", "interface_csound_1_1_unity_1_1_i_native_audio_input_provider.html", "interface_csound_1_1_unity_1_1_i_native_audio_input_provider" ],
+        [ "IncludedCsoundFile", "struct_csound_1_1_unity_1_1_included_csound_file.html", "struct_csound_1_1_unity_1_1_included_csound_file" ],
         [ "MacroControl", "class_csound_1_1_unity_1_1_macro_control.html", "class_csound_1_1_unity_1_1_macro_control" ],
+        [ "OutputBlockCache", "class_csound_1_1_unity_1_1_output_block_cache.html", "class_csound_1_1_unity_1_1_output_block_cache" ],
         [ "SpoutRenderer", "struct_csound_1_1_unity_1_1_spout_renderer.html", "struct_csound_1_1_unity_1_1_spout_renderer" ]
       ] ]
     ] ]

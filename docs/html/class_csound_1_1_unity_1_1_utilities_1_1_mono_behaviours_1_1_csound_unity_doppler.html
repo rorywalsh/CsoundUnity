@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.3</span>
+   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.4</span>
    </div>
   </td>
  </tr>
@@ -121,6 +121,13 @@ Inheritance diagram for Csound.Unity.Utilities.MonoBehaviours.CsoundUnityDoppler
   <img src="class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_csound_unity_doppler.png" alt=""/>
  </div></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a64d001a295349e23685b91f19957a24b" id="r_a64d001a295349e23685b91f19957a24b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a64d001a295349e23685b91f19957a24b">Bind</a> (<a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html">CsoundUnity</a> host, string channelPrefix)</td></tr>
+<tr class="memdesc:a64d001a295349e23685b91f19957a24b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routes measurements to a specific instance and voice, even without a child audio source. Call <a class="el" href="#a3d69f4ef8b29eb2a88cb5e3463539ad6">Publish</a> after positioning the emitter to send the first measurement immediately.  <br /></td></tr>
+<tr class="memitem:a3d69f4ef8b29eb2a88cb5e3463539ad6" id="r_a3d69f4ef8b29eb2a88cb5e3463539ad6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3d69f4ef8b29eb2a88cb5e3463539ad6">Publish</a> ()</td></tr>
+<tr class="memdesc:a3d69f4ef8b29eb2a88cb5e3463539ad6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measures and publishes the channels at once, from where the source is now.  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-properties" class="groupheader"><a id="properties" name="properties"></a>
 Properties</h2></td></tr>
 <tr class="memitem:a46a0cc4e021ad57cd9190d6dcf7ba0ed" id="r_a46a0cc4e021ad57cd9190d6dcf7ba0ed"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a46a0cc4e021ad57cd9190d6dcf7ba0ed">IsInitialized</a><code> [get]</code></td></tr>
@@ -152,7 +159,75 @@ Properties</h2></td></tr>
 <div class="line">         delayw  aSig</div>
 <div class="line">  outs aOut, aOut</div>
 <div class="line">endin</div>
-</div><!-- fragment --> </div><a name="doc-property-members" id="doc-property-members"></a><h2 id="header-doc-property-members" class="groupheader">Property Documentation</h2>
+</div><!-- fragment --> </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a64d001a295349e23685b91f19957a24b" name="a64d001a295349e23685b91f19957a24b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64d001a295349e23685b91f19957a24b">&#9670;&#160;</a></span>Bind()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Csound.Unity.Utilities.MonoBehaviours.CsoundUnityDoppler.Bind </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html">CsoundUnity</a></td>          <td class="paramname"><span class="paramname"><em>host</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>channelPrefix</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Routes measurements to a specific instance and voice, even without a child audio source. Call <a class="el" href="#a3d69f4ef8b29eb2a88cb5e3463539ad6">Publish</a> after positioning the emitter to send the first measurement immediately. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">host</td><td>The instance running the delay line.</td></tr>
+    <tr><td class="paramname">channelPrefix</td><td>For example, flight_2 writes to flight_2delay.</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a3d69f4ef8b29eb2a88cb5e3463539ad6" name="a3d69f4ef8b29eb2a88cb5e3463539ad6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d69f4ef8b29eb2a88cb5e3463539ad6">&#9670;&#160;</a></span>Publish()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Csound.Unity.Utilities.MonoBehaviours.CsoundUnityDoppler.Publish </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Measures and publishes the channels at once, from where the source is now. </p>
+<p>For a source that has just been placed rather than moved: a pooled emitter parented onto a new owner, or a teleport. An orchestra that reads the delay at note start would otherwise open the voice on the position the emitter had a frame earlier, and a delay time that then slides into place reads the delay line slower than it is written, which is heard as a downward glide. The speeds come out at zero and the ratio at one, because a jump is not movement through the air. </p>
+<p>Safe from the frame the component is added, before its own Start has run. It writes nothing while the orchestra is still compiling or while the scene has no AudioListener, since neither leaves a distance to publish; <a class="el" href="#a46a0cc4e021ad57cd9190d6dcf7ba0ed">IsInitialized</a> says whether the last call got through. </p>
+
+</div>
+</div>
+<a name="doc-property-members" id="doc-property-members"></a><h2 id="header-doc-property-members" class="groupheader">Property Documentation</h2>
 <a id="ad98d549669ea30f4a78f242ac133b9b7" name="ad98d549669ea30f4a78f242ac133b9b7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad98d549669ea30f4a78f242ac133b9b7">&#9670;&#160;</a></span>ClosingSpeed</h2>
 

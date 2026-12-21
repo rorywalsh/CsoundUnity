@@ -17,5 +17,6 @@ var searchData=
   ['assertuniquetargets_14',['AssertUniqueTargets',['../class_csound_1_1_unity_1_1_macro_control.html#a1465f49ff458f24223353f7f7dd70607',1,'Csound::Unity::MacroControl']]],
   ['audiochannelreader_15',['AudioChannelReader',['../class_csound_1_1_unity_1_1_audio_channel_reader.html#a956ccc417fb41678f3a81649bc79ea62',1,'Csound::Unity::AudioChannelReader']]],
   ['audioinputdevice_16',['AudioInputDevice',['../struct_csound_1_1_unity_1_1_native_audio_input_1_1_audio_input_device.html#a093cf4cd2a6cb608e035af90456110ca',1,'Csound::Unity::NativeAudioInput::AudioInputDevice']]],
-  ['autosaveholds_17',['AutosaveHolds',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_controller.html#a14512d6ef5cb0bcf57bcd7af07c6062f',1,'Csound::Unity::Timelines::CsoundUnityTimelineController']]]
+  ['audiooutputblock_17',['AudioOutputBlock',['../struct_csound_1_1_unity_1_1_audio_output_block.html#a1fe6bd595f099aea66ed6446fdd85fa4',1,'Csound::Unity::AudioOutputBlock']]],
+  ['autosaveholds_18',['AutosaveHolds',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_controller.html#a14512d6ef5cb0bcf57bcd7af07c6062f',1,'Csound::Unity::Timelines::CsoundUnityTimelineController']]]
 ];

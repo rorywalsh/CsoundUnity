@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.3</span>
+   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.4</span>
    </div>
   </td>
  </tr>
@@ -119,6 +119,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('class_csound_1
 Static Package Functions</h2></td></tr>
 <tr class="memitem:ad28690df945cf54765ddde97b1a0dc7c" id="r_ad28690df945cf54765ddde97b1a0dc7c"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#ad28690df945cf54765ddde97b1a0dc7c">Split</a> (byte[] packet, int length, ref byte runningStatus, List&lt; byte[]&gt; into)</td></tr>
 <tr class="memdesc:ad28690df945cf54765ddde97b1a0dc7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Appends every complete message in <em>packet</em>  to <em>into</em> .  <br /></td></tr>
+<tr class="memitem:a8aecb3a7d4f3cc47fa60bbdc949033a9" id="r_a8aecb3a7d4f3cc47fa60bbdc949033a9"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a8aecb3a7d4f3cc47fa60bbdc949033a9">Split</a> (byte[] packet, int length, ref byte runningStatus, List&lt; <a class="el" href="struct_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_message.html">MidiMessage</a> &gt; into)</td></tr>
+<tr class="memdesc:a8aecb3a7d4f3cc47fa60bbdc949033a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Zero-allocation overload for short messages: appends every complete message in <em>packet</em>  to <em>into</em>  as a value-type <a class="el" href="struct_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_message.html">MidiMessage</a>. Only SysEx messages longer than 3 bytes allocate a managed array.  <br /></td></tr>
 <tr class="memitem:ac7ab7dfa98fdc355bcf76d977c5bcbef" id="r_ac7ab7dfa98fdc355bcf76d977c5bcbef"><td class="memItemLeft">static int&#160;</td><td class="memItemRight"><a class="el" href="#ac7ab7dfa98fdc355bcf76d977c5bcbef">DataByteCount</a> (byte status)</td></tr>
 <tr class="memdesc:ac7ab7dfa98fdc355bcf76d977c5bcbef"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many data bytes follow a status byte.  <br /></td></tr>
 </table>
@@ -157,7 +159,7 @@ Static Package Functions</h2></td></tr>
 </div>
 </div>
 <a id="ad28690df945cf54765ddde97b1a0dc7c" name="ad28690df945cf54765ddde97b1a0dc7c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad28690df945cf54765ddde97b1a0dc7c">&#9670;&#160;</a></span>Split()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad28690df945cf54765ddde97b1a0dc7c">&#9670;&#160;</a></span>Split() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -203,6 +205,47 @@ Static Package Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a8aecb3a7d4f3cc47fa60bbdc949033a9" name="a8aecb3a7d4f3cc47fa60bbdc949033a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8aecb3a7d4f3cc47fa60bbdc949033a9">&#9670;&#160;</a></span>Split() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Csound.Unity.MIDI.Internal.MidiPacketSplitter.Split </td>
+          <td>(</td>
+          <td class="paramtype">byte[]</td>          <td class="paramname"><span class="paramname"><em>packet</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ref byte</td>          <td class="paramname"><span class="paramname"><em>runningStatus</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">List&lt; <a class="el" href="struct_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_message.html">MidiMessage</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>into</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel package">package</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Zero-allocation overload for short messages: appends every complete message in <em>packet</em>  to <em>into</em>  as a value-type <a class="el" href="struct_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_message.html">MidiMessage</a>. Only SysEx messages longer than 3 bytes allocate a managed array. </p>
 
 </div>
 </div>

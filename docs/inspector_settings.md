@@ -70,7 +70,7 @@ only runs in WebGL builds — turn it off if your csd does not read `azimuth`, `
 
 | Setting | What it does |
 |---|---|
-| **Update Output Buffer** | Publishes every finished DSP block to `OutputBuffer`, where the main thread can read it. The [Audio Monitor](audio_monitor.md) needs it. One copy per block |
+| **Update Output Buffer** | Captures all interleaved Csound outputs for the [Audio Monitor](audio_monitor.md) and main-thread `OutputBlock` reads. Adds a copy per DSP block |
 | **WebGL Spatialization** | Sends this instance's position to the csd once a frame, as the channels `azimuth`, `elevation` and `rolloff`. WebGL has no 3D audio of its own, so this is how the orchestra can do it. See [WebGL support](webgl_support.md) |
 
 ---

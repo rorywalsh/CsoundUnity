@@ -8,5 +8,6 @@ var searchData=
   ['followsharedtempo_5',['followSharedTempo',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_playable_behaviour.html#a1babc921622fb9b424e13eaf29c9bce6',1,'Csound::Unity::Timelines::CsoundUnityScorePlayableBehaviour']]],
   ['forcespeakermode_6',['forceSpeakerMode',['../class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_output_recorder.html#a40cee9e0ba7da1826f4db539f161ebc6',1,'Csound::Unity::Utilities::MonoBehaviours::AudioOutputRecorder']]],
   ['format_7',['format',['../class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_output_recorder.html#af4cd2b42c122619e97136e144feecb23',1,'Csound::Unity::Utilities::MonoBehaviours::AudioOutputRecorder']]],
-  ['frequency_8',['Frequency',['../struct_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_note_event.html#ad62a1be2f923e8b81b1722d217b33764',1,'Csound::Unity::Timelines::CsoundUnityTimelineNoteEvent']]]
+  ['frames_8',['Frames',['../struct_csound_1_1_unity_1_1_audio_output_block.html#afbd47a3857a70885e9d1483db84aa3ac',1,'Csound::Unity::AudioOutputBlock']]],
+  ['frequency_9',['Frequency',['../struct_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_note_event.html#ad62a1be2f923e8b81b1722d217b33764',1,'Csound::Unity::Timelines::CsoundUnityTimelineNoteEvent']]]
 ];

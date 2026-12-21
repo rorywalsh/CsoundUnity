@@ -1,7 +1,19 @@
 var searchData=
 [
-  ['tempocontrolbpm_0',['TempoControlBpm',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_playable_behaviour.html#a5dc4431caf4093663978fc30797ae47e',1,'Csound::Unity::Timelines::CsoundUnityScorePlayableBehaviour']]],
-  ['timeline_1',['Timeline',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_controller.html#a9a88d16b78cf6eb34d457b89ba5dbb24',1,'Csound::Unity::Timelines::CsoundUnityTimelineController']]],
-  ['timelinename_2',['TimelineName',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_state.html#ada0d3be73fbcb2d2846fa249269f302b',1,'Csound::Unity::Timelines::CsoundUnityScoreState']]],
-  ['transportframedelta_3',['TransportFrameDelta',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_controller.html#ad437f4ade1c7a59628c794a0daf16a19',1,'Csound::Unity::Timelines::CsoundUnityTimelineController']]]
+  ['samplesperelement_0',['SamplesPerElement',['../struct_csound_1_1_unity_1_1_csound_array_channel_info.html#af9bcfeb890a0c4b5df4068eea75fdad0',1,'Csound::Unity::CsoundArrayChannelInfo']]],
+  ['samplingratesettingsinfo_1',['samplingRateSettingsInfo',['../class_csound_1_1_unity_1_1_csound_unity.html#ac1a92ee35caf013cab22f0c82a2fa867',1,'Csound::Unity::CsoundUnity']]],
+  ['scorebehaviours_2',['ScoreBehaviours',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_controller.html#a45e5ac9b7c3f2472d1c8a94b53eb82e4',1,'Csound::Unity::Timelines::CsoundUnityTimelineController']]],
+  ['semitone_3',['Semitone',['../class_csound_1_1_unity_1_1_utilities_1_1_components_1_1_u_i_1_1_csound_unity_piano_key.html#a7acdea586e92ce08055a9583dd1c733b',1,'Csound::Unity::Utilities::Components::UI::CsoundUnityPianoKey']]],
+  ['shortreads_4',['ShortReads',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#a4802b7aa3d486c066343f2046ca02c80',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]],
+  ['showcounters_5',['ShowCounters',['../class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_csound_unity_native_audio_input_monitor.html#a59b949125d29719ffb577083bbb4f053',1,'Csound::Unity::Utilities::MonoBehaviours::CsoundUnityNativeAudioInputMonitor']]],
+  ['showpanel_6',['ShowPanel',['../class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_csound_unity_native_audio_input_monitor.html#ab0bcd8b11186f7291f0568be7b5c6e29',1,'Csound::Unity::Utilities::MonoBehaviours::CsoundUnityNativeAudioInputMonitor']]],
+  ['spatialblend_7',['SpatialBlend',['../class_csound_1_1_unity_1_1_csound_unity_child.html#adf9b7475a6f12aea17cf3e14dde648f8',1,'Csound::Unity::CsoundUnityChild']]],
+  ['startupfadeframes_8',['StartupFadeFrames',['../class_csound_1_1_unity_1_1_csound_unity.html#aac541e0f8fa19b0e8c9778da75db0bcb',1,'Csound.Unity.CsoundUnity.StartupFadeFrames'],['../class_csound_1_1_unity_1_1_csound_unity_child.html#a57673ac008459a0730ecad8c11979bd7',1,'Csound.Unity.CsoundUnityChild.StartupFadeFrames']]],
+  ['starvedblocks_9',['StarvedBlocks',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#a0bdfccab764aba67f361478984ba8916',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]],
+  ['state_10',['State',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#a54f578982092f6a9304db386d9da448d',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]],
+  ['stepnames_11',['StepNames',['../class_csound_1_1_unity_1_1_timelines_1_1_sequencer_preset_catalog.html#a586432f8c4fe6175bd6ca5a97bf174b7',1,'Csound::Unity::Timelines::SequencerPresetCatalog']]],
+  ['succeeded_12',['Succeeded',['../class_csound_1_1_unity_1_1_csound_table_copy_request.html#a1cb718d1c27b11f19382d1c71984674e',1,'Csound::Unity::CsoundTableCopyRequest']]],
+  ['summary_13',['Summary',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_state.html#af9f1283ae55e0574afa23ceb1180a4d7',1,'Csound::Unity::Timelines::CsoundUnityScoreState']]],
+  ['supportssharedbeatclock_14',['SupportsSharedBeatClock',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_playable_behaviour.html#ae7aa695d18586e25d993a7973ec4f086',1,'Csound::Unity::Timelines::CsoundUnityScorePlayableBehaviour']]],
+  ['systemdefaultdeviceindex_15',['SystemDefaultDeviceIndex',['../class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html#ae01a9bb01f7e0c717a901f0c88507882',1,'Csound::Unity::NativeAudioInput::CsoundUnityNativeAudioInput']]]
 ];

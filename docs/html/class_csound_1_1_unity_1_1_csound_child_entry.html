@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.3</span>
+   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.4</span>
    </div>
   </td>
  </tr>
@@ -125,7 +125,7 @@ Package Attributes</h2></td></tr>
 <tr class="memdesc:a8a0427589feeb787826c8dc73b3ed4d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The child itself, so <code>Process</code> can hand it each block it plays for <code>namedAudioChannelData</code> and <code>OutputBuffer</code>. Without this the component's observers only ever saw the OnAudioFilterRead path.  <br /></td></tr>
 <tr class="memitem:aadc9d4ca142b0d331dc5f25c0a777b46" id="r_aadc9d4ca142b0d331dc5f25c0a777b46"><td class="memItemLeft">float[][]&#160;</td><td class="memItemRight"><a class="el" href="#aadc9d4ca142b0d331dc5f25c0a777b46">Snapshots</a></td></tr>
 <tr class="memdesc:aadc9d4ca142b0d331dc5f25c0a777b46"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-channel copies of the parent's published blocks, and the cursors into them.  <br /></td></tr>
-<tr class="memitem:a425a5bc31e5d59704d15498864bf5269" id="r_a425a5bc31e5d59704d15498864bf5269"><td class="memItemLeft">int[]&#160;</td><td class="memItemRight"><a class="el" href="#a425a5bc31e5d59704d15498864bf5269">Cursors</a></td></tr>
+<tr class="memitem:af4e558582826eb320e08766a33df05ec" id="r_af4e558582826eb320e08766a33df05ec"><td class="memItemLeft"><a class="el" href="struct_csound_1_1_unity_1_1_audio_channel_cursor.html">AudioChannelCursor</a>[]&#160;</td><td class="memItemRight"><a class="el" href="#af4e558582826eb320e08766a33df05ec">Cursors</a></td></tr>
 <tr class="memitem:a7fe87e295440560d484bc1bc1579b631" id="r_a7fe87e295440560d484bc1bc1579b631"><td class="memItemLeft">int[]&#160;</td><td class="memItemRight"><a class="el" href="#a7fe87e295440560d484bc1bc1579b631">StaleCounts</a></td></tr>
 <tr class="memitem:aec972b1aaa63850ff293f3cdb65a4a93" id="r_aec972b1aaa63850ff293f3cdb65a4a93"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#aec972b1aaa63850ff293f3cdb65a4a93">Zerodbfs</a></td></tr>
 <tr class="memdesc:aec972b1aaa63850ff293f3cdb65a4a93"><td class="mdescLeft">&#160;</td><td class="mdescRight">0dbfs value used to normalise Csound output to <a class="el" href="namespace_csound_1_1_unity.html">Unity</a>'s ±1 range.  <br /></td></tr>
@@ -186,8 +186,8 @@ Properties</h2></td></tr>
 
 </div>
 </div>
-<a id="a425a5bc31e5d59704d15498864bf5269" name="a425a5bc31e5d59704d15498864bf5269"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a425a5bc31e5d59704d15498864bf5269">&#9670;&#160;</a></span>Cursors</h2>
+<a id="af4e558582826eb320e08766a33df05ec" name="af4e558582826eb320e08766a33df05ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4e558582826eb320e08766a33df05ec">&#9670;&#160;</a></span>Cursors</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -196,7 +196,7 @@ Properties</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">int [] Csound.Unity.CsoundChildEntry.Cursors</td>
+          <td class="memname"><a class="el" href="struct_csound_1_1_unity_1_1_audio_channel_cursor.html">AudioChannelCursor</a> [] Csound.Unity.CsoundChildEntry.Cursors</td>
         </tr>
       </table>
   </td>

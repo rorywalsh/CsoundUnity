@@ -156,6 +156,30 @@ at all, so it is always the channel-per-speaker mapping.
 > spatializer plugin (Oculus, Steam Audio) replaces Unity's panner, and that pairing has not been
 > measured.
 
+#### Reverb zones and `OnAudioFilterRead` ####
+
+Unity's `AudioReverbZone` taps an `AudioSource` **before** `OnAudioFilterRead`. On the default
+`OnAudioFilterRead` path, the clip underneath that filter is the all-ones carrier (`+1.0` DC), so
+sending it to a reverb zone injects DC straight into FMOD's reverb bus: with several instances
+active, that DC saturates the output rail and silences the mix.
+
+Both `CsoundUnity` and `CsoundUnityChild` therefore set `audioSource.bypassReverbZones = true`
+whenever they drive the source with their carrier clip (leaving `processClipAudio` and
+`IAudioGenerator` untouched). To apply shared Unity reverb on the `OnAudioFilterRead` path, place
+an **`AudioReverbFilter`** on the `AudioListener` (as the `Bouncing Ball` and `Spell Forge 3D`
+samples do), route sources through an **`AudioMixer`** group with a reverb effect, or use
+**`IAudioGenerator`** on Unity 6+.
+
+---
+
+### Intermittent clicks or dropouts during playback ###
+
+In Play Mode the Editor's own housekeeping can interrupt audio: the Profiler shows the cost in `EditorLoop`, which does not exist in a player, so the same scene built plays clean. Redrawing a CsoundUnity Inspector with many controls and garbage collection in your own scripts add to it. **Build the scene before believing a dropout you hear in the Editor.** If you also hear clicks in a build, try the following steps.
+
+1. **Try a larger DSP buffer.** For example, switch **Project Settings → Audio → DSP Buffer Size** from **Best latency** to **Good latency** and repeat the same passage. For a build, rebuild and test on the same device. A larger buffer gives the mixer more time to deliver audio and adds output latency. Choose the smallest setting that plays reliably on your target.
+2. **If clicks persist in the build, profile the player.** Attach the Unity Profiler to a Development Build on the affected device. In CPU Usage, look for recurring `GC.Alloc` samples in your scripts in the frames leading up to a click. In Timeline, compare the Audio Mixer Thread around the click with nearby clean playback. Look for an unusually long mixer block or a gap between blocks, and check whether it overlaps a garbage collection on the main thread.
+3. **Share a capture if you need help.** Save a short Profiler capture that includes the click and a few seconds of clean playback. In the [CsoundUnity issue tracker](https://github.com/rorywalsh/CsoundUnity/issues), include the capture or a download link, the approximate frame of the click, Unity and CsoundUnity versions, platform and audio device, output path, sample rate, and the DSP buffer settings you tried. Mention whether you can reproduce it in the Editor, a build, or both.
+
 ---
 
 ### Fade In ###

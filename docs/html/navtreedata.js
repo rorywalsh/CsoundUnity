@@ -42,7 +42,7 @@ var NAVTREE =
         [ "Functions", "functions_func.html", "functions_func" ],
         [ "Variables", "functions_vars.html", "functions_vars" ],
         [ "Enumerations", "functions_enum.html", null ],
-        [ "Properties", "functions_prop.html", null ],
+        [ "Properties", "functions_prop.html", "functions_prop" ],
         [ "Events", "functions_evnt.html", null ]
       ] ]
     ] ],
@@ -59,20 +59,20 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "_android_audio_input_fallback_8cs.html",
-"class_csound_1_1_unity_1_1_cabbage3_widget.html",
-"class_csound_1_1_unity_1_1_csound_unity.html#a1064d257c0a92720c699df67881a5556",
-"class_csound_1_1_unity_1_1_csound_unity.html#aa34777255c1fe398d30445da0f17d4e6",
-"class_csound_1_1_unity_1_1_csound_unity_bridge.html#a6c348cbd8419fabfa82d4ea6f2efcb47a6adf97f83acf6453d4a6a4b1070f3754",
-"class_csound_1_1_unity_1_1_csound_unity_vector_morph.html#aed9762cde4091cbe1ec78b136d2bd2a3",
-"class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_clip_state.html#ad3f42e6a29f2a6a3fa8dfcee0dbda47e",
-"class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_playable_behaviour_1_1_scheduler_checkpoint.html#a294c224564a045c3fcfad465f1ca481b",
-"class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_controller.html#a5e2e34561ad1adf1630da7e7878622cb",
-"class_csound_1_1_unity_1_1_timelines_1_1_sequencer_u_i_base.html#a1ca2a85e0149d049081250ff97655f0d",
-"class_csound_1_1_unity_1_1_utilities_1_1_components_1_1_u_i_1_1_csound_unity_button.html#aa32aae9f2924b2349726fb4949e46efa",
-"class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_output_recorder.html#a7aa2237dfe27686582fd6a0cf7a92d1c",
-"dir_833852b999febbde585234d1f304728d.html",
-"namespace_csound_1_1_unity_1_1_utilities_1_1_components_1_1_u_i.html",
-"struct_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_note_event.html#a898ff9b2ff03d5086d4b663adbb7ca8d"
+"class_csound_1_1_unity_1_1_cabbage3_size.html",
+"class_csound_1_1_unity_1_1_csound_unity.html#a07c31007aaf07ff19640ca10ccbba0ce",
+"class_csound_1_1_unity_1_1_csound_unity.html#a923d1f0a0ae5ccca4acb3a25277a9f98",
+"class_csound_1_1_unity_1_1_csound_unity_bridge.html#a483273188af9149a9b53f7c669e25499",
+"class_csound_1_1_unity_1_1_csound_unity_child.html#af0ee5f6d9f716c4ff242065746ca2da2",
+"class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_channel_playable_behaviour.html#ad86d0fb370012e67ccf9401afd1ab1a1",
+"class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_playable_behaviour.html#adc250306a46c8a7f06d37d3a0f071f39ae30c0ef84d87ecf9870662a879a36a46",
+"class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_timeline_clip_unity_event.html",
+"class_csound_1_1_unity_1_1_timelines_1_1_sequencer_preset.html#a2561761bbf164bcd3bcdd13770fa6649",
+"class_csound_1_1_unity_1_1_timelines_1_1_step_u_i_builder_1_1_step_cell_u_i.html",
+"class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_display.html#aa19b64022b7d6796f50b6876766700e4a8e041d8838ade8fe2c4eae2c703ff04c",
+"class_csound_1_1_unity_1_1_utilities_1_1_music_utils.html#a9f8cd3f554b24a32dfbbbc98d792554b",
+"namespace_csound_1_1_unity.html#ad75b6031d49196ba69d42f67690e50ea",
+"struct_csound_1_1_unity_1_1_csound_root_control.html#adaa3684bd2d968a3faa65a48ff7f289e"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

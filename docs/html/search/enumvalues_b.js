@@ -5,5 +5,6 @@ var searchData=
   ['opcode7dir_2',['OPCODE7DIR',['../class_csound_1_1_unity_1_1_csound_unity.html#a578fee0a7693e825c004ba010a7edfdda57cd6353d4e36b946bffe3c47d4927bc',1,'Csound::Unity::CsoundUnity']]],
   ['opcode7dir64_3',['OPCODE7DIR64',['../class_csound_1_1_unity_1_1_csound_unity.html#a578fee0a7693e825c004ba010a7edfdda62b73e42b25d1d9b97d8f79ff85fb6ea',1,'Csound::Unity::CsoundUnity']]],
   ['opening_4',['Opening',['../namespace_csound_1_1_unity_1_1_native_audio_input.html#aa054bfb28540864b27b709bb04b6eebaa9bd99a0beea48f10663fc4a7d7a33140',1,'Csound::Unity::NativeAudioInput']]],
-  ['output_5',['Output',['../class_csound_1_1_unity_1_1_csound_unity_bridge.html#a4f203ea25885e54a902547824ef9d360a29c2c02a361c9d7028472e5d92cd4a54',1,'Csound::Unity::CsoundUnityBridge']]]
+  ['oscilloscope_5',['Oscilloscope',['../class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_display.html#aa19b64022b7d6796f50b6876766700e4aad081a3afa4dbeceff069a0dcd010a8b',1,'Csound::Unity::Utilities::MonoBehaviours::AudioDisplay']]],
+  ['output_6',['Output',['../class_csound_1_1_unity_1_1_csound_unity_bridge.html#a4f203ea25885e54a902547824ef9d360a29c2c02a361c9d7028472e5d92cd4a54',1,'Csound::Unity::CsoundUnityBridge']]]
 ];

@@ -1,10 +1,12 @@
 var hierarchy =
 [
     [ "Csound.Unity.Utilities.MonoBehaviours.CopyFilesToPersistentDataPath.AdditionalFileInfo", "class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_copy_files_to_persistent_data_path_1_1_additional_file_info.html", null ],
+    [ "Csound.Unity.AudioChannelCursor", "struct_csound_1_1_unity_1_1_audio_channel_cursor.html", null ],
     [ "Csound.Unity.AudioChannelReader", "class_csound_1_1_unity_1_1_audio_channel_reader.html", null ],
     [ "Csound.Unity.Utilities.MonoBehaviours.CopyFilesToPersistentDataPath.AudioFileInfo", "class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_copy_files_to_persistent_data_path_1_1_audio_file_info.html", null ],
     [ "Csound.Unity.NativeAudioInput.AudioInputDevice", "struct_csound_1_1_unity_1_1_native_audio_input_1_1_audio_input_device.html", null ],
     [ "Csound.Unity.AudioInputRoute", "class_csound_1_1_unity_1_1_audio_input_route.html", null ],
+    [ "Csound.Unity.AudioOutputBlock", "struct_csound_1_1_unity_1_1_audio_output_block.html", null ],
     [ "Csound.Unity.AudioPathShared", "class_csound_1_1_unity_1_1_audio_path_shared.html", null ],
     [ "Csound.Unity.Utilities.AudioSamplesUtils", "class_csound_1_1_unity_1_1_utilities_1_1_audio_samples_utils.html", null ],
     [ "Csound.Unity.Cabbage3Bounds", "class_csound_1_1_unity_1_1_cabbage3_bounds.html", null ],
@@ -86,6 +88,7 @@ var hierarchy =
     [ "Csound.Unity.INativeAudioInputProvider", "interface_csound_1_1_unity_1_1_i_native_audio_input_provider.html", [
       [ "Csound.Unity.NativeAudioInput.CsoundUnityNativeAudioInput", "class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html", null ]
     ] ],
+    [ "Csound.Unity.IncludedCsoundFile", "struct_csound_1_1_unity_1_1_included_csound_file.html", null ],
     [ "IPointerClickHandler", null, [
       [ "Csound.Unity.Utilities.Components.UI.CsoundUnityNSlider", "class_csound_1_1_unity_1_1_utilities_1_1_components_1_1_u_i_1_1_csound_unity_n_slider.html", null ]
     ] ],
@@ -121,6 +124,7 @@ var hierarchy =
       [ "Csound.Unity.Timelines.CsoundUnityScorePlayableClip", "class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_playable_clip.html", null ]
     ] ],
     [ "Csound.Unity.MacroControl", "class_csound_1_1_unity_1_1_macro_control.html", null ],
+    [ "Csound.Unity.MIDI.Internal.MidiMessage", "struct_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_message.html", null ],
     [ "Csound.Unity.MIDI.Internal.MidiPacketSplitter", "class_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_packet_splitter.html", null ],
     [ "MonoBehaviour", null, [
       [ "Csound.Unity.CsoundUnity", "class_csound_1_1_unity_1_1_csound_unity.html", null ],
@@ -162,6 +166,7 @@ var hierarchy =
     [ "Csound.Unity.Utilities.MusicUtils", "class_csound_1_1_unity_1_1_utilities_1_1_music_utils.html", null ],
     [ "Csound.Unity.NativeAudioInput.NativeAudioInputBridge", "class_csound_1_1_unity_1_1_native_audio_input_1_1_native_audio_input_bridge.html", null ],
     [ "Csound.Unity.CsoundUnityBridge.OpcodeArgumentTypes", "class_csound_1_1_unity_1_1_csound_unity_bridge_1_1_opcode_argument_types.html", null ],
+    [ "Csound.Unity.OutputBlockCache", "class_csound_1_1_unity_1_1_output_block_cache.html", null ],
     [ "Csound.Unity.Timelines.CsoundUnityScorePlayableBehaviour.PatternLane", "class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_playable_behaviour_1_1_pattern_lane.html", null ],
     [ "Csound.Unity.Timelines.PatternUIBuilder.PatternLaneUI", "class_csound_1_1_unity_1_1_timelines_1_1_pattern_u_i_builder_1_1_pattern_lane_u_i.html", null ],
     [ "PlayableAsset", null, [

@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.3</span>
+   <div id="projectname">CsoundUnity<span id="projectnumber">&#160;4.0.0-alpha.4</span>
    </div>
   </td>
  </tr>
@@ -122,10 +122,13 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:AudioChannelCursor" id="r_AudioChannelCursor"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="struct_csound_1_1_unity_1_1_audio_channel_cursor.html">AudioChannelCursor</a></td></tr>
 <tr class="memitem:AudioChannelReader" id="r_AudioChannelReader"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="class_csound_1_1_unity_1_1_audio_channel_reader.html">AudioChannelReader</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the audio a <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html">CsoundUnity</a> instance publishes on one of its named audio channels, one finished block at a time, from any thread.  <a href="class_csound_1_1_unity_1_1_audio_channel_reader.html#details">More...</a><br /></td></tr>
 <tr class="memitem:AudioInputRoute" id="r_AudioInputRoute"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="class_csound_1_1_unity_1_1_audio_input_route.html">AudioInputRoute</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defines a single audio-rate connection from a source <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html">CsoundUnity</a> instance into this instance's Csound spin (input) buffer.  <a href="class_csound_1_1_unity_1_1_audio_input_route.html#details">More...</a><br /></td></tr>
+<tr class="memitem:AudioOutputBlock" id="r_AudioOutputBlock"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="struct_csound_1_1_unity_1_1_audio_output_block.html">AudioOutputBlock</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A main-thread view of a complete interleaved DSP block.  <a href="struct_csound_1_1_unity_1_1_audio_output_block.html#details">More...</a><br /></td></tr>
 <tr class="memitem:AudioPathShared" id="r_AudioPathShared"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="class_csound_1_1_unity_1_1_audio_path_shared.html">AudioPathShared</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The small decisions the three audio paths must make identically: which Csound channel feeds a <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> output channel, how far the startup fade has got, and what to divide a sample by.  <a href="class_csound_1_1_unity_1_1_audio_path_shared.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Cabbage3Bounds" id="r_Cabbage3Bounds"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="class_csound_1_1_unity_1_1_cabbage3_bounds.html">Cabbage3Bounds</a></td></tr>
@@ -203,8 +206,11 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">This class describes a setting that is meant to be used to set Csound's Global Environment Variables.  <a href="class_csound_1_1_unity_1_1_environment_settings.html#details">More...</a><br /></td></tr>
 <tr class="memitem:INativeAudioInputProvider" id="r_INativeAudioInputProvider"><td class="memItemLeft">interface &#160;</td><td class="memItemRight"><a class="el" href="interface_csound_1_1_unity_1_1_i_native_audio_input_provider.html">INativeAudioInputProvider</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Implemented by <a class="el" href="class_csound_1_1_unity_1_1_native_audio_input_1_1_csound_unity_native_audio_input.html">Csound.Unity.NativeAudioInput.CsoundUnityNativeAudioInput</a>. When assigned to <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html#a2ba5c0e9229dadd619ab668777279910">CsoundUnity.nativeAudioInputProvider</a>, this method is called once per ksmps boundary (before <code>PerformKsmps</code>) on the <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> audio thread to write captured microphone samples into the Csound spin buffer.  <a href="interface_csound_1_1_unity_1_1_i_native_audio_input_provider.html#details">More...</a><br /></td></tr>
+<tr class="memitem:IncludedCsoundFile" id="r_IncludedCsoundFile"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="struct_csound_1_1_unity_1_1_included_csound_file.html">IncludedCsoundFile</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serialized snapshot of a file referenced via <code>&amp;#35;include</code> inside a CSD's <code>&lt;CsInstruments&gt;</code> section (typically a shared <code>.udo</code> file). Resolved in the Editor when the CSD is assigned or saved, then expanded in memory before compiling so builds on all platforms (including Android, iOS and WebGL) require no files on disk while the source CSD remains standard Csound CLI compatible.  <a href="struct_csound_1_1_unity_1_1_included_csound_file.html#details">More...</a><br /></td></tr>
 <tr class="memitem:MacroControl" id="r_MacroControl"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="class_csound_1_1_unity_1_1_macro_control.html">MacroControl</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maps one bipolar control to several numeric CSD widget channels. Each channel moves relative to the value captured by <a class="el" href="class_csound_1_1_unity_1_1_macro_control.html#a29e0c65638bc49d5bd2681840e5e70e9">ResetFromChannels</a>.  <a href="class_csound_1_1_unity_1_1_macro_control.html#details">More...</a><br /></td></tr>
+<tr class="memitem:OutputBlockCache" id="r_OutputBlockCache"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="class_csound_1_1_unity_1_1_output_block_cache.html">OutputBlockCache</a></td></tr>
 <tr class="memitem:SpoutRenderer" id="r_SpoutRenderer"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="struct_csound_1_1_unity_1_1_spout_renderer.html">SpoutRenderer</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Drives Csound for one <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> audio block and copies spout into the block's buffer. The two <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> 6 audio paths, <a class="el" href="#a3c464381227b9e55c51724ba8d42693ea381401015b75425e963b7f6c3133668c">AudioPath.IAudioGenerator</a> and <a class="el" href="#a3c464381227b9e55c51724ba8d42693ea20e95b9e1eca8e60841512403b34c321">AudioPath.RootOutput</a>, both consist of this: they differ in where <a class="el" href="namespace_csound_1_1_unity.html">Unity</a> hands the buffer to them, not in what they do with it, so they embed this and keep their own plumbing.  <a href="struct_csound_1_1_unity_1_1_spout_renderer.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
@@ -265,6 +271,7 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a563de6419f3e2d17675d8d57cdb97de7a33872bcfd1ce59b09f3595a807df12e2">InvalidSource</a>
 , <br />
 &#160;&#160;<a class="el" href="#a563de6419f3e2d17675d8d57cdb97de7a89b69484680b18e9179e826c6e023805">AlreadyExists</a>
+, <a class="el" href="#a563de6419f3e2d17675d8d57cdb97de7a734ba20165168b58d05bc13a726a8e0c">InvalidDestination</a>
 <br />
  }</td></tr>
 <tr class="memdesc:a563de6419f3e2d17675d8d57cdb97de7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Result of an <a class="el" href="class_csound_1_1_unity_1_1_csound_unity.html#ab197a43b0ae6efc1bb78b0c8ba036d9e">CsoundUnity.AddAudioInputRoute</a> call.  <a href="#a563de6419f3e2d17675d8d57cdb97de7">More...</a><br /></td></tr>
@@ -351,6 +358,8 @@ Enumerations</h2></td></tr>
 <tr><td class="fieldname"><a id="a563de6419f3e2d17675d8d57cdb97de7a33872bcfd1ce59b09f3595a807df12e2" name="a563de6419f3e2d17675d8d57cdb97de7a33872bcfd1ce59b09f3595a807df12e2"></a>InvalidSource&#160;</td><td class="fielddoc"><p>Route rejected because <code>source</code> was <code>null</code>. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a563de6419f3e2d17675d8d57cdb97de7a89b69484680b18e9179e826c6e023805" name="a563de6419f3e2d17675d8d57cdb97de7a89b69484680b18e9179e826c6e023805"></a>AlreadyExists&#160;</td><td class="fielddoc"><p>Route not added because an identical one (same source, channel, and spin channel) already exists. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a563de6419f3e2d17675d8d57cdb97de7a734ba20165168b58d05bc13a726a8e0c" name="a563de6419f3e2d17675d8d57cdb97de7a734ba20165168b58d05bc13a726a8e0c"></a>InvalidDestination&#160;</td><td class="fielddoc"><p>Route rejected because <code>destSpinChannel</code> is negative, or outside the <code>nchnls_i</code> of a running instance. </p>
 </td></tr>
 </table>
 

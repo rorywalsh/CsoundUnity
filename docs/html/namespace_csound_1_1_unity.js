@@ -5,8 +5,10 @@ var namespace_csound_1_1_unity =
     [ "NativeAudioInput", "namespace_csound_1_1_unity_1_1_native_audio_input.html", "namespace_csound_1_1_unity_1_1_native_audio_input" ],
     [ "Timelines", "namespace_csound_1_1_unity_1_1_timelines.html", "namespace_csound_1_1_unity_1_1_timelines" ],
     [ "Utilities", "namespace_csound_1_1_unity_1_1_utilities.html", "namespace_csound_1_1_unity_1_1_utilities" ],
+    [ "AudioChannelCursor", "struct_csound_1_1_unity_1_1_audio_channel_cursor.html", "struct_csound_1_1_unity_1_1_audio_channel_cursor" ],
     [ "AudioChannelReader", "class_csound_1_1_unity_1_1_audio_channel_reader.html", "class_csound_1_1_unity_1_1_audio_channel_reader" ],
     [ "AudioInputRoute", "class_csound_1_1_unity_1_1_audio_input_route.html", "class_csound_1_1_unity_1_1_audio_input_route" ],
+    [ "AudioOutputBlock", "struct_csound_1_1_unity_1_1_audio_output_block.html", "struct_csound_1_1_unity_1_1_audio_output_block" ],
     [ "AudioPathShared", "class_csound_1_1_unity_1_1_audio_path_shared.html", "class_csound_1_1_unity_1_1_audio_path_shared" ],
     [ "Cabbage3Bounds", "class_csound_1_1_unity_1_1_cabbage3_bounds.html", "class_csound_1_1_unity_1_1_cabbage3_bounds" ],
     [ "Cabbage3Channel", "class_csound_1_1_unity_1_1_cabbage3_channel.html", "class_csound_1_1_unity_1_1_cabbage3_channel" ],
@@ -47,7 +49,9 @@ var namespace_csound_1_1_unity =
     [ "CsoundWorker", "class_csound_1_1_unity_1_1_csound_worker.html", "class_csound_1_1_unity_1_1_csound_worker" ],
     [ "EnvironmentSettings", "class_csound_1_1_unity_1_1_environment_settings.html", "class_csound_1_1_unity_1_1_environment_settings" ],
     [ "INativeAudioInputProvider", "interface_csound_1_1_unity_1_1_i_native_audio_input_provider.html", "interface_csound_1_1_unity_1_1_i_native_audio_input_provider" ],
+    [ "IncludedCsoundFile", "struct_csound_1_1_unity_1_1_included_csound_file.html", "struct_csound_1_1_unity_1_1_included_csound_file" ],
     [ "MacroControl", "class_csound_1_1_unity_1_1_macro_control.html", "class_csound_1_1_unity_1_1_macro_control" ],
+    [ "OutputBlockCache", "class_csound_1_1_unity_1_1_output_block_cache.html", "class_csound_1_1_unity_1_1_output_block_cache" ],
     [ "SpoutRenderer", "struct_csound_1_1_unity_1_1_spout_renderer.html", "struct_csound_1_1_unity_1_1_spout_renderer" ],
     [ "AudioPath", "namespace_csound_1_1_unity.html#a3c464381227b9e55c51724ba8d42693e", [
       [ "OnAudioFilterRead", "namespace_csound_1_1_unity.html#a3c464381227b9e55c51724ba8d42693ea5146696e37f7db8cab397498c5555835", null ],
@@ -59,7 +63,8 @@ var namespace_csound_1_1_unity =
       [ "AddedWithCycle", "namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7aea2b08f4941bf9db7f326e6861f5ac45", null ],
       [ "RejectedCycle", "namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7ac88d87bd47ec46b53ab55407e5ac7d12", null ],
       [ "InvalidSource", "namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7a33872bcfd1ce59b09f3595a807df12e2", null ],
-      [ "AlreadyExists", "namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7a89b69484680b18e9179e826c6e023805", null ]
+      [ "AlreadyExists", "namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7a89b69484680b18e9179e826c6e023805", null ],
+      [ "InvalidDestination", "namespace_csound_1_1_unity.html#a563de6419f3e2d17675d8d57cdb97de7a734ba20165168b58d05bc13a726a8e0c", null ]
     ] ],
     [ "CsoundArrayChannelStatus", "namespace_csound_1_1_unity.html#a675ab78d9fd5b2d5b5063f44acf31cf3", [
       [ "Success", "namespace_csound_1_1_unity.html#a675ab78d9fd5b2d5b5063f44acf31cf3a505a83f220c02df2f85c3810cd9ceb38", null ],

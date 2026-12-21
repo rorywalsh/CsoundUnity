@@ -9,11 +9,12 @@ var searchData=
   ['lastrealtime_6',['lastRealTime',['../class_csound_1_1_unity_1_1_timelines_1_1_csound_unity_score_playable_behaviour_1_1_scheduler_checkpoint.html#a855b643b560185fe1f0c775671e932c6',1,'Csound::Unity::Timelines::CsoundUnityScorePlayableBehaviour::SchedulerCheckpoint']]],
   ['lateblockfactor_7',['lateBlockFactor',['../class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_output_recorder.html#a2b2b0a426f370e66a84d43005d945677',1,'Csound::Unity::Utilities::MonoBehaviours::AudioOutputRecorder']]],
   ['left_8',['left',['../class_csound_1_1_unity_1_1_cabbage3_bounds.html#abb651ad3d96ab484b7b4c1a7ab2967f2',1,'Csound::Unity::Cabbage3Bounds']]],
-  ['level_9',['level',['../class_csound_1_1_unity_1_1_audio_input_route.html#a70c974e3eb7998fba29c222106ba19fe',1,'Csound::Unity::AudioInputRoute']]],
-  ['logcsoundoutput_10',['logCsoundOutput',['../class_csound_1_1_unity_1_1_csound_unity.html#a3678243c7dff12a5fc0f80266d55a03e',1,'Csound::Unity::CsoundUnity']]],
-  ['logreport_11',['logReport',['../class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_output_recorder.html#aa636a12e62c6aa5feb6f1c1d09b4c56f',1,'Csound::Unity::Utilities::MonoBehaviours::AudioOutputRecorder']]],
-  ['loudpeak_12',['LoudPeak',['../class_csound_1_1_unity_1_1_csound_unity_bridge.html#a24542895c1144b223a4654796ac49fb1',1,'Csound::Unity::CsoundUnityBridge']]],
-  ['loudthreshold_13',['LoudThreshold',['../class_csound_1_1_unity_1_1_csound_unity_bridge.html#a2ba5ef9b85510921a494674c26ecd583',1,'Csound::Unity::CsoundUnityBridge']]],
-  ['loudvolumewarning_14',['loudVolumeWarning',['../class_csound_1_1_unity_1_1_csound_unity.html#a72be95acad48ff075fb2de42524b0166',1,'Csound::Unity::CsoundUnity']]],
-  ['loudwarningthreshold_15',['loudWarningThreshold',['../class_csound_1_1_unity_1_1_csound_unity.html#a4396c0844eb7bccab817717290c53539',1,'Csound::Unity::CsoundUnity']]]
+  ['length_9',['Length',['../struct_csound_1_1_unity_1_1_m_i_d_i_1_1_internal_1_1_midi_message.html#ae28602b19340f4281282c28dd7325a63',1,'Csound::Unity::MIDI::Internal::MidiMessage']]],
+  ['level_10',['level',['../class_csound_1_1_unity_1_1_audio_input_route.html#a70c974e3eb7998fba29c222106ba19fe',1,'Csound::Unity::AudioInputRoute']]],
+  ['logcsoundoutput_11',['logCsoundOutput',['../class_csound_1_1_unity_1_1_csound_unity.html#a3678243c7dff12a5fc0f80266d55a03e',1,'Csound::Unity::CsoundUnity']]],
+  ['logreport_12',['logReport',['../class_csound_1_1_unity_1_1_utilities_1_1_mono_behaviours_1_1_audio_output_recorder.html#aa636a12e62c6aa5feb6f1c1d09b4c56f',1,'Csound::Unity::Utilities::MonoBehaviours::AudioOutputRecorder']]],
+  ['loudpeak_13',['LoudPeak',['../class_csound_1_1_unity_1_1_csound_unity_bridge.html#a24542895c1144b223a4654796ac49fb1',1,'Csound::Unity::CsoundUnityBridge']]],
+  ['loudthreshold_14',['LoudThreshold',['../class_csound_1_1_unity_1_1_csound_unity_bridge.html#a2ba5ef9b85510921a494674c26ecd583',1,'Csound::Unity::CsoundUnityBridge']]],
+  ['loudvolumewarning_15',['loudVolumeWarning',['../class_csound_1_1_unity_1_1_csound_unity.html#a72be95acad48ff075fb2de42524b0166',1,'Csound::Unity::CsoundUnity']]],
+  ['loudwarningthreshold_16',['loudWarningThreshold',['../class_csound_1_1_unity_1_1_csound_unity.html#a4396c0844eb7bccab817717290c53539',1,'Csound::Unity::CsoundUnity']]]
 ];
