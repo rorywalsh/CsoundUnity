@@ -1879,8 +1879,8 @@ MonoBehaviour:
   _drawPresetsSave: 0
   _drawPresetsImport: 0
   _showRuntimeEnvironmentPath: 0
-  _currentPreset: {fileID: 0}
-  _currentPresetName: 
+  _currentPreset: {fileID: 11400000, guid: b260e39fdb0b46a0b73377ec7a9e2d8f, type: 2}
+  _currentPresetName: Twin Coil
   _currentPresetSaveFolder:
   _currentPresetLoadFolder:
   _audioRoutingBufferSize: 512

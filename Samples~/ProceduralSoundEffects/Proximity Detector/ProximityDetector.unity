@@ -603,7 +603,7 @@ MonoBehaviour:
     caption: 
     min: 0
     max: 12
-    value: 0
+    value: 6
     skew: 1
     increment: 0.1
     options: []
@@ -632,8 +632,8 @@ MonoBehaviour:
   _drawPresetsSave: 0
   _drawPresetsImport: 0
   _showRuntimeEnvironmentPath: 0
-  _currentPreset: {fileID: 0}
-  _currentPresetName: 
+  _currentPreset: {fileID: 11400000, guid: 95a73a5baf2440a1a2b8d0632cd2c12a, type: 2}
+  _currentPresetName: Geiger
   _currentPresetSaveFolder:
   _currentPresetLoadFolder:
   _audioRoutingBufferSize: 512
