@@ -5,7 +5,9 @@
         "GUID:27619889b8ba8c24980f49ee34dbb44a",
         "GUID:0acc523941302664db1f4e527237feb3",
         "GUID:a5751c921f1706842adafe69b078c09e",
-        "GUID:c73e74e67074f17428041047c312af6f"
+        "GUID:c73e74e67074f17428041047c312af6f",
+        "GUID:0cf896469e4cbb544af76c6378baf46c",
+        "GUID:f06555f75b070af458a003d92f9efb00"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -18,6 +20,12 @@
     "defineConstraints": [
         "UNITY_INCLUDE_TESTS"
     ],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.timeline",
+            "expression": "1.0.0",
+            "define": "USE_TIMELINES"
+        }
+    ],
     "noEngineReferences": false
 }

@@ -106,18 +106,18 @@ namespace Csound.Unity.Timelines
         }
 
         /// <summary>Observe actual arrangement position; graph callbacks alone cannot distinguish rebuilds from exits.</summary>
-        public void Observe(bool looped = false, bool force = false)
+        public void Observe(bool force = false)
         {
             if (_director == null || (!force && _director.state != PlayState.Playing)) return;
             var time = _director.time;
             var changed = double.IsNaN(_lastTime) || Math.Abs(time - _lastTime) > 1e-9;
             if (!changed && !_membershipDirty) return;
             // Timeline can mark ordinary evaluation or rebuilds as seeks; use position continuity instead.
-            var jump = !double.IsNaN(_lastTime) && changed &&
-                (time < _lastTime || time - _lastTime > Math.Max(0.35,
-                    Math.Max(_controller.TransportFrameDelta, Time.unscaledDeltaTime) * 5));
-            if (changed && looped) Stop(CsoundUnityTimelineClipEndReason.Loop);
-            else if (jump) Stop(CsoundUnityTimelineClipEndReason.Seek);
+            var maxStep = Math.Max(0.35, Math.Max(_controller.TransportFrameDelta, Time.unscaledDeltaTime) * 5);
+            var jump = !double.IsNaN(_lastTime) && changed && (time < _lastTime || time - _lastTime > maxStep);
+            var looped = jump && _director.extrapolationMode == DirectorWrapMode.Loop &&
+                CsoundUnityScorePlayableBehaviour.IsLoop(_lastTime, time, _director.duration, maxStep);
+            if (jump) Stop(looped ? CsoundUnityTimelineClipEndReason.Loop : CsoundUnityTimelineClipEndReason.Seek);
             if (!_controller.isActiveAndEnabled || !_controller.enablePlaybackEvents ||
                 (!force && _director.state != PlayState.Playing)) return;
             _membershipDirty = false;

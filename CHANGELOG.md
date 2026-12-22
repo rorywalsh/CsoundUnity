@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- [Fix] (alpha) A Timelines clip that lasts as long as the looping timeline, or longer, starts over at every loop, and `ClipEnded` reports it as `Loop`
+
 ## [4.0.0-alpha.4] - 2026-12-21
 
 - [Fix] The package declares the Unity modules it uses, so it compiles in a project that was built without them: audio, IMGUI, JSON serialize, UnityWebRequest with its audio handler, and Android JNI

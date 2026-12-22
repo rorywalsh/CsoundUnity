@@ -802,11 +802,12 @@ Arpeggio, Swarm, Euclidean, Chord, Stochastic and Score, take the behaviour with
 | **On State Applied** | Raised after a state has been written onto the clips. The behaviours are the same ones, so a UI only repaints |
 | **Verbose Log** | Logs each time the graph is found rebuilt |
 
-**Unity rebuilds the graph when the timeline loops, and whenever a clip is edited in the inspector.**
-The behaviours cached before it are then gone, and the controller notices on its own and collects
-again: the clips an edit changed are heard and shown as they are now. A UI that mirrors step or BPM
-state should refresh from `OnBehavioursCollected` rather than hold on to a behaviour of its own.
-`Recollect()` is still there for a loop you restarted yourself.
+**Unity rebuilds the graph whenever a clip is edited in the inspector.** The behaviours cached
+before it are then gone, and the controller notices on its own and collects again: the clips an edit
+changed are heard and shown as they are now. A UI that mirrors step or BPM state should refresh from
+`OnBehavioursCollected` rather than hold on to a behaviour of its own.
+`Recollect()` is still there for a graph you rebuilt yourself. A loop keeps the graph, and every clip
+under the playhead starts over, one that lasts as long as the timeline included.
 
 A rebuild starts the clips again from what they hold, so anything the runtime UI had changed is
 gone. What that would have thrown away is kept as the recovered timeline state instead: see

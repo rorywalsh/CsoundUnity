@@ -530,6 +530,7 @@ namespace Csound.Unity.Timelines
         private bool   _shouldTrigger       = false;
         private int    _shouldTriggerFrames = 0;
         private double _previousTime        = -1;
+        private double _previousDirectorTime = -1;
         private double _csoundClockDrift    = 0;
 
         private double _swarmNextNoteTime = 0;
@@ -1423,15 +1424,19 @@ namespace Csound.Unity.Timelines
 
             if (!Application.isPlaying) return;
 
+            var director = playable.GetGraph().GetResolver() as PlayableDirector;
             if (_eventController != null)
-                _eventController.ObservePlaybackEvents(playable.GetGraph().GetResolver() as PlayableDirector, info.timeLooped);
+                _eventController.ObservePlaybackEvents(director);
             var currentTime = playable.GetTime();
 
             #region Timeline loop detection
 
-            // Use Timeline's authoritative timeLooped flag so real loops (including short ones)
-            // restart cleanly while backward scrubs do not re-arm and re-trigger score events.
-            var loopDetected = info.timeLooped;
+            // A clip that lasts as long as the Timeline never leaves it, so nothing else tells it that the
+            // director started over: timeLooped stays false. A backward scrub does not re-trigger the score.
+            var directorTime = director != null ? director.time : -1;
+            var loopDetected = info.timeLooped || director != null && director.extrapolationMode == DirectorWrapMode.Loop &&
+                IsLoop(_previousDirectorTime, directorTime, director.duration, Math.Max(0.02, FrameStep(info) * 1.5));
+            _previousDirectorTime = directorTime;
 
             if (loopDetected)
             {
@@ -1553,6 +1558,8 @@ namespace Csound.Unity.Timelines
             if (!_hasTriggered || info.effectivePlayState != PlayState.Playing) return;
 
             var clipDur = playable.GetDuration();
+            // A clip may reach past the end of the Timeline, and what lies there is never played.
+            if (director != null) clipDur = Math.Min(clipDur, currentTime + director.duration - directorTime - 1e-9);
 
             switch (scoreInfo.mode)
             {
@@ -1816,6 +1823,7 @@ namespace Csound.Unity.Timelines
             _shouldTrigger       = false;
             _shouldTriggerFrames = 0;
             _previousTime        = -1;
+            _previousDirectorTime = -1;
             _csoundClockDrift    = 0;
             _swarmNextNoteTime   = 0;
             _arpNextNoteTime     = 0;
@@ -1841,6 +1849,22 @@ namespace Csound.Unity.Timelines
             if (verboseLog) Debug.Log($"[CsoundScore] OnGraphStop   graph={playable.GetGraph().GetHashCode()} behaviour={GetHashCode()} mode={scoreInfo.mode} instr={scoreInfo.instrN} time={playable.GetTime():F4}");
         }
 
+        /// <summary>
+        /// Whether a director went from its end to its start between two positions. The two sides of the boundary
+        /// are as far apart as the time that passed, which tells a loop from a seek back.
+        /// </summary>
+        internal static bool IsLoop(double previous, double time, double duration, double maxStep)
+            => previous >= 0 && time >= 0 && time < previous && duration - previous + time <= maxStep;
+
+        /// <summary>How far this frame moves the Timeline, in its own seconds.</summary>
+        private double FrameStep(FrameData info)
+        {
+            double step = info.deltaTime;
+            if (info.effectiveSpeed > 0) step *= info.effectiveSpeed;
+            return _tempoProvider is CsoundUnityTimelineController controller && controller != null && controller.IsUsingMusicalTransport
+                ? Math.Max(step, controller.TransportFrameDelta) : step;
+        }
+
         /// <summary>Called when the playhead enters the clip: the cycle starts here.</summary>
         /// <param name="playable">The playable this behaviour is attached to.</param>
         /// <param name="info">The frame Timeline is evaluating.</param>
@@ -1861,12 +1885,7 @@ namespace Csound.Unity.Timelines
             // between 0 and one frame — measured at 20 fps, half the starts came in around 50 ms and
             // the old threshold read them as rebuilds, leaving those clips silent. A rebuild landing
             // inside the window re-triggers instead, which is the rarer and the lesser harm.
-            double frameStep = info.deltaTime;
-            if (info.effectiveSpeed > 0) frameStep *= info.effectiveSpeed;
-            if (IsUsingSharedBeatClock && _tempoProvider is CsoundUnityTimelineController tempoController &&
-                tempoController.IsUsingMusicalTransport)
-                frameStep = Math.Max(frameStep, tempoController.TransportFrameDelta);
-            var isGenuineStart = localTime < Math.Max(0.02, frameStep * 1.5);
+            var isGenuineStart = localTime < Math.Max(0.02, FrameStep(info) * 1.5);
             if (verboseLog) Debug.Log($"[CsoundScore] OnBehaviourPlay  graph={playable.GetGraph().GetHashCode()} behaviour={GetHashCode()} mode={scoreInfo.mode} instr={scoreInfo.instrN} t={localTime:F4} isGenuineStart={isGenuineStart} effectivePlay={info.effectivePlayState} evaluation={info.evaluationType} seek={info.seekOccurred} loop={info.timeLooped} dt={info.deltaTime:F4} hasTriggered={_hasTriggered}");
 
             // Snapshot always — gives correct _eff* values whether fresh start or resume.

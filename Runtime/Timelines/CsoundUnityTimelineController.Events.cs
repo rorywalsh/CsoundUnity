@@ -69,11 +69,11 @@ namespace Csound.Unity.Timelines
             _playbackEvents.Prepare(owner);
         }
 
-        internal void ObservePlaybackEvents(PlayableDirector owner, bool looped = false)
+        internal void ObservePlaybackEvents(PlayableDirector owner)
         {
             if (!isActiveAndEnabled || !enablePlaybackEvents) return;
             PreparePlaybackEvents(owner);
-            _playbackEvents?.Observe(looped);
+            _playbackEvents?.Observe();
         }
 
         internal void NotifyTransportLoop() => _playbackEvents?.Stop(CsoundUnityTimelineClipEndReason.Loop);

@@ -80,7 +80,7 @@ namespace Csound.Unity.Timelines
             if (!_wasPlaying)
             {
                 _wasPlaying = true;
-                Evaluate(_director.time);
+                Evaluate(_director.time, 0);
             }
 
             // Bound work after a hitch on a very short looping Timeline. Never queue a burst of loops.
@@ -96,7 +96,7 @@ namespace Csound.Unity.Timelines
                 var untilEnd = Math.Max(0, duration - time) / speed;
                 if (seconds < untilEnd)
                 {
-                    Evaluate(time + seconds * speed);
+                    Evaluate(time + seconds * speed, seconds * speed);
                     return;
                 }
 
@@ -104,11 +104,11 @@ namespace Csound.Unity.Timelines
                 if (_director.extrapolationMode == DirectorWrapMode.Loop)
                 {
                     controller.NotifyTransportLoop();
-                    Evaluate(0);
+                    Evaluate(0, duration - time);
                 }
                 else
                 {
-                    Evaluate(duration);
+                    Evaluate(duration, duration - time);
                     if (_director == null) return;
                     if (_director.extrapolationMode == DirectorWrapMode.Hold)
                         _director.Pause();
@@ -120,9 +120,9 @@ namespace Csound.Unity.Timelines
             }
         }
 
-        private void Evaluate(double time)
+        private void Evaluate(double time, double moved)
         {
-            LastTimelineDelta = Math.Max(0, time - _director.time);
+            LastTimelineDelta = Math.Max(0, moved);
             _director.time = time;
             _director.Evaluate();
         }
