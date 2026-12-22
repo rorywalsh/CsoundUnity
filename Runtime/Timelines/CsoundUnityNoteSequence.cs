@@ -411,7 +411,7 @@ namespace Csound.Unity.Timelines
         }
 
         /// <summary>A named instrument is quoted in a score line, a numbered one is not.</summary>
-        private static string InstrumentField(string instrument)
+        internal static string InstrumentField(string instrument)
         {
             var name = (instrument ?? string.Empty).Trim();
             if (name.StartsWith("\"") || double.TryParse(name, NumberStyles.Float, CultureInfo.InvariantCulture, out _))

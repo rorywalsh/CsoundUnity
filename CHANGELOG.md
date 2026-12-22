@@ -4,6 +4,7 @@
 - [Add] Timelines: a **Notes** mode plays a `CsoundUnityNoteSequence`, an asset with the notes and control curves of several parts, each with its own instrument. `SetSequence` moves a clip or a track on to another sequence at the next beat, bar or end of phrase
 - [Add] *CsoundUnity > Import MIDI File...* turns one or more MIDI files into a note sequence, matches its parts to the instruments of the csd by name, keeps a drum track as one part with a sound for each key, and holds the notes for as long as the sustain pedal does
 - [Add] *CsoundUnity > Piano Roll* writes and edits the notes, velocities and control curves of a sequence, also while it plays. What changes in Play Mode is a draft, to save to the asset or to drop
+- [Add] Adaptive music: a `CsoundUnityAdaptiveMusic` asset holds the sections of a piece over one Timeline, the changes between them, and its parameters and stingers. `CsoundUnityAdaptiveMusicPlayer` plays it, and the game calls `RequestSection`, `SetParameter` and `PlayStinger`. Its inspector tries them in Play Mode
 
 ## [4.0.0-alpha.4] - 2026-12-21
 

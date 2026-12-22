@@ -81,6 +81,7 @@ namespace Csound.Unity.Timelines
         private NoteSwitchTime _nextTime;
         private NoteSwitchEntry _nextEntry;
         private double _nextBeat;
+        private double? _nextOrigin;
 
         public NotePhrase Next => _next;
         public bool HasNext => _next != null;
@@ -112,6 +113,7 @@ namespace Csound.Unity.Timelines
             _grid += beats;
             _taken += beats;
             _nextBeat += beats;
+            _nextOrigin += beats;
         }
 
         public void Queue(NotePhrase phrase, NoteSwitchTime time, NoteSwitchEntry entry)
@@ -119,10 +121,25 @@ namespace Csound.Unity.Timelines
             _next = phrase;
             _nextTime = time;
             _nextEntry = entry;
+            _nextOrigin = null;
             _nextBeat = NextBoundary();
         }
 
+        /// <summary>Puts another phrase in line for a beat that was chosen outside.</summary>
+        /// <param name="phrase">What to play.</param>
+        /// <param name="beat">When to move on to it.</param>
+        /// <param name="origin">The beat its first beat falls on, before the switch for one that comes in halfway.</param>
+        public void QueueAt(NotePhrase phrase, double beat, double origin)
+        {
+            _next = phrase;
+            _nextBeat = beat;
+            _nextOrigin = origin;
+        }
+
         public void CancelNext() => _next = null;
+
+        /// <summary>The first end of the phrase past the notes handed out so far.</summary>
+        public double NextEnd => Origin + (Math.Floor((_taken - Origin) / Phrase.lengthBeats + Epsilon) + 1) * Phrase.lengthBeats;
 
         private double NextBoundary()
         {
@@ -161,7 +178,7 @@ namespace Csound.Unity.Timelines
         public bool Take(double beat, double bpm, double lookahead, double remaining, List<Due> due)
         {
             due.Clear();
-            if (Phrase == null || !(bpm > 0) || double.IsNaN(beat) || double.IsInfinity(beat)) return false;
+            if (Phrase == null && _next == null || !(bpm > 0) || double.IsNaN(beat) || double.IsInfinity(beat)) return false;
 
             var secondsPerBeat = 60.0 / bpm;
             var horizon = beat + Math.Min(Math.Max(0, lookahead), remaining) / secondsPerBeat;
@@ -174,7 +191,8 @@ namespace Csound.Unity.Timelines
                 {
                     Phrase = _next;
                     _next = null;
-                    if (_nextEntry == NoteSwitchEntry.Start) Origin = _grid = _nextBeat;
+                    if (_nextOrigin.HasValue) Origin = _grid = _nextOrigin.Value;
+                    else if (_nextEntry == NoteSwitchEntry.Start) Origin = _grid = _nextBeat;
                     switched = true;
                 }
                 if (_taken >= horizon) return switched;
@@ -187,8 +205,8 @@ namespace Csound.Unity.Timelines
 
         private void Collect(double from, double to, double beat, double secondsPerBeat, List<Due> due)
         {
+            if (Phrase == null || Phrase.IsEmpty || !(Phrase.lengthBeats > 0)) return;
             var length = Phrase.lengthBeats;
-            if (Phrase.IsEmpty || !(length > 0)) return;
 
             var pass = Math.Max(0, Math.Floor((from - Origin) / length) - 1);
             for (; ; pass++)

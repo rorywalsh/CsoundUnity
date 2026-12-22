@@ -49,6 +49,21 @@ namespace Csound.Unity.Timelines
             return ScriptPlayable<CsoundUnityScoreMixerBehaviour>.Create(graph, inputCount);
         }
 
+        /// <summary>Creates the playable of a clip, which knows the track it is on.</summary>
+        /// <param name="graph">The graph the clip belongs to.</param>
+        /// <param name="gameObject">The object that holds the director.</param>
+        /// <param name="clip">The clip.</param>
+        /// <returns>The playable that was created.</returns>
+        protected override Playable CreatePlayable(PlayableGraph graph, GameObject gameObject, TimelineClip clip)
+        {
+            var playable = base.CreatePlayable(graph, gameObject, clip);
+            if (playable.IsValid() && playable.GetPlayableType() == typeof(CsoundUnityScorePlayableBehaviour))
+            {
+                ((ScriptPlayable<CsoundUnityScorePlayableBehaviour>)playable).GetBehaviour().track = this;
+            }
+            return playable;
+        }
+
         #endregion Public API
     }
 }

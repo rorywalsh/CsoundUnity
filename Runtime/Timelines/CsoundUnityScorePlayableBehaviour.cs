@@ -474,11 +474,31 @@ namespace Csound.Unity.Timelines
             float? velocity = null, float? pan = null, string instrument = null, int step = -1,
             int lane = -1, string laneName = null, int noteIndex = -1)
         {
+            if (_eventController != null && !_eventController.IsHeard(track, PartName(laneName, instrument ?? scoreInfo.instrN), onset)) return;
             _csound.SendScoreEvent(scoreEvent);
             if (_eventController != null)
                 _eventController.PublishNote(this, _csound, instrument ?? scoreInfo.instrN, onset, duration,
                     frequency, velocity, pan, step, lane, laneName, noteIndex);
         }
+
+        /// <summary>How many seconds ahead of their time a clip sends its notes.</summary>
+        internal static double LookaheadOf(ScoreInfo info)
+        {
+            switch (info.mode)
+            {
+                case ScoreMode.Notes: return info.notesLookahead > 0 ? info.notesLookahead : DefaultNotesLookahead;
+                case ScoreMode.Pattern: return info.patternLookahead;
+                case ScoreMode.Step: return info.stepLookahead;
+                case ScoreMode.Swarm: return info.swarmLookahead;
+                case ScoreMode.Arpeggio:
+                case ScoreMode.Euclidean:
+                case ScoreMode.Stochastic: return info.arpLookahead;
+                default: return 0;
+            }
+        }
+
+        /// <summary>The name a part or a lane goes by: its own, or its instrument when it has none.</summary>
+        internal static string PartName(string name, string instrument) => string.IsNullOrEmpty(name) ? instrument : name;
 
         private void NotifyStep(int step, int count, double onset)
         {
@@ -515,6 +535,9 @@ namespace Csound.Unity.Timelines
         /// which is what matches a behaviour to its clip across a graph rebuild. Set by <c>CreatePlayable</c>.
         /// </summary>
         [NonSerialized] public int clipAssetId;
+
+        /// <summary>The track this clip is on.</summary>
+        [NonSerialized] internal UnityEngine.Timeline.TrackAsset track;
 
         /// <summary>
         /// The name the Timeline window shows for this clip. <c>CreatePlayable</c> puts the clip asset name

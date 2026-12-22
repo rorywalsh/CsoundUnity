@@ -32,6 +32,11 @@ namespace Csound.Unity.Timelines
         {
             public double Time;
             public double Beat;
+            /// <summary>
+            /// Beats counted since the clock was made. It goes on across a loop of the Timeline and a new start,
+            /// where <see cref="Beat"/> starts over, and stands still when the playhead is moved back.
+            /// </summary>
+            public double Continuous;
             public double Bpm;
             public int Epoch;
             public double PreviousTime;
@@ -46,6 +51,12 @@ namespace Csound.Unity.Timelines
                     : Beat + (time - Time) * Bpm / 60.0;
         }
 
+        /// <summary>
+        /// The longest frame, in seconds, that can still be read as a loop or as a start from zero. The two sides
+        /// of a loop are as far apart as the time that passed, while a playhead moved by hand lands much farther.
+        /// </summary>
+        private const double LongestFrame = 1;
+
         private bool _initialized;
         private double _referenceBpm;
         private Frame _frame;
@@ -54,7 +65,8 @@ namespace Csound.Unity.Timelines
         /// <param name="time">Director position in Timeline seconds.</param>
         /// <param name="bpm">Audible master tempo, used to convert beat distances into real onset delays.</param>
         /// <param name="referenceBpm">Positive to map position at a fixed arrangement tempo; zero to integrate BPM.</param>
-        public Frame Sample(double time, double bpm, double referenceBpm = 0)
+        /// <param name="loopSeconds">How long the Timeline is when it loops, zero when it does not.</param>
+        public Frame Sample(double time, double bpm, double referenceBpm = 0, double loopSeconds = 0)
         {
             if (double.IsNaN(time) || double.IsInfinity(time)) return _frame;
             if (double.IsNaN(bpm) || double.IsInfinity(bpm) || bpm <= 0) bpm = 1;
@@ -68,6 +80,11 @@ namespace Csound.Unity.Timelines
             var positionBpm = referenceBpm > 0 ? referenceBpm : bpm;
             if (!_initialized || time < _frame.Time - 1e-9)
             {
+                var passed = _initialized ? loopSeconds - _frame.Time + time : time;
+                if (passed >= 0 && passed <= LongestFrame)
+                {
+                    _frame.Continuous += passed * (referenceBpm > 0 || !_initialized ? positionBpm : _frame.Bpm) / 60.0;
+                }
                 if (_initialized) _frame.Epoch++;
                 _frame.Time = time;
                 _frame.Beat = time * positionBpm / 60.0;
@@ -84,6 +101,7 @@ namespace Csound.Unity.Timelines
                 _frame.PreviousBpm = referenceBpm > 0 ? referenceBpm : _frame.Bpm;
                 _frame.Beat = referenceBpm > 0 ? time * referenceBpm / 60.0 :
                     _frame.Beat + (time - _frame.Time) * _frame.Bpm / 60.0;
+                _frame.Continuous += (time - _frame.Time) * _frame.PreviousBpm / 60.0;
                 _frame.Time = time;
                 _frame.Bpm = bpm;
             }

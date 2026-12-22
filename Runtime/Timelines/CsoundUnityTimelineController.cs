@@ -117,8 +117,20 @@ namespace Csound.Unity.Timelines
         {
             var owner = ResolvedDirector;
             return owner != null ? _beatClock.Sample(owner.time, CurrentBpm,
-                IsUsingMusicalTransport ? ReferenceBpm : 0) : default;
+                IsUsingMusicalTransport ? ReferenceBpm : 0,
+                owner.extrapolationMode == DirectorWrapMode.Loop ? owner.duration : 0) : default;
         }
+
+        /// <summary>What decides which notes of this Timeline are heard. Null lets them all through.</summary>
+        internal INoteGuide Guide { get; set; }
+
+        /// <summary>Whether a note that sounds in a number of seconds is to be sent.</summary>
+        internal bool IsHeard(TrackAsset track, string part, double onset, string sound = null)
+            => Guide == null || IsHeardAfter(track, part, onset * SampleBeatClock().Bpm / 60.0, sound);
+
+        /// <summary>Whether a part is heard in a number of beats.</summary>
+        internal bool IsHeardAfter(TrackAsset track, string part, double beats, string sound = null)
+            => Guide == null || Guide.IsOpen(track, part, sound, SampleBeatClock().Continuous + beats);
 
         /// <summary>The shared position in quarter-note beats, or zero when no director is available.</summary>
         public double CurrentBeat => SampleBeatClock().Beat;

@@ -36,12 +36,14 @@ namespace Csound.Unity.Timelines
         /// </summary>
         [HideInInspector] public NotePhrase notes = new NotePhrase();
 
-        private const double DefaultNotesLookahead = 0.1;
+        internal const double DefaultNotesLookahead = 0.1;
 
         /// <summary>What Notes mode carries from frame to frame, and across a rebuild of the graph.</summary>
         internal sealed class NotesState
         {
-            public readonly NotePhraseCursor Cursor = new NotePhraseCursor();
+            public NotePhraseCursor Cursor = new NotePhraseCursor();
+            /// <summary>The cursor belongs to the controller's <see cref="INoteGuide"/>, which chooses the phrases.</summary>
+            public bool Guided;
             /// <summary>Counts beats when the clip does not follow the controller's beat clock.</summary>
             public readonly CsoundUnitySharedBeatClock LocalClock = new CsoundUnitySharedBeatClock();
             public readonly Dictionary<ControlLane, float> Sent = new Dictionary<ControlLane, float>();
@@ -101,6 +103,11 @@ namespace Csound.Unity.Timelines
         private bool Ask(NotePhrase copy, NoteSwitchTime at, NoteSwitchEntry from)
         {
             if (scoreInfo.mode != ScoreMode.Notes) return false;
+            if (_notesState != null && _notesState.Guided)
+            {
+                Debug.LogWarning($"[CsoundUnity][Timelines] \"{trackName}\" plays what the adaptive music chooses: ask its player for another section instead.");
+                return false;
+            }
             // Between a rebuild of the graph and its first frame the clip is new and has no position yet.
             if (IsCurrentlyActive && _notesState != null && _notesState.Anchored) _notesState.Cursor.Queue(copy, at, from);
             else _notesRequest = new NotesRequest { Phrase = copy, Time = at, Entry = from };
@@ -191,6 +198,7 @@ namespace Csound.Unity.Timelines
 
         private void RestartNotes()
         {
+            if (_notesState != null && _notesState.Guided) return;
             // What was waiting for its moment is what the clip starts over with.
             var waiting = _notesState?.Cursor.Next;
             if (waiting != null && _notesRequest == null) _notesRequest = new NotesRequest { Phrase = waiting };
@@ -204,13 +212,20 @@ namespace Csound.Unity.Timelines
             _notesFromStart = false;
             if (state == null) return;
             _notesState = state;
-            if (state.SetAtRuntime && state.Cursor.Phrase != null) notes = state.Cursor.Phrase;
+            if (state.Guided) notes = state.Cursor.Phrase ?? notes;
+            else if (state.SetAtRuntime && state.Cursor.Phrase != null) notes = state.Cursor.Phrase;
             else state.Cursor.Replace(notes);
         }
 
         private void ScheduleNotes(double currentTime, double clipDur)
         {
-            if (_notesState == null) _notesState = new NotesState();
+            var guided = _eventController != null && _eventController.Guide != null ? _eventController.Guide.CursorOf(track) : null;
+            if (guided != null)
+            {
+                ScheduleGuidedNotes(guided);
+                return;
+            }
+            if (_notesState == null || _notesState.Guided) _notesState = new NotesState();
             var state = _notesState;
             var cursor = state.Cursor;
             cursor.PlayOnce = scoreInfo.notesPlayOnce;
@@ -259,7 +274,7 @@ namespace Csound.Unity.Timelines
             // Onsets are in real seconds, the end of the clip in the director's.
             var positionBpm = shared && controller.IsUsingMusicalTransport ? frame.PreviousBpm : frame.Bpm;
             var remaining = (clipDur - currentTime) * positionBpm / frame.Bpm;
-            var lookahead = scoreInfo.notesLookahead > 0 ? scoreInfo.notesLookahead : DefaultNotesLookahead;
+            var lookahead = LookaheadOf(scoreInfo);
             FollowEdits(cursor);
             if (cursor.Take(beat, frame.Bpm * scale, lookahead, remaining, _dueNotes))
             {
@@ -272,6 +287,41 @@ namespace Csound.Unity.Timelines
 
             SendDueNotes();
             SendControls(beat);
+            ShowPlaying(cursor, beat);
+        }
+
+        /// <summary>
+        /// Plays the phrases the guide chooses, on beats that go on across a loop of the Timeline. The end of the
+        /// clip holds nothing back: where the Timeline loops, the clip that starts over is this one.
+        /// </summary>
+        private void ScheduleGuidedNotes(NotePhraseCursor cursor)
+        {
+            if (_notesState == null || !_notesState.Guided) _notesState = new NotesState { Guided = true, Anchored = true };
+            var state = _notesState;
+            state.Cursor = cursor;
+            var frame = _eventController.SampleBeatClock();
+            state.Beat = frame.Continuous;
+            _notesRequest = null;
+
+            FollowEdits(cursor);
+            var lookahead = LookaheadOf(scoreInfo);
+            if (cursor.Take(state.Beat, frame.Bpm, lookahead, double.PositiveInfinity, _dueNotes)) state.Sent.Clear();
+            if (cursor.Phrase == null) return;
+
+            notes = cursor.Phrase;
+            _dueNotes.RemoveAll(due => !IsHeard(due));
+            SendDueNotes();
+            SendControls(state.Beat);
+            ShowPlaying(cursor, state.Beat);
+        }
+
+        /// <summary>A note is heard when its part is, and so is its sound when the part is a drum kit.</summary>
+        private bool IsHeard(NotePhraseCursor.Due due)
+            => _eventController.IsHeard(track, PartName(due.Part.name, due.Part.instrument), due.Delay, due.Part.SoundOf(due.Note.midi)?.name);
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR")]
+        private void ShowPlaying(NotePhraseCursor cursor, double beat)
+        {
 #if UNITY_EDITOR
             var playing = notes.source;
             if (playing == null || !cursor.TryPosition(beat, out var position)) return;
@@ -342,11 +392,20 @@ namespace Csound.Unity.Timelines
         private void SendControls(double beat)
         {
             if (!_notesState.Cursor.TryPosition(beat, out var position)) return;
+            // A phrase that is about to come in writes its curves a little early, for notes that read them as they start.
+            var ahead = Math.Max(0, _notesState.Cursor.Origin - beat);
             foreach (var part in notes.parts)
             {
                 if (!part.enabled) continue;
+                var heard = _eventController == null || _eventController.IsHeardAfter(track, PartName(part.name, part.instrument), ahead);
                 foreach (var lane in part.controls)
                 {
+                    if (!heard)
+                    {
+                        // A part that comes back writes its curves again, whatever moved the channels meanwhile.
+                        _notesState.Sent.Remove(lane);
+                        continue;
+                    }
                     if (string.IsNullOrEmpty(lane.channel) || !lane.TryEvaluate(position, out var value)) continue;
                     if (_notesState.Sent.TryGetValue(lane, out var last) && last == value) continue;
                     _notesState.Sent[lane] = value;
