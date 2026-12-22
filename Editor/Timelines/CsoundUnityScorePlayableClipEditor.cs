@@ -1334,13 +1334,14 @@ namespace Csound.Unity.Timelines
 
             EditorGUILayout.Space();
 
-            var options = new string[] { "Score", "Swarm", "Arpeggio", "Euclidean", "Stochastic", "Chord", "Pattern", "Step" };
+            var options = new string[] { "Score", "Swarm", "Arpeggio", "Euclidean", "Stochastic", "Chord", "Pattern", "Step", "Notes" };
             EditorGUILayout.LabelField("Mode: ");
             m_mode.intValue = EditorGUILayout.Popup(m_mode.intValue, options);
             DrawAnimatedSummary();
             var tempoMode = (CsoundUnityScorePlayableBehaviour.ScoreMode)m_mode.intValue;
             if (tempoMode != CsoundUnityScorePlayableBehaviour.ScoreMode.Score &&
-                tempoMode != CsoundUnityScorePlayableBehaviour.ScoreMode.Swarm)
+                tempoMode != CsoundUnityScorePlayableBehaviour.ScoreMode.Swarm &&
+                tempoMode != CsoundUnityScorePlayableBehaviour.ScoreMode.Notes)
             {
                 EditorGUILayout.PropertyField(m_followSharedTempo, new GUIContent("Follow Shared Tempo", m_followSharedTempo.tooltip));
                 EditorGUILayout.PropertyField(m_tempoScale, new GUIContent("Tempo Scale", m_tempoScale.tooltip));
@@ -2855,6 +2856,14 @@ namespace Csound.Unity.Timelines
                 }
 
                 #endregion Step
+
+                #region Notes
+
+                case CsoundUnityScorePlayableBehaviour.ScoreMode.Notes:
+                    DrawNotesMode();
+                    break;
+
+                #endregion Notes
             }
 
 #else
@@ -2870,6 +2879,116 @@ namespace Csound.Unity.Timelines
                 new GUIContent("Verbose Log",
                     "Logs this clip's triggers, note-offs and scheduling to the Console."),
                 m_verboseLog.boolValue);
+        }
+
+        private readonly NotePartsView _notesParts = new NotePartsView();
+        private static bool _showNotesTempo;
+
+        private void DrawNotesMode()
+        {
+            var template = _clip.template;
+            var sequence = m_template.FindPropertyRelative("noteSequence");
+            EditorGUILayout.PropertyField(sequence, new GUIContent("Sequence", sequence.tooltip));
+            var asset = sequence.objectReferenceValue as CsoundUnityNoteSequence;
+            if (template.HoldsOwnNotes) DrawOwnNotes(template);
+            else if (asset == null) DrawNoSequence();
+            else NoteEdits.DrawDraftBar(asset);
+
+            var phrase = template.HoldsOwnNotes ? template.notes : asset != null ? asset.Current : null;
+            if (phrase == null) return;
+            var editable = !template.HoldsOwnNotes;
+            if (editable) NoteSequenceGUI.DrawButtons(asset, NoteClips.CsoundOf(_timelineClip));
+            EditorGUILayout.LabelField(NoteSequenceGUI.Summary(phrase), EditorStyles.wordWrappedMiniLabel);
+
+            EditorGUILayout.LabelField("Clip", EditorStyles.boldLabel);
+            var once = m_scoreInfo.FindPropertyRelative("notesPlayOnce");
+            once.boolValue = !EditorGUILayout.Toggle(new GUIContent("Loop",
+                "Start the phrase again when the clip is longer. Off, it plays once."), !once.boolValue);
+            var seconds = phrase.lengthBeats * 60.0 / TempoForDisplay;
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.PrefixLabel(new GUIContent("Clip Length", "Make the clip last as long as the phrase, or as several turns of it."));
+                foreach (var times in new[] { 1, 2, 3, 4 })
+                {
+                    if (GUILayout.Button(new GUIContent($"{times}x", $"{phrase.Bars * times:0.##} bars, {seconds * times:0.###} seconds"), EditorStyles.miniButton))
+                    {
+                        SnapClipDuration(seconds * times);
+                    }
+                }
+            }
+            DrawNotesTempo();
+            if (!editable) return;
+
+            // The sequence is an asset of its own: changing it is not a change of this clip.
+            var changed = GUI.changed;
+            EditorGUILayout.Space();
+            NoteSequenceGUI.DrawPhrase(asset);
+            EditorGUILayout.Space();
+            _notesParts.Draw(asset, NoteClips.CsoundOf(_timelineClip));
+            GUI.changed = changed;
+        }
+
+        private void DrawNoSequence()
+        {
+            EditorGUILayout.HelpBox("This clip has no notes yet. Import a MIDI file, write them in the piano roll, or pick a sequence above.", MessageType.Info);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("Import MIDI...", GUILayout.Height(26))) MidiImportWindow.Open(null, null, _clip);
+                if (!GUILayout.Button("New Sequence...", GUILayout.Height(26))) return;
+            }
+            UseNewSequence(new NotePhrase { lengthBeats = 16, sourceBpm = m_bpm.floatValue }, true);
+        }
+
+        /// <summary>Notes that came with a snapshot of the clip. They play until they are dropped or become an asset.</summary>
+        private void DrawOwnNotes(CsoundUnityScorePlayableBehaviour template)
+        {
+            EditorGUILayout.HelpBox("This clip holds notes of its own, written by a clip snapshot. They play instead of the sequence.", MessageType.Info);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("Save as a Sequence...")) UseNewSequence(template.notes.Clone(), false);
+                if (!GUILayout.Button("Go Back to the Sequence")) return;
+            }
+            serializedObject.ApplyModifiedProperties();
+            Undo.RecordObject(_clip, "Go Back to the Sequence");
+            template.notes = new NotePhrase();
+            serializedObject.Update();
+            GUI.changed = true;
+        }
+
+        private void UseNewSequence(NotePhrase phrase, bool open)
+        {
+            var path = EditorUtility.SaveFilePanelInProject("Save the note sequence", "Notes", "asset", "Where to keep the notes.");
+            if (string.IsNullOrEmpty(path)) GUIUtility.ExitGUI();
+            var sequence = CreateInstance<CsoundUnityNoteSequence>();
+            sequence.phrase = phrase;
+            AssetDatabase.CreateAsset(sequence, path);
+            serializedObject.ApplyModifiedProperties();
+            Undo.RecordObject(_clip, "Use a New Sequence");
+            _clip.template.noteSequence = sequence;
+            _clip.template.notes = new NotePhrase();
+            EditorUtility.SetDirty(_clip);
+            _editPending = true;
+            if (open) PianoRollWindow.Open(sequence, NoteClips.CsoundOf(_timelineClip));
+            TimelineEditor.Refresh(RefreshReason.ContentsModified);
+            GUIUtility.ExitGUI();
+        }
+
+        private void DrawNotesTempo()
+        {
+            var shared = TempoProviderForDisplay() != null;
+            _showNotesTempo = EditorGUILayout.Foldout(_showNotesTempo,
+                $"Tempo: {TempoForDisplay:0.##} BPM{(shared ? ", from the Timeline controller" : string.Empty)}", true);
+            if (!_showNotesTempo) return;
+            using (new EditorGUI.IndentLevelScope())
+            {
+                EditorGUILayout.PropertyField(m_followSharedTempo, new GUIContent("Follow Shared Tempo",
+                    "Take the tempo from the CsoundUnityTimelineController when its shared tempo is on."));
+                using (new EditorGUI.DisabledScope(shared))
+                    m_bpm.floatValue = Mathf.Max(1f, EditorGUILayout.FloatField(new GUIContent("Own BPM", "The tempo of this clip when it does not follow the shared one."), m_bpm.floatValue));
+                EditorGUILayout.PropertyField(m_tempoScale, new GUIContent("Tempo Scale", "0.5 plays at half the tempo, 2 at double."));
+                var lookahead = m_scoreInfo.FindPropertyRelative("notesLookahead");
+                EditorGUILayout.PropertyField(lookahead, new GUIContent("Lookahead", lookahead.tooltip));
+            }
         }
 
         private void SnapClipDuration(double duration)

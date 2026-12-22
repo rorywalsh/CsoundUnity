@@ -29,7 +29,7 @@ namespace Csound.Unity.Timelines
     /// <summary>
     /// PlayableBehaviour for a clip on a <see cref="CsoundUnityScoreTrack"/>.
     /// Sends Csound score events when the clip plays.
-    /// Supports Score, Swarm, Arpeggio, Euclidean, Stochastic, Chord, Pattern and Step.
+    /// Supports Score, Swarm, Arpeggio, Euclidean, Stochastic, Chord, Pattern, Step and Notes.
     ///
     /// Discrete (snapshot-locked) — read ONCE at each cycle boundary and held
     /// for the full cycle, so changes take effect at the NEXT cycle start.
@@ -46,12 +46,12 @@ namespace Csound.Unity.Timelines
     /// to supply the tempo for clips with followSharedTempo enabled.
     /// </summary>
     [Serializable]
-    public class CsoundUnityScorePlayableBehaviour : PlayableBehaviour
+    public partial class CsoundUnityScorePlayableBehaviour : PlayableBehaviour
     {
         /// <summary>
         /// What the clip sends while it plays. <c>Score</c> sends the lines written in the clip; the others
         /// generate events: a cloud of grains, an arpeggio, a euclidean rhythm, random hits, a chord, a step
-        /// pattern across lanes, or a step sequence with a pitch per step.
+        /// pattern across lanes, a step sequence with a pitch per step, or the notes of a sequence.
         /// </summary>
         [Serializable]
         public enum ScoreMode
@@ -72,6 +72,8 @@ namespace Csound.Unity.Timelines
             Pattern,
             /// <summary>A step sequence across lanes, one instrument per lane, with a pitch per step.</summary>
             Step,
+            /// <summary>The notes and control curves of a <see cref="CsoundUnityNoteSequence"/>.</summary>
+            Notes,
         }
 
         /// <summary>
@@ -302,6 +304,14 @@ namespace Csound.Unity.Timelines
             /// <summary>The lanes of a step clip, one instrument each.</summary>
             [Tooltip("The lanes of a step clip, one instrument each.")]
             [SerializeField] public List<StepLane>   stepLanes;
+
+            // Notes
+            /// <summary>Play the phrase once instead of starting it again when the clip is longer.</summary>
+            [Tooltip("Play the phrase once instead of starting it again when the clip is longer.")]
+            [SerializeField] public bool             notesPlayOnce;
+            /// <summary>How far ahead notes are sent, in seconds. 0 uses a tenth of a second.</summary>
+            [Tooltip("How far ahead notes are sent, in seconds. 0 uses a tenth of a second.")]
+            [SerializeField] public float            notesLookahead;
         }
 
         /// <summary>The clip's configuration. See <see cref="ScoreInfo"/>.</summary>
@@ -570,13 +580,14 @@ namespace Csound.Unity.Timelines
             public bool      cursorPerStep;
             public bool      cursorUsesSharedBeat;
             public CsoundUnitySharedBeatCursor sharedBeatCursor;
+            public NotesState notesState;
         }
 
         [NonSerialized] private SchedulerCheckpoint _schedulerCheckpoint;
         private CsoundUnitySharedBeatCursor _sharedBeatCursor;
 
         /// <summary>Whether this clip's mode and scheduling strategy support the common beat grid.</summary>
-        public bool SupportsSharedBeatClock =>
+        public bool SupportsSharedBeatClock => scoreInfo.mode == ScoreMode.Notes ||
             (scoreInfo.mode == ScoreMode.Pattern && scoreInfo.patternPerStepBpm) ||
             (scoreInfo.mode == ScoreMode.Step && scoreInfo.stepPerStepBpm);
 
@@ -595,12 +606,14 @@ namespace Csound.Unity.Timelines
         /// The modes whose scheduler state the checkpoint carries across a graph rebuild. Swarm and
         /// Arpeggio keep their own cursors in it; Pattern and Step use <c>nextUnscheduledClipTime</c>,
         /// because they send a whole cycle in one go and a resumed instance would otherwise send it again.
+        /// Notes keeps its <see cref="NotesState"/> there.
         /// </summary>
         private bool ModeUsesCheckpoint()
             => scoreInfo.mode == ScoreMode.Swarm
             || scoreInfo.mode == ScoreMode.Arpeggio
             || scoreInfo.mode == ScoreMode.Pattern
-            || scoreInfo.mode == ScoreMode.Step;
+            || scoreInfo.mode == ScoreMode.Step
+            || scoreInfo.mode == ScoreMode.Notes;
 
         /// <summary>
         /// Whether this mode is currently scheduling one step at a time rather than a cycle at a time. The
@@ -718,6 +731,8 @@ namespace Csound.Unity.Timelines
             _effOctaves = checkpoint.effOctaves;
             _effDirectionIndex = checkpoint.effDirectionIndex;
 
+            if (scoreInfo.mode == ScoreMode.Notes) ResumeNotes(checkpoint.notesState);
+
             // Pattern and Step resume from the cursor itself. CanRestoreCheckpoint has already refused a
             // cursor written by another mode or by the other strategy, so what is here belongs to us.
             if (checkpoint.nextUnscheduledClipTime >= 0)
@@ -768,6 +783,7 @@ namespace Csound.Unity.Timelines
             checkpoint.cursorPerStep = CursorPerStep();
             checkpoint.cursorUsesSharedBeat = IsUsingSharedBeatClock;
             checkpoint.sharedBeatCursor = _sharedBeatCursor;
+            checkpoint.notesState = _notesState;
 
             // Saved at the end of ProcessFrame, so these already hold what this frame left behind: the
             // time the next cycle or step is due at, and the step it starts from.
@@ -1330,6 +1346,11 @@ namespace Csound.Unity.Timelines
                 case ScoreMode.Step:
                     break;
 
+                // Every note is sent with its length, and a turn-off by instrument number only
+                // reaches held ones.
+                case ScoreMode.Notes:
+                    break;
+
                 case ScoreMode.Swarm:
                 case ScoreMode.Arpeggio:
                 case ScoreMode.Euclidean:
@@ -1463,6 +1484,7 @@ namespace Csound.Unity.Timelines
 
                 _stepNextStepTime = -1.0;
                 _stepStep         = 0;
+                RestartNotes();
 
                 TakeSnapshot();
             }
@@ -1549,6 +1571,10 @@ namespace Csound.Unity.Timelines
                     case ScoreMode.Step:
                         _stepNextStepTime = -1.0;
                         _stepStep         = 0;
+                        break;
+
+                    case ScoreMode.Notes:
+                        RestartNotes();
                         break;
                 }
             }
@@ -1801,6 +1827,10 @@ namespace Csound.Unity.Timelines
                 case ScoreMode.Step:
                     if (scoreInfo.stepLanes != null && scoreInfo.stepLanes.Count > 0)
                         ScheduleSequencer(currentTime, clipDur, ref _stepNextStepTime, ref _stepStep);
+                    break;
+
+                case ScoreMode.Notes:
+                    ScheduleNotes(currentTime, clipDur);
                     break;
             }
 
@@ -2127,7 +2157,22 @@ namespace Csound.Unity.Timelines
         /// <see cref="scoreInfo"/> alone would lose the tempo and the pitch settings.
         /// </summary>
         /// <returns>The clip's state as JSON.</returns>
-        public string ToStateJson() => JsonUtility.ToJson(this, true);
+        public string ToStateJson()
+        {
+            // The reference to the sequence only means something in this session, so the state carries the
+            // notes themselves.
+            var (sequence, own) = (noteSequence, notes);
+            if (scoreInfo != null && scoreInfo.mode == ScoreMode.Notes) notes = AuthoredNotes;
+            noteSequence = null;
+            try
+            {
+                return JsonUtility.ToJson(this, true);
+            }
+            finally
+            {
+                (noteSequence, notes) = (sequence, own);
+            }
+        }
 
         /// <summary>
         /// Writes back a state read with <see cref="ToStateJson"/>. It lands like any other runtime edit:
@@ -2179,9 +2224,16 @@ namespace Csound.Unity.Timelines
 
             // verboseLog is serialized like everything public, and it is not what the clip plays: a preset
             // saved while debugging one clip would turn the logs on wherever it is applied.
-            var wasVerbose = verboseLog;
+            var wasVerbose  = verboseLog;
+            var wasSequence = noteSequence;
             JsonUtility.FromJsonOverwrite(json, this);
             verboseLog         = wasVerbose;
+            noteSequence       = wasSequence;
+            if (scoreInfo.mode == ScoreMode.Notes)
+            {
+                notes.Sort();
+                if (_notesState != null) NotesChanged();
+            }
             _arpPitchCache     = null;
             stateSetAtRuntime  = true;
             return true;

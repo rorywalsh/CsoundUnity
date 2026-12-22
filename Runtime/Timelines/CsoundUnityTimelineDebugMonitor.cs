@@ -256,7 +256,8 @@ namespace Csound.Unity.Timelines
             }
 
             if (s.mode != CsoundUnityScorePlayableBehaviour.ScoreMode.Pattern &&
-                s.mode != CsoundUnityScorePlayableBehaviour.ScoreMode.Step)
+                s.mode != CsoundUnityScorePlayableBehaviour.ScoreMode.Step &&
+                s.mode != CsoundUnityScorePlayableBehaviour.ScoreMode.Notes)
                 _text.AppendLine($"    Instrument: {s.instrN}");
 
             switch (s.mode)
@@ -309,6 +310,17 @@ namespace Csound.Unity.Timelines
                     _text.AppendLine($"    Lanes: {isEnabled}/{lanes} enabled");
                     break;
                 }
+
+                case CsoundUnityScorePlayableBehaviour.ScoreMode.Notes:
+                    if (b.notes == null || b.notes.IsEmpty)
+                    {
+                        _text.AppendLine("    No notes");
+                        break;
+                    }
+                    _text.AppendLine($"    BPM: {b.EffectiveBpm:F1} | parts: {b.notes.parts.Count} | {b.notes.lengthBeats:F2} beats");
+                    if (b.PhraseBeat >= 0) _text.AppendLine($"    Beat: {b.PhraseBeat:F2}");
+                    if (b.HasPendingSequence) _text.AppendLine($"    Next sequence in {b.BeatsToNextSequence:F1} beats");
+                    break;
             }
         }
 

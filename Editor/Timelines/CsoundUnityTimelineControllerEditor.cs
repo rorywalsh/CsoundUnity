@@ -159,7 +159,7 @@ namespace Csound.Unity.Timelines.Editor
             if (controller.useMusicalTransport)
             {
                 EditorGUILayout.HelpBox("Experimental musical transport owns the director's Manual update mode in Play mode. " +
-                    "Master BPM / Reference BPM sets the speed of every Timeline track. Use following Pattern/Step " +
+                    "Master BPM / Reference BPM sets the speed of every Timeline track. Use following Notes or Pattern/Step " +
                     "BPM-step clips, clip speed 1 and Clip In 0. Note durations remain real seconds.", MessageType.Info);
                 if (!controller.useMasterTempo || !controller.useSharedBeatClock)
                     EditorGUILayout.HelpBox("Enable Use Master Tempo and Use Shared Beat Clock to activate musical transport.",
@@ -170,17 +170,17 @@ namespace Csound.Unity.Timelines.Editor
                     if (behaviour == null) continue;
                     if (behaviour.followSharedTempo && behaviour.SupportsSharedBeatClock)
                         continue;
-                    EditorGUILayout.HelpBox($"'{clip.name}' does not use shared Pattern/Step BPM-step scheduling. " +
+                    EditorGUILayout.HelpBox($"'{clip.name}' does not use shared Notes or Pattern/Step BPM-step scheduling. " +
                         "Its scheduling is outside this transport prototype; Precise is intended for fixed BPM.",
                         MessageType.Warning);
                     break;
                 }
             }
             EditorGUILayout.HelpBox(controller.useSharedBeatClock
-                ? "Following Pattern/Step clips in BPM-step mode share a beat grid. " +
+                ? "Following Notes clips, and Pattern/Step clips in BPM-step mode, share a beat grid. " +
                   (controller.useMusicalTransport ? "Clip positions represent reference-tempo seconds. " : "Clip boundaries stay in seconds. ") +
                   "Precise and other modes keep their existing scheduling."
-                : "Following clips use Master BPM. Enable Use Shared Beat Clock to align Pattern/Step BPM-step clips " +
+                : "Following clips use Master BPM. Enable Use Shared Beat Clock to align Notes and Pattern/Step BPM-step clips " +
                   "across different pattern lengths and clip boundaries.", MessageType.None);
             if (Application.isPlaying && controller.useMasterTempo && controller.useSharedBeatClock)
                 EditorGUILayout.LabelField("Master beat", controller.CurrentBeat.ToString("F3"));

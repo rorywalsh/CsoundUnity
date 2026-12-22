@@ -85,14 +85,14 @@ namespace Csound.Unity.Timelines
         [Tooltip("BPM supplied to following clips. Can be animated on a Timeline Animation Track.")]
         [Min(1f)] public float masterBpm = 120f;
 
-        /// <summary>Use a common beat grid for following Pattern/Step clips in BPM-step mode.</summary>
-        [Tooltip("Keeps following Pattern/Step clips in BPM-step mode on one beat grid as Master BPM changes. " +
+        /// <summary>Use a common beat grid for following Notes clips, and Pattern/Step clips in BPM-step mode.</summary>
+        [Tooltip("Keeps following Notes clips, and Pattern/Step clips in BPM-step mode, on one beat grid as Master BPM changes. " +
                  "Clip boundaries stay in Timeline seconds unless Use Musical Transport is enabled. " +
                  "Precise and other modes keep their existing scheduling.")]
         public bool useSharedBeatClock;
 
         /// <summary>Advance the director at Master BPM relative to the arrangement's reference BPM.</summary>
-        [Tooltip("Experimental musical transport for following Pattern/Step BPM-step clips. Requires Use Master Tempo " +
+        [Tooltip("Experimental musical transport for following Notes and Pattern/Step BPM-step clips. Requires Use Master Tempo " +
                  "and Use Shared Beat Clock. Owns the director's Manual update mode during Play mode; " +
                  "all Timeline tracks change speed. Precise is not supported.")]
         public bool useMusicalTransport;
@@ -137,7 +137,7 @@ namespace Csound.Unity.Timelines
         /// <param name="enabled">True to turn it on.</param>
         public void SetMasterTempoEnabled(bool enabled) => useMasterTempo = enabled;
 
-        /// <summary>Enable or disable the common beat grid for following Pattern/Step BPM-step clips.</summary>
+        /// <summary>Enable or disable the common beat grid for following Notes and Pattern/Step BPM-step clips.</summary>
         /// <param name="enabled">True to turn it on.</param>
         public void SetSharedBeatClockEnabled(bool enabled) => useSharedBeatClock = enabled;
 
@@ -367,6 +367,8 @@ namespace Csound.Unity.Timelines
         {
             CaptureAutosave();
 
+            // Until this runs, a sequence asked for after a rebuild reaches the behaviours of the old graph.
+            var asked = _scoreBehaviours.Where(b => b != null && b.HasNotesRequest).ToArray();
             _scoreBehaviours.Clear();
             _watched           = default;
             _watchedRoot       = default;
@@ -384,6 +386,8 @@ namespace Csound.Unity.Timelines
             }
 
             _rootWatchable = _watchedRoot.IsValid();
+            foreach (var old in asked)
+                _scoreBehaviours.FirstOrDefault(b => b.clipAssetId == old.clipAssetId)?.TakeNotesRequest(old);
             NameFromTracks();
             RefreshCollectedKeys();
             ForgetAutosaveOfAnotherTimeline();
@@ -763,6 +767,30 @@ namespace Csound.Unity.Timelines
         public void NotifyStateApplied() => OnStateApplied?.Invoke();
 
         #endregion Behaviour lookup
+
+        #region Notes
+
+        /// <summary>
+        /// Makes a track play another sequence. The clip that is playing moves on to it at the moment asked
+        /// for, and the other clips of the track in Notes mode play it when they start.
+        /// </summary>
+        /// <param name="trackName">The name of the Score track, as the Timeline window shows it.</param>
+        /// <param name="sequence">The sequence. Each clip plays a copy of it.</param>
+        /// <param name="at">When the clip that is playing moves on.</param>
+        /// <param name="from">Where the new sequence starts from.</param>
+        /// <returns>False when the track has no clip in Notes mode, or the sequence is missing.</returns>
+        public bool SetSequence(string trackName, CsoundUnityNoteSequence sequence,
+            NoteSwitchTime at = NoteSwitchTime.NextBar, NoteSwitchEntry from = NoteSwitchEntry.Start)
+        {
+            var found = false;
+            foreach (var b in _scoreBehaviours)
+            {
+                if (b != null && b.trackName == trackName) found |= b.SetSequence(sequence, at, from);
+            }
+            return found;
+        }
+
+        #endregion Notes
 
         #region BPM
 

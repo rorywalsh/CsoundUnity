@@ -133,6 +133,7 @@ namespace Csound.Unity.Timelines
                     JsonUtility.ToJson(template.scoreInfo));
 
             if (behaviour == null) return playable;
+            if (template != null) behaviour.CopyNotesFrom(template);
 
             var resolver = graph.GetResolver() as UnityEngine.Object;
             var controller = CsoundUnityTimelineController.TempoControllerFor(resolver as PlayableDirector);
