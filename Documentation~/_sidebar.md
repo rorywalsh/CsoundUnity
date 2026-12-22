@@ -17,6 +17,8 @@
   * [The Settings foldout](inspector_settings.md)
   * [Audio Monitor](audio_monitor.md)
   * [From the Timeline](timelines.md)
+  * [Note sequences and the piano roll](note_sequences.md)
+  * [Adaptive music](adaptive_music.md)
   * [UI Components](ui_components.md)
   * [Presets](presets.md)
   * [CsoundUnityChild](csoundunity_child.md)

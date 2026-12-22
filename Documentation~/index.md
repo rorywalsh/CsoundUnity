@@ -19,6 +19,10 @@ sound from [C#](controlling_csound_from_unity.md) or [Timeline](timelines.md). T
 * **Deep [Timeline](timelines.md) integration.** Clips that fire score events, clips that automate a
   channel, and sequencers on the same track: patterns, step sequencer, arpeggio, euclidean, chord,
   stochastic and swarm.
+* **[MIDI files and a piano roll](note_sequences.md).** Bring in the parts written in a DAW, give each one
+  a Csound instrument, and edit the notes in Unity.
+* **[Adaptive music](adaptive_music.md).** Sections, layers and stingers that follow the game, with every
+  change on the bar.
 * **Low-latency [multichannel audio input](native_audio_input.md).** Capture multiple input channels
   from supported audio interfaces and process them independently in Csound.
 * **[MIDI in](midi.md)** from keyboards and controllers, straight to the orchestra.
@@ -76,6 +80,8 @@ sound from [C#](controlling_csound_from_unity.md) or [Timeline](timelines.md). T
     + [Audio Rates: sr, kr, and ksmps](controlling_csound_from_the_unity_editor.md#audio-rates-sr-kr-and-ksmps)
     + [Audio Monitor](audio_monitor.md)
   * [From the Timeline](timelines.md)
+  * [Note sequences and the piano roll](note_sequences.md)
+  * [Adaptive music](adaptive_music.md)
   * [UI Components](ui_components.md)
   * [Presets](presets.md)
   * [CsoundUnityChild](csoundunity_child.md)

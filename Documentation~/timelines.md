@@ -4,6 +4,9 @@
 
 CsoundUnity Timelines integrates Csound deeply with Unity's Timeline editor. You can trigger score events — single notes, procedural granular swarms, melodic arpeggios, euclidean rhythms, stochastic patterns, and chords, all sample-accurately scheduled inside Csound — and automate any named Csound channel over time to control parameters like filter cutoff, reverb amount, or volume directly from the Timeline.
 
+Two pages go further: [Note sequences and the piano roll](note_sequences.md), for music written as MIDI, and
+[Adaptive music](adaptive_music.md), for music that follows the game.
+
 ---
 
 ## Requirements
@@ -328,6 +331,20 @@ chord that comes out thinner than expected is visible before the scene runs.
 
 ---
 
+#### Notes
+
+Plays a **note sequence**: a phrase with several parts, imported from MIDI files or written in the piano
+roll.
+
+<img src="images/notesTimeline.png" alt="A clip in Notes mode" width="900" height="86"/>
+
+The notes of the sequence, in the colours of its parts.
+
+The import, the piano roll and what the csd receives are in
+[Note sequences and the piano roll](note_sequences.md).
+
+---
+
 ### Clip Duration and Looping
 
 For Arpeggio and Euclidean modes, the clip duration should be an exact multiple of the pattern cycle to avoid a partial last cycle. Use **Snap to Pattern** to set the duration automatically.
@@ -508,7 +525,7 @@ not part of a saved state and are left exactly as they are.
 ### The clip is the master, the sequencer UI is the rough copy
 
 Everywhere below, **sequencer UI** means the UGUI panel generated at runtime by StepUIBuilder or
-PatternUIBuilder, never an inspector. Only **Pattern and Step clips** have one: for the other six
+PatternUIBuilder, never an inspector. Only **Pattern and Step clips** have one: for the other seven
 modes nothing said here about it arises, and a state is saved and applied from the inspectors
 alone.
 
@@ -1067,7 +1084,7 @@ Subscribe to the controller rather than a playable behaviour: graph rebuilds rep
 | `StepChanged` | On Step Changed | Predicted Arpeggio, Euclidean, Pattern or Step position, including rests. |
 
 Clip notifications apply to every Score mode. Notes are reported for **Swarm, Arpeggio, Euclidean,
-Stochastic, Chord, Pattern and Step**, in both Precise and incremental scheduling where available.
+Stochastic, Chord, Pattern, Step and Notes**, in both Precise and incremental scheduling where available.
 Only notes actually submitted are reported: failed Stochastic hits, muted lanes and disabled steps
 produce no note event. Chord reports each chord tone separately, including its strum onset and
 `NoteIndex`. Euclidean reports all step positions, even rests. Free **Score** text has clip events
@@ -1169,7 +1186,7 @@ by default, so existing scenes keep their local BPM. Use one controller per dire
 **Director** explicitly when a scene has several; if empty, it uses a director on its own GameObject,
 then one found in the scene.
 
-Arpeggio, Euclidean, Stochastic, repeated Chord, Pattern and Step read the effective BPM. Score text
+Arpeggio, Euclidean, Stochastic, repeated Chord, Pattern, Step and Notes read the effective BPM. Score text
 and Swarm have no BPM grid. The provider is assigned before the playable's first evaluation and again
 when the controller collects behaviours after a graph rebuild.
 
@@ -1212,8 +1229,8 @@ if (clip != null)
 3. In the Animation window, add the controller's **Master BPM** (`masterBpm`) property and record its
    keys, for example 120 → 180 → 120 → 240 → 120. Keys and curve tangents control steps or ramps.
 4. Enable **Use Master Tempo** on the controller and **Follow Shared Tempo** on each intended clip.
-5. For aligned Pattern/Step playback with changing BPM, select **BPM-step** on every clip and enable
-   **Use Shared Beat Clock** on the controller. Begin the comparison from Timeline time zero.
+5. For aligned playback with changing BPM, enable **Use Shared Beat Clock** on the controller, and select
+   **BPM-step** on every Pattern and Step clip. Notes clips need no setting of their own. Begin the comparison from Timeline time zero.
 
 No dedicated tempo-track type is required: the Animation Track drives the same field as
 `SetMasterBpm` and the runtime panel. While it is animated, a panel edit may be overwritten by the
@@ -1236,10 +1253,10 @@ The 16-second Timeline loops. This deliberately exposes the transport limit: the
 but the playhead still wraps at 16 seconds, so the current musical phrase is cut and restarted.
 This sample demonstrates synchronized note scheduling, not a loop of a fixed number of musical bars.
 
-### Shared beat grid for Pattern and Step
+### Shared beat grid for Pattern, Step and Notes
 
-With **Use Shared Beat Clock**, following Pattern/Step clips in **BPM-step** mode schedule against
-one continuous position in quarter-note beats. Master BPM changes the speed of that position without
+With **Use Shared Beat Clock**, following Pattern/Step clips in **BPM-step** mode and following Notes clips
+schedule against one continuous position in quarter-note beats. Master BPM changes the speed of that position without
 resetting it. The setting is off by default; local-tempo clips and other modes keep their existing
 scheduling. **Master beat** in the controller inspector shows the position while playing.
 
@@ -1251,7 +1268,8 @@ Other lengths create longer combinations of musical accents; that is not necessa
 **Pattern length and clip duration are different.** Without musical transport, Timeline starts and ends stay in seconds: BPM
 changes do not move or resize the arrangement. A duration that matches whole bars at 120 BPM may not
 match whole bars under an animated tempo. Clip boundaries gate the shared grid; later clips join at
-the current global step, which need not be their step zero. A note on the clip's entry boundary is
+the current global step, which need not be their step zero. A Notes clip starts its phrase where the
+clip starts. A note on the clip's entry boundary is
 recovered when Unity's first evaluation arrives slightly late. Checkpoints preserve the next beat
 ordinal across rebuilds instead of reconstructing it from the current BPM.
 
@@ -1287,7 +1305,7 @@ ramps are approximated once per rendered frame. The shared clock derives beats f
 instead of integrating Master BPM a second time. This is a live transport, not a precomputed tempo
 map or a sample-accurate offline renderer.
 
-This prototype supports shared Pattern/Step BPM-step scheduling. **Precise is for fixed BPM** and
+This prototype supports Notes clips and shared Pattern/Step BPM-step scheduling. **Precise is for fixed BPM** and
 is outside its scope. All tracks on the director, including animation and other audio tracks, follow
 the changed playhead speed; their own playback behavior is not adapted by this feature. Csound note
 durations remain real seconds. Already queued onsets cannot be retimed, so keep lookahead short.
@@ -1310,8 +1328,8 @@ of Csound events already sent before a pause or stop.
 ### Scheduling and stop limits
 
 For an animated or interactively changing master BPM, use **BPM-step** on Pattern/Step or **BPM-note**
-on Arpeggio; Euclidean also offers per-step scheduling. Only Pattern/Step currently use the controller's
-shared beat grid. A shared BPM by itself does not align the other modes' musical positions.
+on Arpeggio; Euclidean also offers per-step scheduling, and Notes always sends note by note. Only
+Pattern/Step and Notes currently use the controller's shared beat grid. A shared BPM by itself does not align the other modes' musical positions.
 
 **Precise is intended for steady tempo.** It queues a complete cycle with fixed onsets. A BPM change
 cannot change that cycle, and clips with different queued cycles may lose alignment until or beyond
@@ -1338,7 +1356,7 @@ Controller fields remain serialized and animatable; setters are available for sc
 |---|---|
 | `useMasterTempo` / `SetMasterTempoEnabled(bool)` | Enable the source for opted-in clips |
 | `masterBpm` / `SetMasterBpm(float)` | Master BPM, at least 1; the setter ignores non-finite values |
-| `useSharedBeatClock` / `SetSharedBeatClockEnabled(bool)` | Enable the Pattern/Step BPM-step beat grid |
+| `useSharedBeatClock` / `SetSharedBeatClockEnabled(bool)` | Enable the beat grid of Notes clips and of Pattern/Step BPM-step clips |
 | `CurrentBpm` | Shared BPM before any clip scale |
 | `CurrentBeat` | Shared position in quarter-note beats; zero without a director |
 | `ResolvedDirector` | Assigned director, one on this GameObject, or one found in the scene |
@@ -1351,7 +1369,7 @@ Controller fields remain serialized and animatable; setters are available for sc
 | `TempoControlBpm` | Selected local/shared source before scale, as shown by the slider |
 | `EffectiveBpm` | Selected source multiplied by scale, with a minimum effective BPM of 1 |
 | `IsFollowingSharedTempo` | Whether an enabled shared source is actually being followed |
-| `IsUsingSharedBeatClock` | Whether this Pattern/Step BPM-step clip uses the controller's beat grid |
+| `IsUsingSharedBeatClock` | Whether this clip, in Notes mode or in Pattern/Step BPM-step, uses the controller's beat grid |
 | `CanEditTempo` | Whether the selected source can be changed by the panel |
 | `SetTempoControlBpm(float)` | Set the controller's master or local BPM; leave a custom read-only provider unchanged |
 | `SetTempoProvider(ITempoProvider)` | Assign a source; null restores the local fallback |

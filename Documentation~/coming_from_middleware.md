@@ -158,9 +158,29 @@ the browser.
   [CsoundUnityChild](csoundunity_child.md) with named audio channels.
 - **Music scheduling.** [Timeline](timelines.md) can trigger score events and automate channels.
   Choose a scheduling mode based on whether you need tight pattern timing or tempo changes
-  within the pattern. Put interactive transitions such as combat entry and exit in your game
-  or Timeline logic.
+  within the pattern. For music that follows the game, such as combat entry and exit, use
+  [Adaptive music](adaptive_music.md). The terms are compared below.
 - **Iteration and shipping.** Audition and inspect the running scene with
   [Audio Monitor](audio_monitor.md). [CsoundFileWatcher](csound_file_watcher.md) picks up
   external edits in the Unity Editor. Use [the file-loading guide](loading_external_files.md)
   to plan which assets ship and how each target accesses them, and verify those paths in a build.
+
+---
+
+### Interactive music, term by term ###
+
+[Adaptive music](adaptive_music.md) works with the same ideas under these names:
+
+| Wwise | FMOD Studio | CsoundUnity |
+| --- | --- | --- |
+| A State, and what a Music Switch Container plays for it | A stretch of the timeline with a destination marker | **Section** |
+| Transition, with *Exit Source At* | Transition or transition region, with its quantization | **Change**, with *Changes At* |
+| Transition Segment | Transition timeline | *Through*, a section played once in between |
+| Music Playlist Container | Multi instrument | Several sequences that *Take Turns* |
+| Music Track with its volume on an RTPC | Instrument or track driven by a parameter | *Heard* and *Gain Channel* of a track or a part |
+| Game Parameter | Parameter | **Parameter** |
+| Trigger and Stinger | An event played over the music | **Stinger** |
+
+The main difference is what the layers are made of. They are notes played by Csound instruments, which
+you can bring in as [MIDI files](note_sequences.md) from your DAW. A section can therefore change the
+sound of an instrument as well as its volume, and the tempo is free to change.

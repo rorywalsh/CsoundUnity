@@ -75,6 +75,8 @@ Alternatively, subscribe to the `OnCsoundInitialized` event — see [Lifecycle A
 | UI components (Slider, Button, Toggle, XYPad, Keyboard, Meter, …) | [UI Components](ui_components.md) |
 | Audio Input Routing and the Route Graph editor | [Audio Input Routing](audio_input_routing.md) |
 | Timeline integration (score events, channel automation) | [Timelines](timelines.md) |
+| MIDI file import and a piano roll | [Note sequences](note_sequences.md) |
+| Adaptive music: sections, layers and stingers that follow the game | [Adaptive music](adaptive_music.md) |
 | Lifecycle API (Initialize, Stop, Restart) | [Lifecycle API](lifecycle.md) |
 | Audio Monitor in the inspector | [Audio Monitor](audio_monitor.md) |
 | Doppler made in the orchestra, since Unity's cannot shift what Csound synthesises | [Doppler](doppler.md) |
