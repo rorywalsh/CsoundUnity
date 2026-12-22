@@ -4,7 +4,7 @@
 
 The Audio Monitor is a real-time visual display built into the CsoundUnity inspector. The views draw during **Play mode** and several can be shown at once.
 
-<img src="images/audioMonitor.gif" alt="The Audio Monitor while a scene plays" width="700" height="886"/>
+<img src="images/audioMonitor.gif" alt="The Audio Monitor while a scene plays" width="700" height="964"/>
 
 All five views on the same signal, left and right side by side.
 
@@ -114,6 +114,12 @@ Add it to a GameObject with a `LineRenderer`. Choose **Source**, then **View** w
 Select an AudioDisplay to see its outline and centre guides in the Scene view, even without audio.
 **Frame Display** focuses the Scene view on that area. The Inspector shows the anchor and whether
 the Line Renderer uses local or world coordinates. These guides do not appear in the Game view.
+
+<img src="images/audioDisplay.png" alt="A waveform drawn in the Scene view inside its guides" width="900" height="520"/>
+
+*A waveform in the Scene view, inside its outline and guides.*
+
+<img src="images/audioDisplayInspector.png" alt="The Audio Display inspector" width="600" height="364"/>
 
 **Fit View** is off by default. A waveform normally uses **Offset Y** as its centre.
 Enable **Fit View** to use the same bottom edge and height as the spectrum and give the

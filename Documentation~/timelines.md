@@ -376,6 +376,8 @@ Each Channel clip has a **Mode** that determines how its value is generated:
 
 For Random modes, set **Min**, **Max**, and **Rate (Hz)**. The **Use CSD range** button populates Min and Max from the channel definition in the CSD file.
 
+<img src="images/timelineChannelClip.png" alt="A channel clip in Random Smooth mode" width="600" height="620"/>
+
 ### How it works
 
 The mixer blends values across overlapping clips using Unity's standard Timeline weight system:
@@ -409,6 +411,11 @@ through
 
 The two builders are **StepUIBuilder** and **PatternUIBuilder**, one per mode.
 
+<img src="images/timelineSequencerUI.gif" alt="Two sequencer panels while the timeline plays" width="900" height="506"/>
+
+*The `Step and Pattern` sample: a Pattern panel above, a Step panel below. A click on an empty step turns
+it on and opens its popup.*
+
 ### Making one
 
 1. Add **StepUIBuilder** or **PatternUIBuilder** to a GameObject. They are under
@@ -423,6 +430,8 @@ The two builders are **StepUIBuilder** and **PatternUIBuilder**, one per mode.
 Generate UI reads the clip the panel will drive, so the timeline has to hold at least one clip of
 that mode. It is an edit mode button: in play mode it is greyed out, and the panel that is already
 in the scene is the one that plays.
+
+<img src="images/sequencerBuilder.png" alt="The Step UI Builder inspector" width="600" height="835"/>
 
 | Field | Description |
 |---|---|
@@ -506,6 +515,14 @@ and they are the same asset and the same format:
 |---|---|---|
 | **A whole timeline**, the *timeline state* | the **Timeline state** section at the bottom of the CsoundUnityTimelineController inspector | one state per sequencer clip, each tied to the clip it came from |
 | **One clip**, a *clip snapshot* | the **Clip snapshot** foldout at the bottom of a Score clip's own inspector | that clip's state alone, tied to nothing, so it can go onto any clip of the same mode, or of another mode when you ask for it out of play mode |
+
+<img src="images/timelineScoreState.png" alt="The Timeline state section of the controller" width="600" height="547"/>
+
+*A whole timeline, in the inspector of the controller.*
+
+<img src="images/timelineSnapshot.png" alt="The Clip snapshot foldout of a Score clip" width="544" height="263"/>
+
+*One clip, in its own inspector.*
 
 You can also create an empty one from **CsoundUnity > Score State** in the asset menu and fill it
 with **Paste JSON** in its inspector.

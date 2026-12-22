@@ -171,6 +171,11 @@ The cutoff curve of a pad. The bar above it says where it goes: the channel `cut
 
 ### Mouse and keyboard
 
+<img src="images/pianoRollEdit.gif" alt="Writing, moving and resizing a note in the piano roll" width="900" height="480"/>
+
+*A double click writes a note, a drag moves it, its right edge changes the length, and the bar below
+the grid the velocity.*
+
 | To | Do this |
 |---|---|
 | Write a note | Double click on the grid. With **Draw** on, click, and drag to set the length |

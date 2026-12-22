@@ -4,7 +4,9 @@ CsoundUnity is distributed as a **Unity Package**. Use the **Unity Package Manag
 
 ### Install via Git URL ###
 
-In Unity, open **Window → Package Manager**, press **+**, choose **Add package from git URL…**, paste one of the URLs below, and press **Add**.
+In Unity, open **Window → Package Manager**, press **+**, choose **Install package from git URL…**, paste one of the URLs below, and press **Install**. Older versions of Unity call them **Add package from git URL…** and **Add**.
+
+<img src="images/packageManagerGitUrl.png" alt="Install package from git URL in the Package Manager" width="900" height="350"/>
 
 #### Stable 3.5.2 (default branch)
 
@@ -63,7 +65,7 @@ Then choose a version published on OpenUPM and use its version number in `manife
 
 ### Install from disk ###
 
-Download the source code (zip or tar.gz) of the [release you chose](https://github.com/rorywalsh/CsoundUnity/releases), extract it, press **+** in the Package Manager, select **Add package from disk…**, and choose the `package.json` inside the extracted folder.
+Download the source code (zip or tar.gz) of the [release you chose](https://github.com/rorywalsh/CsoundUnity/releases), extract it, press **+** in the Package Manager, select **Install package from disk…**, and choose the `package.json` inside the extracted folder.
 
 ---
 

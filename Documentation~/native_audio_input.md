@@ -72,6 +72,8 @@ for the permission yourself before calling `Open()`, or the device will fail to 
 
 ### Inspector fields ###
 
+<img src="images/nativeAudioInput.png" alt="The Native Audio Input inspector" width="600" height="329"/>
+
 | Field | Description |
 |---|---|
 | **CsoundUnity** | The CsoundUnity instance to feed audio into |
@@ -197,6 +199,8 @@ For a reading of all of this on screen while the game runs, add a **CsoundUnityN
 component: it draws state, device, channels, latency and a level meter, with the ring counters behind
 a toggle, and takes a line of text to describe what the scene's input is for. The
 `NativeAudioInput/NativeAudioInput` sample ships with one.
+
+<img src="images/nativeAudioInputMonitor.png" alt="The input monitor over a running scene" width="480" height="526"/>
 
 ---
 

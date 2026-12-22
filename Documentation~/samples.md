@@ -14,10 +14,12 @@ Csound, is in [Third party notices](third_party_notices.md).
 ### Importing samples ###
 
 1. Open **Window → Package Manager**
-2. In the top-left dropdown select **In Project**, then find **CsoundUnity** under **Packages - Other**
+2. On the left select **In Project** (a dropdown at the top in older versions of Unity), then find **CsoundUnity** in the list
 3. Click the **Samples** tab
 4. Press **Import** next to the category you want — each entry imports
    an entire folder containing one or more scenes and scripts
+
+<img src="images/packageManagerSamples.png" alt="The Samples tab of CsoundUnity in the Package Manager" width="900" height="640"/>
 
 Imported samples land in `Assets/Samples/CsoundUnity/<version>/`.
 
@@ -34,6 +36,11 @@ from **CsoundUnity > Install the Timeline Package**.
 ---
 
 ### Sample categories ###
+
+<img src="images/samplesGallery.png" alt="Six sample scenes" width="900" height="339"/>
+
+*From the top left: Bow Draw, Energy Charge, Material Impacts 3D, Interactive Shield, Signal Scanner
+and Elemental Aura.*
 
 **Basic**  
 Core CsoundUnity features: channel communication, CsoundUnityChild, lifecycle events, and value remapping.

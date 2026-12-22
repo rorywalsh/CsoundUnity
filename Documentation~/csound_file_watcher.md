@@ -54,6 +54,8 @@ Unity was not running — a `git pull`, a branch switch, a file restored from ba
 When the inspector and the csd disagree, press the **↺** button next to the Csd Asset field. It
 re-parses the file and rebuilds the channel list.
 
+<img src="images/csdRefresh.png" alt="The refresh button beside the Csd Asset field" width="600" height="169"/>
+
 The symptom is easy to misread, because nothing errors: a widget you added does not appear, a
 range you widened still clamps to the old one, or a combobox you extended still offers the old
 options. If a control looks stale, refresh before looking for a bug.

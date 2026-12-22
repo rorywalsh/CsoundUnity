@@ -123,6 +123,8 @@ If saving as a JSON and the JSON file exists at that location, it will simply ad
 Import [Cabbage snapshots](https://cabbageaudio.com/docs/presets/) from **Presets → IMPORT**
 in the CsoundUnity inspector. Assign the CSD asset first.
 
+<img src="images/presets_import.png" alt="The Import section of the Presets foldout" width="600" height="567"/>
+
 1. Choose the snapshots folder, or press **Csd Folder**. The importer looks for
    `<current CSD name>.snaps` directly in that folder; other snapshot files are not imported.
 2. If the file has a different name, use **Choose .snaps file...** to explicitly associate
@@ -251,6 +253,10 @@ morph.position = new Vector2(mouseX, mouseY);
 Drive it from an XY pad, from where the player stands, from a MIDI CC, from anything that produces
 two numbers. Or turn on **Automate** and let it move by itself along a **Circle**, a **Lissajous**
 figure or a **Random Walk**, at the speed you set.
+
+<img src="images/vectorMorph.gif" alt="The channels follow the position between four presets" width="900" height="570"/>
+
+*The `VoiceChangerMorph` sample scene: one position on the right moves every slider on the left.*
 
 Discrete channels here follow `DiscreteBlendMode`: **Ignore** leaves them alone, which is the
 default, and **NearestCorner** takes them from whichever corner currently weighs most.

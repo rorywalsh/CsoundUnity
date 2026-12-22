@@ -13,6 +13,11 @@ Add a [CsoundUnity component](quick_start.md) to a GameObject, assign a `.csd`, 
 sound from [C#](controlling_csound_from_unity.md) or [Timeline](timelines.md). The package
 [carries the Csound runtime](getting_started.md), so there is nothing to install beside Unity.
 
+<img src="images/overview.png" alt="A scene that plays Csound next to the CsoundUnity inspector" width="900" height="549"/>
+
+*The **Material Impacts 3D** sample: every collision is synthesised by one csd, whose channels are the
+sliders on the right.*
+
 * **Real-time synthesis and sample processing.** Generate sounds from gameplay data, play and
   process recordings, use SoundFonts, and combine samples with synthesis. See
   [Loading external files](loading_external_files.md).

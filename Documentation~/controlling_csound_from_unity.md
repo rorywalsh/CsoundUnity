@@ -659,6 +659,10 @@ WebGL players return `UnsupportedPlatform` explicitly. Import **Basic** and open
 Csound round trip. Diagnostics' **API Smoke Test** verifies frame metadata, float copies, capacity
 failures, fixed-layout initialization, frame counters and a `pvsin`/`pvsout` echo.
 
+<img src="images/pvsChannels.png" alt="The PVS Channels sample" width="900" height="724"/>
+
+*Csound sends the spectrum in amber, C# sends back the part in cyan.*
+
 ---
 
 ## MacroControl

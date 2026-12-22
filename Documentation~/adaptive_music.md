@@ -183,6 +183,8 @@ per stinger. The section that plays is green, the one that is waiting is orange,
 change off. The list below shows what is heard now, and next to each part the parameter
 it follows and between which values.
 
+<img src="images/adaptiveMusic.gif" alt="Sections, a parameter and a stinger tried in Play" width="600" height="469"/>
+
 The asset can be edited while the music plays, and the changes are heard. As with the
 [piano roll](note_sequences.md#editing-while-the-scene-plays), they go into a draft: **Save to Asset**
 keeps them, **Restore** goes back.

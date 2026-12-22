@@ -60,6 +60,8 @@ The **Audio Output Path** [sample](samples.md) has all three in one scene, the s
 with a level meter per path and both mute switches on every row, which is where the difference
 between them is audible. Before Unity 6 the two Unity 6 rows fall back to `OnAudioFilterRead`.
 
+<img src="images/audioOutputPathSample.png" alt="The three paths side by side in the sample" width="900" height="367"/>
+
 ---
 
 ### Measured latency ###

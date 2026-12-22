@@ -24,6 +24,8 @@ For a pooled emitter outside that hierarchy, call `doppler.Bind(host, "flight_2"
 `Start`. After positioning the emitter, call `doppler.Publish();` before triggering its note
 so the first audio block can use the new `flight_2delay`.
 
+<img src="images/doppler.png" alt="The CsoundUnity Doppler inspector" width="600" height="308"/>
+
 | Field | What it sends |
 |---|---|
 | **Channel Prefix** | Goes in front of every name below, so several sources can write their own: `voice1` makes `voice1delay`. On a child, left empty, the name of the audio channel that child reads is used |

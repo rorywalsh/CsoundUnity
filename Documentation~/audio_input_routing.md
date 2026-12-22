@@ -55,6 +55,8 @@ endin
 3. Press **+** to add a route
 4. Set **Source**, **Channel**, **Dest Spin Channel**, and **Level**
 
+<img src="images/audioInputRoutes.png" alt="Two audio input routes in the inspector" width="600" height="330"/>
+
 Use the **Mute** toggle to silence all routes on a destination without removing them — useful for debugging.
 
 #### Routing Buffer Size ####
@@ -73,6 +75,10 @@ Open the interactive route graph via **CsoundUnity → Audio Route Graph** or th
 
 *The `FM Audio Chain` sample: three instances, four routes, and the DSP load of each one while it
 plays.*
+
+<img src="images/audioRouteGraphConnect.gif" alt="Drawing a route from one instance to another" width="900" height="320"/>
+
+*Drag from the green port of the source to the destination, then choose the channel.*
 
 **Interactions:**
 

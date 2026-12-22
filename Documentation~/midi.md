@@ -51,6 +51,10 @@ inspector fields narrow that down, matching substrings case-insensitively:
 | **Include Only Sources Containing** | when non-empty, only sources whose name contains one of these strings are connected |
 | **Exclude Sources Containing** | sources whose name contains one of these strings are ignored |
 
+<img src="images/midiInput.png" alt="The Midi Input inspector with two excluded sources" width="600" height="249"/>
+
+*The `Basic MIDI` sample, which leaves out `Port 2` as well.*
+
 Include takes priority: while it is non-empty, Exclude is not consulted. **Exclude defaults to
 `IAC`**, so the macOS IAC Driver ports are left alone unless you clear the field. Include is the one
 to use with a keyboard that exposes several ports — `Port 1` connects only the first.

@@ -61,9 +61,13 @@ Key differences and caveats when working with Cabbage 3:
 
 See the **Basic / Cabbage 3** sample for a working JSON widget CSD.
 
+<img src="images/cabbage3Inspector.png" alt="The channels of a Cabbage 3 csd in the inspector" width="600" height="699"/>
+
 ### Converting CsoundQT widgets
 
 If you have existing CsoundQt `.csd` files with `<bsbPanel>` widgets, use **CsoundUnity → Tools → Convert CsoundQt → Cabbage** to convert a single file or a folder of CSDs into `<Cabbage>` widget declarations.
+
+<img src="images/csoundQtConverter.png" alt="The CsoundQt to Cabbage converter" width="600" height="427"/>
 
 ### Cabbage-specific opcodes are not supported
 

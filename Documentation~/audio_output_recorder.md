@@ -43,6 +43,8 @@ listening:
 
 ### The inspector ###
 
+<img src="images/audioOutputRecorder.png" alt="The Audio Output Recorder inspector" width="600" height="529"/>
+
 | | |
 |---|---|
 | **Record Seconds** | How long to record. The buffer is allocated when recording starts: at 48 kHz a second of stereo is 384 KB, a second of 5.1 is 1.1 MB |

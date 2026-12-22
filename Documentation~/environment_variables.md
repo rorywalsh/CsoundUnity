@@ -47,6 +47,8 @@ The `CopyFilesToPersistentDataPath` component (found in the package under `Runti
 3. Assign the files to copy and the CsoundUnity instances to activate when done
 4. Set the matching Environment Variable (e.g. `SFDIR`) on each CsoundUnity instance to `Application.persistentDataPath`
 
+<img src="images/copyFiles.png" alt="The Copy Files To Persistent Data Path inspector" width="600" height="428"/>
+
 `IsCopying` is true while a copy is running. When it becomes false, `copyCompleted` reports success
 and `FailedFileCount` reports how many files failed. A failed copy logs the affected files and leaves
 the listed CsoundUnity objects inactive. Existing destination files count as available. Calls to
@@ -96,7 +98,7 @@ If this is set, once the app is built it will try to load **Csound** plugins fro
 
 For this to work simply copy the **Csound Android** plugins you wish to use anywhere in the **Unity** project, but be sure to set the right platform for them:  
 
-<img src="images/android_plugin.jpg" alt="Android Plugin Settings" width="396" height="504"/>
+<img src="images/android_plugin.png" alt="Android Plugin Settings" width="600" height="717"/>
 
 Add the plugins for each CPU you want to support.  
 

@@ -7,11 +7,13 @@ page to make sense; links are for going deeper afterwards.
 
 ### 1. Install the package ###
 
-In Unity, go to **Window → Package Manager → + → Add package from git URL…**, paste the URL for **v4.0.0-alpha.4**, and press **Add**.
+In Unity, go to **Window → Package Manager → + → Install package from git URL…**, paste the URL for **v4.0.0-alpha.4**, and press **Install**. Older versions of Unity call them **Add package from git URL…** and **Add**.
 
 ```
 https://github.com/rorywalsh/CsoundUnity.git#v4.0.0-alpha.4
 ```
+
+<img src="images/packageManagerGitUrl.png" alt="Install package from git URL in the Package Manager" width="900" height="350"/>
 
 See [How to import](importing.md) for the stable version, the 4.0 development branch, and how to upgrade from 3.x.
 
@@ -137,6 +139,8 @@ CsoundUnity inspector, usable while the game runs:
 rslider channel("freq"), range(110, 880, 440, 1, 0.01), text("Frequency")
 </Cabbage>
 ```
+
+<img src="images/quickStartSlider.png" alt="The Frequency slider in the CsoundUnity inspector" width="600" height="348"/>
 
 `range(min, max, default, skew, increment)`. The same declaration is what the
 [UI components](ui_components.md) bind to, so the slider can become an on-screen control without
