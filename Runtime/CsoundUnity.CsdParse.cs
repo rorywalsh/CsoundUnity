@@ -373,19 +373,13 @@ namespace Csound.Unity
                 var lndx = FindCsoundKeyword(line, "chnset");
                 if (lndx < 0) continue;
 
-                var chnsetEnd = lndx + "chnset".Length + 1;
-                if (chnsetEnd >= line.Length) continue;
-
-                var prms = line.Substring(chnsetEnd, line.Length - chnsetEnd);
-                var split = prms.Split(',');
-                if (split.Length < 2) continue;
-                var source = split[0].Trim();
-                if (!source.StartsWith("a") && !source.StartsWith("ga"))
-                    continue; // discard non-audio variables
+                var arguments = SplitArguments(line.Substring(lndx + "chnset".Length));
+                if (arguments.Count < 2) continue;
                 // Reading an array as a scalar can create the wrong native channel before its producer starts.
-                if (localArrays.Contains(source) || globalArrays.Contains(source)) continue;
+                if (!IsAudioExpression(arguments[0], name => localArrays.Contains(name) || globalArrays.Contains(name)))
+                    continue;
 
-                var channelToken = split[1].Trim();
+                var channelToken = arguments[1];
                 if (!channelToken.StartsWith("\"") || !channelToken.EndsWith("\"") || channelToken.Length < 2)
                     continue; // discard non-literal channel names
 
@@ -433,7 +427,7 @@ namespace Csound.Unity
 
                 var beforeOk = i == 0 || !(char.IsLetterOrDigit(line[i - 1]) || line[i - 1] == '_');
                 var afterIdx = i + kwLen;
-                var afterOk = afterIdx < line.Length && char.IsWhiteSpace(line[afterIdx]);
+                var afterOk = afterIdx < line.Length && (char.IsWhiteSpace(line[afterIdx]) || line[afterIdx] == '(');
                 if (beforeOk && afterOk) return i;
             }
             return -1;
@@ -444,6 +438,110 @@ namespace Csound.Unity
             var end = 0;
             while (end < line.Length && (char.IsLetterOrDigit(line[end]) || line[end] == '_')) end++;
             return line.Substring(0, end);
+        }
+
+        /// <summary>
+        /// The arguments of an opcode, written after its name or between the parentheses of a call.
+        /// A comma inside parentheses, brackets or quotes belongs to the argument it is in.
+        /// </summary>
+        private static List<string> SplitArguments(string text)
+        {
+            text = text.Trim();
+            if (text.StartsWith("(") && FindClosing(text, 0) == text.Length - 1)
+            {
+                text = text.Substring(1, text.Length - 2);
+            }
+
+            var arguments = new List<string>();
+            var start = 0;
+            for (var i = 0; i < text.Length; i++)
+            {
+                var c = text[i];
+                if (c == '(' || c == '[' || c == '"') i = FindClosing(text, i);
+                else if (c == ',')
+                {
+                    arguments.Add(text.Substring(start, i - start).Trim());
+                    start = i + 1;
+                }
+            }
+            arguments.Add(text.Substring(start).Trim());
+            return arguments;
+        }
+
+        /// <summary>The index that closes the parenthesis, bracket or quote at <paramref name="open"/>, or the last one of the text when nothing does.</summary>
+        private static int FindClosing(string text, int open)
+        {
+            var depth = 0;
+            for (var i = open; i < text.Length; i++)
+            {
+                var c = text[i];
+                if (c == '"')
+                {
+                    var end = text.IndexOf('"', i + 1);
+                    if (end < 0) return text.Length - 1;
+                    if (depth == 0) return end;
+                    i = end;
+                }
+                else if (c == '(' || c == '[') depth++;
+                else if ((c == ')' || c == ']') && --depth == 0) return i;
+            }
+            return text.Length - 1;
+        }
+
+        /// <summary>The functions that answer at the rate of what they are given.</summary>
+        private static readonly HashSet<string> RateKeepingFunctions = new HashSet<string>
+        {
+            "abs", "int", "frac", "round", "floor", "ceil", "sqrt", "exp", "log", "log2", "log10", "logbtwo",
+            "powoftwo", "sin", "cos", "tan", "sinh", "cosh", "tanh", "sininv", "cosinv", "taninv", "ampdb",
+            "ampdbfs", "db", "cent", "octave", "semitone", "signum", "limit", "min", "max"
+        };
+
+        /// <summary>
+        /// Whether an expression is a single a-rate signal: one of its operands is. A function counts by the
+        /// rate written after its name, as in <c>oscili:a(...)</c>, or by its arguments when it keeps their
+        /// rate. Any other function, such as <c>rms</c>, is taken for control: Csound refuses to write a
+        /// control value on a channel already declared as audio.
+        /// </summary>
+        private static bool IsAudioExpression(string expression, Func<string, bool> isArray)
+        {
+            for (var i = 0; i < expression.Length; i++)
+            {
+                var c = expression[i];
+                if (c == '[' || c == '"')
+                {
+                    i = FindClosing(expression, i);
+                    continue;
+                }
+                if (!char.IsLetterOrDigit(c) && c != '_' && c != '$') continue;
+
+                // Numbers and macros are read like names: 1e3, 0dbfs, $LEVEL.
+                var name = c + ReadCsoundIdentifier(expression.Substring(i + 1));
+                i += name.Length;
+
+                var rate = ' ';
+                if (i + 2 < expression.Length && expression[i] == ':' && expression[i + 2] == '(')
+                {
+                    rate = expression[i + 1];
+                    i += 2;
+                }
+                while (i < expression.Length && char.IsWhiteSpace(expression[i])) i++;
+                var next = i < expression.Length ? expression[i] : ' ';
+
+                if (next == '(' && !char.IsDigit(c))
+                {
+                    var close = FindClosing(expression, i);
+                    if (rate == 'a' || (rate == ' ' && name == "a")) return true;
+                    if (rate == ' ' && RateKeepingFunctions.Contains(name) &&
+                        IsAudioExpression(expression.Substring(i + 1, Math.Max(0, close - i - 1)), isArray)) return true;
+                    i = close;
+                    continue;
+                }
+
+                if (next != '[' && isArray(name)) return false;
+                if (name.StartsWith("a") || name.StartsWith("ga")) return true;
+                i--; // the character after the name still has to be read
+            }
+            return false;
         }
 
         private static bool DeclaresAudioArray(string line, string identifier)

@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 - [Fix] (alpha) A Timelines clip that lasts as long as the looping timeline, or longer, starts over at every loop, and `ClipEnded` reports it as `Loop`
+- [Fix] A `chnset` audio channel is found when its source is an expression or a call, like `chnset (aL + aR) * 0.6, "echo"`, and can be routed. A control value stays one even when its function starts with an a, like `abs(kValue)`
 - [Change] (alpha) `TableLoader` with **Force To Mono** on fills the table with the samples only. An interleaved table still starts with the number of channels
 - [Add] Timelines: a **Notes** mode plays a `CsoundUnityNoteSequence`, an asset with the notes and control curves of several parts, each with its own instrument. `SetSequence` moves a clip or a track on to another sequence at the next beat, bar or end of phrase
 - [Add] *CsoundUnity > Import MIDI File...* turns one or more MIDI files into a note sequence, matches its parts to the instruments of the csd by name, keeps a drum track as one part with a sound for each key, and holds the notes for as long as the sustain pedal does

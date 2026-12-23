@@ -15,6 +15,7 @@ ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 
@@ -292,6 +293,50 @@ endop
             CollectionAssert.AreEqual(new[] { "element", "scalarInAnotherInstrument", "globalElement" },
                 CsoundUnity.ParseCsdStringForAudioChannels(csd));
         }
+
+        /// <summary>An expression is an audio channel when it has an a-rate operand, however it is written.</summary>
+        [TestCase("chnset a1 + a2, \"x\"")]
+        [TestCase("chnset (a1 + a2) * 0.6, \"x\"")]
+        [TestCase("chnset(a1 + a2) * 0.6, \"x\"")]
+        [TestCase("chnset(a1, \"x\")")]
+        [TestCase("chnset kGain * a1, \"x\"")]
+        [TestCase("chnset 0.5 * a1, \"x\"")]
+        [TestCase("chnset -a1, \"x\"")]
+        [TestCase("chnset limit(a1, -1, 1), \"x\"")]
+        [TestCase("chnset kGain * tanh(a1 * 2), \"x\"")]
+        [TestCase("chnset rms(a1) * a2, \"x\"")]
+        [TestCase("chnset a(kEnv), \"x\"")]
+        [TestCase("chnset oscili:a(0.5, 440), \"x\"")]
+        [TestCase("chnset (kGate > 0 ? a1 : a2), \"x\"")]
+        [TestCase("chnset aValues[1] * kLevels[0], \"x\"")]
+        public void An_audio_expression_is_an_audio_channel(string line)
+        {
+            CollectionAssert.AreEqual(new[] { "x" }, AudioChannelsOf(line));
+        }
+
+        /// <summary>A control value is not an audio channel, even when it comes from an audio one or its name starts with an a.</summary>
+        [TestCase("chnset abs(kValue), \"x\"")]
+        [TestCase("chnset ampdb(kLevel) * 2, \"x\"")]
+        [TestCase("chnset rms(a1), \"x\"")]
+        [TestCase("chnset k(a1), \"x\"")]
+        [TestCase("chnset active:k(1), \"x\"")]
+        [TestCase("chnset kValues[int(kIndex)], \"x\"")]
+        [TestCase("chnset $amp, \"x\"")]
+        [TestCase("chnset 0.75, \"x\"")]
+        [TestCase("chnset(kValue, \"x\")")]
+        [TestCase("chnset aValues, \"x\"")]
+        [TestCase("chnset aValues * 0.5, \"x\"")]
+        [TestCase("chnset \"a string\", \"x\"")]
+        [TestCase("chnset a1")]
+        [TestCase("chnset (a1, \"x\"")]
+        [TestCase("chnset")]
+        public void A_control_expression_is_not_an_audio_channel(string line)
+        {
+            CollectionAssert.IsEmpty(AudioChannelsOf(line));
+        }
+
+        private static List<string> AudioChannelsOf(string line) =>
+            CsoundUnity.ParseCsdStringForAudioChannels("<CsInstruments>\ninstr 1\n  aValues[] init 2\n  " + line + "\nendin\n</CsInstruments>");
 
         #endregion Named audio channels
         #region Header values
