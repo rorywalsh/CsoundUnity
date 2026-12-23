@@ -188,6 +188,17 @@ flow if you prefer not to script it, and sets the clip's own sample rate
 on a channel named `table<number>Rate` so the orchestra can work out how
 long the table lasts. See **Avoiding the transposition** below.
 
+Two of its options decide what the table holds:
+
+| Force To Mono | Split Channels | Tables |
+|---|---|---|
+| on (default) | on or off | one, with the samples of **Channel** and nothing else |
+| off | on | one per channel, numbered from **Table Number** up, with the samples and nothing else |
+| off | off | one, interleaved. **Index 0 is the number of channels**, and the samples begin at index 1 |
+
+An interleaved table read in a circle has to skip index 0: played as a sample, a channel
+count is a click at full scale.
+
 - ✅ No file system / streaming concerns
 - ✅ Fast random access from Csound (entire file resident in memory)
 - ❌ Memory cost scales with clip length × channels × sample size

@@ -37,6 +37,10 @@ namespace Csound.Unity.Utilities.MonoBehaviours
     /// of the clip's, and the two differ whenever the clip was not recorded at the project's rate.
     /// Read it as <c>iRate chnget "table100Rate"</c>, and fall back to <c>sr</c> when it is 0.
     /// </para>
+    /// <para>
+    /// A table with one channel, forced to mono or split, holds only the samples. An interleaved one
+    /// starts with the number of channels, at index 0, and its samples begin at index 1.
+    /// </para>
     /// </summary>
     public class TableLoader : MonoBehaviour
     {
@@ -56,8 +60,8 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
         [Tooltip("If true, it will create a table for each channel, " +
             "starting from tableNumber and increasing by one for each channel.\n" +
-            "If false it will create an interleaved table with all the channels together. The number of channels will be written in the first index of the table. " +
-            "This is applied to mono audio files too, if forceToMono is true.")]
+            "If false it will create an interleaved table with all the channels together, and the number of channels will be written in the first index of the table.\n" +
+            "With forceToMono there is a single table that holds only the samples, whatever this is set to.")]
         [SerializeField] bool _splitChannels = false;
 
         [Tooltip("The starting point in seconds where to start to read for samples")]
@@ -146,8 +150,6 @@ namespace Csound.Unity.Utilities.MonoBehaviours
             // out of the frame Csound has just finished initializing in.
             yield return null;
 
-            // Forced to mono there is one table whatever _splitChannels says: that flag still
-            // reaches GetSamples, which uses it to decide whether slot 0 carries the channel count.
             if (_forceToMono)
             {
                 yield return CreateTableFrom(_tableNumber, true, _channel, audioClip);
@@ -255,30 +257,12 @@ namespace Csound.Unity.Utilities.MonoBehaviours
                     Debug.LogWarning($"Csound.Unity.Utilities.LoadFiles.TableLoader: start point is higher than end point, it will be set to the beginning of the file");
                     start = 0;
                 }
+                // Nothing but samples, so an orchestra can read the table in a circle.
                 var channelSamples = ASU.GetMonoSamples(audioClip, channel);
-                if (_splitChannels)
+                selectedSamples = new MYFLT[end - start];
+                for (var i = 0; i < selectedSamples.Length; i++)
                 {
-                    selectedSamples = new MYFLT[end - start];
-                    for (var i = 0; i < (end - start); i++)
-                    {
-                        selectedSamples[i] = channelSamples[i + start];
-                    }
-                }
-                else
-                {
-                    // A selection that holds no audio is empty, not one slot of header: a table of
-                    // length 1 is created happily and plays nothing.
-                    if (end <= start) return new MYFLT[0];
-
-                    // Slot 0 holds the channel count, so sample k belongs at k + 1. Reading
-                    // channelSamples[i + start] instead dropped the sample at `start` and reached one
-                    // index past the end of the clip on the last pass.
-                    selectedSamples = new MYFLT[end - start + 1];
-                    for (var i = 1; i < selectedSamples.Length; i++)
-                    {
-                        selectedSamples[i] = channelSamples[start + i - 1];
-                    }
-                    selectedSamples[0] = 1;
+                    selectedSamples[i] = channelSamples[start + i];
                 }
             }
             else
@@ -310,7 +294,7 @@ namespace Csound.Unity.Utilities.MonoBehaviours
 
                 if (end <= start) return new MYFLT[0];
 
-                // Same shift as the mono branch: value k of the selection belongs at k + 1.
+                // Index 0 holds the channel count, so value k of the selection belongs at k + 1.
                 selectedSamples = new MYFLT[end - start + 1];
                 for (var i = 1; i < selectedSamples.Length; i++)
                 {

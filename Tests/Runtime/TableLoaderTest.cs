@@ -40,13 +40,27 @@ f0 z
         [UnityTest]
         public IEnumerator Mono_event_observes_completed_samples_and_can_start_a_note()
         {
-            yield return VerifyLoad(false);
+            yield return VerifyLoad(Layout.Mono, 1);
+        }
+
+        /// <summary>The table of a stereo clip forced to mono holds its left channel and nothing else.</summary>
+        [UnityTest]
+        public IEnumerator A_clip_forced_to_mono_fills_the_table_with_samples_only()
+        {
+            yield return VerifyLoad(Layout.Mono, 2);
+        }
+
+        /// <summary>An interleaved table starts with the number of its channels.</summary>
+        [UnityTest]
+        public IEnumerator An_interleaved_table_starts_with_the_channel_count()
+        {
+            yield return VerifyLoad(Layout.Interleaved, 2);
         }
 
         [UnityTest]
         public IEnumerator Split_stereo_reports_each_completed_table()
         {
-            yield return VerifyLoad(true);
+            yield return VerifyLoad(Layout.Split, 2);
         }
 
         [UnityTest]
@@ -71,7 +85,9 @@ f0 z
             Assert.AreEqual(0, events);
         }
 
-        private IEnumerator VerifyLoad(bool split)
+        private enum Layout { Mono, Split, Interleaved }
+
+        private IEnumerator VerifyLoad(Layout layout, int channels)
         {
             _host = new GameObject("TableLoaderTest");
             _host.SetActive(false);
@@ -80,13 +96,12 @@ f0 z
             var loader = _host.AddComponent<TableLoader>();
             Set(loader, "_autoLoad", false);
             Set(loader, "_tableNumber", 200);
-            Set(loader, "_splitChannels", split);
-            Set(loader, "_forceToMono", !split);
+            Set(loader, "_splitChannels", layout == Layout.Split);
+            Set(loader, "_forceToMono", layout == Layout.Mono);
             _host.SetActive(true);
             // Performance is driven explicitly so this test also runs without an audio device.
             csound.GetComponent<AudioSource>().Stop();
             Assert.IsTrue(csound.IsInitialized);
-            int channels = split ? 2 : 1;
             var data = new float[16 * channels];
             for (int i = 0; i < 16; i++)
             {
@@ -95,14 +110,18 @@ f0 z
             _clip = AudioClip.Create("TableLoader input", 16, channels, 44100, false);
             Assert.IsTrue(_clip.SetData(data, 0));
             var loaded = new List<int>();
+            int tables = layout == Layout.Split ? channels : 1;
             loader.OnTableLoaded.AddListener(table =>
             {
                 loaded.Add(table);
-                int length = split ? 16 : 17;
+                int channel = layout == Layout.Split ? table - 200 : 0;
+                int header = layout == Layout.Interleaved ? 1 : 0;
+                int length = layout == Layout.Interleaved ? data.Length + 1 : 16;
                 Assert.AreEqual(length, csound.GetTableLength(table));
-                for (int i = 0; i < length; i++)
+                if (header == 1) Assert.AreEqual(channels, csound.GetTableSample(table, 0), 0.000001);
+                for (int i = header; i < length; i++)
                 {
-                    double expected = split ? data[i * channels + table - 200] : (i == 0 ? 1 : data[i - 1]);
+                    double expected = layout == Layout.Interleaved ? data[i - 1] : data[i * channels + channel];
                     Assert.AreEqual(expected, csound.GetTableSample(table, i), 0.000001);
                 }
                 Assert.AreEqual(44100, csound.GetChannel($"table{table}Rate"));
@@ -110,12 +129,12 @@ f0 z
             });
             loader.Load(_clip);
             Assert.IsEmpty(loaded, "Readiness must not be reported at submission.");
-            for (int frame = 0; frame < 120 && loaded.Count < channels; frame++)
+            for (int frame = 0; frame < 120 && loaded.Count < tables; frame++)
             {
                 Assert.AreEqual(0, csound.PerformKsmps());
                 yield return null;
             }
-            CollectionAssert.AreEqual(split ? new[] {200, 201} : new[] {200}, loaded);
+            CollectionAssert.AreEqual(layout == Layout.Split ? new[] {200, 201} : new[] {200}, loaded);
             for (int i = 0; i < 8; i++) Assert.AreEqual(0, csound.PerformKsmps());
             Assert.Greater(csound.GetChannel("ready"), 0, "The callback can start a table-reading instrument.");
         }
