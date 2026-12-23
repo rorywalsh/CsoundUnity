@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 - [Fix] (alpha) A Timelines clip that lasts as long as the looping timeline, or longer, starts over at every loop, and `ClipEnded` reports it as `Loop`
+- [Fix] (alpha) The extra p-fields of a Timelines clip reach the instrument, from `p5` on, in Swarm, Arpeggio, Euclidean, Stochastic and Chord, and the inspector shows them
 - [Fix] A `chnset` audio channel is found when its source is an expression or a call, like `chnset (aL + aR) * 0.6, "echo"`, and can be routed. A control value stays one even when its function starts with an a, like `abs(kValue)`
 - [Change] (alpha) `TableLoader` with **Force To Mono** on fills the table with the samples only. An interleaved table still starts with the number of channels
 - [Fix] (alpha) Audio Route Graph: the help line of the toolbar is shown whole

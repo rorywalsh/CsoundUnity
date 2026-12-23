@@ -204,8 +204,12 @@ namespace Csound.Unity.Timelines
             /// <summary>Offset in seconds added to the start of every event the clip sends.</summary>
             [Tooltip("Offset in seconds added to the start of every event the clip sends.")]
             [SerializeField] public float time;
-            /// <summary>Extra p-fields appended to each generated event, in order from p5.</summary>
-            [Tooltip("Extra p-fields appended to each generated event, in order from p5.")]
+            /// <summary>
+            /// Extra p-fields for the events of Swarm, Arpeggio, Euclidean, Stochastic and Chord, in order from
+            /// p5: a number, or a text between quotes. An empty one is sent as 0.
+            /// </summary>
+            [Tooltip("Extra p-fields for every event the clip sends, in order from p5: a number, or a text between " +
+                "quotes. An empty one is sent as 0.")]
             [SerializeField] public List<string> parameters;
 
             // Swarm
@@ -479,6 +483,18 @@ namespace Csound.Unity.Timelines
             if (_eventController != null)
                 _eventController.PublishNote(this, _csound, instrument ?? scoreInfo.instrN, onset, duration,
                     frequency, velocity, pan, step, lane, laneName, noteIndex);
+        }
+
+        /// <summary>The score line of a generated note: its pitch in p4, then the extra p-fields of the clip.</summary>
+        internal static string GeneratedEvent(ScoreInfo info, string onset, string duration, string pitch)
+        {
+            var line = $"i{info.instrN} {onset} {duration} {pitch}";
+            if (info.parameters == null) return line;
+            foreach (var value in info.parameters)
+            {
+                line += string.IsNullOrWhiteSpace(value) ? " 0" : " " + value.Trim();
+            }
+            return line;
         }
 
         /// <summary>How many seconds ahead of their time a clip sends its notes.</summary>
@@ -1324,7 +1340,7 @@ namespace Csound.Unity.Timelines
                 var durStr   = F4(dur);
                 var onsetStr = F4(onset);
                 if (verboseLog) Debug.Log($"[CsoundScore] CHORD  note={i}/{pitches.Length}  onset={onsetStr}  pitch={pitchStr}  spread={spread:F3}");
-                SendGeneratedNote($"i{scoreInfo.instrN} {onsetStr} {durStr} {pitchStr}", onset, dur, pitches[i], noteIndex: i);
+                SendGeneratedNote(GeneratedEvent(scoreInfo, onsetStr, durStr, pitchStr), onset, dur, pitches[i], noteIndex: i);
             }
         }
 
@@ -1633,7 +1649,7 @@ namespace Csound.Unity.Timelines
                         var onset    = ClipTimeToOnset(_swarmNextNoteTime, currentTime);
                         var onsetStr = F4(onset);
                         if (verboseLog) Debug.Log($"[CsoundScore] SWARM   i{scoreInfo.instrN} onset={onsetStr} dur={dur} pitch={pitchStr}");
-                        SendGeneratedNote($"i{scoreInfo.instrN} {onsetStr} {dur} {pitchStr}", onset, grainDur, pitch);
+                        SendGeneratedNote(GeneratedEvent(scoreInfo, onsetStr, dur, pitchStr), onset, grainDur, pitch);
 
                         var variation   = swarmDelay * swarmDelayVariation * UnityEngine.Random.Range(-1f, 1f);
                         var actualDelay = Mathf.Max(0.001f, swarmDelay + variation);
@@ -1689,7 +1705,7 @@ namespace Csound.Unity.Timelines
                                     var oStr = F4(o);
                                     if (verboseLog) Debug.Log($"[CsoundScore] ARP-PRECISE  step={i}/{pitchCount}  onset={oStr}  pitch={pStr}");
                                     NotifyStep(i, pitchCount, o);
-                                    SendGeneratedNote($"i{scoreInfo.instrN} {oStr} {dStr} {pStr}", o, d, p, step: i);
+                                    SendGeneratedNote(GeneratedEvent(scoreInfo, oStr, dStr, pStr), o, d, p, step: i);
                                 }
                                 // Advance to next cycle boundary; while-condition becomes false → exits.
                                 _arpNextNoteTime += pitchCount * interval;
@@ -1707,7 +1723,7 @@ namespace Csound.Unity.Timelines
                         var onsetStr = F4(onset);
                         if (verboseLog) Debug.Log($"[CsoundScore] ARP-PERNOTE  step={_arpCurrentStep}/{pitchCount}  onset={onsetStr}  pitch={pitchStr}");
                         NotifyStep(_arpCurrentStep, pitchCount, onset);
-                        SendGeneratedNote($"i{scoreInfo.instrN} {onsetStr} {durStr} {pitchStr}", onset, dur, pitch, step: _arpCurrentStep);
+                        SendGeneratedNote(GeneratedEvent(scoreInfo, onsetStr, durStr, pitchStr), onset, dur, pitch, step: _arpCurrentStep);
 
                         _arpNextNoteTime += interval;
                         _arpCurrentStep   = (_arpCurrentStep + 1) % pitchCount;
@@ -1758,7 +1774,7 @@ namespace Csound.Unity.Timelines
                                     var o    = stepOnset;
                                     var oStr = F4(o);
                                     if (verboseLog) Debug.Log($"[CsoundScore] EUC-PRECISE  step={i}/{scoreInfo.euclideanSteps}  onset={oStr}  pitch={pStr}");
-                                    SendGeneratedNote($"i{scoreInfo.instrN} {oStr} {dStr} {pStr}", o, d, pitchBase, step: i);
+                                    SendGeneratedNote(GeneratedEvent(scoreInfo, oStr, dStr, pStr), o, d, pitchBase, step: i);
                                 }
                                 _eucNextStepTime += scoreInfo.euclideanSteps * stepDur;
                                 _eucCurrentStep   = 0;
@@ -1779,7 +1795,7 @@ namespace Csound.Unity.Timelines
                             var onset    = stepOnsetNow;
                             var onsetStr = F4(onset);
                             if (verboseLog) Debug.Log($"[CsoundScore] EUC-PERSTEP  step={_eucCurrentStep}/{scoreInfo.euclideanSteps}  onset={onsetStr}  pitch={pitchStr}");
-                            SendGeneratedNote($"i{scoreInfo.instrN} {onsetStr} {durStr} {pitchStr}", onset, noteDur, pitchBase, step: _eucCurrentStep);
+                            SendGeneratedNote(GeneratedEvent(scoreInfo, onsetStr, durStr, pitchStr), onset, noteDur, pitchBase, step: _eucCurrentStep);
                         }
 
                         _eucNextStepTime += stepDur;
@@ -1812,7 +1828,7 @@ namespace Csound.Unity.Timelines
                             var onset    = (float)Math.Max(0.0, ClipTimeToOnset(_stochasticNextNoteTime, currentTime));
                             var onsetStr = F4(onset);
                             if (verboseLog) Debug.Log($"[CsoundScore] STOC  onset={onsetStr}  pitch={pitchStr}  prob={stochasticHitProbability:F2}  weight={stochasticPitchWeight:F2}");
-                            SendGeneratedNote($"i{scoreInfo.instrN} {onsetStr} {durStr} {pitchStr}", onset, dur, pitch);
+                            SendGeneratedNote(GeneratedEvent(scoreInfo, onsetStr, durStr, pitchStr), onset, dur, pitch);
                         }
                         _stochasticNextNoteTime += interval;
                     }

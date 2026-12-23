@@ -66,6 +66,7 @@ namespace Csound.Unity.Timelines
         SerializedProperty m_mode;
         SerializedProperty m_instrN;
         SerializedProperty m_time;
+        SerializedProperty m_parameters;
         SerializedProperty m_swarmLookahead;
         SerializedProperty m_arpLookahead;
         SerializedProperty m_arpDivision;
@@ -238,6 +239,7 @@ namespace Csound.Unity.Timelines
             m_mode             = m_scoreInfo.FindPropertyRelative("mode");
             m_instrN           = m_scoreInfo.FindPropertyRelative("instrN");
             m_time             = m_scoreInfo.FindPropertyRelative("time");
+            m_parameters       = m_scoreInfo.FindPropertyRelative("parameters");
             m_swarmLookahead   = m_scoreInfo.FindPropertyRelative("swarmLookahead");
             m_arpLookahead     = m_scoreInfo.FindPropertyRelative("arpLookahead");
             m_arpDivision      = m_scoreInfo.FindPropertyRelative("arpDivision");
@@ -2872,6 +2874,8 @@ namespace Csound.Unity.Timelines
                 GUILayout.MinHeight(EditorGUIUtility.singleLineHeight * 4));
 #endif
 
+            if (SendsExtraPFields((CsoundUnityScorePlayableBehaviour.ScoreMode)m_mode.intValue)) DrawExtraPFields();
+
             // Every mode logs through the same behaviour, so the toggle belongs to the clip,
             // not to Pattern and Step — which happened to be the only two drawing it.
             EditorGUILayout.Space();
@@ -2879,6 +2883,63 @@ namespace Csound.Unity.Timelines
                 new GUIContent("Verbose Log",
                     "Logs this clip's triggers, note-offs and scheduling to the Console."),
                 m_verboseLog.boolValue);
+        }
+
+        private static bool SendsExtraPFields(CsoundUnityScorePlayableBehaviour.ScoreMode mode)
+            => mode == CsoundUnityScorePlayableBehaviour.ScoreMode.Swarm ||
+               mode == CsoundUnityScorePlayableBehaviour.ScoreMode.Arpeggio ||
+               mode == CsoundUnityScorePlayableBehaviour.ScoreMode.Euclidean ||
+               mode == CsoundUnityScorePlayableBehaviour.ScoreMode.Stochastic ||
+               mode == CsoundUnityScorePlayableBehaviour.ScoreMode.Chord;
+
+        /// <summary>
+        /// The extra p-fields of the clip, one per line, each with the number it has in the instrument. What the
+        /// buttons do is applied after the last line, so an event draws the lines its layout counted.
+        /// </summary>
+        private void DrawExtraPFields()
+        {
+            var count = m_parameters.arraySize;
+            var refused = string.Join(", ", Enumerable.Range(0, count)
+                .Where(i => !IsPField(m_parameters.GetArrayElementAtIndex(i).stringValue)).Select(i => $"p{i + 5}"));
+
+            EditorGUILayout.Space();
+            bool add;
+            var remove = -1;
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField(new GUIContent("Extra p-fields", m_parameters.tooltip), EditorStyles.boldLabel);
+                add = GUILayout.Button(new GUIContent("+", $"Add p{count + 5}"), GUILayout.Width(22));
+            }
+            for (var i = 0; i < count; i++)
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    EditorGUILayout.LabelField($"p{i + 5}", GUILayout.Width(30));
+                    var value = m_parameters.GetArrayElementAtIndex(i);
+                    value.stringValue = EditorGUILayout.DelayedTextField(value.stringValue);
+                    if (GUILayout.Button(new GUIContent("-", $"Remove p{i + 5}"), GUILayout.Width(22))) remove = i;
+                }
+            }
+            if (refused != "")
+            {
+                EditorGUILayout.HelpBox($"Csound cannot read {refused}, and drops the rest of the event from there. " +
+                    "Write a number with a point, like 0.8, or a text between quotes, like \"glass\".", MessageType.Warning);
+            }
+
+            if (remove >= 0) m_parameters.DeleteArrayElementAtIndex(remove);
+            if (!add) return;
+            m_parameters.arraySize = count + 1;
+            m_parameters.GetArrayElementAtIndex(count).stringValue = "0";
+        }
+
+        /// <summary>Whether Csound reads the value as one p-field: a number, a "text" or a score [expression].</summary>
+        internal static bool IsPField(string value)
+        {
+            var text = (value ?? "").Trim();
+            if (text.Length > 1 && text[0] == '"') return text.IndexOf('"', 1) == text.Length - 1;
+            if (text.Length > 2 && text[0] == '[') return text[text.Length - 1] == ']';
+            return text == "" || float.TryParse(text, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out _);
         }
 
         private readonly NotePartsView _notesParts = new NotePartsView();

@@ -128,7 +128,8 @@ Repeatedly fires short grains for the duration of the clip, creating a granular 
 - Too high (e.g. `0.5s`) — queued grains will continue sounding for that long after the clip stops
 - Recommended range: `0.05` – `0.1s`
 
-The `.csd` receives each grain as: `i{N} {onset} {duration} {frequency_hz}`
+The `.csd` receives each grain as: `i{N} {onset} {duration} {frequency_hz}`, then the
+[extra p-fields](#extra-p-fields)
 
 ---
 
@@ -185,7 +186,7 @@ The Inspector shows buttons to snap the clip duration to musically meaningful va
 
 The Inspector also displays the note interval, bar duration, note count, and full cycle duration for reference.
 
-**CSD requirements:** `i{N} {onset} {duration} {frequency_hz}`
+**CSD requirements:** `i{N} {onset} {duration} {frequency_hz}`, then the [extra p-fields](#extra-p-fields)
 
 ---
 
@@ -209,7 +210,7 @@ Distributes a number of hits as evenly as possible across a fixed number of step
 | Rotation | Rotates the pattern by N steps (shifts the downbeat) |
 | Scheduling | Same as Arpeggio: Precise or BPM-step |
 
-**CSD requirements:** `i{N} {onset} {duration} {frequency_hz}`
+**CSD requirements:** `i{N} {onset} {duration} {frequency_hz}`, then the [extra p-fields](#extra-p-fields)
 
 ---
 
@@ -302,7 +303,7 @@ Fires notes at a regular rhythmic grid, with each step having a probability of t
 | Hit Probability | Chance (0–1) that any given step triggers a note |
 | Pitch Weight | 0 = uniform random pitch; 1 = strongly weighted toward the center pitch |
 
-**CSD requirements:** `i{N} {onset} {duration} {frequency_hz}`
+**CSD requirements:** `i{N} {onset} {duration} {frequency_hz}`, then the [extra p-fields](#extra-p-fields)
 
 ---
 
@@ -327,7 +328,7 @@ chord that comes out thinner than expected is visible before the scene runs.
 | Repeat | When enabled, re-triggers the chord at the specified Division throughout the clip |
 | Division | Re-trigger interval (only when Repeat is enabled) |
 
-**CSD requirements:** `i{N} {onset} {duration} {frequency_hz}`
+**CSD requirements:** `i{N} {onset} {duration} {frequency_hz}`, then the [extra p-fields](#extra-p-fields)
 
 ---
 
@@ -342,6 +343,22 @@ The notes of the sequence, in the colours of its parts.
 
 The import, the piano roll and what the csd receives are in
 [Note sequences and the piano roll](note_sequences.md).
+
+---
+
+#### Extra p-fields
+
+Swarm, Arpeggio, Euclidean, Stochastic and Chord send the pitch in `p4`. When the instrument reads more
+than that, a velocity in `p5` for instance, write it in **Extra p-fields**: **+** adds a value, from `p5`
+on, and every event of the clip carries them all.
+
+<img src="images/timelineExtraPFields.png" alt="The extra p-fields of a clip" width="1100" height="268"/>
+
+A value is a number with a point, `0.8`, or a text between quotes, `"glass"`. An empty one is sent as 0.
+Csound drops the rest of the event from the first value it cannot read, like `0,8`, and the Inspector warns
+about it. From code they are `scoreInfo.parameters`, a list of strings.
+
+With the values above the instrument receives `i{N} {onset} {duration} {frequency_hz} 0.8 "glass"`.
 
 ---
 
