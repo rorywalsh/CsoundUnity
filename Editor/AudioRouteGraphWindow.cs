@@ -268,6 +268,9 @@ namespace Csound.Unity
 
         #region Toolbar
 
+        private const string HelpText = "Drag port → node to add route  |  Click edge to select  |  Scroll / middle-drag to pan";
+        private static readonly GUIContent HelpLabel = new GUIContent(HelpText, HelpText);
+
         private void DrawToolbar()
         {
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
@@ -289,9 +292,8 @@ namespace Csound.Unity
 
                 GUILayout.FlexibleSpace();
 
-                EditorGUILayout.LabelField(
-                    "Drag port → node to add route  |  Click edge to select  |  Scroll / middle-drag to pan",
-                    EditorStyles.centeredGreyMiniLabel);
+                // As wide as its text, and narrower only in a window that has no room for it.
+                GUILayout.Label(HelpLabel, EditorStyles.centeredGreyMiniLabel, GUILayout.MinWidth(0), GUILayout.ExpandHeight(true));
 
                 GUILayout.FlexibleSpace();
 
